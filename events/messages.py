@@ -1,6 +1,6 @@
 import discord
 
-from services.xp_service import XPService
+from services.xp import XPService
 
 
 class MessageEvents:
