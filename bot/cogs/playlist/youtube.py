@@ -1,12 +1,14 @@
 import yt_dlp
 
-YTDL_PLAYLIST_OPTIONS = {
+from cogs.music.cookies import with_cookies
+
+YTDL_PLAYLIST_OPTIONS = with_cookies({
     "quiet": True,
     "no_warnings": True,
     "extract_flat": True,
     "skip_download": True,
     "ignoreerrors": True,
-}
+})
 
 
 def extract_youtube_playlist(

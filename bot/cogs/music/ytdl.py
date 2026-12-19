@@ -3,93 +3,66 @@ import yt_dlp
 from .constants import YTDL_OPTIONS
 from .models import MusicTrack
 
-
-# =========================================================
-# RECHERCHE YOUTUBE
-# =========================================================
+# Quand YouTube refuse (serveur pris pour un robot), on cherche le morceau sur SoundCloud.
+FALLBACK_SEARCH = "scsearch1"
 
 
-def search_track(
-    query: str,
-    requester_id: int,
-) -> MusicTrack:
+def _first_entry(info: dict | None) -> dict:
+    if info and "entries" in info:
+        entries = [entry for entry in info["entries"] if entry is not None]
+        info = entries[0] if entries else None
 
-    search_query = query
+    if not info:
+        raise RuntimeError("Aucun résultat trouvé.")
 
-    if not query.startswith(("http://", "https://")):
-        search_query = f"ytsearch1:{query}"
+    return info
 
+
+def _extract(query: str) -> dict:
     with yt_dlp.YoutubeDL(YTDL_OPTIONS) as ydl:
-
-        info = ydl.extract_info(
-            search_query,
-            download=False,
-        )
-
-        if "entries" in info:
-
-            entries = [entry for entry in info["entries"] if entry is not None]
-
-            if not entries:
-                raise RuntimeError("Aucun résultat trouvé.")
-
-            info = entries[0]
-
-        webpage_url = info.get(
-            "webpage_url",
-            info.get("original_url"),
-        )
-
-        # On garde l'URL YouTube réelle si possible.
-        # Cela permet de réextraire un flux frais
-        # lorsque le morceau commence.
-        playback_query = webpage_url if webpage_url else query
-
-        return MusicTrack(
-            query=playback_query,
-            title=info.get(
-                "title",
-                "Titre inconnu",
-            ),
-            webpage_url=webpage_url,
-            thumbnail=info.get("thumbnail"),
-            duration=info.get("duration"),
-            uploader=info.get(
-                "uploader",
-                "Inconnu",
-            ),
-            requester_id=requester_id,
-        )
+        return _first_entry(ydl.extract_info(query, download=False))
 
 
-# =========================================================
-# EXTRACTION URL AUDIO
-# =========================================================
+def _extract_with_fallback(query: str, search_text: str | None) -> dict:
+    """YouTube d'abord ; en cas de refus, la même recherche sur SoundCloud."""
+    try:
+        return _extract(query)
+    except yt_dlp.utils.DownloadError as error:
+        if not search_text:
+            raise
+
+        print(f"⚠️ YouTube indisponible ({str(error)[:80]}…) : recherche sur SoundCloud.")
+        return _extract(f"{FALLBACK_SEARCH}:{search_text}")
 
 
-def extract_stream_url(
-    query: str,
-) -> str:
+def search_track(query: str, requester_id: int) -> MusicTrack:
+    """Recherche un morceau (texte ou lien) et prépare la piste."""
+    is_link = query.startswith(("http://", "https://"))
+    search_query = query if is_link else f"ytsearch1:{query}"
 
-    with yt_dlp.YoutubeDL(YTDL_OPTIONS) as ydl:
+    # Un lien YouTube refusé ne peut pas être cherché ailleurs (on ne connaît pas son titre).
+    info = _extract_with_fallback(search_query, None if is_link else query)
 
-        info = ydl.extract_info(
-            query,
-            download=False,
-        )
+    webpage_url = info.get("webpage_url", info.get("original_url"))
 
-        if "entries" in info:
+    # On garde l'URL réelle si possible : un flux frais est réextrait quand le morceau commence.
+    return MusicTrack(
+        query=webpage_url or query,
+        title=info.get("title", "Titre inconnu"),
+        webpage_url=webpage_url,
+        thumbnail=info.get("thumbnail"),
+        duration=info.get("duration"),
+        uploader=info.get("uploader", "Inconnu"),
+        requester_id=requester_id,
+    )
 
-            entries = [entry for entry in info["entries"] if entry is not None]
 
-            if not entries:
-                raise RuntimeError("Aucun résultat audio.")
+def extract_stream_url(query: str, title: str | None = None) -> str:
+    """URL du flux audio à donner à FFmpeg. `title` : pour chercher sur SoundCloud si YouTube refuse."""
+    info = _extract_with_fallback(query, title)
+    stream_url = info.get("url")
 
-            info = entries[0]
+    if not stream_url:
+        raise RuntimeError("Aucun flux audio trouvé.")
 
-        stream_url = info.get("url")
-
-        if not stream_url:
-            raise RuntimeError("Aucun flux audio trouvé.")
-
-        return stream_url
+    return stream_url

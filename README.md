@@ -58,12 +58,23 @@ Deux services dans le même projet que la base PostgreSQL, tous deux construits 
 
 | Service | Dockerfile | Variables |
 |---|---|---|
-| Bot | `bot/Dockerfile` | `DISCORD_TOKEN`, `DATABASE_URL`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` |
+| Bot | `bot/Dockerfile` | `DISCORD_TOKEN`, `DATABASE_URL`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, optionnel `YOUTUBE_COOKIES` (voir ci-dessous) |
 | Site | `web/Dockerfile` | les mêmes `DISCORD_TOKEN`, `DATABASE_URL` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `PUBLIC_URL`, `DISCORD_REDIRECT_URI` (`https://<domaine>/api/auth/callback`), `NODE_ENV=production` |
 
 Dans Railway : *Settings → Build → Dockerfile Path*. Pour le site, génère un domaine public et ajoute
 son URL de redirection dans le Developer Portal. Un seul bot doit tourner à la fois avec le même token
 (arrête la version locale).
+
+### Musique : YouTube bloque le serveur
+
+Depuis un hébergeur, YouTube répond souvent « Sign in to confirm you're not a bot ». Le bot se rabat
+alors sur SoundCloud. Pour garder YouTube, donne-lui des cookies d'un compte YouTube **secondaire**
+(le compte peut être restreint) :
+
+1. Ouvre une fenêtre de navigation privée, connecte-toi à YouTube, puis va sur `youtube.com/robots.txt`.
+2. Exporte les cookies au format `cookies.txt` (extension « Get cookies.txt LOCALLY »), puis ferme la fenêtre privée.
+3. `base64 -i cookies.txt | pbcopy` et colle le résultat dans la variable `YOUTUBE_COOKIES` du service bot.
+4. Supprime `cookies.txt` de ton ordinateur. À refaire quand YouTube bloque de nouveau (cookies expirés).
 
 ## Ajouter un module
 

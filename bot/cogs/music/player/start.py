@@ -49,6 +49,7 @@ class TrackStartMixin:
                 stream_url = await asyncio.to_thread(
                     self.extract_stream_url,
                     track.query,
+                    track.title,
                 )
 
                 source = discord.FFmpegOpusAudio(

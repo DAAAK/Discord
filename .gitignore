@@ -22,3 +22,6 @@ Thumbs.db
 # Temporary
 temp/
 tmp/
+# Cookies YouTube exportés (donnent accès au compte : ne jamais commiter)
+cookies.txt
+*cookies*.txt
