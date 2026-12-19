@@ -7,12 +7,15 @@ import json
 import random
 from pathlib import Path
 
-from .answers import normalize
+from .answers import clean, normalize
 from .song import Song
 
 CATALOGS = Path(__file__).resolve().parent / "catalogs"
 DISNEY = json.loads((CATALOGS / "disney.json").read_text(encoding="utf-8"))
 ANIME = json.loads((CATALOGS / "anime.json").read_text(encoding="utf-8"))
+# Tous les titres connus : une vidéo qui en contient un autre que celui attendu n'est pas la bonne
+ALL_TITLES = {clean(name) for entry in DISNEY for name in (entry["fr"], entry["en"], *entry["titleAliases"])} | {
+    clean(name) for entry in ANIME for name in (entry["song"], *entry["songAliases"])}
 
 THEME_SUGGESTIONS = {
     "fr": ["Disney (version française)", "Disney (version originale)", "Anime (openings)",
@@ -43,13 +46,21 @@ def catalog_songs(theme: str, server_language: str) -> list[Song] | None:
 def _disney(entry: dict, english: bool) -> Song:
     film, title = (entry["filmEn"], entry["en"]) if english else (entry["film"], entry["fr"])
     version = "official" if english else "version française"
+    search = entry.get("searchEn" if english else "searchFr") or f"{film} {title} Disney {version}"
 
     return Song(
-        title=title, url=f"ytsearch1:{film} {title} Disney {version}", kind="disney", work=film,
+        title=title, url=f"ytsearch1:{search}", kind="disney", work=film,
         # On accepte aussi le nom du film et le titre dans l'autre langue
         work_aliases=(entry["film"], entry["filmEn"], *entry["filmAliases"]),
         title_aliases=(entry["fr"], entry["en"], *entry["titleAliases"]),
+        match_titles=(title, *_same_language(entry["titleAliases"], entry["fr"] if english else entry["en"])),
     )
+
+
+def _same_language(aliases: list[str], other_title: str) -> list[str]:
+    """Les alias qui ne sont pas le titre de l'autre version (« I Won't Say » pour la VF : non)."""
+    other = clean(other_title)
+    return [alias for alias in aliases if clean(alias) not in other and other not in clean(alias)]
 
 
 def _anime(entry: dict) -> Song:

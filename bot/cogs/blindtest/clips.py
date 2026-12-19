@@ -14,8 +14,10 @@ from cogs.music.constants import FFMPEG_OPTIONS
 from cogs.music.ffmpeg_input import ffmpeg_input_options, supports_request_size
 from cogs.music.ytdl import extract_stream_details
 
+from .catalog import ALL_TITLES
 from .song import Song
 from .tracks import clip_start
+from .verify import next_song
 
 CLIP_SECONDS = 15  # durée de l'extrait joué
 MAX_TRIES = 4  # morceaux illisibles d'affilée avant d'abandonner la partie
@@ -39,7 +41,7 @@ async def stream_answers(url: str, headers: dict[str, str]) -> bool:
 async def next_playable(pool: Iterator[Song]) -> tuple[Song, str, dict[str, str]] | None:
     """Le prochain morceau dont le flux audio répond, ou None (plus de morceaux / tous refusés)."""
     for _ in range(MAX_TRIES):
-        song = next(pool, None)
+        song = await next_song(pool, ALL_TITLES)  # catalogues : la bonne vidéo, vérifiée
 
         if song is None:
             return None
