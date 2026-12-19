@@ -4,6 +4,7 @@ from discord.ext import commands
 import config
 from core.extensions import load_extensions, sync_commands
 from core.intents import build_intents
+from core.loop_monitor import watch_event_loop
 from core.members import initialize_all_guilds, initialize_guild_members, register_new_member
 from core.tree import ModuleCommandTree
 from database import Database
@@ -51,6 +52,8 @@ class DiscordBot(commands.Bot):
 
         # Changements faits depuis le site d'administration (web/)
         await self.guild_settings.listen(self.on_settings_changed_from_web)
+
+        self.loop.create_task(watch_event_loop())
 
     async def on_settings_changed_from_web(self, guild_id: int) -> None:
         guild = self.get_guild(guild_id)

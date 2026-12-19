@@ -5,6 +5,11 @@ from services.permissions import module_for_cog
 from utils.checks import MissingPermission, WrongChannel
 
 
+def _expired(error: Exception) -> bool:
+    original = getattr(error, "original", error)
+    return isinstance(original, discord.NotFound) and original.code == 10062
+
+
 class ModuleCommandTree(app_commands.CommandTree):
     """Refuse les commandes d'un module que le serveur n'a pas activé dans /setup."""
 
@@ -37,6 +42,13 @@ class ModuleCommandTree(app_commands.CommandTree):
     async def on_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
+        # Interaction expirée (plus de 3 s sans réponse, ou déjà prise par une autre instance
+        # du bot) : on ne peut plus rien envoyer, inutile d'empiler les erreurs.
+        if _expired(error):
+            name = interaction.command.name if interaction.command else "?"
+            print(f"⏱️ /{name} : interaction expirée avant la réponse (bot bloqué, ou 2 instances avec le même token ?)")
+            return
+
         # Filet de sécurité pour les cogs sans gestionnaire d'erreurs.
         if interaction.response.is_done():
             if not isinstance(error, (MissingPermission, WrongChannel)):
