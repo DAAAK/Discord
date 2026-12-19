@@ -139,7 +139,7 @@ and import it with `from database import Database`.
 | `__init__.py` | Exposes `Database` (`from database import Database`). |
 | `database.py` | Builds `Database` from all repositories below. **Add new repositories here.** |
 | `connection.py` | Connection pool: `connect`, `disconnect`, `test_connection`, `_get_pool`. Every repository inherits it. |
-| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`. |
+| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab) and `QuizWins`. |
 | `migrations.py` | One-time migration: adds `GuildId` to the old tables, fills it with `GUILD_ID`, turns `UNIQUE(Name)` into `UNIQUE(GuildId, Name)`. Does nothing once done. |
 | `repositories/guild_settings.py` | `GuildSettings` table: modules, channels and permanent messages of each server. |
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
@@ -230,6 +230,13 @@ A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT
 Every cog folder has an `__init__.py` (with `setup`) and a `cog.py` (the final class).
 Only the other files are listed below.
 
+### `cogs/stats/` – server activity (always on)
+
+| File | What it does |
+|---|---|
+| `cog.py` | Counts messages, voice minutes (members in voice, bots and AFK excluded, every minute), joins and leaves, per server and per hour. Only numbers, no message content. Written once a minute; kept 400 days. Read by the site's Statistics tab. |
+| `counter.py` | In-memory counters; given back if the database write fails. |
+
 ### `cogs/onboarding/` – installation, `/setup`, `/permissions`
 | File | What it does |
 |---|---|
@@ -300,7 +307,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 |---|---|
 | `slash/rank.py` | `/rank` – generates the rank card image. |
 | `slash/reset.py` | `/reset-xp [membre]` (Manage server): resets one member, or the whole server when empty; always asks for a button confirmation (1 min, private); level roles are removed; logged in the website history. |
-| `slash/profile.py` | `/profile [member]` – western WANTED poster with the member's bounty. |
+| `slash/profile.py` | `/profile [member]` – western WANTED poster with the member's bounty, and a « See my page » button to their public page on the site (needs `SITE_URL`, can be turned off per server). |
 | `slash/leaderboard.py` | `/leaderboard`. |
 | `slash/admin.py` | `/add-xp`, `/update-xp` (admin; applies level rewards). |
 
@@ -334,6 +341,8 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `collection.py` + `pages.py` | `/collection [membre]`: count per rarity + characters, rarest first, 15 per page with ◀ ▶ buttons (only for the one who asked, 3 min). |
 | `card.py` | `/card perso [membre]`: one character of a collection, with its picture, copies and date obtained. |
 | `trade.py` + `trade_view.py` | `/trade membre donne [contre]`: trade offer (empty `contre`: a gift); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
+| `fusion.py` | `/fusion rarete`: 5 duplicates of a rarity → a guaranteed character of the rarity above (mythic cannot be fused). The characters with the most duplicates go first, each keeps one copy; done in one transaction (`gacha_fusion.py`). Not counted as a roll (no cooldown). |
+| `quiz.py` + `quiz_image.py` | `/quiz-perso [difficulte]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80). Accepted: the full name either way, or one word of it (« luffy »), small typos included. One quiz per channel. |
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
 | `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |

@@ -173,3 +173,30 @@ export interface GachaOverview {
   rarities: GachaRarity[];
   collectors: { userId: string; userName: string | null; unique: number; rolls: number; bestName: string; bestRarity: string }[];
 }
+
+/** Activité du serveur (onglet Statistiques), dans le fuseau du navigateur. */
+export interface ServerStats {
+  timeZone: string;
+  days: { day: string; messages: number; voiceMinutes: number; joins: number; leaves: number }[];
+  hours: { hour: number; messages: number; voiceMinutes: number }[];
+}
+
+export interface PublicCard {
+  id: number;
+  name: string;
+  anime: string | null;
+  image: string | null;
+  rarity: string;
+  popularityRank: number;
+  copies: number;
+}
+
+/** Page publique d'un membre (/u/:guildId/:userId), visible sans connexion. */
+export interface PublicMember {
+  guild: { id: string; name: string; icon: string | null };
+  member: { id: string; name: string; avatar: string };
+  xp: { xp: number; level: number; rank: number } | null;
+  cards: PublicCard[];
+  quizWins: number;
+  rarities: GachaRarity[];
+}

@@ -55,7 +55,7 @@ import { GachaOverview, GachaRarity } from '../../../core/models';
               @for (c of o.collectors; track c.userId; let i = $index) {
                 <tr>
                   <td>{{ i + 1 }}</td>
-                  <td>{{ c.userName ?? c.userId }}</td>
+                  <td><a [href]="'/u/' + store.id() + '/' + c.userId" target="_blank" rel="noopener">{{ c.userName ?? c.userId }}</a></td>
                   <td>{{ c.unique }}</td>
                   <td>{{ c.rolls }}</td>
                   <td>{{ rarityEmoji(c.bestRarity) }} {{ c.bestName }}</td>
@@ -74,7 +74,7 @@ import { GachaOverview, GachaRarity } from '../../../core/models';
 })
 export class GachaTab {
   private readonly api = inject(ApiService);
-  private readonly store = inject(GuildStore);
+  protected readonly store = inject(GuildStore);
   protected readonly i18n = inject(I18n);
   protected readonly overview = signal<GachaOverview | null>(null);
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);

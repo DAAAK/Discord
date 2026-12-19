@@ -44,6 +44,8 @@ TWITCH_CLIENT_SECRET = get_required_env("TWITCH_CLIENT_SECRET")
 # Sans BOT_API_TOKEN, elle ne démarre pas. Sur Railway, le site la joint par le réseau privé.
 BOT_API_TOKEN = os.getenv("BOT_API_TOKEN", "").strip()
 BOT_API_PORT = get_optional_int("BOT_API_PORT") or 8080
+# Adresse du site (ex. https://krote.up.railway.app) : bouton « Voir ma page » sous /profile
+SITE_URL = os.getenv("SITE_URL", "").strip().rstrip("/")
 
 # Sauvegarde nocturne de la base : envoyée dans ce salon, sinon en message privé au propriétaire.
 BACKUP_CHANNEL_ID = get_optional_int("BACKUP_CHANNEL_ID")

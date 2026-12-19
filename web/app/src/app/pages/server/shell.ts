@@ -23,6 +23,7 @@ export class ServerShell {
   protected readonly tabs = [
     { path: 'general', label: '⚙️ Général' },
     { path: 'xp', label: '⭐ XP' },
+    { path: 'stats', label: '📊 Statistiques' },
     { path: 'welcome', label: '👋 Bienvenue' },
     { path: 'roles', label: '🏷️ Rôles' },
     { path: 'commands', label: '📖 Commandes' },

@@ -2,6 +2,7 @@ from discord.ext import commands
 
 EXTENSIONS = [
     "cogs.onboarding",
+    "cogs.stats",
     "cogs.welcome",
     "cogs.logs",
     "cogs.xp",

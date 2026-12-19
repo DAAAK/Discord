@@ -2,6 +2,16 @@ from datetime import datetime
 
 from database.connection import DatabaseConnection
 
+# Ajoute un perso (ou un exemplaire de plus) ; retourne le nombre d'exemplaires
+ADD_CARD = """
+    INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Anime, Image, Rarity, PopularityRank)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    ON CONFLICT (GuildId, UserId, CharacterId) DO UPDATE SET
+        Copies = GachaCards.Copies + 1, Name = EXCLUDED.Name, Anime = EXCLUDED.Anime,
+        Image = EXCLUDED.Image, Rarity = EXCLUDED.Rarity, PopularityRank = EXCLUDED.PopularityRank
+    RETURNING Copies
+"""
+
 
 class GachaRepository(DatabaseConnection):
     """Gacha : délai entre deux tirages et collection de persos, par membre et par serveur."""
@@ -34,18 +44,10 @@ class GachaRepository(DatabaseConnection):
 
     async def add_gacha_card(self, guild_id: int, user_id: int, card: dict) -> int:
         """Ajoute le perso à la collection ; retourne le nombre d'exemplaires (2 et plus : doublon)."""
-        query = """
-            INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Anime, Image, Rarity, PopularityRank)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            ON CONFLICT (GuildId, UserId, CharacterId) DO UPDATE SET
-                Copies = GachaCards.Copies + 1, Name = EXCLUDED.Name, Anime = EXCLUDED.Anime,
-                Image = EXCLUDED.Image, Rarity = EXCLUDED.Rarity, PopularityRank = EXCLUDED.PopularityRank
-            RETURNING Copies
-        """
 
         async with self._get_pool().acquire() as connection:
             return await connection.fetchval(
-                query, guild_id, user_id, card["id"], card["name"], card["anime"], card["image"],
+                ADD_CARD, guild_id, user_id, card["id"], card["name"], card["anime"], card["image"],
                 card["rarity"], card["rank"],
             )
 

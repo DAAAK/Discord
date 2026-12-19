@@ -81,6 +81,7 @@ async function fakeDiscord(input: string | URL | Request, init: RequestInit = {}
     ]);
   }
   if (path === "/guilds/1/members/999") return json({ roles: ["204"] });
+  if (path === "/guilds/1/members/100") return json({ roles: [], nick: null, avatar: null, user: { id: "100", username: "alice", global_name: "Alice", avatar: null } });
   if (path === "/channels/10/messages" && init.method === "POST") {
     sent.push(JSON.parse(String(init.body)));
     return json({ id: "m1" });
@@ -117,7 +118,7 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -290,4 +291,56 @@ test("playlists : créer, renommer, morceaux, ordre, import, supprimer", { skip 
 
   assert.equal((await call(`${P}/${id}`, "DELETE")).status, 204);
   assert.equal((await call(`${P}/${id}/tracks`)).status, 404);
+});
+
+test("page publique d'un membre : XP, rang, collection, quiz ; désactivable par le serveur", { skip }, async () => {
+  const { pool } = await import("../src/db/pool.js");
+  await pool.query(
+    `INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Anime, Rarity, PopularityRank, Copies)
+     VALUES (1, 100, 7, 'Luffy', 'One Piece', 'mythic', 2, 2), (1, 100, 8, 'Kenma', 'Haikyu', 'epic', 500, 1)`,
+  );
+  await pool.query("INSERT INTO QuizWins (GuildId, UserId, Wins) VALUES (1, 100, 3)");
+
+  const page = await realFetch(`${base}/api/public/members/1/100`); // sans cookie : public
+  const body = (await page.json()) as any;
+  assert.equal(page.status, 200);
+  assert.equal(body.member.name, "Alice");
+  const board = await call(`${G}/xp`); // même rang que le classement du site
+  const position = board.body.members.findIndex((m: { userId: string }) => m.userId === "100") + 1;
+  assert.ok(position > 0);
+  assert.equal(body.xp.rank, position);
+  const ranks = body.cards.map((c: { popularityRank: number }) => c.popularityRank);
+  assert.ok(["Luffy", "Kenma"].every((name) => body.cards.some((c: { name: string }) => c.name === name)));
+  assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b)); // les plus rares d'abord
+  assert.equal(body.quizWins, 3);
+
+  const card = await realFetch(`${base}/api/public/members/1/100/card.png`);
+  assert.equal(card.status, 200);
+  assert.equal(card.headers.get("content-type"), "image/png");
+
+  assert.equal((await realFetch(`${base}/api/public/members/1/555`)).status, 404); // pas membre
+  assert.equal((await realFetch(`${base}/api/public/members/1/abc`)).status, 404);
+
+  await call(`${G}/options/general`, "PUT", { publicProfiles: false });
+  assert.equal((await realFetch(`${base}/api/public/members/1/100`)).status, 404);
+  await call(`${G}/options/general`, "PUT", { publicProfiles: true });
+});
+
+test("statistiques du serveur : jours complétés, heures de pointe dans le fuseau demandé", { skip }, async () => {
+  const { pool } = await import("../src/db/pool.js");
+  await pool.query(
+    `INSERT INTO ServerActivity (GuildId, Bucket, Messages, VoiceMinutes, Joins, Leaves)
+     VALUES (1, date_trunc('hour', NOW()), 12, 30, 2, 1)`,
+  );
+
+  const utc = await call(`${G}/stats?days=7&tz=UTC`);
+  assert.equal(utc.status, 200);
+  assert.equal(utc.body.days.length, 7);
+  assert.deepEqual(utc.body.days.at(-1), { day: utc.body.days.at(-1).day, messages: 12, voiceMinutes: 30, joins: 2, leaves: 1 });
+  assert.equal(utc.body.hours.length, 24);
+  assert.equal(utc.body.hours[new Date().getUTCHours()].messages, 12);
+
+  const tokyo = await call(`${G}/stats?days=7&tz=Asia/Tokyo`);
+  assert.equal(tokyo.body.hours[(new Date().getUTCHours() + 9) % 24].messages, 12);
+  assert.equal((await call(`${G}/stats?tz=Pas/UnFuseau`)).body.timeZone, "UTC");
 });

@@ -8,7 +8,7 @@ from .anilist import AniListUnavailable, Character, character_at
 from .rarity import Rarity, roll_rank, roll_rarity
 
 
-def card_embed(character: Character, rarity: Rarity, rank: int, copies: int, xp: int, next_roll: int,
+def card_embed(character: Character, rarity: Rarity, rank: int, copies: int, xp: int, next_roll: int | None,
                language: str) -> discord.Embed:
     embed = discord.Embed(
         title=f"{rarity.emoji} {character.name}",
@@ -24,7 +24,8 @@ def card_embed(character: Character, rarity: Rarity, rank: int, copies: int, xp:
         value=t(language, "gacha.duplicate", copies=copies) if copies > 1 else t(language, "gacha.new"),
         inline=False,
     )
-    embed.add_field(name="\u200b", value=t(language, "gacha.next", when=f"<t:{next_roll}:R>"), inline=False)
+    if next_roll is not None:  # pas pour une fusion : elle ne compte pas comme un tirage
+        embed.add_field(name="\u200b", value=t(language, "gacha.next", when=f"<t:{next_roll}:R>"), inline=False)
 
     if character.image:
         embed.set_image(url=character.image)

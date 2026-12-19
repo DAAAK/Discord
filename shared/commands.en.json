@@ -133,5 +133,16 @@
   "Le perso de sa collection que tu veux (vide : c'est un cadeau)": "The character from their collection you want (empty: it's a gift)",
   "Liste les commandes d'administration auxquelles tu as accès.": "List the admin commands you have access to.",
   "Remet à zéro l'XP d'un membre, ou de tout le serveur.": "Reset the XP of a member, or of the whole server.",
-  "Le membre à remettre à zéro (vide : TOUT le serveur)": "The member to reset (empty: the WHOLE server)"
+  "Le membre à remettre à zéro (vide : TOUT le serveur)": "The member to reset (empty: the WHOLE server)",
+  "Fusionne 5 doublons d'une rareté en un perso garanti de la rareté au-dessus.": "Fuse 5 duplicates of a rarity into a guaranteed character of the rarity above.",
+  "La rareté des doublons à fusionner": "The rarity of the duplicates to fuse",
+  "Devine le perso d'anime caché derrière une image pixelisée.": "Guess the anime character hidden behind a pixelated picture.",
+  "Facile : persos très connus. Difficile : n'importe lequel des 5 000.": "Easy: very famous characters. Hard: any of the 5,000.",
+  "Facile": "Easy",
+  "Normal": "Normal",
+  "Difficile": "Hard",
+  "Légendaire → Mythique": "Legendary → Mythic",
+  "Épique → Légendaire": "Epic → Legendary",
+  "Rare → Épique": "Rare → Epic",
+  "Commun → Rare": "Common → Rare"
 }

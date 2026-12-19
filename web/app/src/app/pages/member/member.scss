@@ -1,0 +1,32 @@
+.head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.head h1 { margin: 0; }
+.avatar { width: 72px; height: 72px; border-radius: 50%; }
+.server { display: inline-flex; align-items: center; gap: 6px; }
+.server img { width: 20px; height: 20px; border-radius: 50%; }
+.share { margin-left: auto; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
+.card { width: 100%; border-radius: var(--radius); }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 4px; }
+.tile strong { font-size: 24px; }
+
+.chips { margin-bottom: 14px; }
+.chip { border: 1px solid; background: transparent; color: var(--text); cursor: pointer; }
+.chip.on { background: var(--panel-2); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.gacha-card {
+  position: relative; display: flex; flex-direction: column; gap: 4px;
+  border: 2px solid; border-radius: var(--radius); padding: 6px; background: var(--panel-2);
+}
+.gacha-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; }
+.gacha-card strong { font-size: 13px; line-height: 1.2; }
+.gacha-card small { font-size: 11px; }
+.copies { position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.7); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+
+.empty { max-width: 520px; margin: 40px auto; text-align: center; }
+
+@media (max-width: 800px) {
+  .top { grid-template-columns: 1fr; }
+}

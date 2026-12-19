@@ -1,8 +1,10 @@
+from database.repositories.activity import ActivityRepository
 from database.repositories.audit import AuditRepository
 from database.repositories.backup import BackupRepository
 from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.bot_runs import BotRunsRepository
 from database.repositories.gacha import GachaRepository
+from database.repositories.gacha_fusion import GachaFusionRepository
 from database.repositories.gacha_trades import GachaTradeRepository
 from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
@@ -53,5 +55,7 @@ class Database(
     BackupRepository,
     GachaRepository,
     GachaTradeRepository,
+    GachaFusionRepository,
+    ActivityRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

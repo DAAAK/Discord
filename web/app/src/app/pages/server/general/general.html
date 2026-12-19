@@ -26,6 +26,18 @@
     </small>
   </section>
 
+  <section class="panel language">
+    <h2>{{ 'Pages publiques des membres' | t }}</h2>
+    <label class="check">
+      <input type="checkbox" [checked]="publicProfiles()" (change)="savePublicProfiles($any($event.target).checked)" />
+      <span>{{ 'Chaque membre a une page sur ce site, visible sans connexion : carte de profil, niveau, collection gacha.' | t }}</span>
+      @if (publicSaved()) {
+        <span class="badge ok">{{ 'Enregistré' | t }}</span>
+      }
+    </label>
+    <small class="muted">{{ "Lien : bouton « Voir ma page » sous /profile sur Discord (le bot doit avoir la variable SITE_URL)." | t }}</small>
+  </section>
+
   <div class="layout">
     <section class="panel">
       <h2>{{ 'Modules' | t }}</h2>

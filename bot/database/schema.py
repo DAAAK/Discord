@@ -1,5 +1,7 @@
 import asyncpg
 
+from database.schema_extra import EXTRA_SCHEMA
+
 # Crée tout ce qui manque : une base vide devient utilisable directement (CI, nouvel hébergement).
 # Sur une base existante, chaque instruction ne fait rien.
 SCHEMA = """
@@ -94,3 +96,4 @@ CREATE TABLE IF NOT EXISTS GachaCards (
 
 async def create_schema(connection: asyncpg.Connection) -> None:
     await connection.execute(SCHEMA)
+    await connection.execute(EXTRA_SCHEMA)

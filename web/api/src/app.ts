@@ -9,6 +9,7 @@ import { authRouter } from "./routes/auth.js";
 import { commandsRouter } from "./routes/commands.js";
 import { guildsRouter } from "./routes/guilds.js";
 import { ownerRouter } from "./routes/owner.js";
+import { publicRouter } from "./routes/public.js";
 import { statusRouter } from "./routes/status.js";
 import { sessionMiddleware } from "./session.js";
 import { serveSite } from "./site.js";
@@ -24,6 +25,7 @@ app.use("/api/guilds", guildsRouter);
 app.use("/api/commands", commandsRouter);
 app.use("/api/owner", ownerRouter);
 app.use("/api/status", statusRouter);
+app.use("/api/public", publicRouter);
 app.get("/api/catalog", (_req, res) => {
   res.json(catalog);
 });

@@ -30,6 +30,8 @@ export class GeneralTab {
   // Langue du bot sur ce serveur (messages, cartes, menu d'aide)
   protected readonly language = signal('fr');
   protected readonly languageSaved = signal(false);
+  protected readonly publicProfiles = signal(true);
+  protected readonly publicSaved = signal(false);
   protected readonly languages = computed(() => Object.entries(this.store.catalog()?.languages ?? { fr: 'Français' }));
 
   protected readonly missing = computed(
@@ -50,7 +52,11 @@ export class GeneralTab {
 
     effect(() => {
       const id = this.store.id();
-      if (id) void this.api.options<{ language: string }>(id, 'general').then((o) => this.language.set(o.language));
+      if (!id) return;
+      void this.api.options<{ language: string; publicProfiles?: boolean }>(id, 'general').then((o) => {
+        this.language.set(o.language);
+        this.publicProfiles.set(o.publicProfiles !== false);
+      });
     });
   }
 
@@ -62,6 +68,20 @@ export class GeneralTab {
       const saved = await this.api.saveOptions<{ language: string }>(this.store.id(), 'general', { language });
       this.language.set(saved.language);
       this.languageSaved.set(true);
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    }
+  }
+
+  /** Pages publiques des membres (lien « Voir ma page » sous /profile). */
+  async savePublicProfiles(publicProfiles: boolean): Promise<void> {
+    this.error.set(null);
+    this.publicSaved.set(false);
+
+    try {
+      const saved = await this.api.saveOptions<{ publicProfiles: boolean }>(this.store.id(), 'general', { publicProfiles });
+      this.publicProfiles.set(saved.publicProfiles);
+      this.publicSaved.set(true);
     } catch (error) {
       this.error.set(errorMessage(error));
     }

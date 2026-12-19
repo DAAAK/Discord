@@ -73,7 +73,8 @@
     "read_message_history"
   ],
   "coreCogs": [
-    "OnboardingCog"
+    "OnboardingCog",
+    "StatsCog"
   ],
   "modules": [
     {
@@ -175,7 +176,7 @@
       "key": "gacha",
       "label": "Gacha",
       "emoji": "🎴",
-      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade",
+      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade, /fusion, /quiz-perso",
       "cogs": [
         "GachaCog"
       ],
@@ -244,7 +245,8 @@
   ],
   "options": {
     "general": {
-      "language": "fr"
+      "language": "fr",
+      "publicProfiles": true
     },
     "xp": {
       "xpPerMessage": 5,
@@ -343,7 +345,7 @@
         },
         "gacha": {
           "label": "Gacha",
-          "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade"
+          "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade, /fusion, /quiz-perso"
         }
       },
       "options": {

@@ -16,6 +16,8 @@ import {
   OwnerStats,
   BotStatus,
   Playlist,
+  PublicMember,
+  ServerStats,
   Track,
 } from './models';
 
@@ -75,6 +77,15 @@ export class ApiService {
 
   // Gacha : raretés et meilleurs collectionneurs
   gacha = (id: string) => this.get<GachaOverview>(`/api/guilds/${id}/gacha`);
+
+  // Statistiques du serveur, dans le fuseau du navigateur
+  stats = (id: string, days: number) =>
+    this.get<ServerStats>(
+      `/api/guilds/${id}/stats?days=${days}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
+    );
+
+  // Page publique d'un membre (sans connexion)
+  publicMember = (guildId: string, userId: string) => this.get<PublicMember>(`/api/public/members/${guildId}/${userId}`);
 
   // XP et récompenses de niveau
   leaderboard = (id: string, search: string, offset: number) =>

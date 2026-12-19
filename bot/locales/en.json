@@ -101,5 +101,17 @@
   "blindtest.goal_work": "🎯 Find **{work}** (+1 pt) and **the title** (+1 pt) (separately or in one message)",
   "blindtest.part_title": "the title",
   "blindtest.part_anime": "the anime",
-  "blindtest.part_film": "the movie"
+  "blindtest.part_film": "the movie",
+  "gacha.fusion_missing": "❌ You need **{cost} {rarity} duplicates** for a fusion: you have {count}. Each character always keeps one copy.",
+  "gacha.fusion_unavailable": "⚠️ The character database (AniList) isn't responding. Your duplicates are untouched: try again in a minute.",
+  "gacha.fusion_done": "🔥 **Fusion!** {user} melted {cost} {source} duplicates into a {target} character:",
+  "quiz.running": "⏳ A quiz is already running in this channel.",
+  "quiz.unavailable": "⚠️ The character database (AniList) isn't responding. Try again in a minute.",
+  "quiz.question": "🕵️ **Who is this anime character?**\nType their name in this channel (first or last name is enough). The picture gets sharper every {seconds} s.",
+  "quiz.clearer": "🔍 A bit sharper… (picture {stage}/{stages})",
+  "quiz.found": "✅ {user} found it: it was **{name}**!",
+  "quiz.xp": " (+{xp} XP)",
+  "quiz.timeout": "⏱️ Nobody found it! It was **{name}**.",
+  "quiz.wins": "{count} correct quiz answer(s)",
+  "profile.page_button": "See my page"
 }

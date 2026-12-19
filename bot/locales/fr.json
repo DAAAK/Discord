@@ -101,5 +101,17 @@
   "blindtest.goal_work": "🎯 Trouvez **{work}** (+1 pt) et **le titre** (+1 pt) (séparés ou dans le même message)",
   "blindtest.part_title": "le titre",
   "blindtest.part_anime": "l'anime",
-  "blindtest.part_film": "le film"
+  "blindtest.part_film": "le film",
+  "gacha.fusion_missing": "❌ Il te faut **{cost} doublons** {rarity} pour une fusion : tu en as {count}. Chaque perso garde toujours un exemplaire.",
+  "gacha.fusion_unavailable": "⚠️ La base de persos (AniList) ne répond pas. Tes doublons sont intacts : réessaie dans une minute.",
+  "gacha.fusion_done": "🔥 **Fusion !** {user} a fondu {cost} doublons {source} en un perso {target} :",
+  "quiz.running": "⏳ Un quiz est déjà en cours dans ce salon.",
+  "quiz.unavailable": "⚠️ La base de persos (AniList) ne répond pas. Réessaie dans une minute.",
+  "quiz.question": "🕵️ **Qui est ce perso d'anime ?**\nÉcrivez son nom dans ce salon (le prénom ou le nom suffit). L'image devient plus nette toutes les {seconds} s.",
+  "quiz.clearer": "🔍 Un peu plus net… (image {stage}/{stages})",
+  "quiz.found": "✅ {user} a trouvé : c'était **{name}** !",
+  "quiz.xp": " (+{xp} XP)",
+  "quiz.timeout": "⏱️ Personne n'a trouvé ! C'était **{name}**.",
+  "quiz.wins": "{count} bonne(s) réponse(s) au quiz",
+  "profile.page_button": "Voir ma page"
 }

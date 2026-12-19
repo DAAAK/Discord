@@ -3,6 +3,7 @@ from pathlib import Path
 import discord
 from discord import app_commands
 
+import config
 from services.i18n import t
 
 
@@ -49,7 +50,8 @@ class ProfileCommandMixin:
                 language=language,
             )
 
-            await interaction.followup.send(file=discord.File(image_path, filename="profile.png"))
+            await interaction.followup.send(file=discord.File(image_path, filename="profile.png"),
+                                            view=await self._page_button(guild_id, target, language))
 
         except Exception as error:
 
@@ -61,3 +63,13 @@ class ProfileCommandMixin:
 
             if image_path is not None and image_path.exists():
                 image_path.unlink()
+
+    async def _page_button(self, guild_id: int, member: discord.Member, language: str) -> discord.ui.View:
+        """Lien vers la page publique du membre sur le site (si SITE_URL est réglé et le serveur l'autorise)."""
+        view = discord.ui.View()
+        options = await self.bot.guild_settings.options(guild_id, "general")
+
+        if config.SITE_URL and options.get("publicProfiles", True):
+            view.add_item(discord.ui.Button(label=t(language, "profile.page_button"), emoji="🌐",
+                                            url=f"{config.SITE_URL}/u/{guild_id}/{member.id}"))
+        return view

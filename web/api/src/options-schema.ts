@@ -10,6 +10,7 @@ type Rule =
 export const OPTION_RULES: Record<string, Record<string, Rule>> = {
   general: {
     language: { type: "choice", values: ["fr", "en"] },
+    publicProfiles: { type: "bool" },
   },
   xp: {
     xpPerMessage: { type: "int", min: 0, max: 1000 },
