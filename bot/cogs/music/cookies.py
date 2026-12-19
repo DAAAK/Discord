@@ -2,6 +2,7 @@ import base64
 import binascii
 import os
 import tempfile
+import time
 
 # YouTube bloque souvent les serveurs d'hébergement (« Sign in to confirm you're not a bot »).
 # Parade officielle de yt-dlp : des cookies d'un compte YouTube (fichier cookies.txt).
@@ -34,8 +35,27 @@ def _write_cookie_file() -> str | None:
     with os.fdopen(descriptor, "w", encoding="utf-8") as file:
         file.write(text if text.endswith("\n") else text + "\n")
 
-    print("🍪 Cookies YouTube chargés pour yt-dlp.")
+    print(f"🍪 Cookies YouTube chargés pour yt-dlp ({cookie_report(text)}).")
     return path
+
+
+# Sans ces cookies, YouTube ne voit pas de compte connecté : les cookies ne servent à rien
+LOGIN_COOKIES = {"LOGIN_INFO", "SID", "__Secure-1PSID", "__Secure-3PSID"}
+
+
+def cookie_report(text: str, now: float | None = None) -> str:
+    """Résumé sans valeur secrète : combien de cookies YouTube, connecté ou non, expirés ou non."""
+    now = time.time() if now is None else now
+    rows = [line.split("\t") for line in text.splitlines() if line.strip() and not line.startswith("# ")]
+    youtube = [row for row in rows if len(row) >= 7 and "youtube.com" in row[0]]
+    names = {row[5] for row in youtube}
+    expired = sum(1 for row in youtube if row[4].isdigit() and 0 < int(row[4]) < now)
+
+    if not youtube:
+        return "⚠️ aucun cookie youtube.com : mauvais fichier ?"
+    if not names & LOGIN_COOKIES:
+        return f"⚠️ {len(youtube)} cookies youtube.com mais pas de compte connecté"
+    return f"{len(youtube)} cookies youtube.com, compte connecté, {expired} expiré(s)"
 
 
 COOKIE_FILE = _write_cookie_file()
@@ -47,7 +67,10 @@ class _QuietLogger:
 
     def debug(self, message: str) -> None: ...
     def info(self, message: str) -> None: ...
-    def warning(self, message: str) -> None: ...
+    def warning(self, message: str) -> None:
+        if "cookie" in message.lower():  # « cookies are no longer valid » : à savoir absolument
+            print(f"⚠️ yt-dlp : {message[:200]}")
+
     def error(self, message: str) -> None: ...
 
 
