@@ -49,3 +49,14 @@ def test_song_without_a_safe_video_is_skipped(monkeypatch):
     first, second = disney("Prince Ali"), disney("Belle")
     monkeypatch.setattr(verify, "pin_video", lambda song, _titles: song is second)
     assert asyncio.run(next_song(iter([first, second]), ALL_TITLES)) is second
+
+
+def test_disney_needs_the_exact_title(monkeypatch):
+    class FakeYdl:
+        def __init__(self, _options): ...
+        def __enter__(self): return self
+        def __exit__(self, *_): ...
+        def extract_info(self, _query, download): return {"entries": [{"id": "x", "title": "Vaiana - Bling-blinga", "duration": 160}]}
+
+    monkeypatch.setattr(verify.yt_dlp, "YoutubeDL", FakeYdl)
+    assert not verify.pin_video(disney("Bling-bling"), ALL_TITLES)

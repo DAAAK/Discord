@@ -328,5 +328,301 @@
    "101 Dalmatians"
   ],
   "searchEn": "101 Dalmatians Cruella De Vil soundtrack version"
+ },
+ {
+  "film": "La Reine des neiges",
+  "filmEn": "Frozen",
+  "fr": "Le Renouveau",
+  "en": "For the First Time in Forever",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Reine des neiges",
+  "filmEn": "Frozen",
+  "fr": "En été",
+  "en": "In Summer",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Reine des neiges",
+  "filmEn": "Frozen",
+  "fr": "L'amour est un cadeau",
+  "en": "Love Is an Open Door",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Reine des neiges 2",
+  "filmEn": "Frozen II",
+  "fr": "Je te cherche",
+  "en": "Show Yourself",
+  "titleAliases": [],
+  "filmAliases": [
+   "Frozen 2"
+  ]
+ },
+ {
+  "film": "Aladdin",
+  "filmEn": "Aladdin",
+  "fr": "Nuits d'Arabie",
+  "en": "Arabian Nights",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Petite Sirène",
+  "filmEn": "The Little Mermaid",
+  "fr": "Pauvres âmes en perdition",
+  "en": "Poor Unfortunate Souls",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Le Livre de la jungle",
+  "filmEn": "The Jungle Book",
+  "fr": "Aie confiance",
+  "en": "Trust in Me",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Les Aristochats",
+  "filmEn": "The Aristocats",
+  "fr": "Gammes et arpèges",
+  "en": "Scales and Arpeggios",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Tarzan",
+  "filmEn": "Tarzan",
+  "fr": "Enfant de l'homme",
+  "en": "Son of Man",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Tarzan",
+  "filmEn": "Tarzan",
+  "fr": "Je veux savoir",
+  "en": "Strangers Like Me",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Tarzan",
+  "filmEn": "Tarzan",
+  "fr": "Toujours dans mon cœur",
+  "en": "You'll Be in My Heart",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Tarzan",
+  "filmEn": "Tarzan",
+  "fr": "Entre deux mondes",
+  "en": "Two Worlds",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Le Bossu de Notre-Dame",
+  "filmEn": "The Hunchback of Notre Dame",
+  "fr": "Rien qu'un jour",
+  "en": "Out There",
+  "titleAliases": [],
+  "filmAliases": [
+   "Le Bossu"
+  ]
+ },
+ {
+  "film": "Le Bossu de Notre-Dame",
+  "filmEn": "The Hunchback of Notre Dame",
+  "fr": "Les Cloches de Notre-Dame",
+  "en": "The Bells of Notre Dame",
+  "titleAliases": [],
+  "filmAliases": [
+   "Le Bossu"
+  ]
+ },
+ {
+  "film": "Pocahontas",
+  "filmEn": "Pocahontas",
+  "fr": "Au détour de la rivière",
+  "en": "Just Around the Riverbend",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Belle au bois dormant",
+  "filmEn": "Sleeping Beauty",
+  "fr": "J'en ai rêvé",
+  "en": "Once Upon a Dream",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Blanche-Neige et les Sept Nains",
+  "filmEn": "Snow White and the Seven Dwarfs",
+  "fr": "Un jour mon prince viendra",
+  "en": "Someday My Prince Will Come",
+  "titleAliases": [],
+  "filmAliases": [
+   "Blanche-Neige",
+   "Snow White"
+  ]
+ },
+ {
+  "film": "Blanche-Neige et les Sept Nains",
+  "filmEn": "Snow White and the Seven Dwarfs",
+  "fr": "Siffler en travaillant",
+  "en": "Whistle While You Work",
+  "titleAliases": [],
+  "filmAliases": [
+   "Blanche-Neige",
+   "Snow White"
+  ]
+ },
+ {
+  "film": "Peter Pan",
+  "filmEn": "Peter Pan",
+  "fr": "Tu t'envoles",
+  "en": "You Can Fly!",
+  "titleAliases": [
+   "You Can Fly"
+  ],
+  "filmAliases": []
+ },
+ {
+  "film": "La Princesse et la Grenouille",
+  "filmEn": "The Princess and the Frog",
+  "fr": "Au bout du rêve",
+  "en": "Almost There",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Princesse et la Grenouille",
+  "filmEn": "The Princess and the Frog",
+  "fr": "Mes amis de l'au-delà",
+  "en": "Friends on the Other Side",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Raiponce",
+  "filmEn": "Tangled",
+  "fr": "N'écoute que moi",
+  "en": "Mother Knows Best",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Vaiana",
+  "filmEn": "Moana",
+  "fr": "Bling-bling",
+  "en": "Shiny",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Encanto",
+  "filmEn": "Encanto",
+  "fr": "Dos Oruguitas",
+  "en": "Dos Oruguitas",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Coco",
+  "filmEn": "Coco",
+  "fr": "Un Poco Loco",
+  "en": "Un Poco Loco",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Mary Poppins",
+  "filmEn": "Mary Poppins",
+  "fr": "Un morceau de sucre",
+  "en": "A Spoonful of Sugar",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Mary Poppins",
+  "filmEn": "Mary Poppins",
+  "fr": "Chem Cheminée",
+  "en": "Chim Chim Cher-ee",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Cendrillon",
+  "filmEn": "Cinderella",
+  "fr": "Tendre rêve",
+  "en": "A Dream Is a Wish Your Heart Makes",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "La Belle et le Clochard",
+  "filmEn": "Lady and the Tramp",
+  "fr": "Bella Notte",
+  "en": "Bella Notte",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Toy Story 2",
+  "filmEn": "Toy Story 2",
+  "fr": "Quand elle m'aimait",
+  "en": "When She Loved Me",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Encanto",
+  "filmEn": "Encanto",
+  "fr": "Que sais-je faire d'autre ?",
+  "en": "What Else Can I Do?",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Hercule",
+  "filmEn": "Hercules",
+  "fr": "Le Monde qui est le mien",
+  "en": "Go the Distance",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Mulan",
+  "filmEn": "Mulan",
+  "fr": "Honneur à tous",
+  "en": "Honor to Us All",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Robin des Bois",
+  "filmEn": "Robin Hood",
+  "fr": "Oo-De-Lally",
+  "en": "Oo-De-Lally",
+  "titleAliases": [],
+  "filmAliases": []
+ },
+ {
+  "film": "Le Bossu de Notre-Dame",
+  "filmEn": "The Hunchback of Notre Dame",
+  "fr": "Infernal",
+  "en": "Hellfire",
+  "titleAliases": [],
+  "filmAliases": [
+   "Le Bossu"
+  ]
  }
 ]

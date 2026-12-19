@@ -44,14 +44,15 @@ def video_matches(video_title: str, song: Song, other_titles: set[str], exact: b
 
 def pin_video(song: Song, other_titles: set[str]) -> bool:
     """Remplace la recherche par le lien de la bonne vidéo ; False si aucune ne correspond.
-    Titre exact d'abord ; à défaut, un titre très proche (« Reflections », autre romanisation)."""
+    Titre exact d'abord ; à défaut (anime), un titre très proche (autre romanisation du japonais)."""
     with yt_dlp.YoutubeDL(SEARCH_OPTIONS) as ydl:
         info = ydl.extract_info(f"ytsearch{RESULTS}:{SEARCH.sub('', song.url)}", download=False)
 
     entries = [entry for entry in (info or {}).get("entries") or []
                if entry and entry.get("duration") and MIN_SECONDS <= entry["duration"] <= MAX_SECONDS]
 
-    for exact in (True, False):
+    # Disney : titre exact seulement (« Brillante », la version espagnole, n'est pas « Brillant »)
+    for exact in (True,) if song.kind == "disney" else (True, False):
         for entry in entries:
             if video_matches(entry.get("title") or "", song, other_titles, exact):
                 song.url, song.duration = f"https://www.youtube.com/watch?v={entry['id']}", int(entry["duration"])
