@@ -146,7 +146,7 @@
       "key": "xp",
       "label": "Niveaux & XP",
       "emoji": "⭐",
-      "description": "XP par message, /rank, /leaderboard",
+      "description": "XP par message, /rank, /leaderboard, /wanted",
       "cogs": [
         "XPCog"
       ],
@@ -301,7 +301,7 @@
         },
         "xp": {
           "label": "Levels & XP",
-          "description": "XP per message, /rank, /leaderboard"
+          "description": "XP per message, /rank, /leaderboard, /wanted"
         },
         "games": {
           "label": "Games",

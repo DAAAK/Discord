@@ -41,5 +41,15 @@
   "blindtest.stopped": "⏹️ Blind test stopped.",
   "blindtest.not_running": "❌ No blind test running.",
   "blindtest.not_allowed": "❌ Only the person who started the blind test (or a moderator) can stop it.",
-  "blindtest.search_suffix": "official music video"
+  "blindtest.search_suffix": "official music video",
+  "wanted.dead_or_alive": "DEAD OR ALIVE",
+  "wanted.reward": "REWARD",
+  "wanted.amount": "${amount}",
+  "wanted.for": "Wanted for: {crime}",
+  "wanted.crimes": "digital cattle rustling|organized sticker spamming|robbing the general channel|holding up the stagecoach with memes|emoji smuggling|receiving stolen GIFs|sassing the sheriff|pinging @everyone without a license|horse theft in the voice channel|a high-noon duel over a ping|counterfeit XP|escaping the server jail|illegal napping in the saloon|cheating at saloon poker",
+  "wanted.public_enemy": "PUBLIC ENEMY No. 1",
+  "wanted.footer": "Level {level} • #{rank} on the server",
+  "wanted.since": " • In town since {date}",
+  "wanted.date_format": "%b %d, %Y",
+  "wanted.error": "Something went wrong while printing the poster."
 }

@@ -19,3 +19,11 @@ def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
 
     print(f"⚠️ Police introuvable : {path} (police de secours, sans accents)")
     return ImageFont.load_default(size=size)
+
+
+@lru_cache(maxsize=16)
+def get_western_font(size: int) -> ImageFont.FreeTypeFont:
+    """Police « far west » (Rye, licence OFL) des affiches WANTED ; sinon la police normale."""
+    path = FONTS_PATH / "Rye-Regular.ttf"
+
+    return ImageFont.truetype(str(path), size) if path.exists() else get_font(size, bold=True)
