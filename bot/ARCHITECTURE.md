@@ -182,7 +182,7 @@ and import it with `from database import Database`.
 | `twitch/auth.py` | Gets and caches the Twitch access token, builds request headers. |
 | `twitch/request.py` | Generic GET request to the Twitch API (retries once if the token expired). |
 | `twitch/api.py` | `get_stream` (is someone live?), `get_user`, `user_exists`. |
-| `images/service.py` | `ImageService`: `generate_rank_card`, `generate_leaderboard_card`, `generate_wanted_card`. |
+| `images/service.py` | `ImageService`: `generate_rank_card`, `generate_leaderboard_card`, `generate_profile_card`. |
 | `images/robot.py` | Pastes a robot pose from `assets/crapule/robot_fond_transparent/` so that **its fingertip lands exactly on a point** (fingertip coordinates measured in each image: `FINGERTIPS`). |
 | `images/drawing.py` | Shared drawing helpers: round avatar with a thick black outline, text that shrinks/truncates to fit, centred text. |
 | `images/rank_card/card.py` | `/rank` card: avatar + name + rank, level, XP bar; the robot stands on the bar and points at the end of the progress (left-arm pose under 50 %, right-arm pose above, so it never leaves the card). |
@@ -191,8 +191,8 @@ and import it with `from database import Database`.
 | `images/welcome_card.py` | Welcome / goodbye card: `assets/crapule/cartes/bienvenue.png` / `au_revoir.png` + avatar, name and a message under it. |
 | `images/avatar.py` | Downloads a user's avatar. |
 | `images/fonts.py` | Loads fonts (with fallback): DejaVu Sans, and the western font Rye (`get_western_font`, OFL licence) for the WANTED poster. |
-| `images/wanted_card/card.py` | `/wanted` poster (800×1180): sepia photo, name, a fixed random crime per member and server, bounty from XP and level (`bounty`), level, rank and join date; "PUBLIC ENEMY No. 1" stamp for #1. |
-| `images/wanted_card/paper.py` | Poster decor: aged paper, frame and nails, sepia photo, red stamp, bullet holes. |
+| `images/profile_card/card.py` | `/profile` card (western WANTED poster) (800×1180): sepia photo, name, a fixed random crime per member and server, bounty from XP and level (`bounty`), level, rank and join date; "PUBLIC ENEMY No. 1" stamp for #1. |
+| `images/profile_card/paper.py` | Poster decor: aged paper, frame and nails, sepia photo, red stamp, bullet holes. |
 | `images/paths.py` | Path to the `assets/` folder. |
 | `images/storage.py` | Saves the generated image to a temporary PNG file. |
 
@@ -293,7 +293,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | File | What it does |
 |---|---|
 | `slash/rank.py` | `/rank` – generates the rank card image. |
-| `slash/wanted.py` | `/wanted [member]` – western WANTED poster with the member's bounty. |
+| `slash/profile.py` | `/profile [member]` – western WANTED poster with the member's bounty. |
 | `slash/leaderboard.py` | `/leaderboard`. |
 | `slash/admin.py` | `/add-xp`, `/update-xp` (admin; applies level rewards). |
 

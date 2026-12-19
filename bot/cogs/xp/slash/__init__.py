@@ -1,6 +1,6 @@
 from .rank import RankCommandMixin
 from .admin import AdminXPCommandsMixin
 from .leaderboard import LeaderboardCommandMixin
-from .wanted import WantedCommandMixin
+from .profile import ProfileCommandMixin
 
-__all__ = ["RankCommandMixin", "AdminXPCommandsMixin", "LeaderboardCommandMixin", "WantedCommandMixin"]
+__all__ = ["RankCommandMixin", "AdminXPCommandsMixin", "LeaderboardCommandMixin", "ProfileCommandMixin"]

@@ -5,7 +5,7 @@ from PIL import Image
 
 from services.i18n import t
 from services.images.fonts import get_western_font
-from services.images.wanted_card import bounty, card
+from services.images.profile_card import bounty, card
 
 
 class Member:
@@ -27,9 +27,9 @@ def test_bounty_formatting_follows_language():
 def test_crime_is_stable_and_translated():
     for language in ("fr", "en"):
         assert card.crime(language, 42) == card.crime(language, 42)
-        assert card.crime(language, 42) in t(language, "wanted.crimes").split("|")
+        assert card.crime(language, 42) in t(language, "profile.crimes").split("|")
 
-    assert len(t("fr", "wanted.crimes").split("|")) == len(t("en", "wanted.crimes").split("|"))
+    assert len(t("fr", "profile.crimes").split("|")) == len(t("en", "profile.crimes").split("|"))
 
 
 def test_western_font_is_bundled():
@@ -43,7 +43,7 @@ def test_poster_is_generated(monkeypatch):
     monkeypatch.setattr(card, "download_avatar", avatar)
 
     for language, rank in (("fr", 1), ("en", 4)):
-        path = asyncio.run(card.generate_wanted_card(
+        path = asyncio.run(card.generate_profile_card(
             Member(), "𝓓𝓪𝓴 🤠", 42, 5230, 12, rank, datetime.datetime(2023, 3, 12), language
         ))
         try:

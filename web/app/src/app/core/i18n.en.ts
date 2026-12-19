@@ -83,7 +83,7 @@ export const EN: Record<string, string> = {
   'Lecteur, DJ et playlists': 'Player, DJ and playlists',
   'Salon musique': 'Music channel',
   'Niveaux & XP': 'Levels & XP',
-  'XP par message, /rank, /leaderboard, /wanted': 'XP per message, /rank, /leaderboard, /wanted',
+  'XP par message, /rank, /leaderboard, /profile': 'XP per message, /rank, /leaderboard, /profile',
   'Salon des level-up': 'Level-up channel',
   'Jeux': 'Games',
   'Pendu, pierre-feuille-ciseaux, dés, blind test...': 'Hangman, rock-paper-scissors, dice, blind test...',

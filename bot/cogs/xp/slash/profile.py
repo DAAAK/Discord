@@ -6,17 +6,17 @@ from discord import app_commands
 from services.i18n import t
 
 
-class WantedCommandMixin:
-
+class ProfileCommandMixin:
+    
     # =====================================================
-    # /WANTED
+    # /PROFILE
     # =====================================================
 
     @app_commands.command(
-        name="wanted", description="Affiche un avis de recherche western avec la prime d'un membre."
+        name="profile", description="Affiche un avis de recherche western avec la prime d'un membre."
     )
     @app_commands.describe(user="Le membre recherché (toi par défaut)")
-    async def wanted(
+    async def profile(
         self, interaction: discord.Interaction, user: discord.Member | None = None
     ) -> None:
 
@@ -38,7 +38,7 @@ class WantedCommandMixin:
         image_path: Path | None = None
 
         try:
-            image_path = await self.image_service.generate_wanted_card(
+            image_path = await self.image_service.generate_profile_card(
                 user=target,
                 display_name=target.display_name,
                 guild_id=guild_id,
@@ -49,13 +49,13 @@ class WantedCommandMixin:
                 language=language,
             )
 
-            await interaction.followup.send(file=discord.File(image_path, filename="wanted.png"))
+            await interaction.followup.send(file=discord.File(image_path, filename="profile.png"))
 
         except Exception as error:
 
-            print(f"❌ Erreur /wanted : {error}")
+            print(f"❌ Erreur /profile : {error}")
 
-            await interaction.followup.send(t(language, "wanted.error"), ephemeral=True)
+            await interaction.followup.send(t(language, "profile.error"), ephemeral=True)
 
         finally:
 
