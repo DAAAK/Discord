@@ -1,5 +1,5 @@
 """/anagramme : le nom d'un perso d'anime connu, lettres mélangées. Le premier qui écrit le nom exact
-(nom, prénom ou nom complet, comme au quiz perso) gagne ; à la moitié du temps, l'anime est donné en indice."""
+(le nom complet : prénom et nom, dans un sens ou dans l'autre) gagne ; à la moitié du temps, l'anime est donné en indice."""
 import asyncio
 import random
 
@@ -11,7 +11,7 @@ from services.i18n import t
 from utils.checks import channel_only
 
 from cogs.gacha.anilist import AniListUnavailable, Character, character_at
-from cogs.games.quiz.picture import name_answers
+from cogs.games.quiz.picture import full_name_answers
 from cogs.games.replay import ReplayView
 
 from .rounds import reward_winner, wait_answer
@@ -40,7 +40,7 @@ async def pick_name() -> Character | None:
             character = await character_at(random.randint(1, TOP))
         except AniListUnavailable:
             continue
-        if name_answers(character.name):
+        if full_name_answers(character.name):
             return character
     return None
 
@@ -73,7 +73,7 @@ class AnagramCommand:
 
             await interaction.followup.send(t(language, "words.anagram_question", letters=scramble(character.name),
                                               seconds=SECONDS))
-            winner, _ = await wait_answer(self.bot, channel.id, name_answers(character.name), SECONDS,
+            winner, _ = await wait_answer(self.bot, channel.id, full_name_answers(character.name), SECONDS,
                                           _send_hint(channel, character, language))
             replay = await ReplayView.create(self, self.anagramme, interaction.guild_id)
             await _reveal(self.bot, channel, character, winner, language, replay)

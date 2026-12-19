@@ -52,6 +52,15 @@ def name_answers(name: str) -> set[str]:
     return {answer for answer in answers if len(answer) >= 2}
 
 
+def full_name_answers(name: str) -> set[str]:
+    """Réponses acceptées : le nom complet, dans les deux sens (« yui hirasawa » ou « hirasawa yui »),
+    avec ou sans les lettres seules (« monkey d luffy » ou « monkey luffy »). Le prénom seul ne suffit pas."""
+    words = normalize(name).split()
+    long_words = [word for word in words if len(word) > 1]
+    answers = {" ".join(words), " ".join(reversed(words)), " ".join(long_words), " ".join(reversed(long_words))}
+    return {answer for answer in answers if len(answer) >= 2}
+
+
 async def pick_character(top: int):
     """Un perso au hasard parmi les `top` plus populaires, avec une image et un nom devinable."""
     for _ in range(PICK_TRIES):

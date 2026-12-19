@@ -243,7 +243,7 @@
   "games.hl_wrong": "❌ Raté ! Tout est perdu.",
   "games.hl_cashed": "💰 Encaissé après {count} bonne(s) réponse(s).",
   "words.emoji_question": "🧩 **Quel est cet anime ?**  {emojis}\nÉcrivez son titre exact dans ce salon ({seconds} s).",
-  "words.anagram_question": "🔤 **Remets les lettres dans l'ordre !**\n`{letters}`\nÉcrivez le nom de ce perso d'anime dans ce salon (le prénom ou le nom suffit, bien écrit) : {seconds} s.",
+  "words.anagram_question": "🔤 **Remets les lettres dans l'ordre !**\n`{letters}`\nÉcrivez le nom complet de ce perso d'anime dans ce salon (prénom et nom, bien écrits) : {seconds} s.",
   "words.hint": "💡 Indice : `{hint}`",
   "words.anagram_hint": "💡 Indice : c'est un perso de *{anime}*.",
   "words.found": "✅ {user} a trouvé : **{answer}** !",

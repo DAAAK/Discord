@@ -243,7 +243,7 @@
   "games.hl_wrong": "❌ Wrong! Everything is lost.",
   "games.hl_cashed": "💰 Cashed out after {count} right guess(es).",
   "words.emoji_question": "🧩 **Which anime is this?**  {emojis}\nWrite its exact title in this channel ({seconds} s).",
-  "words.anagram_question": "🔤 **Unscramble the letters!**\n`{letters}`\nWrite this anime character's name in this channel (first or last name is enough, spelled right): {seconds} s.",
+  "words.anagram_question": "🔤 **Unscramble the letters!**\n`{letters}`\nWrite this anime character's full name in this channel (first and last name, spelled right): {seconds} s.",
   "words.hint": "💡 Hint: `{hint}`",
   "words.anagram_hint": "💡 Hint: this character is from *{anime}*.",
   "words.found": "✅ {user} found it: **{answer}**!",
