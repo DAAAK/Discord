@@ -6,7 +6,7 @@
   "tree.error": "❌ Something went wrong while running the command.",
   "help.title": "📖 Available commands",
   "help.empty": "*No command available.*",
-  "help.footer": "Admin commands are only shown to authorized members.",
+  "help.footer": "Admin commands only show up for allowed members: /help-admin to see them.",
   "card.welcome": "WELCOME",
   "card.goodbye": "GOODBYE",
   "card.level": "LEVEL {level}",
@@ -81,5 +81,9 @@
   "gacha.trade_not_you": "❌ This trade isn't for you.",
   "gacha.trade_invalid_member": "❌ Pick another member (not yourself, not a bot).",
   "gacha.trade_missing_own": "❌ You don't have this character in your collection.",
-  "gacha.trade_missing_other": "❌ {name} doesn't have this character in their collection."
+  "gacha.trade_missing_other": "❌ {name} doesn't have this character in their collection.",
+  "help.admin_title": "🛠️ Admin commands",
+  "help.admin_general": "⚙️ Setup",
+  "help.admin_none": "You don't have access to any admin command on this server.",
+  "help.admin_footer": "Only visible to you • based on your roles' permissions."
 }

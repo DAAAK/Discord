@@ -6,7 +6,7 @@
   "tree.error": "❌ Une erreur est survenue pendant l'exécution de la commande.",
   "help.title": "📖 Commandes disponibles",
   "help.empty": "*Aucune commande disponible.*",
-  "help.footer": "Les commandes d'administration n'apparaissent que pour les membres autorisés.",
+  "help.footer": "Les commandes d'administration n'apparaissent que pour les membres autorisés : /help-admin pour les voir.",
   "card.welcome": "BIENVENUE",
   "card.goodbye": "AU REVOIR",
   "card.level": "NIVEAU {level}",
@@ -81,5 +81,9 @@
   "gacha.trade_not_you": "❌ Cet échange ne te concerne pas.",
   "gacha.trade_invalid_member": "❌ Choisis un autre membre (pas toi, pas un bot).",
   "gacha.trade_missing_own": "❌ Tu n'as pas ce perso dans ta collection.",
-  "gacha.trade_missing_other": "❌ {name} n'a pas ce perso dans sa collection."
+  "gacha.trade_missing_other": "❌ {name} n'a pas ce perso dans sa collection.",
+  "help.admin_title": "🛠️ Commandes d'administration",
+  "help.admin_general": "⚙️ Configuration",
+  "help.admin_none": "Tu n'as accès à aucune commande d'administration sur ce serveur.",
+  "help.admin_footer": "Visible seulement par toi • selon les permissions de tes rôles."
 }

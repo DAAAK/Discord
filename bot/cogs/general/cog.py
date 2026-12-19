@@ -9,10 +9,10 @@ from utils.checks import (
 )
 
 from .help_message import HelpMessageMixin
-from .slash import HelpCommandsMixin
+from .slash import HelpAdminCommandMixin, HelpCommandsMixin
 
 
-class GeneralCog(HelpCommandsMixin, HelpMessageMixin, commands.Cog):
+class GeneralCog(HelpCommandsMixin, HelpAdminCommandMixin, HelpMessageMixin, commands.Cog):
 
     def __init__(self, bot: commands.Bot, database: Database):
         self.bot = bot

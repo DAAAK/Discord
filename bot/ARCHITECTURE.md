@@ -247,6 +247,7 @@ Only the other files are listed below.
 | `cog.py` | `GeneralCog` + its error handler; refreshes every help menu after a start-up where the commands changed. |
 | `help_message.py` | Builds the help menu **from the code**: public commands of the enabled modules, one section per module. |
 | `slash/help.py` | `/help` (refresh the menu). |
+| `slash/help_admin.py` | `/help-admin`: private message (only the member sees it) with the admin commands their roles allow, per enabled module (`/setup`, `/permissions` under « Configuration »). The owner and Administrator see them all. |
 
 Nothing to add by hand: a new command appears in `/help` and on the website as soon as the bot restarts (all help menus are refreshed when the command list changed).
 

@@ -130,5 +130,6 @@
   "Propose un échange de persos d'anime à un membre.": "Offer a member an anime character trade.",
   "Le membre avec qui échanger": "The member to trade with",
   "Le perso de ta collection que tu donnes": "The character from your collection you give",
-  "Le perso de sa collection que tu veux (vide : c'est un cadeau)": "The character from their collection you want (empty: it's a gift)"
+  "Le perso de sa collection que tu veux (vide : c'est un cadeau)": "The character from their collection you want (empty: it's a gift)",
+  "Liste les commandes d'administration auxquelles tu as accès.": "List the admin commands you have access to."
 }
