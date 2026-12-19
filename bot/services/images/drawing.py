@@ -28,24 +28,6 @@ def _truncate(draw: ImageDraw.ImageDraw, text: str, font, max_width: int) -> str
     return text
 
 
-def wrap_text(draw: ImageDraw.ImageDraw, text: str, size: int, max_width: int, max_lines: int = 2):
-    """Comme fit_text, mais une phrase trop longue passe à la ligne (max_lines lignes au plus)."""
-    text, smaller = printable(text), get_font(size * 5 // 6)
-    if draw.textlength(text, font=smaller) <= max_width:  # tient sur une ligne sans trop rétrécir
-        font, single = fit_text(draw, text, size, max_width, bold=False)
-        return font, [single]
-
-    font, lines = smaller, [""]
-    for word in text.split():
-        candidate = f"{lines[-1]} {word}".strip()
-        if draw.textlength(candidate, font=font) <= max_width or not lines[-1] or len(lines) == max_lines:
-            lines[-1] = candidate
-        else:
-            lines.append(word)
-
-    return font, [_truncate(draw, line, font, max_width) for line in lines]
-
-
 def draw_centered(draw: ImageDraw.ImageDraw, text: str, center_x: int, y: int, font, fill=INK) -> None:
     draw.text((center_x, y), text, font=font, fill=fill, anchor="mt")
 

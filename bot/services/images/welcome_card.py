@@ -4,7 +4,8 @@ import discord
 from PIL import Image, ImageDraw
 
 from .avatar import download_avatar
-from .drawing import MUTED, draw_centered, fit_text, paste_circle, wrap_text
+from .drawing import INK, MUTED, draw_centered, fit_text, paste_circle
+from .glyphs import printable
 from .paths import ASSETS_PATH
 from .storage import save_temp_png
 
@@ -14,15 +15,14 @@ CARDS_PATH = ASSETS_PATH / "crapule" / "cartes"
 # (gauche, haut, droite, bas), mesurée sur les images.
 TITLE_BOX = {True: (305, 164, 759, 213), False: (301, 163, 728, 213)}
 AVATAR_SIZE, AVATAR_GAP = 210, 30  # avatar juste à gauche du titre
+MESSAGE_RIGHT = 820  # la phrase s'arrête avant le robot
 
 
-def _layout(joining: bool) -> tuple[int, int, int, int]:
-    """Avatar à gauche du titre, centré sur lui ; retourne (avatar_x, avatar_y, centre du texte, largeur)."""
-    left, top, right, bottom = TITLE_BOX[joining]
-    avatar_x = left - AVATAR_GAP - AVATAR_SIZE
-    avatar_y = (top + bottom) // 2 - AVATAR_SIZE // 2
+def _layout(joining: bool) -> tuple[int, int]:
+    """Position de l'avatar : juste à gauche du titre, centré verticalement sur lui."""
+    left, top, _, bottom = TITLE_BOX[joining]
 
-    return avatar_x, avatar_y, (avatar_x + right) // 2, right - avatar_x
+    return left - AVATAR_GAP - AVATAR_SIZE, (top + bottom) // 2 - AVATAR_SIZE // 2
 
 
 async def generate_welcome_card(member: discord.Member, joining: bool, message: str) -> Path:
@@ -36,17 +36,22 @@ async def generate_welcome_card(member: discord.Member, joining: bool, message: 
     except Exception:
         avatar = None
 
-    avatar_x, avatar_y, center, width = _layout(joining)
+    avatar_x, avatar_y = _layout(joining)
     paste_circle(canvas, avatar, avatar_x, avatar_y, AVATAR_SIZE, outline=6)
 
-    # Pseudo puis phrase, centrés sous l'ensemble avatar + titre
-    text_y = avatar_y + AVATAR_SIZE + 55
-    font, name = fit_text(draw, member.display_name, 62, width, bold=True)
-    draw_centered(draw, name, center, text_y, font)
+    # Pseudo centré sous la photo ; trop long pour ça, il s'aligne à gauche comme la phrase
+    center = avatar_x + AVATAR_SIZE // 2
+    name_y = avatar_y + AVATAR_SIZE + 30
+    font, name = fit_text(draw, member.display_name, 56, 2 * (center - 20), bold=True)
 
-    # Phrase longue : sur deux lignes plutôt que coupée
-    font, lines = wrap_text(draw, message, 34, width)
-    for index, line in enumerate(lines):
-        draw_centered(draw, line, center, text_y + 95 + index * (font.size + 8), font, fill=MUTED)
+    if name == printable(member.display_name, bold=True):
+        draw_centered(draw, name, center, name_y, font)
+    else:
+        font, name = fit_text(draw, member.display_name, 56, MESSAGE_RIGHT - avatar_x, bold=True)
+        draw.text((avatar_x, name_y), name, font=font, fill=INK, anchor="la")
+
+    # Phrase sur une seule ligne, alignée sur le bord gauche de la photo, jusqu'au robot
+    font, line = fit_text(draw, message, 34, MESSAGE_RIGHT - avatar_x, bold=False)
+    draw.text((avatar_x, name_y + 90), line, font=font, fill=MUTED, anchor="la")
 
     return save_temp_png(canvas, member.id)
