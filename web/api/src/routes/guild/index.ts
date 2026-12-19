@@ -3,6 +3,7 @@ import { Router } from "express";
 import { audit, getAudit } from "../../db/audit.js";
 import { leaveGuild } from "../../discord/bot.js";
 import { contentRouter } from "./content.js";
+import { economyRouter } from "./economy.js";
 import { gachaOverview } from "./gacha.js";
 import { guildDetails } from "./details.js";
 import { optionsRouter } from "./options.js";
@@ -27,6 +28,7 @@ guildRouter.use("/playlists", playlistsRouter);
 guildRouter.get("/music/search", searchMusic);
 guildRouter.use("/preview", previewsRouter);
 guildRouter.get("/gacha", gachaOverview);
+guildRouter.use("/economy", economyRouter);
 guildRouter.get("/stats", serverStats);
 guildRouter.use("/", xpRouter);
 

@@ -32,6 +32,12 @@
       <div class="panel tile"><strong>{{ p.cards.length }}</strong><span class="muted">{{ 'Persos différents' | t }}</span></div>
       <div class="panel tile"><strong>{{ rolls() }}</strong><span class="muted">{{ 'Persos obtenus' | t }}</span></div>
       <div class="panel tile"><strong>{{ p.quizWins }}</strong><span class="muted">{{ 'Quiz gagnés' | t }}</span></div>
+      @if (p.economy; as e) {
+        <div class="panel tile">
+          <strong>{{ e.balance.toLocaleString(i18n.locale()) }} {{ e.emoji }}</strong>
+          <span class="muted">{{ e.name }}{{ e.rank ? ' · #' + e.rank : '' }}</span>
+        </div>
+      }
     </div>
   </div>
 

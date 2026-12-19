@@ -3,6 +3,7 @@ import asyncio
 import discord
 from discord import app_commands
 
+from services.economy import gained_text, reward_game
 from services.i18n import t
 from utils.checks import channel_only
 from utils.collector import MessageCollector
@@ -87,6 +88,8 @@ class QuizCommand:
         wins = await self.bot.database.add_quiz_win(winner.guild.id, winner.author.id)
         gained = await give_xp(self.bot, winner.author, xp, channel)
         embed.set_footer(text=t(language, "quiz.wins", count=wins))
+        coins, economy = await reward_game(self.bot, winner.author, "quizWin")
         text = t(language, "quiz.found", user=winner.author.mention, name=character.name)
-        replay.message = await channel.send(text + (t(language, "quiz.xp", xp=gained) if gained else ""), embed=embed,
-                                            view=replay)
+        text += (t(language, "quiz.xp", xp=gained) if gained else "") + (" " + gained_text(language, coins, economy)
+                                                                          if coins else "")
+        replay.message = await channel.send(text, embed=embed, view=replay)

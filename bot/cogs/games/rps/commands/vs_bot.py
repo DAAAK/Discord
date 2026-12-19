@@ -3,83 +3,46 @@ import random
 import discord
 from discord import app_commands
 
+from services.economy import gained_text, place_bet, reward_game, settle_bet
+
 from cogs.games.rps.views.replay import RPSReplayView
+from cogs.games.rps.views.utils import RPSUtilsMixin
+
+OUTCOMES = {"challenger": "win", "draw": "draw", "opponent": "lose"}
 
 
 class RPSVsBot:
 
-    async def rps_vs_bot(
-        self,
-        interaction: discord.Interaction,
-        choice: app_commands.Choice[str],
-    ) -> None:
+    async def rps_vs_bot(self, interaction: discord.Interaction, choice: app_commands.Choice[str],
+                         bet: int | None = None) -> None:
+        options = bet and await place_bet(self.bot, interaction, bet)
+        if bet and options is None:
+            return
 
-        bot_choice = random.choice(
-            [
-                "rock",
-                "paper",
-                "scissors",
-            ]
-        )
+        language = await self.bot.guild_settings.language(interaction.guild_id)
+        user_choice, bot_choice = choice.value, random.choice(["rock", "paper", "scissors"])
+        winner = RPSUtilsMixin.get_winner(user_choice, bot_choice)
 
-        emojis = {
-            "rock": "🪨",
-            "paper": "📄",
-            "scissors": "✂️",
-        }
-
-        names = {
-            "rock": "Pierre",
-            "paper": "Papier",
-            "scissors": "Ciseaux",
-        }
-
-        user_choice = choice.value
-
-        if user_choice == bot_choice:
-
-            result = "🤝 **Égalité !**"
-            color = discord.Color.orange()
-
-        elif (
-            (user_choice == "rock" and bot_choice == "scissors")
-            or (user_choice == "paper" and bot_choice == "rock")
-            or (user_choice == "scissors" and bot_choice == "paper")
-        ):
-
-            result = f"🏆 {interaction.user.mention} " f"**a gagné !**"
-
-            color = discord.Color.green()
-
+        if winner == "draw":
+            result, color = "🤝 **Égalité !**", discord.Color.orange()
+        elif winner == "challenger":
+            result, color = f"🏆 {interaction.user.mention} **a gagné !**", discord.Color.green()
         else:
+            result, color = "🤖 **Le bot a gagné !**", discord.Color.red()
 
-            result = "🤖 **Le bot a gagné !**"
-            color = discord.Color.red()
+        if bet:
+            result += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, bet,
+                                              OUTCOMES[winner], options, language)
+        elif winner == "challenger":
+            gained, economy = await reward_game(self.bot, interaction.user, "gameWin")
+            result += ("\n" + gained_text(language, gained, economy)) if gained else ""
 
-        embed = discord.Embed(
-            title="⚔️ Pierre • Papier • Ciseaux",
-            description=(f"{interaction.user.mention} " f"VS 🤖 **K.R.O.T.E**"),
-            color=color,
-        )
+        embed = discord.Embed(title="⚔️ Pierre • Papier • Ciseaux",
+                              description=f"{interaction.user.mention} VS 🤖 **K.R.O.T.E**", color=color)
+        for name, played in ((interaction.user.display_name, user_choice), ("K.R.O.T.E", bot_choice)):
+            embed.add_field(name=name, value=f"{RPSUtilsMixin.get_emoji(played)} **{RPSUtilsMixin.get_name(played)}**")
+        embed.add_field(name="Résultat", value=result, inline=False)
 
-        embed.add_field(
-            name=interaction.user.display_name,
-            value=(f"{emojis[user_choice]} " f"**{names[user_choice]}**"),
-            inline=True,
-        )
-
-        embed.add_field(
-            name="K.R.O.T.E",
-            value=(f"{emojis[bot_choice]} " f"**{names[bot_choice]}**"),
-            inline=True,
-        )
-
-        embed.add_field(
-            name="Résultat",
-            value=result,
-            inline=False,
-        )
-
-        view = RPSReplayView(self, await self.bot.guild_settings.language(interaction.guild_id))
+        view = RPSReplayView(self, language, bet=bet)
         await interaction.response.send_message(embed=embed, view=view)
         view.message = await interaction.original_response()

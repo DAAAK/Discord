@@ -198,7 +198,15 @@ export interface PublicMember {
   xp: { xp: number; level: number; rank: number } | null;
   cards: PublicCard[];
   quizWins: number;
+  /** null : module Économie désactivé sur ce serveur */
+  economy: (Currency & { balance: number; rank: number | null }) | null;
   rarities: GachaRarity[];
+}
+
+/** Monnaie du serveur (module Économie) */
+export interface Currency {
+  name: string;
+  emoji: string;
 }
 
 export interface MemberServer {
@@ -218,11 +226,59 @@ export interface MemberRow {
   rank: number | null;
   cards: number;
   quizWins: number;
+  /** null : module Économie désactivé */
+  coins: number | null;
 }
 
 export interface MemberList {
   guild: MemberServer;
   publicProfiles: boolean;
+  currency: Currency | null;
   total: number;
   members: MemberRow[];
+}
+
+/** Article de la boutique (acheté avec /shop sur Discord) */
+export interface ShopItem {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  roleId: string | null;
+  durationHours: number | null;
+  stock: number | null;
+  enabled: boolean;
+}
+
+export interface EconomyOptions {
+  currencyName: string;
+  currencyEmoji: string;
+  dailyAmount: number;
+  streakBonus: number;
+  streakMax: number;
+  gameWin: number;
+  quizWin: number;
+  blindtestPoint: number;
+  levelUpCoins: number;
+  gameDailyCap: number;
+  maxBet: number;
+  gachaSkipPrice: number;
+  gachaPremiumPrice: number;
+}
+
+export interface EconomyOverview {
+  items: ShopItem[];
+  maxItems: number;
+  richest: { userId: string; userName: string | null; balance: number }[];
+  coins: number;
+  holders: number;
+  purchases: {
+    userId: string;
+    userName: string | null;
+    item: string;
+    price: number;
+    createdAt: string;
+    expiresAt: string | null;
+    ended: boolean;
+  }[];
 }

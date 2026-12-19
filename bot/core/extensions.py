@@ -15,6 +15,7 @@ EXTENSIONS = [
     "cogs.games",
     "cogs.blindtest",
     "cogs.gacha",
+    "cogs.economy",
     "cogs.twitch",
     "cogs.music",
     "cogs.playlist",

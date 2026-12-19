@@ -1,6 +1,9 @@
 import discord
 from discord import app_commands
 
+from services.economy import coins, place_bet
+from services.i18n import t
+
 from cogs.games.rps.views.challenge import RPSChallengeView
 
 
@@ -11,6 +14,7 @@ class RPSVsUser:
         interaction: discord.Interaction,
         choice: app_commands.Choice[str],
         user: discord.Member,
+        bet: int | None = None,
     ) -> None:
 
         if user.id == interaction.user.id:
@@ -41,6 +45,11 @@ class RPSVsUser:
 
             return
 
+        # Mise : celle du challenger est retirée tout de suite (rendue si le défi expire)
+        options = bet and await place_bet(self.bot, interaction, bet)
+        if bet and options is None:
+            return
+
         # Le choix du challenger est enregistré,
         # mais surtout PAS affiché avant que l'autre joue.
 
@@ -49,6 +58,8 @@ class RPSVsUser:
             challenger=interaction.user,
             opponent=user,
             challenger_choice=choice.value,
+            bet=bet,
+            options=options or None,
         )
 
         embed = discord.Embed(
@@ -67,6 +78,11 @@ class RPSVsUser:
             value=(f"{interaction.user.mention}\n" f"**VS**\n" f"{user.mention}"),
             inline=False,
         )
+
+        if bet:
+            language = await self.bot.guild_settings.language(interaction.guild_id)
+            embed.add_field(name=t(language, "economy.duel_bet_title"),
+                            value=t(language, "economy.duel_bet", amount=coins(bet, options)), inline=False)
 
         embed.set_footer(text="Le défi expire dans 60 secondes.")
 

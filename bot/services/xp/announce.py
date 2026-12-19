@@ -12,7 +12,8 @@ from utils.templates import fill_template
 
 
 async def announce_level_up(database: Database, guild_settings: GuildSettingsService, user: discord.abc.User,
-                            level: int, xp: int, fallback_channel: discord.abc.Messageable | None = None) -> None:
+                            level: int, xp: int, fallback_channel: discord.abc.Messageable | None = None,
+                            bonus: str = "") -> None:
     """Annonce dans le salon choisi au /setup (sinon celui du message) + rôles de niveau."""
     if not isinstance(user, discord.Member):
         return
@@ -31,7 +32,7 @@ async def announce_level_up(database: Database, guild_settings: GuildSettingsSer
 
     embed = discord.Embed(
         title=t(language, "levelup.title"),
-        description=fill_template(options["levelUpMessage"], user, guild, level=level),
+        description=fill_template(options["levelUpMessage"], user, guild, level=level) + (f"\n{bonus}" if bonus else ""),
         color=discord.Color.gold(),
     )
     card = await _card(database, user, level, xp, added, language)

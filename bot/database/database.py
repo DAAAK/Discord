@@ -3,6 +3,8 @@ from database.repositories.audit import AuditRepository
 from database.repositories.backup import BackupRepository
 from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.bot_runs import BotRunsRepository
+from database.repositories.economy import EconomyRepository
+from database.repositories.economy_games import EconomyGamesRepository
 from database.repositories.gacha import GachaRepository
 from database.repositories.gacha_fusion import GachaFusionRepository
 from database.repositories.gacha_trades import GachaTradeRepository
@@ -10,6 +12,7 @@ from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
 from database.repositories.level_roles import LevelRolesRepository
 from database.repositories.options import GuildOptionsRepository
+from database.repositories.shop import ShopRepository
 from database.repositories.playlists import (
     GuildPlaylistRepository,
     PlaylistBulkTrackRepository,
@@ -57,5 +60,8 @@ class Database(
     GachaTradeRepository,
     GachaFusionRepository,
     ActivityRepository,
+    EconomyRepository,
+    EconomyGamesRepository,
+    ShopRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

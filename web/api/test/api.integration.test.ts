@@ -125,7 +125,7 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -366,4 +366,45 @@ test("liste des membres : réservée aux membres, classés, sans les bots, avec 
   assert.deepEqual((await call("/api/members/1?search=car")).body.members.map((m: { id: string }) => m.id), ["102"]);
   assert.notEqual((await call("/api/members/5")).status, 200); // propriétaire du bot : accès, mais serveur inconnu
   assert.equal((await realFetch(`${base}/api/members/1`)).status, 401); // pas connecté
+});
+
+test("économie : réglages, boutique (rôles donnables), plus riches, soldes sur les pages des membres", { skip }, async () => {
+  const { pool } = await import("../src/db/pool.js");
+  await pool.query("INSERT INTO Wallets (GuildId, UserId, Balance) VALUES (1, 100, 50), (1, 102, 900), (1, 101, 0)");
+
+  assert.equal((await call(`${G}/options/economy`)).body.dailyAmount, 100);
+  assert.equal((await call(`${G}/options/economy`, "PUT", { maxBet: 0 })).status, 400);
+  assert.equal((await call(`${G}/options/economy`, "PUT", { currencyName: "écus", dailyAmount: 250 })).body.currencyName, "écus");
+
+  const item = { name: "VIP", description: "Rôle VIP", price: 500, roleId: "201", durationHours: 24, stock: 3 };
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...item, roleId: "202" })).status, 400); // au-dessus du bot
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...item, roleId: null })).status, 400); // durée sans rôle
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...item, price: 0 })).status, 400);
+  const created = await call(`${G}/economy/items`, "POST", item);
+  assert.equal(created.status, 201);
+  assert.equal(created.body.roleId, "201");
+  const custom = await call(`${G}/economy/items`, "POST", { name: "Choisir la musique", price: 100 });
+  assert.equal(custom.body.stock, null);
+
+  const updated = await call(`${G}/economy/items/${created.body.id}`, "PUT", { ...item, price: 450, enabled: false });
+  assert.equal(updated.body.price, 450);
+  assert.equal(updated.body.enabled, false);
+  assert.equal((await call(`${G}/economy/items/999999`, "PUT", item)).status, 404);
+
+  const overview = await call(`${G}/economy`);
+  assert.deepEqual(overview.body.items.map((i: { name: string }) => i.name), ["Choisir la musique", "VIP"]);
+  assert.deepEqual(overview.body.richest.map((r: { userId: string }) => r.userId), ["102", "100"]);
+  assert.equal(overview.body.coins, 950);
+  assert.equal(overview.body.holders, 2);
+
+  assert.equal((await call(`${G}/economy/items/${custom.body.id}`, "DELETE")).status, 204);
+  assert.equal((await call(`${G}/economy/items/${custom.body.id}`, "DELETE")).status, 404);
+
+  const page = (await (await realFetch(`${base}/api/public/members/1/100`)).json()) as any;
+  assert.deepEqual(page.economy, { name: "écus", emoji: "🪙", balance: 50, rank: 2 });
+
+  const richest = await call("/api/members/1?sort=coins");
+  assert.deepEqual(richest.body.members.map((m: { name: string }) => m.name), ["Caro", "Alice"]);
+  assert.equal(richest.body.members[0].coins, 900);
+  assert.equal(richest.body.currency.name, "écus");
 });

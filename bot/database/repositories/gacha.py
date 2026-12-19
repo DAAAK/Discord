@@ -35,6 +35,14 @@ class GachaRepository(DatabaseConnection):
                 guild_id, user_id, cooldown_minutes,
             )
 
+    async def force_gacha_roll(self, guild_id: int, user_id: int) -> None:
+        """Tirage payé en pièces : le délai repart de maintenant, même s'il n'était pas fini."""
+        async with self._get_pool().acquire() as connection:
+            await connection.execute(
+                "INSERT INTO GachaRolls (GuildId, UserId, LastRollAt) VALUES ($1, $2, NOW()) "
+                "ON CONFLICT (GuildId, UserId) DO UPDATE SET LastRollAt = NOW()", guild_id, user_id,
+            )
+
     async def release_gacha_roll(self, guild_id: int, user_id: int) -> None:
         """Rend le tirage (AniList n'a pas répondu : le membre peut réessayer tout de suite)."""
         async with self._get_pool().acquire() as connection:

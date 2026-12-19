@@ -10,11 +10,13 @@ CHOICES = [("rock", "Pierre", "🪨"), ("paper", "Papier", "📄"), ("scissors",
 
 class RPSReplayView(discord.ui.View):
     """Rejouer à Pierre-Papier-Ciseaux : on choisit directement son coup avec un bouton.
-    Contre le bot : n'importe qui rejoue. En duel : un des deux joueurs relance une revanche."""
+    Contre le bot : n'importe qui rejoue. En duel : un des deux joueurs relance une revanche.
+    La revanche reprend la même mise."""
 
-    def __init__(self, cog, language: str, players: tuple[discord.Member, discord.Member] | None = None):
+    def __init__(self, cog, language: str, players: tuple[discord.Member, discord.Member] | None = None,
+                 bet: int | None = None):
         super().__init__(timeout=REPLAY_SECONDS)
-        self.cog, self.language, self.players = cog, language, players
+        self.cog, self.language, self.players, self.bet = cog, language, players, bet
         self.message: discord.Message | None = None
         self.used = False
 
@@ -44,11 +46,11 @@ class RPSReplayView(discord.ui.View):
             pass
 
         if self.players is None:
-            await self.cog.rps_vs_bot(interaction, choice)
+            await self.cog.rps_vs_bot(interaction, choice, self.bet)
             return
 
         opponent = next(player for player in self.players if player.id != interaction.user.id)
-        await self.cog.rps_vs_user(interaction, choice, opponent)
+        await self.cog.rps_vs_user(interaction, choice, opponent, self.bet)
 
     async def on_timeout(self) -> None:
         if self.message is not None and not self.used:

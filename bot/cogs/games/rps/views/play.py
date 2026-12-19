@@ -22,7 +22,13 @@ class RPSPlayMixin:
             )
             return
 
-        self.finished = True
+        self.finished = True  # avant de retirer la mise : un double clic ne la retire pas deux fois
+
+        if not await self.take_opponent_bet(interaction):
+            self.finished = False
+            return
+
+        language = await self.cog.bot.guild_settings.language(interaction.guild_id)
 
         winner = self.get_winner(
             self.challenger_choice,
@@ -74,15 +80,15 @@ class RPSPlayMixin:
             inline=True,
         )
 
+        stakes = await self.pay_stakes(interaction.guild_id, winner, language)
         embed.add_field(
             name="Résultat",
-            value=result,
+            value=result + (f"\n{stakes}" if stakes else ""),
             inline=False,
         )
 
-        # Les boutons du duel laissent place à ceux de la revanche
-        language = await self.cog.bot.guild_settings.language(interaction.guild_id)
-        replay = RPSReplayView(self.cog, language, players=(self.challenger, self.opponent))
+        # Les boutons du duel laissent place à ceux de la revanche (même mise)
+        replay = RPSReplayView(self.cog, language, players=(self.challenger, self.opponent), bet=self.bet)
 
         await interaction.response.edit_message(embed=embed, view=replay)
         replay.message = interaction.message

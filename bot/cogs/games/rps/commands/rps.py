@@ -14,6 +14,7 @@ class RPSCommands:
     @app_commands.describe(
         choice="Ton choix",
         user="Utilisateur à défier (vide = jouer contre le bot)",
+        mise="Pièces misées : le gagnant remporte la mise",
     )
     @app_commands.choices(
         choice=[
@@ -37,6 +38,7 @@ class RPSCommands:
         interaction: discord.Interaction,
         choice: app_commands.Choice[str],
         user: discord.Member | None = None,
+        mise: app_commands.Range[int, 1, 1_000_000_000] | None = None,
     ) -> None:
 
         # =====================================================
@@ -45,7 +47,7 @@ class RPSCommands:
 
         if user is None:
 
-            await self.rps_vs_bot(interaction, choice)
+            await self.rps_vs_bot(interaction, choice, mise)
 
             return
 
@@ -53,4 +55,4 @@ class RPSCommands:
         # VS USER
         # =====================================================
 
-        await self.rps_vs_user(interaction, choice, user)
+        await self.rps_vs_user(interaction, choice, user, mise)

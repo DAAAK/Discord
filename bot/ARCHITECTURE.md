@@ -139,14 +139,17 @@ and import it with `from database import Database`.
 | `__init__.py` | Exposes `Database` (`from database import Database`). |
 | `database.py` | Builds `Database` from all repositories below. **Add new repositories here.** |
 | `connection.py` | Connection pool: `connect`, `disconnect`, `test_connection`, `_get_pool`. Every repository inherits it. |
-| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab) and `QuizWins`. |
+| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab), `QuizWins`, and the economy: `Wallets` (balance, `/daily` streak, today's game earnings), `ShopItems` (created on the website), `ShopPurchases` (temporary roles to remove). |
 | `migrations.py` | One-time migration: adds `GuildId` to the old tables, fills it with `GUILD_ID`, turns `UNIQUE(Name)` into `UNIQUE(GuildId, Name)`. Does nothing once done. |
 | `repositories/guild_settings.py` | `GuildSettings` table: modules, channels and permanent messages of each server. |
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
 | `repositories/level_roles.py` | `LevelRoles`: role given at a level. |
 | `repositories/warnings.py` | `Warnings`: `/warn` history. |
 | `repositories/gacha.py` | `GachaRolls` (last roll, claimed atomically: no double roll) and `GachaCards` (collection, copies for duplicates). |
-| `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing). |
+| `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing, coins included). |
+| `repositories/economy.py` | Coins: balance, `add_coins`, `take_coins` (checks the balance in the same query: never negative, no double spending), `transfer_coins` (`/pay`), `claim_daily` (once every 20 h; the streak goes on if the last one is less than 48 h old). |
+| `repositories/economy_games.py` | `earn_game_coins` (game earnings capped per day), `get_wallet` (balance, rank, streak), `get_richest`. |
+| `repositories/shop.py` | Shop items, `buy_shop_item` (all or nothing: item still for sale, stock, balance), `refund_shop_purchase`, expired temporary roles. |
 | `repositories/audit.py` | `AuditLog` (who changed what, from Discord or the website) + `CommandStats` (uses per command). |
 | `repositories/xp/members.py` | `ensure_members`: adds many members at once. |
 | `repositories/webtoons.py` | Webtoons table: list / add / update / delete. |
@@ -170,8 +173,9 @@ and import it with `from database import Database`.
 
 | File | What it does |
 |---|---|
-| `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), calls `announce_level_up` on a level-up. |
+| `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), calls `announce_level_up` on a level-up (with the economy's level-up coins, if on). |
 | `xp/announce.py` | `announce_level_up`: level roles, then the server's level-up message with the level-up card image, in the XP channel (or the current channel); if the card fails, the old embed (avatar thumbnail, roles field). |
+| `economy.py` | The server currency, used by the economy cog, the games, the gacha and level-ups: `economy_options` (None if the module is off), `coins()` (« 1 250 🪙 »), `reward_game` (capped per day), `reward_level_up`, `place_bet` (takes the bet or the price, explains why not), `settle_bet` (bet doubled, refunded or lost). |
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest) and removes the ones no longer reached (XP lowered or reset), if the `roles` module is on. |
 | `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
 | `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
@@ -314,19 +318,20 @@ Every moderation action is also posted in the logs channel (module `logs`).
 ### `cogs/games/`
 | File | What it does |
 |---|---|
-| `replay.py` | « 🔁 Rejouer » button under the end of every game (coinflip, dice, hangman, quiz, blind test): runs the same command with the same options for whoever clicks, once; gone after 15 min. Rock-paper-scissors uses `rps/views/replay.py`: 🪨 📄 ✂️ buttons to play again at once (against the bot: anyone; duel: a rematch for one of the two players). |
-| `quiz/command.py` + `quiz/picture.py` | `/quiz-perso [difficulte]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80). Accepted: the full name either way, or one word of it (« luffy »), small typos included. One quiz per channel, in the games channel. Uses the gacha's AniList client and XP reward. |
+| `replay.py` | « 🔁 Rejouer » button under the end of every game (coinflip, dice, hangman, quiz, blind test): runs the same command with the same options (same bet) for whoever clicks, once; gone after 15 min. Rock-paper-scissors uses `rps/views/replay.py`: 🪨 📄 ✂️ buttons to play again at once (against the bot: anyone; duel: a rematch for one of the two players). |
+| `quiz/command.py` + `quiz/picture.py` | `/quiz-perso [difficulte]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80). Accepted: the full name either way, or one word of it (« luffy »), written exactly (case, accents and punctuation ignored, no typos: `quiz/fuzzy.py`). Wins `quizWin` coins (economy). One quiz per channel, in the games channel. Uses the gacha's AniList client and XP reward. |
 | `errors.py` | Error handler for all games (wrong channel, ...). |
-| `simple/dice.py` | `/dice`. |
-| `simple/coinflip.py` | `/coinflip`. |
+| `simple/dice.py` | `/dice [sides] [mise]`: with a bet, the bot rolls too, the highest wins (bet doubled, draw refunded). |
+| `simple/coinflip.py` | `/coinflip [choix] [mise]`: bet on heads or tails, doubled if right. |
 | `rps/commands/rps.py` | `/rps` – rock-paper-scissors, decides vs bot or vs user. |
-| `rps/commands/vs_bot.py` | Game against the bot. |
-| `rps/commands/vs_user.py` | Sends a challenge to another member. |
+| `rps/commands/vs_bot.py` | Game against the bot (optional bet; a win without a bet gives `gameWin` coins). |
+| `rps/commands/vs_user.py` | Sends a challenge to another member (optional bet, taken from the challenger at once). |
+| `rps/views/stakes.py` | Duel coins: the opponent's bet when they play, the winner takes both, draw or timeout refunds. |
 | `rps/views/challenge.py` | The 3 buttons (Pierre / Papier / Ciseaux). |
 | `rps/views/play.py` | What happens when a player clicks + result message. |
 | `rps/views/lifecycle.py` | Who may click + what happens on timeout. |
 | `rps/views/utils.py` | Winner logic, names and emojis. |
-| `hangman/commands/hangman.py` | `/hangman` – starts a game. |
+| `hangman/commands/hangman.py` | `/hangman` – starts a game; `finish_hangman` (end, coins for the winner, replay button). |
 | `hangman/commands/listener.py` | Listens to messages in the games channel during a game. |
 | `hangman/commands/letter.py` | Handles a guessed letter. |
 | `hangman/commands/word.py` | Handles a guessed full word. |
@@ -339,14 +344,28 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | File | What it does |
 |---|---|
 | `cog.py` | `GachaCog` (all the commands below). |
-| `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range; adds it to the collection and gives the rarity's XP (if the XP module is on). If AniList fails, the roll is given back. |
+| `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range; adds it to the collection and gives the rarity's XP (if the XP module is on). If AniList fails, the roll is given back. On cooldown, a « Tirer maintenant » button (economy: `gachaSkipPrice`). `draw()` is shared with the paid rolls. |
 | `collection.py` + `pages.py` | `/collection [membre]`: count per rarity + characters, rarest first, 15 per page with ◀ ▶ buttons (only for the one who asked, 3 min). |
 | `card.py` | `/card perso [membre]`: one character of a collection, with its picture, copies and date obtained. |
-| `trade.py` + `trade_view.py` | `/trade membre donne [contre]`: trade offer (empty `contre`: a gift); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
+| `trade.py` + `trade_view.py` | `/trade membre [donne] [contre] [pieces]`: trade offer (empty `contre`: a gift; coins on top of a card or instead of it); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
 | `fusion.py` | `/fusion rarete`: 5 duplicates of a rarity → a guaranteed character of the rarity above (mythic cannot be fused). The characters with the most duplicates go first, each keeps one copy; done in one transaction (`gacha_fusion.py`). Not counted as a roll (no cooldown). |
+| `paid.py` | Paid with coins (economy module): the skip-the-cooldown button, and `/gacha-premium` (Rare or better guaranteed, `gachaPremiumPrice`); refunded if AniList fails. |
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
 | `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |
+
+### `cogs/economy/` – server currency (module Économie)
+
+Amounts and prices are set on the website (Économie tab, defaults in `shared/modules.json`). The games, the gacha and level-ups use `services/economy.py`.
+
+| File | What it does |
+|---|---|
+| `cog.py` | `EconomyCog` (the commands below) + the temporary roles loop. |
+| `daily.py` | `/daily`: `dailyAmount` + `streakBonus` per streak day (up to `streakMax`). |
+| `wallet.py` | `/balance [membre]` (balance, rank, streak), `/richest` (top 10 still on the server). |
+| `pay.py` | `/pay membre montant` (all or nothing), `/add-coins`, `/remove-coins` (admin, never below 0). |
+| `shop.py` + `purchase.py` | `/shop`: items for sale and a menu to buy. A role item gives the role at once (refunded if Discord refuses), a custom item is announced in the shop channel chosen in `/setup` for an admin to handle. |
+| `expiry.py` | Every minute: removes the temporary roles bought at the shop whose time is up. |
 
 ### `cogs/blindtest/` – voice blind test (module Jeux)
 
@@ -354,7 +373,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 |---|---|
 | `start.py` | `/blindtest [manches] [playlist] [theme] [artiste]` (theme with suggestions): checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
 | `cog.py` | `/blindtest-stop` (the starter or a moderator) + `bot.blindtests` (running games; `/play` and `/playlist-play` wait for the end). |
-| `game.py` | `BlindtestGame`: runs the rounds, gives 25 XP per point (level-up included), final scoreboard, leaves the voice channel. |
+| `game.py` | `BlindtestGame`: runs the rounds, gives 25 XP per point (level-up included), final scoreboard (and `blindtestPoint` coins per point, economy), leaves the voice channel. |
 | `round.py` | One round: plays 15 s of the next playable song, announces the goal, waits up to 25 s. A catalog song (anime / Disney) has two parts: the work (anime or film, +1 pt) and the title (+1 pt), found by anyone, in separate messages or both in one (`guess.py`). Any other song: the title only (+1 pt). Shows what was not found when the time is up. |
 | `song.py` | `Song` (title, url, duration, kind, work, aliases) and `song_parts`: the parts to find and their accepted answers. |
 | `catalog.py` | Strict themes: a theme with « disney » uses only the Disney catalog (French version, or original if the theme says anglais / VO / english, or by default on an English server); a theme with « anime / manga / opening » uses only the anime catalog. Other themes go to the YouTube search. Also the theme suggestions of the autocomplete. |

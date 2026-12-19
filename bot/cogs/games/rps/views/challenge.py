@@ -2,11 +2,13 @@ import discord
 
 from cogs.games.rps.views.lifecycle import RPSLifecycleMixin
 from cogs.games.rps.views.play import RPSPlayMixin
+from cogs.games.rps.views.stakes import RPSStakesMixin
 from cogs.games.rps.views.utils import RPSUtilsMixin
 
 
 class RPSChallengeView(
     RPSUtilsMixin,
+    RPSStakesMixin,
     RPSPlayMixin,
     RPSLifecycleMixin,
     discord.ui.View,
@@ -18,6 +20,8 @@ class RPSChallengeView(
         challenger: discord.Member,
         opponent: discord.Member,
         challenger_choice: str,
+        bet: int | None = None,
+        options: dict | None = None,
     ):
         super().__init__(timeout=60)
 
@@ -25,6 +29,7 @@ class RPSChallengeView(
         self.challenger = challenger
         self.opponent = opponent
         self.challenger_choice = challenger_choice
+        self.bet, self.options = bet, options  # mise de chacun, réglages de l'économie
 
         self.message: discord.Message | None = None
         self.finished = False

@@ -1,0 +1,10 @@
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 14px; }
+.spaced { margin-top: 20px; }
+.spaced-panel { margin-top: 20px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.head h2 { margin: 0; }
+.editor { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0; background: var(--panel-2); }
+.actions { white-space: nowrap; text-align: right; }
+.actions .btn + .btn { margin-left: 6px; }
+tr.off td:not(.actions) { opacity: 0.6; }
+code { margin-right: 4px; }

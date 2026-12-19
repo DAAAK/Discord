@@ -30,6 +30,21 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
   gacha: {
     cooldownMinutes: { type: "int", min: 5, max: 1440 },
   },
+  economy: {
+    currencyName: { type: "text", max: 30, required: true },
+    currencyEmoji: { type: "text", max: 64, required: true },
+    dailyAmount: { type: "int", min: 0, max: 1_000_000 },
+    streakBonus: { type: "int", min: 0, max: 1_000_000 },
+    streakMax: { type: "int", min: 1, max: 365 },
+    gameWin: { type: "int", min: 0, max: 1_000_000 },
+    quizWin: { type: "int", min: 0, max: 1_000_000 },
+    blindtestPoint: { type: "int", min: 0, max: 1_000_000 },
+    levelUpCoins: { type: "int", min: 0, max: 1_000_000 },
+    gameDailyCap: { type: "int", min: 0, max: 100_000_000 },
+    maxBet: { type: "int", min: 1, max: 1_000_000_000 },
+    gachaSkipPrice: { type: "int", min: 0, max: 1_000_000_000 },
+    gachaPremiumPrice: { type: "int", min: 0, max: 1_000_000_000 },
+  },
 };
 
 /** Valeurs propres, ou le texte de la première erreur. Les champs inconnus sont ignorés. */

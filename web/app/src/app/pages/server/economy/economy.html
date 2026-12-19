@@ -1,0 +1,176 @@
+@if (message(); as m) {
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
+}
+@if (disabled()) {
+  <p class="badge danger">{{ "Le module Économie est désactivé : active-le dans l'onglet Général pour que les membres gagnent et dépensent des pièces." | t }}</p>
+}
+
+@if (options(); as o) {
+  <div class="columns">
+    <section class="panel">
+      <h2>{{ 'Monnaie et gains' | t }}</h2>
+      <div class="pair">
+        <label class="field">
+          <span>{{ 'Nom de la monnaie' | t }}</span>
+          <input type="text" maxlength="30" [(ngModel)]="o.currencyName" />
+        </label>
+        <label class="field">
+          <span>{{ 'Emoji' | t }}</span>
+          <input type="text" maxlength="64" [(ngModel)]="o.currencyEmoji" />
+          <small>{{ 'Un emoji, ou un emoji du serveur : <:nom:id>' | t }}</small>
+        </label>
+      </div>
+      <div class="pair">
+        @for (f of gains; track f.key) {
+          <label class="field">
+            <span>{{ f.label | t }}</span>
+            <input type="number" [min]="f.min" [(ngModel)]="$any(o)[f.key]" />
+            <small>{{ f.hint | t }}</small>
+          </label>
+        }
+      </div>
+      <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
+    </section>
+
+    <section class="panel">
+      <h2>{{ 'Mises et gacha' | t }}</h2>
+      @for (f of spending; track f.key) {
+        <label class="field">
+          <span>{{ f.label | t }}</span>
+          <input type="number" [min]="f.min" [(ngModel)]="$any(o)[f.key]" />
+          <small>{{ f.hint | t }}</small>
+        </label>
+      }
+      <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
+
+      <h2 class="spaced">{{ 'Sur Discord' | t }}</h2>
+      <p class="muted">
+        <code>/daily</code> <code>/balance</code> <code>/richest</code> <code>/pay</code> <code>/shop</code>
+        <code>/gacha-premium</code> · {{ 'admins :' | t }} <code>/add-coins</code> <code>/remove-coins</code>
+      </p>
+    </section>
+  </div>
+}
+
+<section class="panel spaced-panel">
+  <div class="head">
+    <h2>{{ 'Boutique' | t }}</h2>
+    @if (overview(); as ov) {
+      <button class="btn small" [disabled]="ov.items.length >= ov.maxItems" (click)="edit()">{{ '+ Ajouter un article' | t }}</button>
+    }
+  </div>
+  <p class="muted">{{ "Les membres achètent avec /shop. Un article avec un rôle le donne tout de suite (et le retire après la durée choisie) ; sans rôle, l'achat est annoncé dans le salon de la boutique pour qu'un admin s'en occupe." | t }}</p>
+
+  @if (editing(); as e) {
+    <div class="editor">
+      <div class="pair">
+        <label class="field"><span>{{ 'Nom' | t }}</span><input type="text" maxlength="80" [(ngModel)]="e.item.name" /></label>
+        <label class="field"><span>{{ 'Prix' | t }}</span><input type="number" min="1" [(ngModel)]="e.item.price" /></label>
+      </div>
+      <label class="field">
+        <span>{{ 'Description (optionnel)' | t }}</span>
+        <input type="text" maxlength="200" [(ngModel)]="e.item.description" />
+      </label>
+      <div class="pair">
+        <label class="field">
+          <span>{{ 'Rôle donné' | t }}</span>
+          <select [(ngModel)]="e.item.roleId">
+            <option [ngValue]="null">{{ 'Aucun (récompense gérée par un admin)' | t }}</option>
+            @for (r of assignable(); track r.id) {
+              <option [ngValue]="r.id">{{ r.name }}</option>
+            }
+          </select>
+          <small>{{ 'Seuls les rôles sous celui du bot sont proposés.' | t }}</small>
+        </label>
+        <label class="field">
+          <span>{{ 'Durée du rôle (heures)' | t }}</span>
+          <input type="number" min="1" max="8760" [disabled]="!e.item.roleId" [(ngModel)]="e.item.durationHours" />
+          <small>{{ 'Vide = rôle gardé pour toujours.' | t }}</small>
+        </label>
+        <label class="field">
+          <span>{{ 'Stock' | t }}</span>
+          <input type="number" min="0" [(ngModel)]="e.item.stock" />
+          <small>{{ 'Vide = illimité.' | t }}</small>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" [(ngModel)]="e.item.enabled" /> {{ 'En vente' | t }}</label>
+      <div class="row-actions">
+        <button class="btn" [disabled]="!e.item.name.trim()" (click)="saveItem()">{{ 'Enregistrer' | t }}</button>
+        <button class="btn secondary" (click)="editing.set(null)">{{ 'Annuler' | t }}</button>
+      </div>
+    </div>
+  }
+
+  @if (overview(); as ov) {
+    @if (ov.items.length) {
+      <table class="list">
+        <thead><tr><th>{{ 'Article' | t }}</th><th>{{ 'Prix' | t }}</th><th>{{ 'Rôle' | t }}</th><th>{{ 'Stock' | t }}</th><th></th></tr></thead>
+        <tbody>
+          @for (item of ov.items; track item.id) {
+            <tr [class.off]="!item.enabled">
+              <td><strong>{{ item.name }}</strong>@if (!item.enabled) { <span class="muted"> · {{ 'pas en vente' | t }}</span> }
+                @if (item.description) { <br /><small class="muted">{{ item.description }}</small> }</td>
+              <td>{{ amount(item.price) }}</td>
+              <td>
+                @if (item.roleId) {
+                  {{ roleName(item.roleId) }}@if (item.durationHours) { <span class="muted"> · {{ '{hours} h' | t: { hours: item.durationHours } }}</span> }
+                } @else { <span class="muted">—</span> }
+              </td>
+              <td>{{ item.stock ?? '∞' }}</td>
+              <td class="actions">
+                <button class="btn small secondary" (click)="edit(item)">{{ 'Modifier' | t }}</button>
+                <button class="btn small danger" (click)="remove(item)">{{ 'Supprimer' | t }}</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (!editing()) {
+      <p class="muted">{{ 'La boutique est vide.' | t }}</p>
+    }
+  }
+</section>
+
+@if (overview(); as ov) {
+  <div class="columns spaced-panel">
+    <section class="panel">
+      <h2>{{ 'Les plus riches' | t }}</h2>
+      <p class="muted">{{ '{coins} en circulation, chez {holders} membres.' | t: { coins: amount(ov.coins), holders: ov.holders } }}</p>
+      @if (ov.richest.length) {
+        <table class="list">
+          <tbody>
+            @for (r of ov.richest; track r.userId; let i = $index) {
+              <tr>
+                <td>{{ i + 1 }}</td>
+                <td><a [href]="'/u/' + store.id() + '/' + r.userId" target="_blank" rel="noopener">{{ r.userName ?? r.userId }}</a></td>
+                <td>{{ amount(r.balance) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="muted">{{ "Personne n'a encore de pièces : lancez /daily sur Discord !" | t }}</p>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>{{ 'Derniers achats' | t }}</h2>
+      @if (ov.purchases.length) {
+        <table class="list">
+          <tbody>
+            @for (p of ov.purchases; track $index) {
+              <tr>
+                <td>{{ p.userName ?? p.userId }}</td>
+                <td>{{ p.item }}</td>
+                <td>{{ amount(p.price) }}</td>
+                <td class="muted">{{ p.createdAt | date: 'short' : undefined : i18n.locale() }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="muted">{{ 'Aucun achat pour le moment.' | t }}</p>
+      }
+    </section>
+  </div>
+}

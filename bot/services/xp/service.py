@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 
 from database import Database
+from services.economy import gained_text, reward_level_up
 from services.guild_settings import GuildSettingsService
 from services.xp.announce import announce_level_up
 
@@ -56,4 +57,10 @@ class XPService:
         fallback_channel: discord.abc.Messageable | None = None,
     ) -> None:
         """Annonce le passage de niveau (message + carte) et donne les rôles de niveau."""
-        await announce_level_up(self.database, self.guild_settings, user, level, xp, fallback_channel)
+        bonus = ""
+        if isinstance(user, discord.Member):  # pièces du passage de niveau (module Économie)
+            gained, options = await reward_level_up(self, user)
+            language = await self.guild_settings.language(user.guild.id)
+            bonus = gained_text(language, gained, options)
+
+        await announce_level_up(self.database, self.guild_settings, user, level, xp, fallback_channel, bonus)

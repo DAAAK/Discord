@@ -54,3 +54,9 @@ def roll_rarity(rng: random.Random = random) -> Rarity:
 def roll_rank(rarity: Rarity, rng: random.Random = random) -> int:
     """Place au classement de popularité AniList du perso tiré (1 = le plus populaire)."""
     return rng.randint(rarity.first_rank, rarity.last_rank)
+
+
+def roll_rarity_at_least(key: str, rng: random.Random = random) -> Rarity:
+    """Tirage garanti : cette rareté ou mieux, avec les mêmes chances relatives."""
+    allowed = RARITIES[:RARITIES.index(BY_KEY[key]) + 1]
+    return rng.choices(allowed, weights=[rarity.chance for rarity in allowed])[0]

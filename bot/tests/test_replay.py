@@ -61,11 +61,11 @@ def test_rps_rematch_is_only_for_the_two_players():
         played = []
 
         class Cog:
-            async def rps_vs_user(self, inter, choice, opponent):
-                played.append((inter.user.id, choice.value, opponent.id))
+            async def rps_vs_user(self, inter, choice, opponent, bet=None):
+                played.append((inter.user.id, choice.value, opponent.id, bet))
 
         alice, bob = SimpleNamespace(id=1), SimpleNamespace(id=2)
-        view = RPSReplayView(Cog(), "fr", players=(alice, bob))
+        view = RPSReplayView(Cog(), "fr", players=(alice, bob), bet=50)
         log = []
 
         async def edit(**_):
@@ -76,7 +76,7 @@ def test_rps_rematch_is_only_for_the_two_players():
         assert played == [] and log[-1][1]["ephemeral"] is True  # spectateur : non
 
         await view._replay(interaction(2, log, message), app_commands.Choice(name="📄 Papier", value="paper"))
-        assert played == [(2, "paper", 1)]  # Bob défie Alice à son tour
+        assert played == [(2, "paper", 1, 50)]  # Bob défie Alice à son tour, avec la même mise
 
     asyncio.run(scenario())
 

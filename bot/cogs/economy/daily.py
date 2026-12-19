@@ -1,0 +1,37 @@
+import discord
+from discord import app_commands
+
+from services.economy import coins
+from services.i18n import t
+
+
+class DailyCommand:
+
+    @app_commands.command(name="daily", description="Récupère tes pièces du jour (bonus si tu reviens chaque jour).")
+    async def daily(self, interaction: discord.Interaction) -> None:
+        guild_id, member = interaction.guild_id, interaction.user
+        language = await self.bot.guild_settings.language(guild_id)
+        options = await self.bot.guild_settings.options(guild_id, "economy")
+
+        result = await self.bot.database.claim_daily(
+            guild_id, member.id, options["dailyAmount"], options["streakBonus"], options["streakMax"]
+        )
+
+        if not isinstance(result, tuple):  # déjà pris : l'heure du prochain
+            when = f"<t:{int(result.timestamp())}:R>"
+            await interaction.response.send_message(t(language, "economy.daily_wait", when=when), ephemeral=True)
+            return
+
+        gained, streak, balance = result
+        embed = discord.Embed(
+            title=t(language, "economy.daily_title"),
+            description=t(language, "economy.daily_done", user=member.mention, amount=coins(gained, options)),
+            color=0xF1C40F,
+        )
+        embed.add_field(name=t(language, "economy.streak"), value=t(language, "economy.streak_days", days=streak))
+        embed.add_field(name=t(language, "economy.balance"), value=coins(balance, options))
+        if streak < options["streakMax"] and options["streakBonus"] > 0:
+            embed.set_footer(text=t(language, "economy.streak_hint", bonus=options["streakBonus"],
+                                    max=options["streakMax"]))
+
+        await interaction.response.send_message(embed=embed)

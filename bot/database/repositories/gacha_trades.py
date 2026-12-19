@@ -27,11 +27,13 @@ class GachaTradeRepository(DatabaseConnection):
 
         return [dict(row) for row in rows]
 
-    async def trade_gacha_cards(self, guild_id: int, giver_id: int, given_id: int,
-                                taker_id: int, taken_id: int | None) -> bool:
-        """`giver` donne un exemplaire de `given_id` à `taker`, qui donne `taken_id` en retour (None :
-        cadeau). Tout ou rien : False si l'un des deux n'a plus le perso au moment d'accepter."""
-        moves = [(giver_id, given_id, taker_id)] + ([(taker_id, taken_id, giver_id)] if taken_id else [])
+    async def trade_gacha_cards(self, guild_id: int, giver_id: int, given_id: int | None,
+                                taker_id: int, taken_id: int | None, coins: int = 0) -> bool:
+        """`giver` donne un exemplaire de `given_id` (et `coins` pièces) à `taker`, qui donne `taken_id`
+        en retour (None : cadeau). Tout ou rien : False si l'un des deux n'a plus le perso, ou si
+        `giver` n'a plus assez de pièces au moment d'accepter."""
+        moves = ([(giver_id, given_id, taker_id)] if given_id else []) + \
+            ([(taker_id, taken_id, giver_id)] if taken_id else [])
 
         async with self._get_pool().acquire() as connection:
             try:
@@ -45,6 +47,8 @@ class GachaTradeRepository(DatabaseConnection):
                         if row is None:
                             raise _Cancel()
                         await _move(connection, guild_id, owner, receiver, row)
+                    if coins and not await _pay(connection, guild_id, giver_id, taker_id, coins):
+                        raise _Cancel()
             except _Cancel:
                 return False
 
@@ -53,6 +57,20 @@ class GachaTradeRepository(DatabaseConnection):
 
 class _Cancel(Exception):
     """Annule la transaction : un des persos n'est plus là."""
+
+
+async def _pay(connection, guild_id: int, payer: int, receiver: int, coins: int) -> bool:
+    if await connection.fetchval(
+        "UPDATE Wallets SET Balance = Balance - $3 WHERE GuildId = $1 AND UserId = $2 AND Balance >= $3 "
+        "RETURNING Balance", guild_id, payer, coins,
+    ) is None:
+        return False
+    await connection.execute(
+        "INSERT INTO Wallets (GuildId, UserId, Balance) VALUES ($1, $2, $3) "
+        "ON CONFLICT (GuildId, UserId) DO UPDATE SET Balance = Wallets.Balance + EXCLUDED.Balance",
+        guild_id, receiver, coins,
+    )
+    return True
 
 
 async def _move(connection, guild_id: int, owner: int, receiver: int, row) -> None:

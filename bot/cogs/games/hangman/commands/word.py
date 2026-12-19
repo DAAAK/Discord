@@ -31,7 +31,7 @@ class HangmanWordProcessing:
                 f"**{game.word}** !"
             )
 
-            await self.finish_hangman(game, embed, message)
+            await self.finish_hangman(game, embed, message, winner=message.author)
 
             return
 

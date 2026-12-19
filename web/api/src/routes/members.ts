@@ -1,7 +1,9 @@
 import { Router } from "express";
 
 import { isMemberOf, memberGuilds, requireLogin } from "../access.js";
+import { economyCurrency, getBalances } from "../db/economy.js";
 import { getModuleOptions } from "../db/options.js";
+import { getGuildSettings } from "../db/settings.js";
 import { getMemberStats } from "../db/public-profile.js";
 import { guild } from "../discord/bot.js";
 import { guildMembers, memberAvatar, memberName } from "../discord/members.js";
@@ -25,7 +27,7 @@ membersRouter.get("/", async (req, res) => {
   );
 });
 
-/** GET /api/members/:guildId?search=&offset= : membres du serveur, les mieux classés d'abord. */
+/** GET /api/members/:guildId?search=&offset=&sort=coins : membres du serveur, les mieux classés d'abord. */
 membersRouter.get("/:guildId", async (req, res) => {
   const guildId = req.params.guildId;
 
@@ -34,12 +36,18 @@ membersRouter.get("/:guildId", async (req, res) => {
     return;
   }
 
-  const [server, members, stats, options] = await Promise.all([
+  const [server, members, stats, options, balances, settings, economy] = await Promise.all([
     guild(guildId),
     guildMembers(guildId),
     getMemberStats(guildId),
     getModuleOptions(guildId, "general"),
+    getBalances(guildId),
+    getGuildSettings(guildId),
+    getModuleOptions(guildId, "economy"),
   ]);
+  const currency = economyCurrency(settings?.modules ?? null, economy);
+  // sort=coins : les plus riches d'abord (si l'économie est activée), sinon le classement XP
+  const byCoins = req.query.sort === "coins" && currency !== null;
   const search = String(req.query.search ?? "").trim().toLowerCase().slice(0, 100);
   const offset = Math.max(0, Number(req.query.offset) || 0);
 
@@ -57,14 +65,20 @@ membersRouter.get("/:guildId", async (req, res) => {
         rank: s?.rank ?? null,
         cards: s?.cards ?? 0,
         quizWins: s?.quizWins ?? 0,
+        coins: currency ? balances.get(id) ?? 0 : null,
       };
     })
     .filter((m) => !search || m.name.toLowerCase().includes(search) || m.username.toLowerCase().includes(search))
-    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        (byCoins ? (b.coins ?? 0) - (a.coins ?? 0) : (a.rank ?? Infinity) - (b.rank ?? Infinity)) ||
+        a.name.localeCompare(b.name),
+    );
 
   res.json({
     guild: { id: guildId, name: server.name, icon: guildIcon(guildId, server.icon) },
     publicProfiles: options.publicProfiles !== false,
+    currency,
     total: list.length,
     members: list.slice(offset, offset + PAGE),
   });

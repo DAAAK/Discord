@@ -3,6 +3,7 @@ import asyncio
 import discord
 from discord.ext import commands
 
+from services.economy import coins, reward_game
 from services.i18n import t
 
 from .round import RoundMixin
@@ -38,7 +39,9 @@ class BlindtestGame(RoundMixin):
         finally:  # fin normale ou /blindtest-stop : scores et départ du vocal
             if self.voice.is_connected():
                 await self.voice.disconnect(force=True)
-            message = await self.channel.send(embed=self.scoreboard(), view=self.replay)
+            embed = self.scoreboard()
+            await self._pay_points(embed)
+            message = await self.channel.send(embed=embed, view=self.replay)
             if self.replay is not None:
                 self.replay.message = message
 
@@ -47,6 +50,16 @@ class BlindtestGame(RoundMixin):
 
         if leveled_up:
             await self.bot.xp_service.send_level_up(member, level, xp, self.channel)
+
+    async def _pay_points(self, embed: discord.Embed) -> None:
+        """Pièces de fin de partie : un montant par point marqué (si l'économie est activée)."""
+        options = None
+        for user_id, points in self.scores.items():
+            member = self.channel.guild.get_member(user_id)
+            if member is not None:
+                _, options = await reward_game(self.bot, member, "blindtestPoint", points)
+        if options and options["blindtestPoint"] > 0:
+            embed.set_footer(text=self._t("economy.blindtest_footer", amount=coins(options["blindtestPoint"], options)))
 
     def scoreboard(self) -> discord.Embed:
         ranking = sorted(self.scores.items(), key=lambda item: item[1], reverse=True)

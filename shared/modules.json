@@ -52,7 +52,7 @@
     },
     "manage_roles": {
       "label": "Gérer les rôles",
-      "reason": "Récompenses de niveau, rôles en libre-service",
+      "reason": "Récompenses de niveau, rôles en libre-service, rôles de la boutique",
       "bit": "268435456"
     },
     "connect": {
@@ -186,6 +186,19 @@
       "channel": "Salon du gacha"
     },
     {
+      "key": "economy",
+      "label": "Économie",
+      "emoji": "🪙",
+      "description": "Monnaie du serveur : /daily, /balance, /pay, /shop, mises sur les jeux",
+      "cogs": [
+        "EconomyCog"
+      ],
+      "permissions": [
+        "manage_roles"
+      ],
+      "channel": "Salon des annonces de la boutique"
+    },
+    {
       "key": "polls",
       "label": "Sondages",
       "emoji": "📊",
@@ -281,6 +294,21 @@
     },
     "gacha": {
       "cooldownMinutes": 60
+    },
+    "economy": {
+      "currencyName": "pièces",
+      "currencyEmoji": "🪙",
+      "dailyAmount": 100,
+      "streakBonus": 20,
+      "streakMax": 7,
+      "gameWin": 15,
+      "quizWin": 30,
+      "blindtestPoint": 10,
+      "levelUpCoins": 50,
+      "gameDailyCap": 300,
+      "maxBet": 1000,
+      "gachaSkipPrice": 150,
+      "gachaPremiumPrice": 600
     }
   },
   "placeholders": {
@@ -348,6 +376,10 @@
         "gacha": {
           "label": "Gacha",
           "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade, /fusion"
+        },
+        "economy": {
+          "label": "Economy",
+          "description": "Server currency: /daily, /balance, /pay, /shop, bets on games"
         }
       },
       "options": {
@@ -373,6 +405,9 @@
             "Saddled up and hit the road.",
             "Left without paying for the round…"
           ]
+        },
+        "economy": {
+          "currencyName": "coins"
         }
       }
     }

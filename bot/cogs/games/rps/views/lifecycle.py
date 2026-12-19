@@ -33,6 +33,7 @@ class RPSLifecycleMixin:
             return
 
         self.finished = True
+        await self.refund_challenger()
 
         for item in self.children:
             if isinstance(item, discord.ui.Button):

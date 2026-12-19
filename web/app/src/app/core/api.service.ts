@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 
 import {
+  EconomyOverview,
   GachaOverview,
   AuditEntry,
   BotCommand,
@@ -20,6 +21,7 @@ import {
   MemberServer,
   PublicMember,
   ServerStats,
+  ShopItem,
   Track,
 } from './models';
 
@@ -80,6 +82,15 @@ export class ApiService {
   // Gacha : raretés et meilleurs collectionneurs
   gacha = (id: string) => this.get<GachaOverview>(`/api/guilds/${id}/gacha`);
 
+  // Économie : boutique, plus riches, derniers achats
+  economy = (id: string) => this.get<EconomyOverview>(`/api/guilds/${id}/economy`);
+  createShopItem = (id: string, item: Omit<ShopItem, 'id'>) =>
+    this.send(this.http.post<ShopItem>(`/api/guilds/${id}/economy/items`, item));
+  updateShopItem = (id: string, itemId: number, item: Omit<ShopItem, 'id'>) =>
+    this.send(this.http.put<ShopItem>(`/api/guilds/${id}/economy/items/${itemId}`, item));
+  deleteShopItem = (id: string, itemId: number) =>
+    this.send(this.http.delete<void>(`/api/guilds/${id}/economy/items/${itemId}`));
+
   // Statistiques du serveur, dans le fuseau du navigateur
   stats = (id: string, days: number) =>
     this.get<ServerStats>(
@@ -91,8 +102,8 @@ export class ApiService {
 
   // Espace membre : mes serveurs, et la liste des membres de chacun
   myServers = () => this.get<MemberServer[]>('/api/members');
-  members = (guildId: string, search: string, offset: number) =>
-    this.get<MemberList>(`/api/members/${guildId}?search=${encodeURIComponent(search)}&offset=${offset}`);
+  members = (guildId: string, search: string, offset: number, sort: 'xp' | 'coins' = 'xp') =>
+    this.get<MemberList>(`/api/members/${guildId}?search=${encodeURIComponent(search)}&offset=${offset}&sort=${sort}`);
 
   // XP et récompenses de niveau
   leaderboard = (id: string, search: string, offset: number) =>
