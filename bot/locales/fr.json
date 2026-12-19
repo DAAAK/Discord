@@ -85,5 +85,12 @@
   "help.admin_title": "🛠️ Commandes d'administration",
   "help.admin_general": "⚙️ Configuration",
   "help.admin_none": "Tu n'as accès à aucune commande d'administration sur ce serveur.",
-  "help.admin_footer": "Visible seulement par toi • selon les permissions de tes rôles."
+  "help.admin_footer": "Visible seulement par toi • selon les permissions de tes rôles.",
+  "xp_reset.confirm_member": "⚠️ Remettre à zéro l'XP et le niveau de {user} ? Ses rôles de niveau seront retirés. C'est définitif.",
+  "xp_reset.confirm_all": "⚠️ Remettre à zéro l'XP et le niveau de **TOUT le serveur** ? Les rôles de niveau seront retirés à tout le monde. C'est définitif.",
+  "xp_reset.working": "⏳ Remise à zéro en cours…",
+  "xp_reset.cancelled": "✖️ Annulé : rien n'a été modifié.",
+  "xp_reset.nothing_member": "ℹ️ {user} n'avait pas d'XP : rien à remettre à zéro.",
+  "xp_reset.done_member": "✅ L'XP de {user} a été remise à zéro.",
+  "xp_reset.done_all": "✅ XP remise à zéro pour tout le serveur. Membres concernés : **{count}**."
 }

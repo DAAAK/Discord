@@ -156,6 +156,7 @@ and import it with `from database import Database`.
 | `repositories/backup.py` | `dump_tables`: every table (except the website sessions) as CSV, in a zip. |
 | `repositories/streamers.py` | Streamers table: list / add / update / delete + save live status. |
 | `repositories/xp/queries.py` | Read XP: a user's XP, level, and the full leaderboard. |
+| `repositories/xp/reset.py` | `reset_user_xp`, `reset_guild_xp` (returns the members who had XP, to remove their level roles). |
 | `repositories/xp/rank.py` | A user's rank position + `get_xp_stats` (progress toward next level). |
 | `repositories/xp/writes.py` | Add XP / set XP. Contains the level formula `compute_level` (`floor(sqrt(xp / 10))`). |
 | `repositories/playlists/manage.py` | Create / delete / rename a playlist. |
@@ -170,7 +171,7 @@ and import it with `from database import Database`.
 | File | What it does |
 |---|---|
 | `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), posts the level-up message in the XP channel (or the current channel). |
-| `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest), if the `roles` module is on. |
+| `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest) and removes the ones no longer reached (XP lowered or reset), if the `roles` module is on. |
 | `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
 | `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
 | `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` (defaults in the server's language), `language(guild)` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). |
@@ -296,6 +297,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | File | What it does |
 |---|---|
 | `slash/rank.py` | `/rank` – generates the rank card image. |
+| `slash/reset.py` | `/reset-xp [membre]` (Manage server): resets one member, or the whole server when empty; always asks for a button confirmation (1 min, private); level roles are removed; logged in the website history. |
 | `slash/profile.py` | `/profile [member]` – western WANTED poster with the member's bounty. |
 | `slash/leaderboard.py` | `/leaderboard`. |
 | `slash/admin.py` | `/add-xp`, `/update-xp` (admin; applies level rewards). |

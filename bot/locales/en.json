@@ -85,5 +85,12 @@
   "help.admin_title": "🛠️ Admin commands",
   "help.admin_general": "⚙️ Setup",
   "help.admin_none": "You don't have access to any admin command on this server.",
-  "help.admin_footer": "Only visible to you • based on your roles' permissions."
+  "help.admin_footer": "Only visible to you • based on your roles' permissions.",
+  "xp_reset.confirm_member": "⚠️ Reset {user}'s XP and level? Their level roles will be removed. This can't be undone.",
+  "xp_reset.confirm_all": "⚠️ Reset the XP and level of **the WHOLE server**? Level roles will be removed from everyone. This can't be undone.",
+  "xp_reset.working": "⏳ Resetting…",
+  "xp_reset.cancelled": "✖️ Cancelled: nothing was changed.",
+  "xp_reset.nothing_member": "ℹ️ {user} had no XP: nothing to reset.",
+  "xp_reset.done_member": "✅ {user}'s XP has been reset.",
+  "xp_reset.done_all": "✅ XP reset for the whole server. Members affected: **{count}**."
 }

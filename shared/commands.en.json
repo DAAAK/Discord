@@ -131,5 +131,7 @@
   "Le membre avec qui échanger": "The member to trade with",
   "Le perso de ta collection que tu donnes": "The character from your collection you give",
   "Le perso de sa collection que tu veux (vide : c'est un cadeau)": "The character from their collection you want (empty: it's a gift)",
-  "Liste les commandes d'administration auxquelles tu as accès.": "List the admin commands you have access to."
+  "Liste les commandes d'administration auxquelles tu as accès.": "List the admin commands you have access to.",
+  "Remet à zéro l'XP d'un membre, ou de tout le serveur.": "Reset the XP of a member, or of the whole server.",
+  "Le membre à remettre à zéro (vide : TOUT le serveur)": "The member to reset (empty: the WHOLE server)"
 }

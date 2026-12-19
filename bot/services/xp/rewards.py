@@ -17,18 +17,20 @@ async def apply_level_roles(
     database: Database,
     guild_settings: GuildSettingsService,
 ) -> list[discord.Role]:
-    """Donne les rôles de récompense correspondant au niveau. Retourne les rôles ajoutés."""
+    """Donne les rôles de récompense correspondant au niveau et retire ceux qui ne le sont plus
+    (XP baissée ou remise à zéro). Retourne les rôles ajoutés."""
     guild = member.guild
 
     if not await guild_settings.is_enabled(guild.id, "roles"):
         return []
 
     rewards = await database.get_level_roles(guild.id)
+
+    if not rewards:
+        return []
+
     reached = [guild.get_role(role_id) for lvl, role_id in rewards if lvl <= level]
     reached = [role for role in reached if role is not None and _assignable(role)]
-
-    if not reached:
-        return []
 
     stack = (await guild_settings.options(guild.id, "xp"))["stackRoles"]
     wanted = reached if stack else reached[-1:]

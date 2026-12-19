@@ -23,6 +23,7 @@ from database.repositories.xp import (
     XPMembersRepository,
     XPQueryRepository,
     XPRankRepository,
+    XPResetRepository,
     XPWriteRepository,
 )
 
@@ -34,6 +35,7 @@ class Database(
     XPRankRepository,
     XPWriteRepository,
     XPMembersRepository,
+    XPResetRepository,
     BotCommandsRepository,
     StreamerRepository,
     PlaylistManageRepository,

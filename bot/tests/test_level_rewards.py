@@ -63,3 +63,14 @@ def test_nothing_when_roles_module_disabled():
     member = FakeMember(GUILD, [])
     assert run(member, 50, FakeSettings(enabled=False)) == []
     assert member.roles == []
+
+
+def test_reset_or_lower_xp_removes_level_roles():
+    other = FakeRole(id=99)  # rôle qui n'est pas une récompense : jamais touché
+    member = FakeMember(GUILD, [ROLES[10], ROLES[20], other])
+    run(member, 0, FakeSettings(stack=True))
+    assert member.roles == [other]
+
+    member = FakeMember(GUILD, [ROLES[10], ROLES[20]])
+    run(member, 7, FakeSettings(stack=True))  # redescendu au niveau 7 : garde seulement la 1re récompense
+    assert [r.id for r in member.roles] == [10]

@@ -40,3 +40,26 @@ def test_rank_matches_leaderboard_and_has_a_single_first():
 
     asyncio.run(scenario())
 
+
+
+def test_reset_one_member_or_whole_server():
+    async def scenario():
+        db = await _fresh_database()
+        try:
+            await db.set_user_xp(G, 1, "a", 900)
+            await db.set_user_xp(G, 2, "b", 40)
+            await db.ensure_members(G, [(3, "c")])  # 0 XP
+            await db.set_user_xp(G + 1, 1, "a", 500)  # autre serveur : jamais touché
+
+            assert await db.reset_user_xp(G, 1)
+            assert (await db.get_user_xp(G, 1), await db.get_user_level(G, 1)) == (0, 0)
+            assert not await db.reset_user_xp(G, 1)  # déjà à zéro
+            assert not await db.reset_user_xp(G, 42)  # inconnu
+
+            assert await db.reset_guild_xp(G) == [2]  # seuls ceux qui avaient de l'XP
+            assert await db.get_user_xp(G, 2) == 0
+            assert await db.get_user_xp(G + 1, 1) == 500
+        finally:
+            await db.disconnect()
+
+    asyncio.run(scenario())

@@ -3,11 +3,14 @@ from discord.ext import commands
 from database import Database
 from services.images import ImageService
 
-from .slash import RankCommandMixin, AdminXPCommandsMixin, LeaderboardCommandMixin, ProfileCommandMixin
+from .slash import (
+    AdminXPCommandsMixin, LeaderboardCommandMixin, ProfileCommandMixin, RankCommandMixin, ResetXPCommandMixin,
+)
 
 
 class XPCog(
-    LeaderboardCommandMixin, AdminXPCommandsMixin, RankCommandMixin, ProfileCommandMixin, commands.Cog
+    LeaderboardCommandMixin, AdminXPCommandsMixin, ResetXPCommandMixin, RankCommandMixin, ProfileCommandMixin,
+    commands.Cog,
 ):
 
     def __init__(self, bot: commands.Bot, database: Database):
