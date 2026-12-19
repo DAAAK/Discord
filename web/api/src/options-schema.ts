@@ -17,7 +17,6 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     ignoredChannels: { type: "ids", max: 100 },
     levelUpMessage: { type: "text", max: 1000, required: true },
     stackRoles: { type: "bool" },
-    publicLeaderboard: { type: "bool" },
   },
   welcome: {
     joinMessage: { type: "text", max: 1000, required: true },

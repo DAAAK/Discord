@@ -81,14 +81,14 @@ tourner sur la base de `bot/.env`.
 | Dossier | Rôle |
 |---|---|
 | `api/src/app.ts` / `server.ts` | Application Express (routes, erreurs, site compilé) / démarrage |
-| `api/src/routes/` | `auth` (connexion Discord), `guilds` (liste), `commands` (commandes du bot), `owner` (tableau de bord), `status` (page de statut publique), `public` (classement public d'un serveur, s'il l'a activé dans l'onglet XP) |
+| `api/src/routes/` | `auth` (connexion Discord), `guilds` (liste), `commands` (commandes du bot), `owner` (tableau de bord), `status` (page de statut publique) |
 | `api/src/bot-api.ts` | Appels à l'API interne du bot (`BOT_API_URL` + `BOT_API_TOKEN`) : statut, aperçus des cartes, recherche et import de musiques |
 | `api/src/routes/guild/` | Un serveur : `details`, `settings`, `options` (réglages XP/bienvenue), `xp` (classement, rôles de niveau), `content` (GIFs, webtoons, streamers), `panels` (panneaux de rôles), `playlists` (playlists et recherche de musiques), `previews` (aperçus des cartes), `audit` |
 | `api/src/options-schema.ts` / `content-kinds.ts` | Validation des réglages et du contenu |
 | `api/src/access.ts` | Qui peut gérer quel serveur (admin du serveur ou propriétaire du bot) |
 | `api/src/discord/` | Appels à l'API Discord (token du bot / de l'utilisateur), calcul des permissions |
 | `api/src/db/` | Accès PostgreSQL ; chaque écriture fait un `NOTIFY` vers le bot et une ligne dans `AuditLog` |
-| `app/src/app/pages/` | `login`, `servers` (liste), `server/` (un onglet par dossier, dont `music` pour les playlists), `dashboard` (propriétaire), `status` (statut du bot, public), `leaderboard` (classement public `/leaderboard/<id du serveur>`) |
+| `app/src/app/pages/` | `login`, `servers` (liste), `server/` (un onglet par dossier, dont `music` pour les playlists), `dashboard` (propriétaire), `status` (statut du bot, public) |
 | `app/src/app/core/i18n.ts` / `i18n.en.ts` | Langue du site (FR / EN, bouton en haut à droite, gardée par navigateur) : `{{ 'Texte' \| t }}` traduit un texte français grâce au dictionnaire anglais. `npm run check:i18n` liste les textes sans traduction (lancé en CI). |
 | `app/src/app/shared/` | `card-preview` (aperçu d'une carte avec ta vraie photo), `audit-list` |
 | `app/src/app/core/` | Client de l'API, `GuildStore` (serveur affiché), garde de connexion, types |

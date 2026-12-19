@@ -14,7 +14,6 @@ import {
   Me,
   OwnerStats,
   BotStatus,
-  PublicLeaderboard,
   Playlist,
   Track,
 } from './models';
@@ -95,7 +94,6 @@ export class ApiService {
 
   // Statut public du bot
   status = () => this.get<BotStatus>('/api/status');
-  publicLeaderboard = (id: string) => this.get<PublicLeaderboard>(`/api/public/leaderboard/${id}`);
 
   // Playlists (les mêmes que /playlist-* sur Discord)
   playlists = (id: string) => this.get<Playlist[]>(`/api/guilds/${id}/playlists`);

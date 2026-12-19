@@ -13,7 +13,6 @@ interface XpOptions {
   ignoredChannels: string[];
   levelUpMessage: string;
   stackRoles: boolean;
-  publicLeaderboard: boolean;
 }
 
 /** Onglet XP : réglages, récompenses de niveau, classement. */
@@ -51,16 +50,6 @@ export class XpTab {
       void this.loadLevelRoles();
       void this.loadMembers();
     });
-  }
-
-  /** Adresse de la page publique du classement */
-  protected publicUrl(): string {
-    return `${location.origin}/leaderboard/${this.store.id()}`;
-  }
-
-  async copyPublicUrl() {
-    await navigator.clipboard.writeText(this.publicUrl());
-    this.flash(true, 'Lien copié.');
   }
 
   private flash(ok: boolean, text: string) {

@@ -240,8 +240,7 @@
       "cooldownSeconds": 120,
       "ignoredChannels": [],
       "levelUpMessage": "🎉 {user} a atteint le **niveau {level}** !",
-      "stackRoles": true,
-      "publicLeaderboard": false
+      "stackRoles": true
     },
     "welcome": {
       "joinMessage": "Bienvenue {user} sur **{server}** !",

@@ -160,16 +160,6 @@ export const EN: Record<string, string> = {
   '← Précédent': '← Previous',
   'Suivant →': 'Next →',
 
-  'Classement public : une page que tout le monde peut voir sans se connecter': 'Public leaderboard: a page anyone can see without logging in',
-  'Copier': 'Copy',
-  'Lien copié.': 'Link copied.',
-  'Pseudos, avatars, niveaux et XP des 100 premiers. Enregistre pour activer le lien.': 'Names, avatars, levels and XP of the top 100. Save to activate the link.',
-  'Classement XP': 'XP leaderboard',
-  'Progression vers le niveau suivant': 'Progress to the next level',
-  "Personne n'a encore gagné d'XP sur ce serveur.": 'Nobody has earned XP on this server yet.',
-  'Classement indisponible': 'Leaderboard unavailable',
-  "Ce classement n'est pas public": 'This leaderboard is not public',
-
   // Bienvenue
   'Le module': 'The',
   'est désactivé : active-le dans': 'module is off: turn it on in',
