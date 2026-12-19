@@ -180,6 +180,8 @@ export const EN: Record<string, string> = {
   'Enregistré : le bot l’applique tout de suite.': 'Saved: the bot applies it right away.',
   'le serveur': 'the server',
   'Aperçu de la carte': 'Card preview',
+  'Ta carte de profil': 'Your profile card',
+  'pour toi sur ce serveur : ton avis de recherche western, avec ta prime.': 'shows for you on this server: your western WANTED poster, with your bounty.',
   "Génération de l'aperçu…": 'Generating the preview…',
   'Aperçu indisponible : le bot ne répond pas.': 'Preview unavailable: the bot is not responding.',
   'Aperçu impossible.': 'Preview failed.',

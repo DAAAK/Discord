@@ -3,7 +3,7 @@ import { Component, DestroyRef, effect, inject, input, signal } from '@angular/c
 import { TranslatePipe } from '../core/i18n';
 
 /**
- * Aperçu d'une carte (bienvenue / départ / rang) générée par le bot avec TA vraie photo de profil.
+ * Aperçu d'une carte (bienvenue / départ / rang / profil) générée par le bot avec TA vraie photo de profil.
  * Recalculé une demi-seconde après la dernière modification (pas à chaque touche).
  */
 @Component({
@@ -30,7 +30,7 @@ import { TranslatePipe } from '../core/i18n';
 })
 export class CardPreview {
   readonly guildId = input.required<string>();
-  readonly card = input.required<'welcome' | 'rank'>();
+  readonly card = input.required<'welcome' | 'rank' | 'profile'>();
   readonly joining = input(true);
   readonly message = input('');
   readonly language = input<string | undefined>(undefined);

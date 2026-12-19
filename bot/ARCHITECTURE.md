@@ -204,7 +204,7 @@ A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT
 |---|---|
 | `server.py` | Token check, error → JSON (`LookupError` 404, `ValueError` 400), start-up. |
 | `health.py` | `GET /health`: online, latency, uptime, servers, members, voice connections, deployed commit. |
-| `previews.py` | `GET /preview/welcome` and `/preview/rank`: the real cards, with the member's real avatar (website previews). |
+| `previews.py` | `GET /preview/welcome`, `/preview/rank` and `/preview/profile`: the real cards, with the member's real avatar (website previews). |
 | `music.py` | `GET /music/search` (YouTube, else SoundCloud) and `/music/playlist` (tracks of a YouTube playlist) for the website's playlist tab. |
 
 ### `events/` and `utils/`

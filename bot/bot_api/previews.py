@@ -72,3 +72,20 @@ async def rank_preview(request: web.Request) -> web.Response:
         await _language(request, guild_id),
     )
     return _png(path)
+
+
+@routes.get("/preview/profile")
+async def profile_preview(request: web.Request) -> web.Response:
+    """Carte /profile (affiche WANTED) avec la vraie photo, l'XP et le rang du membre."""
+    member = await _member(request)
+    database = request.app[BOT].database
+    guild_id = member.guild.id
+
+    path = await ImageService.generate_profile_card(
+        member, member.display_name, guild_id,
+        await database.get_user_xp(guild_id, member.id),
+        await database.get_user_level(guild_id, member.id),
+        await database.get_user_rank(guild_id, member.id),
+        member.joined_at, await _language(request, guild_id),
+    )
+    return _png(path)

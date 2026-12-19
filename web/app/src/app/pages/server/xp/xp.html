@@ -94,6 +94,12 @@
   <app-card-preview card="rank" [guildId]="store.id()" style="display: block; max-width: 640px" />
 </section>
 
+<section class="panel profile-preview" style="margin-top: 20px">
+  <h2>{{ 'Ta carte de profil' | t }}</h2>
+  <p class="muted">{{ 'Ce que donne' | t }} <code>/profile</code> {{ 'pour toi sur ce serveur : ton avis de recherche western, avec ta prime.' | t }}</p>
+  <app-card-preview card="profile" [guildId]="store.id()" style="display: block; max-width: 380px" />
+</section>
+
 <section class="panel" style="margin-top: 20px">
   <div class="row-actions" style="justify-content: space-between">
     <h2>{{ 'Classement' | t }} <span class="muted">({{ total() }})</span></h2>

@@ -7,11 +7,12 @@ import { guildIdOf } from "./params.js";
 export const previewsRouter = Router({ mergeParams: true });
 
 const LANGUAGES = new Set(["fr", "en"]);
+const CARDS = new Set(["welcome", "rank", "profile"]);
 
 previewsRouter.get("/:card", async (req, res) => {
   const card = req.params.card;
 
-  if (card !== "welcome" && card !== "rank") {
+  if (!CARDS.has(card)) {
     res.status(404).json({ error: "Carte inconnue" });
     return;
   }

@@ -43,7 +43,7 @@ function fakeBot(url: URL, init: RequestInit) {
   if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t") return json({ error: "Jeton invalide" }, 401);
   botQueries.push(url.searchParams);
   if (url.pathname === "/health") return json({ online: true, latencyMs: 40, guilds: 2, members: 50, uptimeSeconds: 60 });
-  if (url.pathname === "/preview/welcome") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } });
+  if (url.pathname === "/preview/welcome" || url.pathname === "/preview/profile") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } });
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
   if (url.pathname === "/music/playlist") {
     return json({ title: "Mix", tracks: [{ title: "A", url: "https://youtu.be/a" }, { title: "B", url: "https://youtu.be/b" }, { title: "Bad", url: "javascript:x" }] });
@@ -227,6 +227,8 @@ test("statut du bot (page publique) et aperçus des cartes", { skip }, async () 
   assert.equal(preview.headers.get("content-type"), "image/png");
   // La photo est celle de la personne connectée, sur ce serveur
   assert.deepEqual(Object.fromEntries(botQueries.at(-1)!), { guild: "1", user: "42", language: "en", joining: "0", message: "Salut" });
+  const profile = await realFetch(`${base}${G}/preview/profile`, { headers: { cookie } });
+  assert.equal(profile.headers.get("content-type"), "image/png");
   assert.equal((await call(`${G}/preview/autre`)).status, 404);
 });
 
