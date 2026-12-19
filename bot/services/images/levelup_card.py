@@ -14,13 +14,14 @@ from .storage import save_temp_png
 
 WIDTH, HEIGHT = 1100, 420
 PHOTO_X, PHOTO_Y, PHOTO_SIZE = 70, 85, 250
-TEXT_X, TEXT_RIGHT = 365, 790
+TEXT_X, TEXT_RIGHT = 365, 770  # le texte s'arrête avant le robot
 BAR_Y, BAR_HEIGHT = 318, 26
-ROBOT_HEIGHT = 300
+ROBOT_HEIGHT = 250
+ROBOT_RIGHT, ROBOT_BOTTOM = 50, 38  # marges du robot dans le cadre
 
 
 def _robot() -> Image.Image:
-    image = Image.open(ROBOTS_PATH / "salue.png").convert("RGBA")
+    image = Image.open(ROBOTS_PATH / "xp_panneau.png").convert("RGBA")
     return image.resize((round(image.width * ROBOT_HEIGHT / image.height), ROBOT_HEIGHT), Image.Resampling.LANCZOS)
 
 
@@ -49,10 +50,10 @@ async def generate_levelup_card(user, display_name: str, level: int, current_xp:
     canvas.paste(sepia_photo(avatar, PHOTO_SIZE), (PHOTO_X, PHOTO_Y))
 
     draw.text((TEXT_X, 62), t(language, "levelup.card_title"), font=get_western_font(34), fill=BROWN)
-    title, size = t(language, "levelup.card_level", level=level), 96
+    title, size = t(language, "levelup.card_level", level=level), 88
     while size > 50 and draw.textlength(title, font=get_western_font(size)) > TEXT_RIGHT - TEXT_X:
         size -= 4
-    draw.text((TEXT_X - 4, 100 + (96 - size) // 2), title, font=get_western_font(size), fill=DARK)
+    draw.text((TEXT_X - 4, 104 + (88 - size) // 2), title, font=get_western_font(size), fill=DARK)
 
     font, name = fit_text(draw, printable(display_name, True).upper(), 40, TEXT_RIGHT - TEXT_X, bold=True)
     draw.text((TEXT_X, 220), name, font=font, fill=DARK)
@@ -69,6 +70,6 @@ async def generate_levelup_card(user, display_name: str, level: int, current_xp:
               font=get_font(20), fill=BROWN)
 
     robot = _robot()
-    canvas.alpha_composite(robot, (WIDTH - robot.width - 45, HEIGHT - robot.height - 40))
+    canvas.alpha_composite(robot, (WIDTH - robot.width - ROBOT_RIGHT, HEIGHT - robot.height - ROBOT_BOTTOM))
 
     return save_temp_png(canvas, user.id)

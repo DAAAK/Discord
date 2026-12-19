@@ -11,6 +11,7 @@ import { guildsRouter } from "./routes/guilds.js";
 import { ownerRouter } from "./routes/owner.js";
 import { statusRouter } from "./routes/status.js";
 import { sessionMiddleware } from "./session.js";
+import { serveSite } from "./site.js";
 
 export const app = express();
 
@@ -31,8 +32,7 @@ app.get("/api/catalog", (_req, res) => {
 const site = fileURLToPath(new URL("../../app/dist/app/browser", import.meta.url));
 
 if (existsSync(site)) {
-  app.use(express.static(site));
-  app.get(/^(?!\/api).*/, (_req, res) => res.sendFile(`${site}/index.html`));
+  serveSite(app, site);
 }
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
