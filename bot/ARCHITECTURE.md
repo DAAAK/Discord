@@ -1,0 +1,396 @@
+# Project architecture
+
+A guide to how the bot is organised and what every file does.
+
+**Rule of the project: no `.py` file is longer than 100 lines.** When something grows,
+split it into a new file inside the right folder instead of making a file longer.
+
+---
+
+## 1. The big picture
+
+```
+Discord/
+├── bot/                ← this document: the Python bot
+│   ├── bot.py          ← entry point (from the repo root: `python bot/bot.py`)
+│   ├── config.py       ← reads bot/.env (token, DB, Twitch keys, FFmpeg) – no channel IDs
+│   ├── core/           ← the bot itself: start-up, intents, extension loading
+│   ├── cogs/           ← features (one folder per feature = slash commands)
+│   ├── database/       ← everything that talks to PostgreSQL
+│   ├── services/       ← helpers that are not Discord commands (images, Twitch API, XP)
+│   ├── events/         ← global Discord events (messages)
+│   ├── utils/          ← small shared tools (permission / channel checks)
+│   └── assets/         ← images used by the bot (rank card background, ...)
+├── shared/             ← modules.json: modules + permissions, read by the bot AND the website
+└── web/                ← admin website: Angular (web/app) + Node API (web/api) – see web/README.md
+```
+
+Paths in the rest of this document are relative to `bot/`.
+
+### What happens when you start the bot
+
+1. `bot.py` (run `python bot/bot.py`) creates a `DiscordBot` (from `core/bot.py`) and runs it with the token.
+2. `DiscordBot.__init__` creates the `Database`, `XPService`, `TwitchService` and `MessageEvents`.
+3. `setup_hook` (still in `core/bot.py`):
+   1. connects to PostgreSQL and tests the connection,
+   2. creates the `GuildSettings` table and migrates the old tables to multi-server (`database/migrations.py`),
+   3. loads every cog listed in `core/extensions.py`,
+   4. syncs the slash commands globally (every server the bot is in).
+4. `on_ready` adds the members of every server to the XP table (`core/members.py`).
+5. Every message goes to `events/messages.py` → `services/xp/` (XP gain, if the XP module is on) and then to commands.
+
+### Multi-server: everything is configured with `/setup`
+
+The bot works on any server. Nothing server-specific lives in `.env` anymore:
+
+- **Modules and channels** are chosen by an admin with `/setup` and stored in `GuildSettings`
+  (`modules`, `channels`). A server that never ran `/setup` has every module on and no channel restriction.
+- **Data is per server**: `UserXP`, `Gifs`, `Webtoons`, `Streamers`, `Commands` (and `Playlists`) all have a
+  `GuildId` column. The same user has a different XP on each server.
+- **Permanent messages** (help menu, webtoon list) are created by the bot in the chosen channel;
+  their IDs are stored in `GuildSettings.messages` (`utils/permanent_message.py`).
+- **Admin commands** require Discord permissions (`@requires_permissions(manage_guild=True)`,
+  `ban_members` for `/ban`, ...) instead of role IDs.
+- **Disabled module** → its commands answer "module non activé" (`core/tree.py`).
+- **The website** (`web/`) edits the same `GuildSettings` rows and sends a PostgreSQL `NOTIFY guild_settings_changed`;
+  the bot listens (`GuildSettingsService.listen`), clears its cache and fires `on_guild_configured` – no restart needed.
+
+---
+
+## 2. The two patterns used everywhere
+
+### a) A cog = a folder made of small "mixin" files
+
+Before, a cog was one big file with one big class. Now each cog is a **folder**:
+
+```
+cogs/gifs/
+├── __init__.py      ← contains setup(bot): this is what load_extension("cogs.gifs") calls
+├── cog.py           ← the final GifsCog class, built from the pieces below
+├── autocomplete.py  ← one piece (mixin)
+└── slash/
+    ├── send.py      ← /gif          (one piece)
+    ├── add.py       ← /add-gif      (one piece)
+    └── edit.py      ← /update-gif, /delete-gif
+```
+
+Each piece is a small class (a *mixin*) holding one or a few commands. `cog.py` glues them together:
+
+```python
+class GifsCog(EditGifMixin, AddGifMixin, SendGifMixin, GifAutocompleteMixin, commands.Cog):
+```
+
+discord.py automatically finds the commands in every piece, so it behaves exactly like one big class.
+Inside any piece, `self` is the full cog (so `self.bot`, `self.database`, ... work everywhere).
+
+> **Order matters:** commands are registered from the **last** mixin to the first.
+> That's why the lists in `cog.py` look "reversed" – it keeps the original command order.
+
+### b) The database = one class made of small "repository" files
+
+`database/database.py` builds the `Database` class from one repository per topic
+(webtoons, gifs, xp, streamers, playlists, ...). All of them share one connection pool
+(`database/connection.py`). In the code you still just do:
+
+```python
+await self.bot.database.add_gif(name, url)
+```
+
+and import it with `from database import Database`.
+
+---
+
+## 3. Every file explained
+
+### Root
+
+| File | What it does |
+|---|---|
+| `bot.py` | Entry point. Creates the bot and runs it with `DISCORD_TOKEN`. |
+| `config.py` | Loads `.env`: token, DB URL, Twitch keys, FFmpeg path, and the optional `GUILD_ID` (only used to attach pre-multi-server data to your original server). Crashes early with a clear message if one is missing. |
+| `requirements.txt` / `requirements-dev.txt` | Python dependencies / + pytest. |
+| `Dockerfile` | Image of the bot (Python + ffmpeg), built from the repo root. |
+| `tests/` | pytest: XP formula, templates, catalog (permission bits, cogs), settings cache, level rewards, the 100-line rule, and the repositories on a throw-away database (`TEST_DATABASE_URL`). |
+| `.env` / `.env.example` | Your secrets / a template of the variables needed (in `bot/`; the website's API reads it too). |
+| `assets/` | `rank.jpg` (rank card background), `leaderboard.jpg`, `join.png`, `leave.png`. |
+
+### `core/` – the bot itself
+
+| File | What it does |
+|---|---|
+| `__init__.py` | Exposes `DiscordBot`. |
+| `bot.py` | The `DiscordBot` class: creates the services, start-up sequence (`setup_hook`, then `LISTEN` for changes made on the website), `on_ready`, `on_message`, `on_member_join`, command usage stats (`on_app_command_completion`), clean shutdown. |
+| `intents.py` | Which Discord events the bot is allowed to receive (members, messages, voice, presences). |
+| `extensions.py` | **The list of cogs to load** (add new cogs here) + global slash command sync (removes the old copies on `GUILD_ID`). |
+| `tree.py` | `ModuleCommandTree`: blocks commands of modules disabled in `/setup` + fallback error messages. |
+| `members.py` | Adds the members of every server (one query per server) and every new member to the XP table. |
+| `startup.py` | Console prints: data counts at start, the "Connecté" banner, the presence debug block. |
+
+### `database/` – PostgreSQL
+
+| File | What it does |
+|---|---|
+| `__init__.py` | Exposes `Database` (`from database import Database`). |
+| `database.py` | Builds `Database` from all repositories below. **Add new repositories here.** |
+| `connection.py` | Connection pool: `connect`, `disconnect`, `test_connection`, `_get_pool`. Every repository inherits it. |
+| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`. |
+| `migrations.py` | One-time migration: adds `GuildId` to the old tables, fills it with `GUILD_ID`, turns `UNIQUE(Name)` into `UNIQUE(GuildId, Name)`. Does nothing once done. |
+| `repositories/guild_settings.py` | `GuildSettings` table: modules, channels and permanent messages of each server. |
+| `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
+| `repositories/level_roles.py` | `LevelRoles`: role given at a level. |
+| `repositories/warnings.py` | `Warnings`: `/warn` history. |
+| `repositories/audit.py` | `AuditLog` (who changed what, from Discord or the website) + `CommandStats` (uses per command). |
+| `repositories/xp/members.py` | `ensure_members`: adds many members at once. |
+| `repositories/webtoons.py` | Webtoons table: list / add / update / delete. |
+| `repositories/gifs.py` | Gifs table: list / add / update / delete. |
+| `repositories/commands.py` | Commands table (the `/help` menu): list / add / update / delete. |
+| `repositories/streamers.py` | Streamers table: list / add / update / delete + save live status. |
+| `repositories/xp/queries.py` | Read XP: a user's XP, level, and the full leaderboard. |
+| `repositories/xp/rank.py` | A user's rank position + `get_xp_stats` (progress toward next level). |
+| `repositories/xp/writes.py` | Add XP / set XP. Contains the level formula `compute_level` (`floor(sqrt(xp / 10))`). |
+| `repositories/playlists/manage.py` | Create / delete / rename a playlist. |
+| `repositories/playlists/user.py` | A user's playlists, or one playlist of a user. |
+| `repositories/playlists/guild.py` | All playlists of the server, or one by name. |
+| `repositories/playlists/tracks.py` | Read the tracks of a playlist + add one track. |
+| `repositories/playlists/remove.py` | Remove one track and shift the positions of the following ones. |
+| `repositories/playlists/bulk.py` | Add many tracks at once (used by `/playlist-import`). |
+
+### `services/` – non-Discord helpers
+
+| File | What it does |
+|---|---|
+| `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), posts the level-up message in the XP channel (or the current channel). |
+| `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest), if the `roles` module is on. |
+| `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
+| `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). |
+| `permissions/catalog.py` | Loads **the list of modules** (cogs, needed permissions, channel) and of every permission with *why* the bot needs it from `shared/modules.json` (edit that file: the website uses it too). |
+| `permissions/checker.py` | Checks which permissions the bot has / misses, builds the minimal invite permissions. |
+| `twitch/client.py` | `TwitchService`, built from the 3 pieces below. |
+| `twitch/auth.py` | Gets and caches the Twitch access token, builds request headers. |
+| `twitch/request.py` | Generic GET request to the Twitch API (retries once if the token expired). |
+| `twitch/api.py` | `get_stream` (is someone live?), `get_user`, `user_exists`. |
+| `images/service.py` | `ImageService.generate_rank_card`: builds the `/rank` image step by step. |
+| `images/rank_card/background.py` | Rank card background + dark gradient. |
+| `images/rank_card/avatar.py` | Round avatar with border + the coloured status dot (online, dnd, ...). |
+| `images/rank_card/details.py` | Name, rank, level texts and the XP progress bar. |
+| `images/welcome_card.py` | Welcome / goodbye card (avatar + name on `join.png` / `leave.png`). |
+| `images/avatar.py` | Downloads a user's avatar. |
+| `images/fonts.py` | Loads fonts (with fallback). |
+| `images/paths.py` | Path to the `assets/` folder. |
+| `images/storage.py` | Saves the generated image to a temporary PNG file. |
+
+### `events/` and `utils/`
+
+| File | What it does |
+|---|---|
+| `events/messages.py` | Called on every message → gives XP through `XPService`. |
+| `utils/checks.py` | `@requires_permissions(manage_guild=True)` (staff commands, Discord permissions) and `@channel_only("music")` (command allowed only in the channel chosen for that module in `/setup`) + their error types. |
+| `utils/templates.py` | `fill_template`: replaces `{user}`, `{server}`, `{count}`, `{level}`… in admin-written messages (never crashes). |
+| `utils/audit.py` | `audit(interaction, action, ...)`: writes a line in the change history. |
+| `utils/permanent_message.py` | Creates or updates a bot message that stays in a channel (help menu, webtoon list) and remembers its ID in the DB. |
+
+---
+
+## 4. The cogs (features)
+
+Every cog folder has an `__init__.py` (with `setup`) and a `cog.py` (the final class).
+Only the other files are listed below.
+
+### `cogs/onboarding/` – installation, `/setup`, `/permissions`
+| File | What it does |
+|---|---|
+| `cog.py` | `OnboardingCog`; prints the minimal invite link at start-up, keeps the welcome button working after a restart. |
+| `welcome.py` | When the bot joins a server: welcome message + permission check in the best channel (or DM to the owner). |
+| `embeds.py` | Permission report (OK / Manquante / Non nécessaire + why), per-module warnings, `/setup` summary. |
+| `slash/setup.py` | `/setup` (needs "Gérer le serveur"). |
+| `slash/permissions.py` | `/permissions` – report + a link that grants only the missing permissions of the enabled modules. |
+| `views/session.py` | `SetupSession` (state of one `/setup`) + `start_setup`, shared by `/setup` and the welcome button. |
+| `views/modules.py` | Step 1: choose modules (each one shows the permissions it needs). |
+| `views/channels.py` | Step 2: one channel per module, one module at a time. |
+| `views/confirm.py` | Step 3: summary + missing permissions, saves and fires `on_guild_configured`. |
+| `views/welcome.py` | The persistent "Configurer le serveur" button. |
+
+### `cogs/general/` – help menu
+| File | What it does |
+|---|---|
+| `cog.py` | `GeneralCog` + its error handler. |
+| `help_message.py` | Rebuilds the pinned help message from the DB + autocomplete of command names. |
+| `slash/help.py` | `/help` (refresh the menu), `/add-cmd`. |
+| `slash/manage.py` | `/update-cmd`, `/delete-cmd`. |
+
+### `cogs/gifs/`
+| File | What it does |
+|---|---|
+| `autocomplete.py` | Suggests GIF names while typing. |
+| `slash/send.py` | `/gif` – sends a saved GIF. |
+| `slash/add.py` | `/add-gif`. |
+| `slash/edit.py` | `/update-gif`, `/delete-gif`. |
+
+### `cogs/moderation/`
+| File | What it does |
+|---|---|
+| `cog.py` | `ModerationCog` + its error handler. |
+| `slash/ban.py` | `/ban`. |
+| `slash/kick.py` | `/kick`. |
+| `slash/purge.py` | `/purge` – delete many messages. |
+| `slash/warn.py` | `/warn`, `/warnings`, `/clear-warnings` ("Exclure temporairement" permission). |
+| `slash/timeout.py` | `/timeout` (5 min → 1 week), `/untimeout`. |
+
+Every moderation action is also posted in the logs channel (module `logs`).
+
+### `cogs/welcome/` and `cogs/logs/`
+| File | What it does |
+|---|---|
+| `welcome/cog.py` | Arrival / departure messages (text set on the website) + image card if the bot may attach files. |
+| `logs/cog.py` | Logs channel: bans/unbans made outside the bot, deleted and edited messages. |
+
+### `cogs/polls/`
+| File | What it does |
+|---|---|
+| `cog.py` | `PollsCog`, the reaction emojis list, error handler. |
+| `slash/poll.py` | `/poll` – creates a poll with reactions. |
+
+### `cogs/roles/`
+| File | What it does |
+|---|---|
+| `cog.py` | `RolesCog`; registers the persistent role buttons (`add_dynamic_items`). |
+| `slash/info.py` | `/roles` – shows a user's roles. |
+| `slash/level_roles.py` | `/level-role-add`, `/level-role-remove`, `/level-roles`. |
+| `slash/panel.py` | `/role-panel` – self-service role buttons (up to 5 here, 25 from the website). |
+| `views/role_button.py` | `RoleButton` (`rolepanel:<role id>`): click = take / give back the role. Works for panels posted by the website too, and after a restart. |
+
+### `cogs/xp/`
+| File | What it does |
+|---|---|
+| `slash/rank.py` | `/rank` – generates the rank card image. |
+| `slash/leaderboard.py` | `/leaderboard`. |
+| `slash/admin.py` | `/add-xp`, `/update-xp` (admin; applies level rewards). |
+
+### `cogs/games/`
+| File | What it does |
+|---|---|
+| `errors.py` | Error handler for all games (wrong channel, ...). |
+| `simple/dice.py` | `/dice`. |
+| `simple/coinflip.py` | `/coinflip`. |
+| `rps/commands/rps.py` | `/rps` – rock-paper-scissors, decides vs bot or vs user. |
+| `rps/commands/vs_bot.py` | Game against the bot. |
+| `rps/commands/vs_user.py` | Sends a challenge to another member. |
+| `rps/views/challenge.py` | The 3 buttons (Pierre / Papier / Ciseaux). |
+| `rps/views/play.py` | What happens when a player clicks + result message. |
+| `rps/views/lifecycle.py` | Who may click + what happens on timeout. |
+| `rps/views/utils.py` | Winner logic, names and emojis. |
+| `hangman/commands/hangman.py` | `/hangman` – starts a game. |
+| `hangman/commands/listener.py` | Listens to messages in the games channel during a game. |
+| `hangman/commands/letter.py` | Handles a guessed letter. |
+| `hangman/commands/word.py` | Handles a guessed full word. |
+| `hangman/logic/game.py` | `HangmanGame`: the game state (word, letters, lives, win). |
+| `hangman/logic/embed.py` | The hangman embed (drawing, letters, lives). |
+| `hangman/logic/words.py` | The list of words. |
+
+### `cogs/webtoons/`
+| File | What it does |
+|---|---|
+| `cog.py` | `WebtoonsCog`; on load, re-attaches the buttons to the existing message. |
+| `constants.py` | Allowed statuses. |
+| `autocomplete.py` | Suggests webtoon names and statuses. |
+| `errors.py` | Error handler. |
+| `message.py` | Updates the webtoon list message in its channel. |
+| `commands/refresh.py` | `/webtoons` – refresh the message. |
+| `commands/add_webtoon.py` · `update_webtoon.py` · `delete_webtoon.py` | `/add-webtoon`, `/update-webtoon`, `/delete-webtoon`. |
+| `views/webtoon_view.py` | The ◀ ▶ page buttons (persistent – they keep working after a restart). |
+| `views/pages.py` | Splits the list into pages, counts per status. |
+| `views/embed.py` | The embed of one page. |
+
+### `cogs/twitch/`
+| File | What it does |
+|---|---|
+| `cog.py` | `TwitchCog`; starts the live checker and stops it on unload. |
+| `autocomplete.py` | Suggests streamers. |
+| `errors.py` | Error handler. |
+| `commands/streamers.py` | `/streamers` – list. |
+| `commands/add_streamer.py` · `update_streamer.py` · `delete_streamer.py` | `/add-streamer`, `/update-streamer`, `/delete-streamer`. |
+| `tasks/watcher.py` | Loop every 2 minutes that checks all streamers. |
+| `tasks/status.py` | Checks one streamer and detects "just went live". |
+| `notifications/live.py` | Sends the "is live" message. |
+| `notifications/embeds.py` | The live embed (title, game, thumbnail, button). |
+
+### `cogs/music/` – the music player
+How it works: `/play` searches YouTube (`ytdl.py`), puts the track in the server's queue
+(`player/state.py`) and `player/` plays tracks one after the other. A message with buttons
+(`views/player/`) is kept up to date. **DJ mode** (`dj/`) automatically adds similar
+songs when the queue is empty.
+
+| File | What it does |
+|---|---|
+| `__init__.py` | `setup` + re-exports `MusicCog`, `MusicTrack`, ... (used by the playlist cog). |
+| `cog.py` | `MusicCog`: one music state per server (`get_state`). |
+| `constants.py` | yt-dlp and FFmpeg options. |
+| `models.py` | `MusicTrack`: title, url, duration, thumbnail, who asked. |
+| `formatting.py` | `format_duration` (e.g. `3:45`). |
+| `ytdl.py` | Search on YouTube + get the audio stream URL. |
+| `commands/play.py` | `/play`. |
+| `commands/voice.py` | Finds the user's voice channel and joins it. |
+| `commands/controls.py` | `/pause`, `/resume`, `/skip`. |
+| `commands/stop.py` | `/stop` – stop and clear the queue. |
+| `commands/queue.py` | `/queue`. |
+| `commands/leave.py` | `/leave`. |
+| `commands/errors.py` | Error handler (wrong channel, ...). |
+| `player/state.py` | `GuildMusicState` (queue, current track, DJ, ...) + `reset_state` (shared "stop everything"). |
+| `player/playback.py` | `play_next` – the core loop: picks the next track and plays it. |
+| `player/start.py` | Starts one track in the voice channel. |
+| `player/after.py` | Called by Discord when a track ends → plays the next one. |
+| `player/dj_queue.py` | Fills the queue with a DJ track when it's empty. |
+| `player/message.py` | Updates the player message. |
+| `embeds/player.py` | The player embed (current track, queue, mode). |
+| `embeds/track.py` | The "track added" embed. |
+| `dj/search.py` | Searches YouTube for similar songs. |
+| `dj/recommendation.py` | Chooses the next DJ song (avoids recently played ones). |
+| `dj/prefetch.py` | Prepares the next DJ song in advance so there's no silence. |
+| `views/player/view.py` | `MusicPlayerView`: builds the button bar. |
+| `views/player/checks.py` | You must be in the voice channel to click. |
+| `views/player/playback.py` | ⏯ pause/resume and ⏭ skip buttons. |
+| `views/player/stop.py` · `queue.py` · `leave.py` | Stop, show queue, leave buttons. |
+| `views/player/shuffle.py` | Shuffle button (only in playlist mode). |
+| `views/player/dj.py` | DJ mode on/off button. |
+
+### `cogs/playlist/` – saved playlists (uses the music cog to play)
+| File | What it does |
+|---|---|
+| `cog.py` | `PlaylistCog`, `get_music_cog()` to reach the music player. |
+| `autocomplete.py` | Suggests your playlists / the server's playlists. |
+| `youtube.py` | Reads a YouTube playlist link (for import). |
+| `commands/create.py` · `rename.py` · `delete.py` | `/playlist-create`, `/playlist-rename`, `/playlist-delete`. |
+| `commands/list.py` | `/playlists`. |
+| `commands/show.py` | `/playlist-show`. |
+| `commands/add.py` · `remove.py` | `/playlist-add`, `/playlist-remove`. |
+| `commands/play.py` | `/playlist-play` – puts a playlist into the music queue. |
+| `commands/play_helpers.py` | Joins voice, converts DB rows to `MusicTrack`s, starts playback. |
+| `commands/import_playlist.py` | `/playlist-import` – imports a YouTube playlist. |
+| `commands/import_helpers.py` | Saves the imported tracks and the result message. |
+
+---
+
+## 5. How to…
+
+**Add a command to an existing cog** (e.g. gifs)
+1. Create `cogs/gifs/slash/random_gif.py` with a class `RandomGifMixin` containing the `@app_commands.command`.
+2. Add `RandomGifMixin` to the class list in `cogs/gifs/cog.py` (first position = registered last).
+
+**Add a new cog**
+1. Create `cogs/<name>/__init__.py` (with `async def setup(bot)`), `cog.py`, and your command files.
+2. Add `"cogs.<name>"` to `EXTENSIONS` in `core/extensions.py`.
+
+**Add a module (shown in `/setup`)**
+1. Add an entry to `modules` in `shared/modules.json`: its cogs, the permissions it needs, and its channel label if it uses one. The bot's `/setup` and the website both pick it up.
+2. Use `@channel_only("<key>")` on its commands and `bot.guild_settings.channel_for(guild_id, "<key>")` for messages it posts by itself.
+
+**Add a database query**
+1. Add a method to the right file in `database/repositories/` (or a new repository class inheriting `DatabaseConnection`).
+2. If it's a new class, add it to the list in `database/database.py`.
+
+### Pitfalls to know
+- **Never name a sub-folder `commands/` and then use `commands.Bot` in that cog's `__init__.py`.**
+  The folder replaces discord's `commands` module there. Use `from discord.ext.commands import Bot`
+  (as in `cogs/music/__init__.py`), or name the folder `slash/`.
+- Two mixins of the same cog must not have a method with the same name (one would silently replace the other).
+- Keep files ≤ 100 lines: if a file gets close, move a function to a new file.

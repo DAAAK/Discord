@@ -1,0 +1,96 @@
+@if (store.details(); as d) {
+  @if (error()) {
+    <p class="badge danger">{{ error() }}</p>
+  }
+
+  @if (!d.settings) {
+    <p class="panel notice">
+      Ce serveur n'a jamais été configuré : tous les modules sont actifs et les commandes
+      marchent dans tous les salons. Choisis ce que tu veux garder puis enregistre.
+    </p>
+  }
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Modules</h2>
+
+      @for (module of store.catalog()?.modules; track module.key) {
+        <div class="module" [class.on]="modules().has(module.key)">
+          <label class="row">
+            <input type="checkbox" [checked]="modules().has(module.key)" (change)="toggle(module.key)" />
+            <span class="emoji">{{ module.emoji }}</span>
+            <span>
+              <strong>{{ module.label }}</strong>
+              <span class="muted desc">{{ module.description }}</span>
+              @if (module.permissions.length) {
+                <span class="perm-hint">Demande : {{ permissionLabels(module) }}</span>
+              }
+            </span>
+          </label>
+
+          @if (module.channel && modules().has(module.key)) {
+            <div class="channel">
+              <span class="muted">{{ module.channel }}</span>
+              <select (change)="setChannel(module.key, $any($event.target).value)">
+                <option value="" [selected]="!channels()[module.key]">Tous les salons</option>
+                @for (channel of d.channels; track channel.id) {
+                  <option [value]="channel.id" [selected]="channels()[module.key] === channel.id">
+                    #{{ channel.name }}{{ channel.category ? ' — ' + channel.category : '' }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="actions">
+        <button class="btn" (click)="save()" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        @if (saved()) {
+          <span class="badge ok">Enregistré : le bot est à jour</span>
+        }
+      </div>
+    </section>
+
+    <aside>
+      <section class="panel">
+        <h2>Permissions du bot</h2>
+        <ul class="perms">
+          @for (perm of d.permissions; track perm.name) {
+            <li [class]="perm.status">
+              <span class="status">
+                @switch (perm.status) {
+                  @case ('ok') { ✅ }
+                  @case ('missing') { ❌ }
+                  @default { ➖ }
+                }
+              </span>
+              <span>
+                <strong>{{ perm.label }}</strong>
+                <span class="muted reason">{{ perm.reason }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+
+        @if (missing().length) {
+          <p class="muted small">
+            Il manque {{ missing().length }} permission(s) pour les modules activés.
+            Seul un admin du serveur peut les accorder.
+          </p>
+          <a class="btn" [href]="d.fixPermissionsUrl" target="_blank" rel="noopener">🔑 Accorder les permissions</a>
+        } @else {
+          <p class="badge ok">Tout est en ordre</p>
+        }
+      </section>
+
+      <section class="panel danger-zone">
+        <h2>Zone dangereuse</h2>
+        <p class="muted small">Le bot quitte ce serveur. Sa configuration est conservée s'il revient.</p>
+        <button class="btn danger" (click)="removeBot()">Retirer le bot du serveur</button>
+      </section>
+    </aside>
+  </div>
+}

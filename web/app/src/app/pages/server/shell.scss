@@ -1,0 +1,29 @@
+.back { text-decoration: none; display: inline-block; margin-bottom: 16px; }
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  .guild-icon { width: 64px; height: 64px; font-size: 24px; }
+  h1 { margin: 0; }
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  overflow-x: auto;
+
+  a {
+    padding: 10px 14px;
+    text-decoration: none;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    &:hover { color: var(--text); }
+    &.active { color: var(--text); border-bottom-color: var(--accent); }
+  }
+}

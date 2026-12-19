@@ -1,0 +1,18 @@
+<header>
+  <a routerLink="/servers" class="brand">🤖 Administration du bot</a>
+
+  @if (api.me(); as me) {
+    <div class="user">
+      @if (me.isOwner) {
+        <a routerLink="/dashboard" class="badge accent" title="Statistiques de tous les serveurs">Tableau de bord</a>
+      }
+      <img [src]="avatar(me.user)" alt="" />
+      <span>{{ me.user.global_name ?? me.user.username }}</span>
+      <button class="btn secondary" (click)="logout()">Déconnexion</button>
+    </div>
+  }
+</header>
+
+<main>
+  <router-outlet />
+</main>

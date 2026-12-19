@@ -1,0 +1,89 @@
+<nav class="sub">
+  @for (def of kinds; track def.kind) {
+    <button class="btn small" [class.secondary]="def !== current()" (click)="select(def)">{{ def.label }}</button>
+  }
+</nav>
+
+@if (message(); as m) {
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+}
+
+<section class="panel">
+  <p class="muted">
+    {{ current().hint }}
+    @if (moduleOff()) {
+      <span class="badge warn">Module désactivé sur ce serveur</span>
+    }
+  </p>
+
+  <table class="list">
+    <thead>
+      <tr>
+        <th>{{ current().key.label }}</th>
+        @for (f of current().fields; track f.name) {
+          <th>{{ f.label }}</th>
+        }
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" [placeholder]="current().key.placeholder ?? ''" [(ngModel)]="draft[current().key.name]" /></td>
+        @for (f of current().fields; track f.name) {
+          <td>
+            <ng-container *ngTemplateOutlet="input; context: { row: draft, f }" />
+          </td>
+        }
+        <td class="actions"><button class="btn small" (click)="add()">Ajouter</button></td>
+      </tr>
+
+      @for (row of rows() ?? []; track keyOf(row)) {
+        <tr>
+          <td><strong>{{ keyOf(row) }}</strong></td>
+          @if (editing() === keyOf(row)) {
+            @for (f of current().fields; track f.name) {
+              <td><ng-container *ngTemplateOutlet="input; context: { row: edit, f }" /></td>
+            }
+            <td class="actions">
+              <button class="btn small" (click)="save(keyOf(row))">Enregistrer</button>
+              <button class="btn small secondary" (click)="editing.set(null)">Annuler</button>
+            </td>
+          } @else {
+            @for (f of current().fields; track f.name) {
+              <td class="muted">{{ row[f.name] }}</td>
+            }
+            <td class="actions">
+              <button class="btn small secondary" (click)="startEdit(row)">Modifier</button>
+              <button class="btn small danger" (click)="remove(keyOf(row))">Supprimer</button>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr><td [attr.colspan]="current().fields.length + 2" class="muted">
+          {{ rows() === null ? 'Chargement…' : 'Rien pour l’instant.' }}
+        </td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<ng-template #input let-row="row" let-f="f">
+  @switch (f.type) {
+    @case ('number') {
+      <input type="number" min="0" [(ngModel)]="row[f.name]" />
+    }
+    @case ('select') {
+      <select [(ngModel)]="row[f.name]">
+        @for (o of f.options; track o) {
+          <option [value]="o">{{ o }}</option>
+        }
+      </select>
+    }
+    @case ('textarea') {
+      <textarea rows="2" [(ngModel)]="row[f.name]"></textarea>
+    }
+    @default {
+      <input type="text" [placeholder]="f.placeholder ?? ''" [(ngModel)]="row[f.name]" />
+    }
+  }
+</ng-template>

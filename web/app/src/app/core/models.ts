@@ -1,0 +1,111 @@
+export interface DiscordUser {
+  id: string;
+  username: string;
+  global_name: string | null;
+  avatar: string | null;
+}
+
+export interface Me {
+  user: DiscordUser;
+  isOwner: boolean;
+}
+
+export interface GuildSummary {
+  id: string;
+  name: string;
+  icon: string | null;
+  botPresent: boolean;
+  managedByMe: boolean;
+  configured: boolean;
+  inviteUrl: string | null;
+}
+
+export interface ModuleInfo {
+  key: string;
+  label: string;
+  emoji: string;
+  description: string;
+  permissions: string[];
+  channel: string | null;
+}
+
+export interface Catalog {
+  permissions: Record<string, { label: string; reason: string }>;
+  modules: ModuleInfo[];
+  options: Record<string, Record<string, unknown>>;
+  placeholders: Record<string, string>;
+}
+
+export interface GuildSettings {
+  modules: string[];
+  channels: Record<string, string>;
+}
+
+export interface PermissionLine {
+  name: string;
+  label: string;
+  reason: string;
+  status: 'ok' | 'missing' | 'unneeded';
+  neededBy: string[];
+}
+
+export interface GuildDetails {
+  guild: { id: string; name: string; icon: string | null; memberCount: number | null };
+  settings: GuildSettings | null;
+  channels: { id: string; name: string; category: string | null }[];
+  categories: { id: string; name: string }[];
+  roles: RoleInfo[];
+  permissions: PermissionLine[];
+  fixPermissionsUrl: string;
+}
+
+export function guildIcon(guild: { id: string; icon: string | null }): string | null {
+  return guild.icon ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=128` : null;
+}
+
+export function userAvatar(user: DiscordUser): string {
+  return user.avatar
+    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
+    : 'https://cdn.discordapp.com/embed/avatars/0.png';
+}
+
+export interface RoleInfo {
+  id: string;
+  name: string;
+  color: number;
+  assignable: boolean;
+}
+
+export interface LeaderboardMember {
+  userId: string;
+  userName: string;
+  xp: number;
+  level: number;
+}
+
+export interface AuditEntry {
+  id: string;
+  guildId: string;
+  guildName?: string;
+  actorId: string | null;
+  actorName: string | null;
+  source: 'bot' | 'site';
+  action: string;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface OwnerStats {
+  guildCount: number;
+  memberCount: number;
+  configuredCount: number;
+  topCommands: { command: string; uses: number }[];
+  guilds: { id: string; name: string; icon: string | null; memberCount: number | null; configured: boolean; commandUses: number }[];
+  recentChanges: AuditEntry[];
+}
+
+export type ContentKind = 'gifs' | 'webtoons' | 'streamers' | 'help';
+
+export function roleColor(role: { color: number }): string {
+  return role.color ? `#${role.color.toString(16).padStart(6, '0')}` : 'var(--muted)';
+}

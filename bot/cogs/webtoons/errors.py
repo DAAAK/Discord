@@ -1,0 +1,37 @@
+import discord
+from discord import app_commands
+
+from utils.checks import (
+    WrongChannel,
+    MissingPermission,
+)
+
+
+class WebtoonErrorsMixin:
+
+    async def cog_app_command_error(
+        self, interaction: discord.Interaction, error: app_commands.AppCommandError
+    ) -> None:
+
+        if isinstance(error, WrongChannel):
+
+            message = (
+                "❌ Cette commande peut uniquement "
+                f"être utilisée dans <#{error.channel_id}>."
+            )
+
+        elif isinstance(error, MissingPermission):
+
+            message = "❌ Tu n'as pas les permissions requises pour utiliser cette commande."
+
+        else:
+            print(f"❌ Erreur commande Webtoons : " f"{type(error).__name__}: {error}")
+
+            message = (
+                "❌ Une erreur est survenue pendant " "l'exécution de la commande."
+            )
+
+        if interaction.response.is_done():
+            await interaction.followup.send(message, ephemeral=True)
+        else:
+            await interaction.response.send_message(message, ephemeral=True)

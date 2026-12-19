@@ -1,0 +1,128 @@
+@if (message(); as m) {
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+}
+
+<div class="columns">
+  @if (options(); as opts) {
+    <section class="panel">
+      <h2>Réglages</h2>
+
+      <label class="field">
+        <span>XP par message</span>
+        <input type="number" min="0" max="1000" [(ngModel)]="opts.xpPerMessage" />
+      </label>
+
+      <label class="field">
+        <span>Délai entre deux gains (secondes)</span>
+        <input type="number" min="0" max="86400" [(ngModel)]="opts.cooldownSeconds" />
+        <small>Évite qu'on gagne de l'XP en spammant.</small>
+      </label>
+
+      <label class="field">
+        <span>Message de level-up</span>
+        <textarea [(ngModel)]="opts.levelUpMessage"></textarea>
+        <small>Variables : {{ '{user}' }} {{ '{name}' }} {{ '{level}' }} {{ '{server}' }}</small>
+      </label>
+
+      <div class="field">
+        <span>Salons sans XP</span>
+        <div class="chips">
+          @for (c of store.details()?.categories; track c.id) {
+            <button class="chip" [class.on]="opts.ignoredChannels.includes(c.id)" (click)="toggleIgnored(c.id)">
+              📁 {{ c.name }}
+            </button>
+          }
+          @for (c of store.details()?.channels; track c.id) {
+            <button class="chip" [class.on]="opts.ignoredChannels.includes(c.id)" (click)="toggleIgnored(c.id)">
+              #{{ c.name }}
+            </button>
+          }
+        </div>
+        <small>Une catégorie ignorée compte pour tous ses salons.</small>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="opts.stackRoles" />
+        Cumuler les rôles de niveau (sinon, seul le plus haut est gardé)
+      </label>
+
+      <button class="btn" (click)="saveOptions()">Enregistrer</button>
+    </section>
+  }
+
+  <section class="panel">
+    <h2>Récompenses de niveau</h2>
+    <p class="muted">Le rôle est donné quand le membre atteint le niveau (module Rôles actif).</p>
+
+    <table class="list">
+      <tbody>
+        @for (reward of levelRoles(); track reward.level) {
+          <tr>
+            <td>Niveau <strong>{{ reward.level }}</strong></td>
+            <td>
+              @if (roleById().get(reward.roleId); as role) {
+                <span [style.color]="roleColor(role)">● {{ role.name }}</span>
+              } @else {
+                <span class="muted">Rôle supprimé</span>
+              }
+            </td>
+            <td><button class="btn secondary small" (click)="removeLevelRole(reward.level)">Retirer</button></td>
+          </tr>
+        } @empty {
+          <tr><td class="muted">Aucune récompense pour l'instant.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="row-actions" style="margin-top: 14px">
+      <input type="number" min="1" max="1000" [(ngModel)]="newLevel" style="width: 90px" />
+      <select [(ngModel)]="newRoleId" style="flex: 1">
+        <option value="" disabled>Choisir un rôle…</option>
+        @for (role of assignableRoles(); track role.id) {
+          <option [value]="role.id">{{ role.name }}</option>
+        }
+      </select>
+      <button class="btn small" [disabled]="!newRoleId" (click)="addLevelRole()">Ajouter</button>
+    </div>
+    <small class="muted">Seuls les rôles placés sous celui du bot peuvent être donnés.</small>
+  </section>
+</div>
+
+<section class="panel" style="margin-top: 20px">
+  <div class="row-actions" style="justify-content: space-between">
+    <h2>Classement <span class="muted">({{ total() }})</span></h2>
+    <input type="search" placeholder="Rechercher un membre…" [(ngModel)]="search" (input)="loadMembers(0)" style="max-width: 260px" />
+  </div>
+
+  <table class="list">
+    <thead><tr><th>#</th><th>Membre</th><th>Niveau</th><th>XP</th><th></th></tr></thead>
+    <tbody>
+      @for (member of members(); track member.userId; let i = $index) {
+        <tr>
+          <td class="muted">{{ offset() + i + 1 }}</td>
+          <td>{{ member.userName }}</td>
+          <td>{{ member.level }}</td>
+          <td>
+            @if (editing()[member.userId] !== undefined) {
+              <input type="number" min="0" [(ngModel)]="editing()[member.userId]" style="width: 120px" />
+            } @else {
+              {{ member.xp }}
+            }
+          </td>
+          <td>
+            @if (editing()[member.userId] !== undefined) {
+              <button class="btn small" (click)="saveXp(member)">OK</button>
+            } @else {
+              <button class="btn secondary small" (click)="startEdit(member)">Modifier</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="row-actions" style="margin-top: 12px">
+    <button class="btn secondary small" [disabled]="offset() === 0" (click)="loadMembers(offset() - 25)">← Précédent</button>
+    <button class="btn secondary small" [disabled]="offset() + 25 >= total()" (click)="loadMembers(offset() + 25)">Suivant →</button>
+  </div>
+</section>

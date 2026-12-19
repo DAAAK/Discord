@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Bot Python + API : tests sur une base PostgreSQL jetable (service du job)
+  bot-and-api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: bot/requirements*.txt
+      - name: Dépendances du bot
+        run: pip install -r bot/requirements-dev.txt
+      - name: Tests du bot (crée aussi le schéma de la base)
+        working-directory: bot
+        run: python -m pytest -q tests
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/api/package-lock.json
+      - name: Dépendances de l'API
+        working-directory: web/api
+        run: npm ci
+      - name: Typecheck de l'API
+        working-directory: web/api
+        run: npm run typecheck
+      - name: Tests de l'API
+        working-directory: web/api
+        run: npm test
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/app/package-lock.json
+      - name: Build du site Angular
+        working-directory: web/app
+        run: |
+          npm ci
+          npx ng build

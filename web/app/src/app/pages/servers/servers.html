@@ -1,0 +1,61 @@
+<div class="title">
+  <h1>Serveurs</h1>
+  <input placeholder="Rechercher un serveur…" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+</div>
+
+@if (error()) {
+  <p class="badge danger">{{ error() }}</p>
+} @else if (guilds() === null) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <h2>Avec le bot <span class="muted">({{ withBot().length }})</span></h2>
+  @if (isOwner()) {
+    <p class="muted">En tant que propriétaire du bot, tu vois tous les serveurs où il est installé.</p>
+  }
+
+  <div class="grid">
+    @for (guild of withBot(); track guild.id) {
+      <a class="panel card" [routerLink]="['/servers', guild.id]">
+        @if (icon(guild); as src) {
+          <img class="guild-icon" [src]="src" alt="" />
+        } @else {
+          <div class="guild-icon">{{ initials(guild.name) }}</div>
+        }
+        <div class="info">
+          <strong>{{ guild.name }}</strong>
+          <div class="tags">
+            @if (guild.configured) {
+              <span class="badge ok">Configuré</span>
+            } @else {
+              <span class="badge warn">À configurer</span>
+            }
+            @if (!guild.managedByMe) {
+              <span class="badge">Accès propriétaire</span>
+            }
+          </div>
+        </div>
+      </a>
+    } @empty {
+      <p class="muted">Le bot n'est sur aucun de tes serveurs.</p>
+    }
+  </div>
+
+  @if (withoutBot().length) {
+    <h2>Sans le bot <span class="muted">({{ withoutBot().length }})</span></h2>
+    <div class="grid">
+      @for (guild of withoutBot(); track guild.id) {
+        <div class="panel card">
+          @if (icon(guild); as src) {
+            <img class="guild-icon" [src]="src" alt="" />
+          } @else {
+            <div class="guild-icon">{{ initials(guild.name) }}</div>
+          }
+          <div class="info">
+            <strong>{{ guild.name }}</strong>
+            <a class="btn secondary small" [href]="guild.inviteUrl" target="_blank" rel="noopener">Ajouter le bot</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}

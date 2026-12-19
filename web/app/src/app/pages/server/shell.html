@@ -1,0 +1,31 @@
+<a routerLink="/servers" class="back muted">← Serveurs</a>
+
+@if (store.error()) {
+  <p class="badge danger">{{ store.error() }}</p>
+}
+
+@if (store.details(); as d) {
+  <div class="head">
+    @if (icon(d.guild); as src) {
+      <img class="guild-icon" [src]="src" alt="" />
+    } @else {
+      <div class="guild-icon">{{ d.guild.name[0] }}</div>
+    }
+    <div>
+      <h1>{{ d.guild.name }}</h1>
+      @if (d.guild.memberCount) {
+        <span class="muted">{{ d.guild.memberCount }} membres</span>
+      }
+    </div>
+  </div>
+
+  <nav class="tabs">
+    @for (tab of tabs; track tab.path) {
+      <a [routerLink]="tab.path" routerLinkActive="active">{{ tab.label }}</a>
+    }
+  </nav>
+
+  <router-outlet />
+} @else if (!store.error()) {
+  <p class="muted">Chargement…</p>
+}

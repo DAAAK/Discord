@@ -1,0 +1,40 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import express, { type NextFunction, type Request, type Response } from "express";
+
+import { catalog } from "./catalog.js";
+import { DiscordError } from "./discord/rest.js";
+import { authRouter } from "./routes/auth.js";
+import { guildsRouter } from "./routes/guilds.js";
+import { ownerRouter } from "./routes/owner.js";
+import { sessionMiddleware } from "./session.js";
+
+export const app = express();
+
+app.set("trust proxy", 1);
+app.use(express.json());
+app.use(sessionMiddleware);
+
+app.use("/api/auth", authRouter);
+app.use("/api/guilds", guildsRouter);
+app.use("/api/owner", ownerRouter);
+app.get("/api/catalog", (_req, res) => {
+  res.json(catalog);
+});
+
+// En production, l'API sert aussi le site Angular compilé.
+const site = fileURLToPath(new URL("../../app/dist/app/browser", import.meta.url));
+
+if (existsSync(site)) {
+  app.use(express.static(site));
+  app.get(/^(?!\/api).*/, (_req, res) => res.sendFile(`${site}/index.html`));
+}
+
+app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error("❌", error);
+
+  if (res.headersSent) return; // réponse déjà partie : on ne peut que journaliser
+  const status = error instanceof DiscordError && error.status < 500 ? error.status : 500;
+  res.status(status).json({ error: status === 500 ? "Erreur interne" : (error as Error).message });
+});

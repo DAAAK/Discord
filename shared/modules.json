@@ -1,0 +1,253 @@
+{
+  "permissions": {
+    "view_channel": {
+      "label": "Voir les salons",
+      "reason": "Fonctionnement général",
+      "bit": "1024"
+    },
+    "send_messages": {
+      "label": "Envoyer des messages",
+      "reason": "Réponses du bot",
+      "bit": "2048"
+    },
+    "embed_links": {
+      "label": "Intégrer des liens",
+      "reason": "Embeds et affichages",
+      "bit": "16384"
+    },
+    "read_message_history": {
+      "label": "Voir l'historique",
+      "reason": "Retrouver et mettre à jour ses messages",
+      "bit": "65536"
+    },
+    "attach_files": {
+      "label": "Joindre des fichiers",
+      "reason": "Cartes de rang (images)",
+      "bit": "32768"
+    },
+    "add_reactions": {
+      "label": "Ajouter des réactions",
+      "reason": "Votes des sondages",
+      "bit": "64"
+    },
+    "manage_messages": {
+      "label": "Gérer les messages",
+      "reason": "Modération (/purge), pendu",
+      "bit": "8192"
+    },
+    "kick_members": {
+      "label": "Expulser des membres",
+      "reason": "Modération (/kick)",
+      "bit": "2"
+    },
+    "ban_members": {
+      "label": "Bannir des membres",
+      "reason": "Modération (/ban)",
+      "bit": "4"
+    },
+    "moderate_members": {
+      "label": "Exclure temporairement",
+      "reason": "Modération (/timeout)",
+      "bit": "1099511627776"
+    },
+    "manage_roles": {
+      "label": "Gérer les rôles",
+      "reason": "Récompenses de niveau, rôles en libre-service",
+      "bit": "268435456"
+    },
+    "connect": {
+      "label": "Se connecter en vocal",
+      "reason": "Musique",
+      "bit": "1048576"
+    },
+    "speak": {
+      "label": "Parler en vocal",
+      "reason": "Musique",
+      "bit": "2097152"
+    }
+  },
+  "basePermissions": [
+    "view_channel",
+    "send_messages",
+    "embed_links",
+    "read_message_history"
+  ],
+  "coreCogs": [
+    "OnboardingCog"
+  ],
+  "modules": [
+    {
+      "key": "help",
+      "label": "Aide",
+      "emoji": "📖",
+      "description": "Menu des commandes (/help)",
+      "cogs": [
+        "GeneralCog"
+      ],
+      "permissions": [],
+      "channel": "Salon du menu d'aide"
+    },
+    {
+      "key": "welcome",
+      "label": "Bienvenue",
+      "emoji": "👋",
+      "description": "Messages d'arrivée et de départ avec image",
+      "cogs": [
+        "WelcomeCog"
+      ],
+      "permissions": [
+        "attach_files"
+      ],
+      "channel": "Salon d'arrivée"
+    },
+    {
+      "key": "moderation",
+      "label": "Modération",
+      "emoji": "🛡️",
+      "description": "/ban, /kick, /purge, /warn, /timeout",
+      "cogs": [
+        "ModerationCog"
+      ],
+      "permissions": [
+        "manage_messages",
+        "kick_members",
+        "ban_members",
+        "moderate_members"
+      ],
+      "channel": null
+    },
+    {
+      "key": "logs",
+      "label": "Logs",
+      "emoji": "📜",
+      "description": "Journal : sanctions, messages supprimés ou modifiés",
+      "cogs": [
+        "LogsCog"
+      ],
+      "permissions": [],
+      "channel": "Salon des logs"
+    },
+    {
+      "key": "music",
+      "label": "Musique",
+      "emoji": "🎵",
+      "description": "Lecteur, DJ et playlists",
+      "cogs": [
+        "MusicCog",
+        "PlaylistCog"
+      ],
+      "permissions": [
+        "connect",
+        "speak"
+      ],
+      "channel": "Salon musique"
+    },
+    {
+      "key": "xp",
+      "label": "Niveaux & XP",
+      "emoji": "⭐",
+      "description": "XP par message, /rank, /leaderboard",
+      "cogs": [
+        "XPCog"
+      ],
+      "permissions": [
+        "attach_files"
+      ],
+      "channel": "Salon des level-up"
+    },
+    {
+      "key": "games",
+      "label": "Jeux",
+      "emoji": "🎲",
+      "description": "Pendu, pierre-feuille-ciseaux, dés...",
+      "cogs": [
+        "GamesCog"
+      ],
+      "permissions": [
+        "manage_messages"
+      ],
+      "channel": "Salon des jeux"
+    },
+    {
+      "key": "polls",
+      "label": "Sondages",
+      "emoji": "📊",
+      "description": "/poll avec réactions",
+      "cogs": [
+        "PollsCog"
+      ],
+      "permissions": [
+        "add_reactions"
+      ],
+      "channel": "Salon des sondages"
+    },
+    {
+      "key": "twitch",
+      "label": "Twitch",
+      "emoji": "📺",
+      "description": "Notifications de live",
+      "cogs": [
+        "TwitchCog"
+      ],
+      "permissions": [],
+      "channel": "Salon des notifications"
+    },
+    {
+      "key": "webtoons",
+      "label": "Webtoons",
+      "emoji": "📚",
+      "description": "Liste de webtoons suivis",
+      "cogs": [
+        "WebtoonsCog"
+      ],
+      "permissions": [],
+      "channel": "Salon des webtoons"
+    },
+    {
+      "key": "gifs",
+      "label": "GIFs",
+      "emoji": "🎞️",
+      "description": "GIFs enregistrés (/gif)",
+      "cogs": [
+        "GifsCog"
+      ],
+      "permissions": [],
+      "channel": null
+    },
+    {
+      "key": "roles",
+      "label": "Rôles",
+      "emoji": "🏷️",
+      "description": "Récompenses de niveau, rôles en libre-service, /roles",
+      "cogs": [
+        "RolesCog"
+      ],
+      "permissions": [
+        "manage_roles"
+      ],
+      "channel": null
+    }
+  ],
+  "options": {
+    "xp": {
+      "xpPerMessage": 5,
+      "cooldownSeconds": 120,
+      "ignoredChannels": [],
+      "levelUpMessage": "🎉 {user} a atteint le **niveau {level}** !",
+      "stackRoles": true
+    },
+    "welcome": {
+      "joinMessage": "Bienvenue {user} sur **{server}** ! Nous sommes maintenant {count}. 🎉",
+      "leaveMessage": "**{name}** a quitté le serveur.",
+      "sendImage": true,
+      "leaveEnabled": true
+    }
+  },
+  "placeholders": {
+    "{user}": "Mention du membre",
+    "{name}": "Pseudo du membre",
+    "{server}": "Nom du serveur",
+    "{count}": "Nombre de membres",
+    "{level}": "Niveau atteint (XP)"
+  }
+}
