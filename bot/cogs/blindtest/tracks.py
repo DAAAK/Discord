@@ -53,15 +53,16 @@ def _search(theme: str) -> list[Song]:
     return songs
 
 
-async def songs_from_theme(theme: str, rounds: int, suffix: str) -> list[Song]:
-    """`suffix` (« clip officiel ») oriente la recherche vers de vrais morceaux."""
+async def songs_from_theme(theme: str, suffix: str) -> list[Song]:
+    """Tous les morceaux trouvés, mélangés (les premiers sont joués, les autres servent de remplaçants).
+    `suffix` (« clip officiel ») oriente la recherche vers de vrais morceaux."""
     songs = await asyncio.to_thread(_search, f"{theme} {suffix}")
 
-    return random.sample(songs, min(rounds, len(songs)))
+    return random.sample(songs, len(songs))
 
 
-async def songs_from_playlist(database, guild_id: int, name: str, rounds: int) -> list[Song] | None:
-    """None si la playlist n'existe pas sur ce serveur."""
+async def songs_from_playlist(database, guild_id: int, name: str) -> list[Song] | None:
+    """Toute la playlist, mélangée ; None si elle n'existe pas sur ce serveur."""
     playlist = await database.get_guild_playlist(guild_id, name)
 
     if playlist is None:
@@ -70,7 +71,7 @@ async def songs_from_playlist(database, guild_id: int, name: str, rounds: int) -
     rows = await database.get_playlist_tracks(playlist["id"])
     songs = [Song(row["title"], row["url"], row["duration"]) for row in rows]
 
-    return random.sample(songs, min(rounds, len(songs)))
+    return random.sample(songs, len(songs))
 
 
 def clip_start(duration: int | None) -> int:

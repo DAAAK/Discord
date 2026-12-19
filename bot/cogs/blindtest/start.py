@@ -51,11 +51,11 @@ class StartBlindtestCommand:
         await interaction.response.defer()
 
         if playlist:
-            songs = await songs_from_playlist(self.bot.database, interaction.guild_id, playlist, manches)
+            songs = await songs_from_playlist(self.bot.database, interaction.guild_id, playlist)
             source = t(language, "blindtest.source_playlist", name=playlist)
         else:
             theme = theme or t(language, "blindtest.default_theme")
-            songs = await songs_from_theme(theme, manches, t(language, "blindtest.search_suffix"))
+            songs = await songs_from_theme(theme, t(language, "blindtest.search_suffix"))
             source = t(language, "blindtest.source_theme", name=theme)
 
         if songs is None:
@@ -72,8 +72,8 @@ class StartBlindtestCommand:
             await interaction.followup.send(t(language, "blindtest.connect_failed"))
             return
 
-        await interaction.followup.send(t(language, "blindtest.started", rounds=len(songs), source=source, xp=XP_PER_WIN))
-        game = BlindtestGame(self.bot, interaction.channel, voice, songs, language)
+        await interaction.followup.send(t(language, "blindtest.started", rounds=min(manches, len(songs)), source=source, xp=XP_PER_WIN))
+        game = BlindtestGame(self.bot, interaction.channel, voice, songs, manches, language)
         task = asyncio.create_task(game.run())
         self.games[interaction.guild_id] = (task, interaction.user.id)
         task.add_done_callback(lambda _: self.games.pop(interaction.guild_id, None))

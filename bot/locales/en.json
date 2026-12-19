@@ -34,7 +34,6 @@
   "blindtest.round": "🎵 **Round {number}/{total}**: listen carefully… ({seconds} s)",
   "blindtest.found": "✅ {user} found it: **{title}** (+{xp} XP)",
   "blindtest.timeout": "⏱️ Nobody found it! It was **{title}**.",
-  "blindtest.skipped": "⚠️ Unplayable song, moving on to the next one.",
   "blindtest.end_title": "🏆 Blind test over",
   "blindtest.no_winner": "Nobody scored… rematch?",
   "blindtest.score_line": "{medal} {user}: {points} point(s)",
@@ -51,5 +50,6 @@
   "profile.footer": "Level {level} • #{rank} on the server",
   "profile.since": " • In town since {date}",
   "profile.date_format": "%b %d, %Y",
-  "profile.error": "Something went wrong while printing the poster."
+  "profile.error": "Something went wrong while printing the poster.",
+  "blindtest.unplayable": "⚠️ Couldn't play the clips, the game is over. YouTube may be blocking the bot: an admin should check the YOUTUBE_COOKIES variable."
 }

@@ -34,7 +34,6 @@
   "blindtest.round": "🎵 **Manche {number}/{total}** : écoutez bien… ({seconds} s)",
   "blindtest.found": "✅ {user} a trouvé : **{title}** (+{xp} XP)",
   "blindtest.timeout": "⏱️ Personne n'a trouvé ! C'était **{title}**.",
-  "blindtest.skipped": "⚠️ Morceau illisible, on passe au suivant.",
   "blindtest.end_title": "🏆 Fin du blind test",
   "blindtest.no_winner": "Personne n'a marqué de point… revanche ?",
   "blindtest.score_line": "{medal} {user} : {points} point(s)",
@@ -51,5 +50,6 @@
   "profile.footer": "Niveau {level} • #{rank} du serveur",
   "profile.since": " • Dans le coin depuis le {date}",
   "profile.date_format": "%d/%m/%Y",
-  "profile.error": "Une erreur est survenue pendant l'impression de l'affiche."
+  "profile.error": "Une erreur est survenue pendant l'impression de l'affiche.",
+  "blindtest.unplayable": "⚠️ Impossible de lire les extraits, la partie s'arrête. YouTube bloque peut-être le bot : un admin doit vérifier la variable YOUTUBE_COOKIES."
 }
