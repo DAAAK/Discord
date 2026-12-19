@@ -52,7 +52,8 @@ class BlackjackView(CasinoView):
 
     async def finish(self, interaction: discord.Interaction | None) -> None:
         key, returned = self.outcome()
-        await self.close(interaction, returned, self.cog.blackjack, t(self.language, key))
+        gain = f"{self.options['blackjackBonus'] / 100:g}".replace(".", ",")
+        await self.close(interaction, returned, self.cog.blackjack, t(self.language, key, gain=gain))
 
     def outcome(self) -> tuple[str, int]:
         """(texte du résultat, pièces rendues). Le croupier ne joue pas si le joueur a dépassé 21."""
@@ -66,7 +67,7 @@ class BlackjackView(CasinoView):
         if player > 21:
             return "games.bj_bust", 0
         if natural:
-            return ("games.bj_push", self.bet) if dealer_natural else ("games.bj_blackjack", self.bet * 5 // 2)
+            return ("games.bj_push", self.bet) if dealer_natural else ("games.bj_blackjack", self.bet * self.options["blackjackBonus"] // 100)
         if dealer > 21:
             return "games.bj_dealer_bust", self.bet * 2
         if dealer_natural or dealer > player:

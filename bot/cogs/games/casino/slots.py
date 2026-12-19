@@ -1,5 +1,6 @@
 """/slots : trois rouleaux qui s'arrêtent l'un après l'autre. Trois pareils : ×2 à ×10, jackpot 💎 ×50,
-une paire : ×1,5. Le bot garde environ 11 % des mises sur la durée (tests/test_casino.py)."""
+une paire : ×1,5 (jackpot et paire réglables sur le site : slotsJackpot, slotsPair en %). Avec ces valeurs,
+le bot garde environ 11 % des mises sur la durée (tests/test_casino.py)."""
 import asyncio
 import random
 
@@ -14,20 +15,25 @@ from cogs.games.replay import ReplayView
 
 # (symbole, poids sur chaque rouleau, gain pour trois pareils)
 SYMBOLS = (("🍥", 7, 2), ("🍙", 6, 3), ("🌸", 5, 4), ("🐉", 3, 6), ("⚔️", 2, 10), ("💎", 1, 50))
-PAIR = 1.5
-JACKPOT = "💎"
+JACKPOT = "💎"  # son gain vient du réglage slotsJackpot
 FRAME_SECONDS = 0.8
-PAYTABLE = "  ".join(f"{symbol}×{gain}" for symbol, _, gain in SYMBOLS)
+
 
 
 def spin() -> list[str]:
     return random.choices([s for s, _, _ in SYMBOLS], weights=[w for _, w, _ in SYMBOLS], k=3)
 
 
-def multiplier(reels: list[str]) -> float:
+def multiplier(reels: list[str], options: dict) -> float:
     if len(set(reels)) == 1:
-        return next(gain for symbol, _, gain in SYMBOLS if symbol == reels[0])
-    return PAIR if len(set(reels)) == 2 else 0
+        return options["slotsJackpot"] if reels[0] == JACKPOT else next(
+            gain for symbol, _, gain in SYMBOLS if symbol == reels[0])
+    return options["slotsPair"] / 100 if len(set(reels)) == 2 else 0
+
+
+def paytable(options: dict) -> str:
+    return "  ".join(f"{symbol}×{options['slotsJackpot'] if symbol == JACKPOT else gain}"
+                     for symbol, _, gain in SYMBOLS)
 
 
 def frame(reels: list[str], stopped: int) -> str:
@@ -36,23 +42,23 @@ def frame(reels: list[str], stopped: int) -> str:
     return "🎰 **|** " + " **|** ".join(shown) + " **|**"
 
 
-def result_text(language: str, reels: list[str]) -> str:
-    gain = multiplier(reels)
+def result_text(language: str, reels: list[str], options: dict) -> str:
+    gain = multiplier(reels, options)
     if gain == 0:
         return t(language, "games.slots_nothing")
-    if gain == PAIR:
-        return t(language, "games.slots_pair", gain=_pair())
+    if len(set(reels)) == 2:
+        return t(language, "games.slots_pair", gain=_pair(options))
     return t(language, "games.slots_jackpot" if reels[0] == JACKPOT else "games.slots_triple", gain=gain)
 
 
-def _pair() -> str:
-    return f"{PAIR:g}".replace(".", ",")
+def _pair(options: dict) -> str:
+    return f"{options['slotsPair'] / 100:g}".replace(".", ",")
 
 
 class SlotsCommand:
 
     @app_commands.command(name="slots", description="Machine à sous : trois symboles pareils pour gagner gros.")
-    @app_commands.describe(mise="Pièces misées : ×2 à ×10 avec trois pareils, ×50 pour le jackpot 💎")
+    @app_commands.describe(mise="Pièces misées : ×2 à ×10 avec trois pareils, encore plus pour le jackpot 💎")
     @channel_only("games")
     async def slots(self, interaction: discord.Interaction, mise: app_commands.Range[int, 1, 1_000_000_000]) -> None:
         options = await place_bet(self.bot, interaction, mise)
@@ -62,7 +68,7 @@ class SlotsCommand:
         language = await self.bot.guild_settings.language(interaction.guild_id)
         reels = spin()
         embed = discord.Embed(title="🎰 Slots", description=frame(reels, 0), color=0x9B59B6)
-        embed.set_footer(text=t(language, "games.slots_paytable", table=PAYTABLE, pair=_pair()))
+        embed.set_footer(text=t(language, "games.slots_paytable", table=paytable(options), pair=_pair(options)))
         await interaction.response.send_message(embed=embed)
 
         for stopped in (1, 2):  # les rouleaux s'arrêtent un par un
@@ -71,9 +77,9 @@ class SlotsCommand:
             await _edit(interaction, embed)
 
         await asyncio.sleep(FRAME_SECONDS)
-        line = await pay_back(self.bot, interaction.guild_id, interaction.user.id, mise, int(mise * multiplier(reels)),
+        line = await pay_back(self.bot, interaction.guild_id, interaction.user.id, mise, int(mise * multiplier(reels, options)),
                               options, language)
-        embed.description = f"{frame(reels, 3)}\n\n{result_text(language, reels)}\n{line}"
+        embed.description = f"{frame(reels, 3)}\n\n{result_text(language, reels, options)}\n{line}"
         replay = await ReplayView.create(self, self.slots, interaction.guild_id, mise=mise)
         replay.message = await _edit(interaction, embed, replay)
 

@@ -1,5 +1,6 @@
 """Commun aux devinettes du salon (quiz perso, quiz emoji, anagramme) : le premier bon message gagne,
-écrit exactement (quiz/fuzzy.py : ni faute de frappe, ni « à peu près »), puis XP et pièces."""
+écrit exactement (quiz/fuzzy.py : ni faute de frappe, ni « à peu près »), puis XP et pièces
+(montants réglés sur le site, onglet Économie : quizWin, emojiWin, anagramWin)."""
 import asyncio
 from collections.abc import Awaitable
 
@@ -31,12 +32,12 @@ async def wait_answer(bot, channel_id: int, answers: set[str], seconds: float,
             task.cancel()
 
 
-async def reward_winner(bot, winner, xp: int, language: str, points: int = 1) -> str:
-    """✅ sur le bon message, XP (`xp` × `points`) et pièces (quizWin × `points`).
+async def reward_winner(bot, winner, xp: int, language: str, key: str, points: int = 1) -> str:
+    """✅ sur le bon message, XP (`xp` × `points`) et pièces (réglage `key` de l'économie × `points`).
     Retourne la fin du message : « (+40 XP) 💰 +30 🪙 »."""
     await winner.add_reaction("✅")
     gained = await give_xp(bot, winner.author, xp * points, winner.channel)
-    coins, economy = await reward_game(bot, winner.author, "quizWin", points)
+    coins, economy = await reward_game(bot, winner.author, key, points)
     text = t(language, "quiz.xp", xp=gained) if gained else ""
     return text + (" " + gained_text(language, coins, economy) if coins else "")
 

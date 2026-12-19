@@ -29,6 +29,17 @@
           </label>
         }
       </div>
+
+      <h2 class="spaced">{{ 'Pièces gagnées dans les jeux' | t }}</h2>
+      <div class="pair">
+        @for (f of games; track f.key) {
+          <label class="field">
+            <span>{{ f.label | t }}</span>
+            <input type="number" [min]="f.min" [max]="f.max ?? null" [(ngModel)]="$any(o)[f.key]" />
+            <small>{{ f.hint | t }}</small>
+          </label>
+        }
+      </div>
       <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
     </section>
 
@@ -38,6 +49,15 @@
         <label class="field">
           <span>{{ f.label | t }}</span>
           <input type="number" [min]="f.min" [(ngModel)]="$any(o)[f.key]" />
+          <small>{{ f.hint | t }}</small>
+        </label>
+      }
+
+      <h2 class="spaced">{{ 'Casino' | t }}</h2>
+      @for (f of casino; track f.key) {
+        <label class="field">
+          <span>{{ f.label | t }}</span>
+          <input type="number" [min]="f.min" [max]="f.max ?? null" [(ngModel)]="$any(o)[f.key]" />
           <small>{{ f.hint | t }}</small>
         </label>
       }

@@ -8,17 +8,33 @@ import { I18n, TranslatePipe } from '../../../core/i18n';
 import { EconomyOptions, EconomyOverview, GachaRarity, ItemKind, ShopItem, roleColor } from '../../../core/models';
 
 type NumberKey = Exclude<keyof EconomyOptions, 'currencyName' | 'currencyEmoji'>;
-interface NumberField { key: NumberKey; label: string; hint: string; min: number }
+interface NumberField { key: NumberKey; label: string; hint: string; min: number; max?: number }
 
 const GAINS: NumberField[] = [
   { key: 'dailyAmount', label: 'Pièces du /daily', hint: 'Une fois par jour (toutes les 20 h).', min: 0 },
   { key: 'streakBonus', label: 'Bonus par jour de série', hint: 'En plus du /daily, pour chaque jour consécutif.', min: 0 },
   { key: 'streakMax', label: 'Série maximale (jours)', hint: 'Au-delà, le bonus ne monte plus.', min: 1 },
-  { key: 'gameWin', label: 'Victoire à un jeu', hint: 'Pendu, pierre-feuille-ciseaux (sans mise).', min: 0 },
-  { key: 'quizWin', label: 'Bonne réponse à une devinette', hint: '/quiz-emoji, /anagramme ; /quiz-perso ×3 si trouvé à la 1re image, ×2 à la 2e.', min: 0 },
-  { key: 'blindtestPoint', label: 'Point au blind test', hint: 'Versé à la fin de la partie.', min: 0 },
-  { key: 'gameDailyCap', label: 'Plafond par jour des jeux', hint: 'Jeux, quiz et blind test ensemble. 0 = sans plafond.', min: 0 },
   { key: 'levelUpCoins', label: 'Passage de niveau', hint: 'À chaque niveau XP gagné.', min: 0 },
+  { key: 'gameDailyCap', label: 'Plafond par jour des jeux', hint: 'Tous les jeux ci-dessous ensemble. 0 = sans plafond.', min: 0 },
+];
+
+/** Pièces gagnées à chaque jeu (sans mise), comptées dans le plafond du jour */
+const GAMES: NumberField[] = [
+  { key: 'hangmanWin', label: 'Pendu gagné', hint: '/hangman : pour celui qui trouve le mot.', min: 0 },
+  { key: 'rpsWin', label: 'Pierre-feuille-ciseaux gagné', hint: '/rps sans mise, contre le bot ou en duel.', min: 0 },
+  { key: 'quizWin', label: 'Quiz perso trouvé', hint: '/quiz-perso, multiplié par le bonus de rapidité.', min: 0 },
+  { key: 'quizSpeedBonus', label: 'Bonus de rapidité du quiz perso', hint: 'Multiplicateur si trouvé à la 1re image, un de moins à chaque image (XP aussi). 1 = pas de bonus.', min: 1, max: 5 },
+  { key: 'emojiWin', label: 'Quiz emoji trouvé', hint: '/quiz-emoji', min: 0 },
+  { key: 'anagramWin', label: 'Anagramme trouvée', hint: '/anagramme', min: 0 },
+  { key: 'blindtestPoint', label: 'Point au blind test', hint: 'Par point, versé à la fin de la partie.', min: 0 },
+];
+
+/** Gains des jeux de casino (avec mise) */
+const CASINO: NumberField[] = [
+  { key: 'blackjackBonus', label: "Blackjack d'entrée (%)", hint: '/blackjack : 250 = la mise ×2,5 rendue. Victoire normale : ×2.', min: 200, max: 500 },
+  { key: 'slotsJackpot', label: 'Jackpot 💎 de la machine à sous (×)', hint: '/slots : trois 💎. Les autres symboles : ×2 à ×10.', min: 2, max: 1000 },
+  { key: 'slotsPair', label: 'Paire à la machine à sous (%)', hint: '150 = la mise ×1,5 rendue. Au-delà d’environ 170, les joueurs gagnent plus qu’ils ne misent sur la durée.', min: 100, max: 1000 },
+  { key: 'higherLowerEdge', label: 'Avantage du bot au plus ou moins (%)', hint: '/higherlower : retenu à chaque bonne réponse. 0 = jeu équitable.', min: 0, max: 50 },
 ];
 
 const SPENDING: NumberField[] = [
@@ -64,6 +80,8 @@ export class EconomyTab {
   protected readonly roleColor = roleColor;
   protected readonly gains = GAINS;
   protected readonly spending = SPENDING;
+  protected readonly games = GAMES;
+  protected readonly casino = CASINO;
   protected readonly kinds = KINDS;
   protected readonly boosts = [150, 200, 300];
   protected readonly rarities = signal<GachaRarity[]>([]);
@@ -153,7 +171,7 @@ export class EconomyTab {
     if (!o) return;
     try {
       const values = { ...o } as Record<string, unknown>;
-      for (const field of [...GAINS, ...SPENDING]) values[field.key] = Number(values[field.key]);
+      for (const field of [...GAINS, ...GAMES, ...SPENDING, ...CASINO]) values[field.key] = Number(values[field.key]);
       this.options.set(await this.api.saveOptions<EconomyOptions>(this.store.id(), 'economy', values));
       this.message.set({ ok: true, text: 'Réglages enregistrés : le bot les applique tout de suite.' });
     } catch (error) {

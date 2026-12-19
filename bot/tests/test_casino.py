@@ -56,11 +56,12 @@ def test_card_values_and_payouts():
 def test_slots_keep_a_small_edge_for_the_bot():
     total = sum(weight for _, weight, _ in slots.SYMBOLS)
     weights = {symbol: weight / total for symbol, weight, _ in slots.SYMBOLS}
-    rtp = sum(weights[a] * weights[b] * weights[c] * slots.multiplier([a, b, c])
+    rtp = sum(weights[a] * weights[b] * weights[c] * slots.multiplier([a, b, c], OPTIONS)
               for a, b, c in product(weights, repeat=3))
     assert 0.85 < rtp < 0.95  # le joueur récupère ~89 % des mises sur la durée
-    assert slots.multiplier(["💎"] * 3) == 50 and slots.multiplier(["🍥", "🍥", "🐉"]) == 1.5
-    assert slots.multiplier(["🍥", "🍙", "🐉"]) == 0
+    assert slots.multiplier(["💎"] * 3, OPTIONS) == 50 and slots.multiplier(["🍥", "🍥", "🐉"], OPTIONS) == 1.5
+    assert slots.multiplier(["🍥", "🍙", "🐉"], OPTIONS) == 0
+    assert slots.multiplier(["💎"] * 3, {**OPTIONS, "slotsJackpot": 100}) == 100  # réglé sur le site
 
 
 def test_slots_pay_what_the_reels_show(monkeypatch):
@@ -74,7 +75,7 @@ def test_slots_pay_what_the_reels_show(monkeypatch):
             await cog.slots.callback(cog, player(1, log), mise=10)
             line = log[-1][1]["embed"].description.split("\n")[0]
             reels = [reel.strip() for reel in line.split("**|**")[1:4]]
-            assert wallets.balances[1] == 90 + int(10 * slots.multiplier(reels))
+            assert wallets.balances[1] == 90 + int(10 * slots.multiplier(reels, OPTIONS))
             assert log[-1][1]["view"] is not None  # bouton Rejouer
     asyncio.run(scenario())
 
@@ -94,7 +95,9 @@ def test_blackjack_double_and_results():
 
         view = BlackjackView(cog, player(1, log), 40, OPTIONS, "fr")
         view.hand, view.dealer = [(1, "♠"), (13, "♥")], [(10, "♣"), (7, "♦")]
-        assert view.outcome() == ("games.bj_blackjack", 100)
+        assert view.outcome() == ("games.bj_blackjack", 100)  # blackjackBonus : 250 %
+        view.options = {**OPTIONS, "blackjackBonus": 300}
+        assert view.outcome() == ("games.bj_blackjack", 120)
         view.hand = [(10, "♠"), (9, "♥"), (5, "♦")]
         assert view.outcome() == ("games.bj_bust", 0)
         assert not await view.interaction_check(player(2, log))  # pas sa partie
@@ -102,7 +105,7 @@ def test_blackjack_double_and_results():
 
 
 def test_higherlower_multiplies_then_cash_out_or_lose():
-    assert odds(13, True) is None and odds(1, False) is None
+    assert odds(13, True) is None and odds(1, False) is None and odds(7, True, edge=0) == 2
     assert round(odds(7, True), 2) == 1.90 and round(odds(2, True), 2) == round(0.95 * 12 / 11, 2)
 
     async def scenario():
@@ -124,6 +127,7 @@ def test_higherlower_multiplies_then_cash_out_or_lose():
 
 def test_guessing_games_want_the_exact_answer():
     assert speed_points(stage_at(3)) == 3 and speed_points(stage_at(15)) == 2 and speed_points(stage_at(99)) == 1
+    assert speed_points(0, 1) == 1 and speed_points(2, 5) == 3  # quizSpeedBonus : 1 = sans bonus
     assert hint("ONE PIECE") == "O _ _   P _ _ _ _"
     assert sorted(normalize(scramble("Monkey D. Luffy")).split()[2]) == sorted("luffy")
     assert len({title for _, title, _ in ANIMES}) == len(ANIMES)

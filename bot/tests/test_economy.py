@@ -9,8 +9,9 @@ from cogs.economy.describe import describe
 from cogs.games.cog import GamesCog
 from cogs.games.rps.views.challenge import RPSChallengeView
 from services.economy import coins, place_bet, reward_game
+from services.permissions.catalog import default_options
 
-OPTIONS = {"currencyName": "pièces", "currencyEmoji": "🪙", "maxBet": 100, "gameWin": 15, "gameDailyCap": 0}
+OPTIONS = {**default_options("economy", "fr"), "maxBet": 100, "gameDailyCap": 0}  # réglages de shared/modules.json
 
 
 class Wallets:
@@ -75,7 +76,7 @@ def test_bet_is_refused_when_too_high_too_poor_or_disabled():
         assert await place_bet(fake_bot(wallets), interaction(1, log), 30) == OPTIONS
         assert wallets.balances[1] == 20
         assert await reward_game(fake_bot(wallets, enabled=False), SimpleNamespace(id=1, guild=SimpleNamespace(id=1)),
-                                 "gameWin") == (0, None)
+                                 "rpsWin") == (0, None)
     asyncio.run(scenario())
 
 
@@ -208,7 +209,7 @@ def test_coin_boost_multiplies_game_earnings_and_cap():
         async def economy(_guild, _module):
             return options
         bot.guild_settings.options = economy
-        assert (await reward_game(bot, member, "gameWin"))[0] == 30
+        assert (await reward_game(bot, member, "rpsWin"))[0] == 30
         assert wallets.last_cap == 600
     asyncio.run(scenario())
 

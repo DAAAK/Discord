@@ -269,12 +269,20 @@ export interface EconomyOptions {
   dailyAmount: number;
   streakBonus: number;
   streakMax: number;
-  gameWin: number;
+  hangmanWin: number;
+  rpsWin: number;
   quizWin: number;
+  quizSpeedBonus: number;
+  emojiWin: number;
+  anagramWin: number;
   blindtestPoint: number;
   levelUpCoins: number;
   gameDailyCap: number;
   maxBet: number;
+  blackjackBonus: number;
+  slotsJackpot: number;
+  slotsPair: number;
+  higherLowerEdge: number;
   gachaSkipPrice: number;
   gachaPremiumPrice: number;
 }

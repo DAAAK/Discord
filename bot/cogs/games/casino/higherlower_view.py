@@ -10,14 +10,12 @@ from services.i18n import t
 from .base import CasinoView
 from .cards import draw, show
 
-HOUSE = 0.95  # le bot garde 5 % à chaque carte (sinon le jeu serait gagnant à coup sûr sur la durée)
-
-
-def odds(rank: int, higher: bool) -> float | None:
+def odds(rank: int, higher: bool, edge: int = 5) -> float | None:
     """Multiplicateur d'une bonne réponse depuis la carte `rank` (As 1 à Roi 13), None si impossible.
-    Une carte de même rang est retirée : il reste 12 rangs possibles."""
+    Une carte de même rang est retirée : il reste 12 rangs possibles. Le bot garde `edge` % à chaque carte
+    (higherLowerEdge, réglable sur le site ; à 0, le jeu ne rapporte ni ne coûte rien sur la durée)."""
     wins = 13 - rank if higher else rank - 1
-    return HOUSE * 12 / wins if wins else None
+    return (100 - edge) / 100 * 12 / wins if wins else None
 
 
 class HigherLowerView(CasinoView):
@@ -35,7 +33,7 @@ class HigherLowerView(CasinoView):
         self.clear_items()
         rank = self.cards[-1][0]
         for higher, key, emoji in ((True, "games.hl_higher", "⬆️"), (False, "games.hl_lower", "⬇️")):
-            factor = odds(rank, higher)
+            factor = odds(rank, higher, self.options["higherLowerEdge"])
             label = t(self.language, key) + (f" ×{factor:.2f}" if factor else "")
             self.button(label, discord.ButtonStyle.primary, partial(self.guess, higher), emoji, disabled=not factor)
         self.button(t(self.language, "games.hl_cashout", amount=coins(self.gain, self.options)),
@@ -64,7 +62,7 @@ class HigherLowerView(CasinoView):
             self.multiplier = 0
             await self.close(interaction, 0, self.cog.higherlower, t(self.language, "games.hl_wrong"))
             return
-        self.multiplier *= odds(rank, higher)
+        self.multiplier *= odds(rank, higher, self.options["higherLowerEdge"])
         self.refresh()
         await self.show(interaction, self.embed(), self)
 

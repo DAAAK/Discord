@@ -18,7 +18,7 @@ def coins(amount: int, options: dict) -> str:
 
 
 async def reward_game(bot, member: discord.abc.User, key: str, count: int = 1) -> tuple[int, dict | None]:
-    """Gain d'un jeu (`key` : gameWin, quizWin, blindtestPoint), plafonné par jour.
+    """Gain d'un jeu (`key` : hangmanWin, rpsWin, quizWin, emojiWin, anagramWin, blindtestPoint), plafonné par jour.
     Retourne (pièces ajoutées, réglages) ; (0, None) si l'économie est désactivée."""
     guild = getattr(member, "guild", None)
     options = await economy_options(bot, guild.id) if guild else None

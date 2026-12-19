@@ -11,7 +11,7 @@ from .cards import hand_value
 class BlackjackCommand:
 
     @app_commands.command(name="blackjack", description="Blackjack contre le bot : approche-toi de 21 sans dépasser.")
-    @app_commands.describe(mise="Pièces misées : doublées si tu bats le croupier, ×2,5 avec un blackjack")
+    @app_commands.describe(mise="Pièces misées : doublées si tu bats le croupier, encore plus avec un blackjack d'entrée")
     @channel_only("games")
     async def blackjack(self, interaction: discord.Interaction,
                         mise: app_commands.Range[int, 1, 1_000_000_000]) -> None:

@@ -36,7 +36,7 @@ class RPSStakesMixin:
             await database.add_coins(guild_id, player.id, self.bet * 2)
             return t(language, "economy.duel_won", user=player.mention, amount=coins(self.bet * 2, self.options))
 
-        gained, options = await reward_game(self.cog.bot, player, "gameWin")
+        gained, options = await reward_game(self.cog.bot, player, "rpsWin")
         return gained_text(language, gained, options)
 
     async def refund_challenger(self) -> None:

@@ -69,7 +69,7 @@ class HangmanCommands:
                              winner: discord.Member | None = None) -> None:
         """Fin de partie (gagnée ou perdue) : dernier affichage, pièces du gagnant, bouton Rejouer."""
         if winner is not None:
-            gained, options = await reward_game(self.bot, winner, "gameWin")
+            gained, options = await reward_game(self.bot, winner, "hangmanWin")
             if gained:
                 language = await self.bot.guild_settings.language(message.guild.id)
                 embed.description += "\n" + gained_text(language, gained, options)

@@ -321,11 +321,11 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | File | What it does |
 |---|---|
 | `replay.py` | « 🔁 Rejouer » button under the end of every game (coinflip, dice, hangman, quizzes, anagram, casino games, blind test): runs the same command with the same options (same bet) for whoever clicks, once; gone after 15 min. Rock-paper-scissors uses `rps/views/replay.py`: 🪨 📄 ✂️ buttons to play again at once (against the bot: anyone; duel: a rematch for one of the two players). |
-| `quiz/command.py` + `quiz/picture.py` + `quiz/obscure.py` | `/quiz-perso [difficulte] [image]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated or blurred (`image`), then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80) and `quizWin` coins, ×3 if found on the 1st picture, ×2 on the 2nd, ×1 on the last. Accepted: the full name either way, or one word of it (« luffy »), written exactly (case, accents and punctuation ignored, no typos: `quiz/fuzzy.py`). Uses the gacha's AniList client and XP reward. |
-| `words/rounds.py` | Shared by the guessing games (character quiz, emoji quiz, anagram): `wait_answer` (first exact answer while a background task runs: sharper picture, hint), `reward_winner` (✅, XP, `quizWin` coins), `hint`. One guessing game per channel (`quiz_channels`), in the games channel. |
+| `quiz/command.py` + `quiz/picture.py` + `quiz/obscure.py` | `/quiz-perso [difficulte] [image]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated or blurred (`image`), then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80) and `quizWin` coins, × `quizSpeedBonus` (default 3) if found on the 1st picture, one less on each later picture, never under ×1. Accepted: the full name either way, or one word of it (« luffy »), written exactly (case, accents and punctuation ignored, no typos: `quiz/fuzzy.py`). Uses the gacha's AniList client and XP reward. |
+| `words/rounds.py` | Shared by the guessing games (character quiz, emoji quiz, anagram): `wait_answer` (first exact answer while a background task runs: sharper picture, hint), `reward_winner` (✅, XP, coins: `quizWin`, `emojiWin` or `anagramWin`), `hint`. One guessing game per channel (`quiz_channels`), in the games channel. |
 | `words/emoji_quiz.py` + `words/emoji_list.py` | `/quiz-emoji`: three emojis, an anime to name (hand-written list: title + accepted other titles, written exactly). Hint (first letters) halfway through 40 s; the last 25 titles are not drawn again. |
 | `words/anagram.py` | `/anagramme`: the scrambled name of one of the 300 most liked AniList characters; same accepted answers as the character quiz; the anime is given as a hint halfway through 45 s. |
-| `casino/` | Bet games against the bot (the bet is required, taken by `place_bet`, paid back by `services/economy.py` `pay_back`). `base.py` `CasinoView`: only the player clicks, settled once, then « Rejouer »; ends by itself after 2 min. `cards.py`: playing cards as text. |
+| `casino/` | Bet games against the bot (the bet is required, taken by `place_bet`, paid back by `services/economy.py` `pay_back`). Payouts set on the website (Economy tab): `blackjackBonus`, `slotsJackpot`, `slotsPair`, `higherLowerEdge`. `base.py` `CasinoView`: only the player clicks, settled once, then « Rejouer »; ends by itself after 2 min. `cards.py`: playing cards as text. |
 | `casino/blackjack.py` + `blackjack_view.py` | `/blackjack mise`: Hit / Stand / Double (first two cards only, takes the bet again); dealer draws to 17; win ×2, blackjack ×2.5, tie refunded; on timeout the player stands. |
 | `casino/slots.py` | `/slots mise`: three weighted reels that stop one by one; three of a kind ×2 to ×10, 💎 jackpot ×50, a pair ×1.5 (players get back ~89 % over time, `tests/test_casino.py`). |
 | `casino/higherlower.py` + `higherlower_view.py` | `/higherlower mise`: guess if the next card is higher or lower (same rank redrawn); each right guess multiplies the win by 0.95 × 12 / winning ranks; a wrong guess loses all; cash out at any time (on timeout: cashed out). |
@@ -333,14 +333,14 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `simple/dice.py` | `/dice [sides] [mise]`: with a bet, the bot rolls too, the highest wins (bet doubled, draw refunded). |
 | `simple/coinflip.py` | `/coinflip [choix] [mise]`: bet on heads or tails, doubled if right. |
 | `rps/commands/rps.py` | `/rps` – rock-paper-scissors, decides vs bot or vs user. |
-| `rps/commands/vs_bot.py` | Game against the bot (optional bet; a win without a bet gives `gameWin` coins). |
+| `rps/commands/vs_bot.py` | Game against the bot (optional bet; a win without a bet gives `rpsWin` coins). |
 | `rps/commands/vs_user.py` | Sends a challenge to another member (optional bet, taken from the challenger at once). |
 | `rps/views/stakes.py` | Duel coins: the opponent's bet when they play, the winner takes both, draw or timeout refunds. |
 | `rps/views/challenge.py` | The 3 buttons (Pierre / Papier / Ciseaux). |
 | `rps/views/play.py` | What happens when a player clicks + result message. |
 | `rps/views/lifecycle.py` | Who may click + what happens on timeout. |
 | `rps/views/utils.py` | Winner logic, names and emojis. |
-| `hangman/commands/hangman.py` | `/hangman` – starts a game; `finish_hangman` (end, coins for the winner, replay button). |
+| `hangman/commands/hangman.py` | `/hangman` – starts a game; `finish_hangman` (end, `hangmanWin` coins for the winner, replay button). |
 | `hangman/commands/listener.py` | Listens to messages in the games channel during a game. |
 | `hangman/commands/letter.py` | Handles a guessed letter. |
 | `hangman/commands/word.py` | Handles a guessed full word. |

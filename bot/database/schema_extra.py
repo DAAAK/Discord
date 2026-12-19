@@ -64,4 +64,8 @@ CREATE TABLE IF NOT EXISTS MemberBadges (
     CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (GuildId, UserId, ItemId)
 );
+-- « Victoire à un jeu » (gameWin) séparé par jeu : la valeur déjà choisie passe au pendu et au pierre-feuille-ciseaux
+UPDATE GuildSettings SET Options = jsonb_set(Options, '{economy}', (Options -> 'economy') - 'gameWin' || jsonb_build_object(
+    'hangmanWin', Options -> 'economy' -> 'gameWin', 'rpsWin', Options -> 'economy' -> 'gameWin'))
+WHERE Options -> 'economy' ? 'gameWin';
 """

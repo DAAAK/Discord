@@ -222,7 +222,7 @@
   "games.bj_you": "You ({value})",
   "games.bj_dealer": "Dealer ({value})",
   "games.bj_bet": "Bet: {amount}",
-  "games.bj_blackjack": "🃏 **Blackjack!** Paid ×2.5.",
+  "games.bj_blackjack": "🃏 **Blackjack!** Paid ×{gain}.",
   "games.bj_bust": "💥 You went over 21!",
   "games.bj_dealer_bust": "💥 The dealer went over 21!",
   "games.bj_win": "✅ You beat the dealer!",

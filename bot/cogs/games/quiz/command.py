@@ -16,9 +16,10 @@ from .picture import name_answers, pick_character
 DIFFICULTIES = {"facile": (200, 20), "normal": (1000, 40), "difficile": (5000, 80)}
 
 
-def speed_points(stage: int) -> int:
-    """Plus l'image était cachée, plus ça rapporte : ×3 à la 1re image, ×2 à la 2e, ×1 à la dernière."""
-    return len(STAGES) - stage
+def speed_points(stage: int, bonus: int = 3) -> int:
+    """Plus l'image était cachée, plus ça rapporte : ×`bonus` à la 1re image, un de moins à chaque image,
+    jamais moins de ×1 (`bonus` : quizSpeedBonus de l'économie ; 1 = pas de bonus)."""
+    return max(1, bonus - stage)
 
 
 class QuizCommand:
@@ -80,9 +81,10 @@ class QuizCommand:
             return
 
         wins = await self.bot.database.add_quiz_win(winner.guild.id, winner.author.id)
-        points = speed_points(stage)
+        options = await self.bot.guild_settings.options(channel.guild.id, "economy")
+        points = speed_points(stage, options["quizSpeedBonus"])
         embed.set_footer(text=t(language, "quiz.wins", count=wins))
         text = t(language, "quiz.found", user=winner.author.mention, name=character.name)
-        text += await reward_winner(self.bot, winner, xp, language, points)
+        text += await reward_winner(self.bot, winner, xp, language, "quizWin", points)
         text += "\n" + t(language, "quiz.speed", stage=stage + 1, stages=len(STAGES), points=points)
         replay.message = await channel.send(text, embed=embed, view=replay)

@@ -34,7 +34,7 @@ class RPSVsBot:
             result += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, bet,
                                               OUTCOMES[winner], options, language)
         elif winner == "challenger":
-            gained, economy = await reward_game(self.bot, interaction.user, "gameWin")
+            gained, economy = await reward_game(self.bot, interaction.user, "rpsWin")
             result += ("\n" + gained_text(language, gained, economy)) if gained else ""
 
         embed = discord.Embed(title="⚔️ Pierre • Papier • Ciseaux",

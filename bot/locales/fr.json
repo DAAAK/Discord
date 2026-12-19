@@ -222,7 +222,7 @@
   "games.bj_you": "Toi ({value})",
   "games.bj_dealer": "Croupier ({value})",
   "games.bj_bet": "Mise : {amount}",
-  "games.bj_blackjack": "🃏 **Blackjack !** Payé ×2,5.",
+  "games.bj_blackjack": "🃏 **Blackjack !** Payé ×{gain}.",
   "games.bj_bust": "💥 Tu dépasses 21 !",
   "games.bj_dealer_bust": "💥 Le croupier dépasse 21 !",
   "games.bj_win": "✅ Tu bats le croupier !",
