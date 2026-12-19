@@ -2,13 +2,13 @@
 import asyncio
 import random
 import re
-from dataclasses import dataclass
 
 import yt_dlp
 
 from cogs.music.cookies import with_cookies
 
 from .answers import normalize, song_key
+from .song import Song
 
 SEARCH_OPTIONS = with_cookies({"quiet": True, "no_warnings": True, "skip_download": True, "extract_flat": True})
 CANDIDATES = 30
@@ -18,13 +18,6 @@ NOT_A_SONG = re.compile(
     r"\b(mix|mixtape|playlist|compilation|best of|top \d+|hits 20\d\d|24/7|live radio|radio|full album|nonstop)\b",
     re.IGNORECASE,
 )
-
-
-@dataclass
-class Song:
-    title: str
-    url: str
-    duration: int | None = None
 
 
 def _search(query: str, artist: str | None = None) -> list[Song]:

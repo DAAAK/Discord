@@ -170,7 +170,8 @@ and import it with `from database import Database`.
 
 | File | What it does |
 |---|---|
-| `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), posts the level-up message in the XP channel (or the current channel). |
+| `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), calls `announce_level_up` on a level-up. |
+| `xp/announce.py` | `announce_level_up`: level roles, then the server's level-up message with the level-up card image, in the XP channel (or the current channel); if the card fails, the old embed (avatar thumbnail, roles field). |
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest) and removes the ones no longer reached (XP lowered or reset), if the `roles` module is on. |
 | `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
 | `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
@@ -195,6 +196,7 @@ and import it with `from database import Database`.
 | `images/avatar.py` | Downloads a user's avatar. |
 | `images/fonts.py` | Loads fonts (with fallback): DejaVu Sans, and the western font Rye (`get_western_font`, OFL licence) for the WANTED poster. |
 | `images/profile_card/card.py` | `/profile` card (western WANTED poster) (800×1180): sepia photo, name, a fixed random crime per member and server, bounty from XP and level (`bounty`), level, rank and join date; "PUBLIC ENEMY No. 1" stamp for #1. |
+| `images/levelup_card.py` | Level-up card (1100×420), same western style as `/profile`: sepia photo, « NIVEAU 12 », name, new reward roles, progress bar to the next level, the robot cheering with its bottle. |
 | `images/profile_card/paper.py` | Poster decor: aged paper, frame and nails, sepia photo, red stamp, bullet holes. |
 | `images/paths.py` | Path to the `assets/` folder. |
 | `images/storage.py` | Saves the generated image to a temporary PNG file. |
@@ -340,11 +342,16 @@ Every moderation action is also posted in the logs channel (module `logs`).
 
 | File | What it does |
 |---|---|
-| `start.py` | `/blindtest [manches] [playlist] [theme] [artiste]`: checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
+| `start.py` | `/blindtest [manches] [playlist] [theme] [artiste]` (theme with suggestions): checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
 | `cog.py` | `/blindtest-stop` (the starter or a moderator) + `bot.blindtests` (running games; `/play` and `/playlist-play` wait for the end). |
-| `game.py` | `BlindtestGame`: per round, plays 15 s of the next playable song (`-ss` after the intro, `-t 15`), the first correct message within 25 s wins 25 XP (level-up included); final scoreboard, leaves the voice channel. |
+| `game.py` | `BlindtestGame`: runs the rounds, gives 25 XP per point (level-up included), final scoreboard, leaves the voice channel. |
+| `round.py` | One round: plays 15 s of the next playable song, announces the goal, waits up to 25 s. A catalog song (anime / Disney) has two parts: the work (anime or film, +1 pt) and the title (+1 pt), found by anyone, in separate messages or both in one (`guess.py`). Any other song: the title only (+1 pt). Shows what was not found when the time is up. |
+| `song.py` | `Song` (title, url, duration, kind, work, aliases) and `song_parts`: the parts to find and their accepted answers. |
+| `catalog.py` | Strict themes: a theme with « disney » uses only the Disney catalog (French version, or original if the theme says anglais / VO / english, or by default on an English server); a theme with « anime / manga / opening » uses only the anime catalog. Other themes go to the YouTube search. Also the theme suggestions of the autocomplete. |
+| `catalogs/*.json` | Hand-written lists, easy to extend: `disney.json` (film + French and English titles) and `anime.json` (anime + opening + artist). Each entry becomes a `ytsearch1:` query. |
 | `tracks.py` | Songs from a server playlist, or a theme searched on YouTube (« clip officiel », 1.5–8 min, no compilations / radios; SoundCloud if YouTube refuses the search). All songs come back shuffled: the extra ones are spares. Artist mode keeps only videos with the artist in the title (feat. included) or on their channel. Same song twice (clip, reupload) → kept once (`song_key`). |
-| `clips.py` | `next_playable`: the next song whose audio stream YouTube gives (no "same title on SoundCloud" fallback: it often plays another song than the expected answer); the stream is checked with a small request before the round is announced; after 4 refusals in a row the game stops with a YOUTUBE_COOKIES hint. `clip_source`: the FFmpeg 15 s clip. |
+| `clips.py` | `play_next`: plays the clip and checks after 2 s that it really started; if not, gets a fresh link once, then moves to the next song. `next_playable`: the next song whose audio stream YouTube gives (no "same title on SoundCloud" fallback: it often plays another song than the expected answer); the stream is checked with a small request before the round is announced; after 4 refusals in a row the game stops with a YOUTUBE_COOKIES hint. `clip_source`: the FFmpeg 15 s clip. |
+| `guess.py` | `found_parts`: what one message finds; the whole message, or each answer found inside it (« naruto blue bird », any order, small typos; short answers like « snk » must be exact). |
 | `answers.py` | Answer check: no accents, case or punctuation, `(Official Video)` / `feat.` / artist removed, small typos accepted. |
 
 ### `cogs/webtoons/`

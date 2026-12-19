@@ -6,6 +6,7 @@ from discord import app_commands
 from services.i18n import t
 from utils.checks import channel_only
 
+from .catalog import THEME_SUGGESTIONS, catalog_songs
 from .game import XP_PER_WIN, BlindtestGame
 from .tracks import songs_from_playlist, songs_from_theme
 
@@ -15,6 +16,14 @@ class StartBlindtestCommand:
     async def playlist_choices(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
         rows = await self.bot.database.get_guild_playlists(interaction.guild_id)
         names = [row["name"] for row in rows if current.lower() in row["name"].lower()]
+        return [app_commands.Choice(name=name, value=name) for name in names[:25]]
+
+    async def theme_choices(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        """Thèmes sûrs (catalogues Disney / anime) en premier, puis le texte tapé tel quel."""
+        language = await self.bot.guild_settings.language(interaction.guild_id)
+        names = [name for name in THEME_SUGGESTIONS[language] if current.lower() in name.lower()]
+        if current.strip() and current not in names:
+            names.append(current.strip()[:100])
         return [app_commands.Choice(name=name, value=name) for name in names[:25]]
 
     async def _refusal(self, interaction: discord.Interaction, language: str) -> str | None:
@@ -36,7 +45,7 @@ class StartBlindtestCommand:
         theme="Thème des morceaux (ex. rap français, années 80)",
         artiste="Seulement les morceaux de cet artiste (ex. Tiakola)",
     )
-    @app_commands.autocomplete(playlist=playlist_choices)
+    @app_commands.autocomplete(playlist=playlist_choices, theme=theme_choices)
     @channel_only("games")
     async def blindtest(
         self, interaction: discord.Interaction, manches: app_commands.Range[int, 1, 15] = 5,
@@ -59,7 +68,8 @@ class StartBlindtestCommand:
             source = t(language, "blindtest.source_artist", name=artiste)
         else:
             theme = theme or t(language, "blindtest.default_theme")
-            songs = await songs_from_theme(theme, t(language, "blindtest.search_suffix"))
+            # Disney / anime : catalogue (que des bons morceaux) ; sinon recherche YouTube libre
+            songs = catalog_songs(theme, language) or await songs_from_theme(theme, t(language, "blindtest.search_suffix"))
             source = t(language, "blindtest.source_theme", name=theme)
 
         if songs is None:

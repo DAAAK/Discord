@@ -32,14 +32,14 @@ def expected_answers(title: str) -> set[str]:
     if artist:
         answers |= {f"{artist} {song}", f"{song} {artist}"}
 
-    normalized = {_clean(answer) for answer in answers}
+    normalized = {clean(answer) for answer in answers}
 
     return {answer for answer in normalized if answer}
 
 
 def song_key(title: str) -> str:
     """Le morceau seul, nettoyé : deux vidéos du même morceau (clip, réupload...) ont la même clé."""
-    return _clean(_parts(title)[1])
+    return clean(_parts(title)[1])
 
 
 def _parts(title: str) -> tuple[str | None, str]:
@@ -60,7 +60,8 @@ def _split(title: str) -> tuple[str | None, str]:
     return None, title
 
 
-def _clean(text: str) -> str:
+def clean(text: str) -> str:
+    """Texte comparable : sans accents, ponctuation, « clip officiel », « lyrics »..."""
     return normalize(NOISE.sub(" ", normalize(text)))
 
 

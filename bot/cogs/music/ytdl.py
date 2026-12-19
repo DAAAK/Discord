@@ -60,13 +60,19 @@ def search_track(query: str, requester_id: int) -> MusicTrack:
 def extract_stream(query: str, title: str | None = None) -> tuple[str, dict[str, str]]:
     """URL du flux audio + les en-têtes HTTP avec lesquels yt-dlp l'a obtenue (sans eux, YouTube
     répond souvent 403 à FFmpeg). `title` : pour chercher sur SoundCloud si YouTube refuse."""
+    return extract_stream_details(query, title)[:2]
+
+
+def extract_stream_details(query: str, title: str | None = None) -> tuple[str, dict[str, str], int | None]:
+    """Comme extract_stream, avec la durée du morceau en secondes (si connue)."""
     info = _extract_with_fallback(query, title)
     stream_url = info.get("url")
 
     if not stream_url:
         raise RuntimeError("Aucun flux audio trouvé.")
 
-    return stream_url, dict(info.get("http_headers") or {})
+    duration = info.get("duration")
+    return stream_url, dict(info.get("http_headers") or {}), int(duration) if duration else None
 
 
 def extract_stream_url(query: str, title: str | None = None) -> str:

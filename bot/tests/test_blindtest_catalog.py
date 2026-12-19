@@ -1,0 +1,120 @@
+import asyncio
+from types import SimpleNamespace
+
+from cogs.blindtest import round as round_module
+from cogs.blindtest.answers import is_correct
+from cogs.blindtest.catalog import ANIME, DISNEY, catalog_songs
+from cogs.blindtest.game import BlindtestGame
+from cogs.blindtest.song import Song, song_parts
+
+
+def test_theme_picks_the_right_catalog_and_language():
+    assert {s.kind for s in catalog_songs("disney français", "en")} == {"disney"}
+    assert "Libérée, délivrée" in {s.title for s in catalog_songs("Disney (version française)", "en")}
+    assert "Let It Go" in {s.title for s in catalog_songs("disney vo", "fr")}
+    assert "Let It Go" in {s.title for s in catalog_songs("disney", "en")}  # langue du serveur par défaut
+    assert len(catalog_songs("anime", "fr")) == len(ANIME)
+    assert catalog_songs("rap français", "fr") is None  # recherche YouTube libre
+
+
+def test_catalog_entries_are_complete():
+    for entry in DISNEY:
+        assert entry["film"] and entry["filmEn"] and entry["fr"] and entry["en"]
+    for entry in ANIME:
+        assert entry["anime"] and entry["song"] and entry["artist"]
+
+
+def test_catalog_song_has_two_parts_with_aliases():
+    work, title = song_parts(next(s for s in catalog_songs("anime", "fr") if s.title == "Guren no Yumiya"))
+    assert is_correct("attack on titan", work.answers) and is_correct("snk", work.answers)
+    assert is_correct("l'attaque des titans", work.answers)
+    assert is_correct("guren no yumiya", title.answers) and not is_correct("guren no yumiya", work.answers)
+
+    work, title = song_parts(next(s for s in catalog_songs("disney français", "fr") if s.title == "Libérée, délivrée"))
+    assert is_correct("la reine des neiges", work.answers) and is_correct("frozen", work.answers)
+    assert is_correct("liberee delivree", title.answers) and is_correct("let it go", title.answers)
+
+    fma = song_parts(Song("Again", "x", kind="anime", work="Fullmetal Alchemist: Brotherhood"))[0]
+    assert is_correct("fullmetal alchemist", fma.answers)
+
+
+def test_youtube_song_has_only_the_title():
+    parts = song_parts(Song("Tiakola - Meuda (Clip officiel)", "x"))
+    assert len(parts) == 1 and is_correct("meuda", parts[0].answers)
+
+
+def test_round_gives_one_point_per_part_to_whoever_finds_it(monkeypatch):
+    song = Song("Gurenge", "x", kind="anime", work="Demon Slayer", work_aliases=("Kimetsu no Yaiba",))
+    sent, rewarded = [], []
+
+    def message(user_id, text):
+        async def react(_emoji): ...
+        return SimpleNamespace(channel=SimpleNamespace(id=1), content=text, add_reaction=react,
+                               author=SimpleNamespace(id=user_id, bot=False, mention=f"<@{user_id}>"))
+
+    inbox = [message(1, "naruto"), message(1, "kimetsu no yaiba"), message(2, "kimetsu"), message(2, "gurenge")]
+
+    async def wait_for(_event, check, timeout):
+        while inbox:
+            candidate = inbox.pop(0)
+            if check(candidate):
+                return candidate
+        raise asyncio.TimeoutError
+
+    async def playing(_voice, _pool):
+        return song
+
+    async def send(text=None, **_):
+        sent.append(text)
+
+    voice = SimpleNamespace(play=lambda _source: None, is_playing=lambda: False)
+    game = BlindtestGame(SimpleNamespace(wait_for=wait_for), SimpleNamespace(id=1, send=send), voice, [song], 1, "fr")
+
+    async def reward(member):
+        rewarded.append(member.id)
+
+    game._reward = reward
+    monkeypatch.setattr(round_module, "play_next", playing)
+
+    assert asyncio.run(game._round(1))
+    assert game.scores == {1: 1, 2: 1} and rewarded == [1, 2]
+    assert "l'anime" in sent[0] and "le titre" in sent[0]  # ce qu'il faut trouver
+    assert "Demon Slayer" in sent[1] and "Gurenge" in sent[2]
+    assert len(sent) == 3  # tout a été trouvé : pas de « temps écoulé »
+
+
+def test_clip_that_does_not_start_gets_a_fresh_link(monkeypatch):
+    from cogs.blindtest import clips
+
+    songs = [Song("A", "a"), Song("B", "b")]
+    plays, extracts = [], []
+
+    async def playable(pool):
+        song = next(pool, None)
+        return song and (song, f"{song.url}-1", {})
+
+    def extract(url):
+        extracts.append(url)
+        return f"{url}-2", {}, 200
+
+    class Voice:  # le lien « a-1 » est refusé, « a-2 » marche ; « b » ne marche jamais
+        playing = False
+
+        def play(self, source):
+            plays.append(source)
+            self.playing = source == "a-2"
+
+        def is_playing(self):
+            return self.playing
+
+    monkeypatch.setattr(clips, "next_playable", playable)
+    monkeypatch.setattr(clips, "extract_stream_details", extract)
+    monkeypatch.setattr(clips, "clip_source", lambda stream, *_: stream)
+    monkeypatch.setattr(clips, "STARTUP_CHECK", 0)
+
+    assert asyncio.run(clips.play_next(Voice(), iter(songs))).title == "A"
+    assert plays == ["a-1", "a-2"] and extracts == ["a"]
+
+    plays.clear()
+    assert asyncio.run(clips.play_next(Voice(), iter(songs[1:]))) is None  # B ne démarre pas, plus de morceaux
+    assert plays == ["b-1", "b-2"]

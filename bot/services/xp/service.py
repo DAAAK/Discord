@@ -4,9 +4,7 @@ import discord
 
 from database import Database
 from services.guild_settings import GuildSettingsService
-from services.i18n import t
-from services.xp.rewards import apply_level_roles
-from utils.templates import fill_template
+from services.xp.announce import announce_level_up
 
 
 class XPService:
@@ -57,35 +55,5 @@ class XPService:
         xp: int,
         fallback_channel: discord.abc.Messageable | None = None,
     ) -> None:
-        """Annonce dans le salon choisi au /setup (sinon celui du message) + rôles de niveau."""
-
-        if not isinstance(user, discord.Member):
-            return
-
-        guild = user.guild
-        added = await apply_level_roles(user, level, self.database, self.guild_settings)
-
-        channel_id = await self.guild_settings.channel_for(guild.id, "xp")
-        channel = guild.get_channel(channel_id) if channel_id else fallback_channel
-
-        if channel is None:
-            return
-
-        options = await self.guild_settings.options(guild.id, "xp")
-        language = await self.guild_settings.language(guild.id)
-
-        embed = discord.Embed(
-            title=t(language, "levelup.title"),
-            description=fill_template(options["levelUpMessage"], user, guild, level=level),
-            color=discord.Color.gold(),
-        )
-        embed.set_thumbnail(url=user.display_avatar.url)
-        embed.set_footer(text=f"XP: {xp}")
-
-        if added:
-            embed.add_field(name=t(language, "levelup.reward"), value=" ".join(role.mention for role in added))
-
-        try:
-            await channel.send(embed=embed)
-        except discord.HTTPException as error:
-            print(f"⚠️ Level up impossible à envoyer dans {channel}: {error}")
+        """Annonce le passage de niveau (message + carte) et donne les rôles de niveau."""
+        await announce_level_up(self.database, self.guild_settings, user, level, xp, fallback_channel)

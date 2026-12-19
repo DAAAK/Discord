@@ -12,12 +12,14 @@ import discord
 import config
 from cogs.music.constants import FFMPEG_OPTIONS
 from cogs.music.ffmpeg_input import ffmpeg_input_options, supports_request_size
-from cogs.music.ytdl import extract_stream
+from cogs.music.ytdl import extract_stream_details
 
-from .tracks import Song, clip_start
+from .song import Song
+from .tracks import clip_start
 
 CLIP_SECONDS = 15  # durée de l'extrait joué
 MAX_TRIES = 4  # morceaux illisibles d'affilée avant d'abandonner la partie
+STARTUP_CHECK = 2  # secondes : le son passe-t-il vraiment ?
 PROBE_TIMEOUT = aiohttp.ClientTimeout(total=8)
 
 
@@ -43,7 +45,8 @@ async def next_playable(pool: Iterator[Song]) -> tuple[Song, str, dict[str, str]
             return None
 
         try:
-            stream, headers = await asyncio.to_thread(extract_stream, song.url)
+            stream, headers, duration = await asyncio.to_thread(extract_stream_details, song.url)
+            song.duration = song.duration or duration  # catalogues : durée connue seulement ici
         except Exception as error:
             print(f"⚠️ Blind test : extrait illisible ({song.title}) : {str(error)[:120]}")
             continue
@@ -61,3 +64,31 @@ def clip_source(stream: str, headers: dict[str, str], song: Song) -> discord.FFm
     options = f"-vn -t {CLIP_SECONDS}"
 
     return discord.FFmpegOpusAudio(stream, executable=config.FFMPEG_PATH, before_options=before, options=options)
+
+
+async def play_next(voice: discord.VoiceClient, pool: Iterator[Song]) -> Song | None:
+    """Lance le prochain extrait et vérifie qu'il joue vraiment. YouTube refuse parfois (403) un lien
+    au moment où FFmpeg l'ouvre : on redemande alors un lien neuf pour le même morceau, une fois."""
+    for _ in range(MAX_TRIES):
+        playable = await next_playable(pool)
+
+        if playable is None:
+            return None
+
+        song, stream, headers = playable
+
+        for attempt in range(2):
+            voice.play(clip_source(stream, headers, song))
+            await asyncio.sleep(STARTUP_CHECK)
+
+            if voice.is_playing():
+                return song
+            if attempt == 0:
+                try:
+                    stream, headers, _ = await asyncio.to_thread(extract_stream_details, song.url)
+                except Exception:
+                    break
+
+        print(f"⚠️ Blind test : l'extrait ne démarre pas ({song.title}), morceau suivant.")
+
+    return None

@@ -1,0 +1,450 @@
+[
+ {
+  "anime": "Naruto Shippuden",
+  "aliases": [
+   "Naruto",
+   "Naruto Shippuuden"
+  ],
+  "song": "Blue Bird",
+  "songAliases": [],
+  "artist": "Ikimonogakari"
+ },
+ {
+  "anime": "Naruto Shippuden",
+  "aliases": [
+   "Naruto",
+   "Naruto Shippuuden"
+  ],
+  "song": "Silhouette",
+  "songAliases": [],
+  "artist": "KANA-BOON"
+ },
+ {
+  "anime": "Naruto",
+  "aliases": [],
+  "song": "GO!!!",
+  "songAliases": [],
+  "artist": "FLOW"
+ },
+ {
+  "anime": "L'Attaque des Titans",
+  "aliases": [
+   "Attack on Titan",
+   "Shingeki no Kyojin",
+   "SNK",
+   "AOT"
+  ],
+  "song": "Guren no Yumiya",
+  "songAliases": [],
+  "artist": "Linked Horizon",
+  "search": "Attack on Titan"
+ },
+ {
+  "anime": "L'Attaque des Titans",
+  "aliases": [
+   "Attack on Titan",
+   "Shingeki no Kyojin",
+   "SNK",
+   "AOT"
+  ],
+  "song": "Shinzou wo Sasageyo!",
+  "songAliases": [
+   "Shinzou wo Sasageyo",
+   "Sasageyo"
+  ],
+  "artist": "Linked Horizon",
+  "search": "Attack on Titan"
+ },
+ {
+  "anime": "L'Attaque des Titans",
+  "aliases": [
+   "Attack on Titan",
+   "Shingeki no Kyojin",
+   "SNK",
+   "AOT"
+  ],
+  "song": "The Rumbling",
+  "songAliases": [],
+  "artist": "SiM",
+  "search": "Attack on Titan"
+ },
+ {
+  "anime": "Demon Slayer",
+  "aliases": [
+   "Kimetsu no Yaiba"
+  ],
+  "song": "Gurenge",
+  "songAliases": [],
+  "artist": "LiSA"
+ },
+ {
+  "anime": "Jujutsu Kaisen",
+  "aliases": [
+   "JJK"
+  ],
+  "song": "Kaikai Kitan",
+  "songAliases": [],
+  "artist": "Eve"
+ },
+ {
+  "anime": "Jujutsu Kaisen",
+  "aliases": [
+   "JJK"
+  ],
+  "song": "SPECIALZ",
+  "songAliases": [],
+  "artist": "King Gnu"
+ },
+ {
+  "anime": "Tokyo Ghoul",
+  "aliases": [],
+  "song": "Unravel",
+  "songAliases": [],
+  "artist": "TK from Ling tosite sigure"
+ },
+ {
+  "anime": "One Piece",
+  "aliases": [],
+  "song": "We Are!",
+  "songAliases": [],
+  "artist": "Hiroshi Kitadani"
+ },
+ {
+  "anime": "Fullmetal Alchemist: Brotherhood",
+  "aliases": [
+   "Fullmetal Alchemist",
+   "FMA",
+   "FMAB"
+  ],
+  "song": "Again",
+  "songAliases": [],
+  "artist": "YUI"
+ },
+ {
+  "anime": "Death Note",
+  "aliases": [],
+  "song": "The World",
+  "songAliases": [],
+  "artist": "Nightmare"
+ },
+ {
+  "anime": "Dragon Ball Z",
+  "aliases": [
+   "DBZ",
+   "Dragon Ball"
+  ],
+  "song": "Cha-La Head-Cha-La",
+  "songAliases": [],
+  "artist": "Hironobu Kageyama"
+ },
+ {
+  "anime": "Neon Genesis Evangelion",
+  "aliases": [
+   "Evangelion",
+   "Eva"
+  ],
+  "song": "A Cruel Angel's Thesis",
+  "songAliases": [
+   "Zankoku na Tenshi no Thesis",
+   "Zankoku na Tenshi no Teze"
+  ],
+  "artist": "Yoko Takahashi"
+ },
+ {
+  "anime": "Cowboy Bebop",
+  "aliases": [],
+  "song": "Tank!",
+  "songAliases": [],
+  "artist": "Seatbelts"
+ },
+ {
+  "anime": "My Hero Academia",
+  "aliases": [
+   "Boku no Hero Academia",
+   "MHA",
+   "BNHA"
+  ],
+  "song": "The Day",
+  "songAliases": [],
+  "artist": "Porno Graffitti"
+ },
+ {
+  "anime": "My Hero Academia",
+  "aliases": [
+   "Boku no Hero Academia",
+   "MHA",
+   "BNHA"
+  ],
+  "song": "Peace Sign",
+  "songAliases": [],
+  "artist": "Kenshi Yonezu"
+ },
+ {
+  "anime": "Hunter x Hunter",
+  "aliases": [
+   "HxH",
+   "Hunter Hunter"
+  ],
+  "song": "Departure!",
+  "songAliases": [],
+  "artist": "Masatoshi Ono"
+ },
+ {
+  "anime": "Sword Art Online",
+  "aliases": [
+   "SAO"
+  ],
+  "song": "Crossing Field",
+  "songAliases": [],
+  "artist": "LiSA"
+ },
+ {
+  "anime": "Chainsaw Man",
+  "aliases": [],
+  "song": "KICK BACK",
+  "songAliases": [],
+  "artist": "Kenshi Yonezu"
+ },
+ {
+  "anime": "Spy x Family",
+  "aliases": [
+   "Spy Family"
+  ],
+  "song": "Mixed Nuts",
+  "songAliases": [],
+  "artist": "Official HIGE DANdism"
+ },
+ {
+  "anime": "Oshi no Ko",
+  "aliases": [],
+  "song": "Idol",
+  "songAliases": [
+   "Aidoru"
+  ],
+  "artist": "YOASOBI"
+ },
+ {
+  "anime": "Mob Psycho 100",
+  "aliases": [
+   "Mob Psycho"
+  ],
+  "song": "99",
+  "songAliases": [],
+  "artist": "MOB CHOIR"
+ },
+ {
+  "anime": "One Punch Man",
+  "aliases": [
+   "One Punch"
+  ],
+  "song": "The Hero!!",
+  "songAliases": [],
+  "artist": "JAM Project"
+ },
+ {
+  "anime": "Haikyu!!",
+  "aliases": [
+   "Haikyuu",
+   "Haikyu"
+  ],
+  "song": "Imagination",
+  "songAliases": [],
+  "artist": "SPYAIR"
+ },
+ {
+  "anime": "Bleach",
+  "aliases": [],
+  "song": "Asterisk",
+  "songAliases": [],
+  "artist": "Orange Range"
+ },
+ {
+  "anime": "Code Geass",
+  "aliases": [],
+  "song": "Colors",
+  "songAliases": [],
+  "artist": "FLOW"
+ },
+ {
+  "anime": "Your Lie in April",
+  "aliases": [
+   "Shigatsu wa Kimi no Uso",
+   "Avril mensonge"
+  ],
+  "song": "Hikaru Nara",
+  "songAliases": [],
+  "artist": "Goose house"
+ },
+ {
+  "anime": "Sailor Moon",
+  "aliases": [],
+  "song": "Moonlight Densetsu",
+  "songAliases": [],
+  "artist": "DALI"
+ },
+ {
+  "anime": "Steins;Gate",
+  "aliases": [
+   "Steins Gate"
+  ],
+  "song": "Hacking to the Gate",
+  "songAliases": [],
+  "artist": "Kanako Ito"
+ },
+ {
+  "anime": "Fairy Tail",
+  "aliases": [],
+  "song": "Snow Fairy",
+  "songAliases": [],
+  "artist": "FUNKIST"
+ },
+ {
+  "anime": "Black Clover",
+  "aliases": [],
+  "song": "Haruka Mirai",
+  "songAliases": [],
+  "artist": "Kankaku Piero"
+ },
+ {
+  "anime": "Tokyo Revengers",
+  "aliases": [],
+  "song": "Cry Baby",
+  "songAliases": [],
+  "artist": "Official HIGE DANdism"
+ },
+ {
+  "anime": "Blue Lock",
+  "aliases": [],
+  "song": "Chaos ga Kiwamaru",
+  "songAliases": [],
+  "artist": "UNISON SQUARE GARDEN"
+ },
+ {
+  "anime": "Frieren",
+  "aliases": [
+   "Sousou no Frieren"
+  ],
+  "song": "Yuusha",
+  "songAliases": [
+   "The Brave"
+  ],
+  "artist": "YOASOBI"
+ },
+ {
+  "anime": "Dandadan",
+  "aliases": [
+   "Dan Da Dan"
+  ],
+  "song": "Otonoke",
+  "songAliases": [],
+  "artist": "Creepy Nuts"
+ },
+ {
+  "anime": "Solo Leveling",
+  "aliases": [],
+  "song": "LEveL",
+  "songAliases": [
+   "Level"
+  ],
+  "artist": "SawanoHiroyuki[nZk] TOMORROW X TOGETHER"
+ },
+ {
+  "anime": "JoJo's Bizarre Adventure",
+  "aliases": [
+   "JoJo",
+   "Jojo no Kimyou na Bouken"
+  ],
+  "song": "Sono Chi no Sadame",
+  "songAliases": [],
+  "artist": "Hiroaki Tominaga"
+ },
+ {
+  "anime": "JoJo's Bizarre Adventure",
+  "aliases": [
+   "JoJo",
+   "Jojo no Kimyou na Bouken"
+  ],
+  "song": "Bloody Stream",
+  "songAliases": [],
+  "artist": "Coda"
+ },
+ {
+  "anime": "Dr. Stone",
+  "aliases": [
+   "Dr Stone"
+  ],
+  "song": "Good Morning World!",
+  "songAliases": [],
+  "artist": "BURNOUT SYNDROMES"
+ },
+ {
+  "anime": "The Promised Neverland",
+  "aliases": [
+   "Yakusoku no Neverland",
+   "Promised Neverland"
+  ],
+  "song": "Touch off",
+  "songAliases": [],
+  "artist": "UVERworld"
+ },
+ {
+  "anime": "Vinland Saga",
+  "aliases": [],
+  "song": "Mukanjyo",
+  "songAliases": [],
+  "artist": "Survive Said The Prophet"
+ },
+ {
+  "anime": "Kill la Kill",
+  "aliases": [],
+  "song": "Sirius",
+  "songAliases": [],
+  "artist": "Eir Aoi"
+ },
+ {
+  "anime": "Re:Zero",
+  "aliases": [
+   "Re Zero"
+  ],
+  "song": "Redo",
+  "songAliases": [],
+  "artist": "Konomi Suzuki"
+ },
+ {
+  "anime": "Mashle",
+  "aliases": [],
+  "song": "Bling-Bang-Bang-Born",
+  "songAliases": [],
+  "artist": "Creepy Nuts"
+ },
+ {
+  "anime": "Cyberpunk: Edgerunners",
+  "aliases": [
+   "Edgerunners",
+   "Cyberpunk"
+  ],
+  "song": "This Fffire",
+  "songAliases": [
+   "This Fire"
+  ],
+  "artist": "Franz Ferdinand"
+ },
+ {
+  "anime": "Bocchi the Rock!",
+  "aliases": [
+   "Bocchi"
+  ],
+  "song": "Seishun Complex",
+  "songAliases": [],
+  "artist": "Kessoku Band"
+ },
+ {
+  "anime": "Your Name",
+  "aliases": [
+   "Kimi no Na wa"
+  ],
+  "song": "Zenzenzense",
+  "songAliases": [],
+  "artist": "RADWIMPS"
+ }
+]
