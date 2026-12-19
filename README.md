@@ -22,7 +22,7 @@ python3.12 -m venv .venv312               # une seule fois
 source .venv312/bin/activate
 pip install -r bot/requirements.txt       # une seule fois
 cp bot/.env.example bot/.env              # une seule fois, puis remplis-le
-python bot/bot.py
+python bot/main.py
 ```
 
 Au démarrage, la console affiche le lien d'invitation (permissions minimales).

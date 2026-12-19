@@ -17,4 +17,4 @@ COPY bot bot
 ENV PYTHONUNBUFFERED=1 \
     FFMPEG_PATH=ffmpeg
 
-CMD ["python", "bot/bot.py"]
+CMD ["python", "bot/main.py"]

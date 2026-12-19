@@ -12,7 +12,7 @@ split it into a new file inside the right folder instead of making a file longer
 ```
 Discord/
 ├── bot/                ← this document: the Python bot
-│   ├── bot.py          ← entry point (from the repo root: `python bot/bot.py`)
+│   ├── main.py         ← entry point (from the repo root: `python bot/main.py`)
 │   ├── config.py       ← reads bot/.env (token, DB, Twitch keys, FFmpeg) – no channel IDs
 │   ├── core/           ← the bot itself: start-up, intents, extension loading
 │   ├── cogs/           ← features (one folder per feature = slash commands)
@@ -29,7 +29,7 @@ Paths in the rest of this document are relative to `bot/`.
 
 ### What happens when you start the bot
 
-1. `bot.py` (run `python bot/bot.py`) creates a `DiscordBot` (from `core/bot.py`) and runs it with the token.
+1. `main.py` (run `python bot/main.py`) creates a `DiscordBot` (from `core/bot.py`) and runs it with the token.
 2. `DiscordBot.__init__` creates the `Database`, `XPService`, `TwitchService` and `MessageEvents`.
 3. `setup_hook` (still in `core/bot.py`):
    1. connects to PostgreSQL and tests the connection,
@@ -106,7 +106,7 @@ and import it with `from database import Database`.
 
 | File | What it does |
 |---|---|
-| `bot.py` | Entry point. Creates the bot and runs it with `DISCORD_TOKEN`. |
+| `main.py` | Entry point. Creates the bot and runs it with `DISCORD_TOKEN`. |
 | `config.py` | Loads `.env`: token, DB URL, Twitch keys, FFmpeg path, and the optional `GUILD_ID` (only used to attach pre-multi-server data to your original server). Crashes early with a clear message if one is missing. |
 | `requirements.txt` / `requirements-dev.txt` | Python dependencies / + pytest. |
 | `Dockerfile` | Image of the bot (Python + ffmpeg), built from the repo root. |
