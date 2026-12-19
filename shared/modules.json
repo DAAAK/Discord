@@ -240,7 +240,23 @@
       "joinMessage": "Bienvenue {user} sur **{server}** ! Nous sommes maintenant {count}. 🎉",
       "leaveMessage": "**{name}** a quitté le serveur.",
       "sendImage": true,
-      "leaveEnabled": true
+      "leaveEnabled": true,
+      "cardJoinMessages": [
+        "Membre n°{count} • {server}",
+        "Un nouveau cowboy débarque au saloon !",
+        "Sortez les verres, un étranger est arrivé !",
+        "Le shérif t'a à l'œil… bienvenue !",
+        "Attache ton cheval et entre donc !",
+        "Tournée générale pour le nouveau venu !"
+      ],
+      "cardLeaveMessages": [
+        "a quitté {server}",
+        "Encore un qui part vers le soleil couchant…",
+        "Le saloon sera plus calme sans toi.",
+        "Bon vent, cowboy !",
+        "A sellé son cheval et a mis les voiles.",
+        "Parti sans payer sa tournée…"
+      ]
     }
   },
   "placeholders": {

@@ -17,6 +17,13 @@ test("options : valeurs hors limites refusées", () => {
   assert.equal(typeof validateOptions("welcome", { sendImage: "oui" }), "string");
 });
 
+test("options : listes de phrases nettoyées et limitées", () => {
+  assert.deepEqual(validateOptions("welcome", { cardJoinMessages: [" Salut ! ", "", "Yo"] }), { cardJoinMessages: ["Salut !", "Yo"] });
+  assert.equal(typeof validateOptions("welcome", { cardJoinMessages: ["", "  "] }), "string");
+  assert.equal(typeof validateOptions("welcome", { cardLeaveMessages: ["x".repeat(121)] }), "string");
+  assert.equal(typeof validateOptions("welcome", { cardLeaveMessages: "pas une liste" }), "string");
+});
+
 test("chaque option réglable a une valeur par défaut dans le catalogue", () => {
   for (const [module, rules] of Object.entries(OPTION_RULES)) {
     for (const name of Object.keys(rules)) {

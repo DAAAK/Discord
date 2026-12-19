@@ -2,7 +2,8 @@ type Rule =
   | { type: "int"; min: number; max: number }
   | { type: "text"; max: number; required?: boolean }
   | { type: "bool" }
-  | { type: "ids"; max: number };
+  | { type: "ids"; max: number }
+  | { type: "texts"; max: number; length: number };
 
 /** Réglages modifiables depuis le site, par module. Les valeurs par défaut sont dans shared/modules.json. */
 export const OPTION_RULES: Record<string, Record<string, Rule>> = {
@@ -18,6 +19,8 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     leaveMessage: { type: "text", max: 1000, required: true },
     sendImage: { type: "bool" },
     leaveEnabled: { type: "bool" },
+    cardJoinMessages: { type: "texts", max: 30, length: 120 },
+    cardLeaveMessages: { type: "texts", max: 30, length: 120 },
   },
 };
 
@@ -40,6 +43,16 @@ export function validateOptions(module: string, body: Record<string, unknown>): 
       }
     } else if (rule.type === "bool") {
       if (typeof value !== "boolean") return `${name} : vrai ou faux`;
+    } else if (rule.type === "texts") {
+      // Liste de phrases : lignes vides retirées, au moins une phrase
+      const lines = Array.isArray(value) ? value.map((line) => (typeof line === "string" ? line.trim() : null)) : [null];
+      if (lines.some((line) => line === null || line.length > rule.length)) {
+        return `${name} : phrases de ${rule.length} caractères maximum`;
+      }
+      const kept = lines.filter(Boolean);
+      if (!kept.length || kept.length > rule.max) return `${name} : entre 1 et ${rule.max} phrases`;
+      result[name] = kept;
+      continue;
     } else if (
       !Array.isArray(value) ||
       value.length > rule.max ||

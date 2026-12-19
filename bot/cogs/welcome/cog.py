@@ -1,3 +1,5 @@
+import random
+
 import discord
 from discord.ext import commands
 
@@ -22,6 +24,13 @@ class WelcomeCog(commands.Cog):
 
         return channel if isinstance(channel, discord.TextChannel) else None
 
+    @staticmethod
+    def _card_message(member: discord.Member, joining: bool, options: dict) -> str:
+        """Une phrase tirée au hasard parmi celles du serveur (réglables sur le site)."""
+        choices = options["cardJoinMessages" if joining else "cardLeaveMessages"] or [member.guild.name]
+        # Sur l'image, une mention <@id> serait illisible : {user} devient le pseudo
+        return fill_template(random.choice(choices).replace("{user}", "{name}"), member, member.guild)
+
     async def _announce(self, member: discord.Member, joining: bool) -> None:
         if member.bot:
             return
@@ -41,7 +50,7 @@ class WelcomeCog(commands.Cog):
 
         try:
             if options["sendImage"] and channel.permissions_for(member.guild.me).attach_files:
-                path = await generate_welcome_card(member, joining)
+                path = await generate_welcome_card(member, joining, self._card_message(member, joining, options))
                 await channel.send(text, file=discord.File(path, filename="bienvenue.png"))
             else:
                 await channel.send(text)
