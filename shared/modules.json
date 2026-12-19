@@ -237,7 +237,7 @@
       "stackRoles": true
     },
     "welcome": {
-      "joinMessage": "Bienvenue {user} sur **{server}** ! Nous sommes maintenant {count}. 🎉",
+      "joinMessage": "Bienvenue {user} sur **{server}** !",
       "leaveMessage": "**{name}** a quitté le serveur.",
       "sendImage": true,
       "leaveEnabled": true,

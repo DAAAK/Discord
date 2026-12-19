@@ -32,10 +32,10 @@ def _row(canvas, draw, index: int, member, level: int, xp: int, avatar) -> int:
     draw.rounded_rectangle((ROW_X0, y, ROW_X1, y + ROW_HEIGHT), radius=18,
                            fill=PODIUM.get(position, "white"), outline=INK, width=3)
     draw.text((ROW_X0 + 22, center), f"#{position}", font=get_font(32, bold=True), fill=INK, anchor="lm")
-    paste_circle(canvas, avatar, ROW_X0 + 95, center - 26, 52, outline=3)
+    paste_circle(canvas, avatar, ROW_X0 + 108, center - 26, 52, outline=3)
 
-    font, name = fit_text(draw, member.display_name, 30, 300, bold=True)
-    draw.text((ROW_X0 + 165, center), name, font=font, fill=INK, anchor="lm")
+    font, name = fit_text(draw, member.display_name, 30, 290, bold=True)
+    draw.text((ROW_X0 + 178, center), name, font=font, fill=INK, anchor="lm")
     draw.text((ROW_X1 - 22, center - 2), f"Niv. {level}", font=get_font(28, bold=True), fill=INK, anchor="rb")
     draw.text((ROW_X1 - 22, center + 4), f"{xp:,} XP".replace(",", " "), font=get_font(20), fill=MUTED, anchor="rt")
 

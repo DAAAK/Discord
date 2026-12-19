@@ -1,34 +1,21 @@
-from pathlib import Path
+from functools import lru_cache
 
 from PIL import ImageFont
 
+from .paths import ASSETS_PATH
 
+# Police embarquée dans le repo (DejaVu Sans, licence libre) : même rendu en local et sur le
+# serveur, accents et caractères spéciaux compris, sans dépendre des polices installées.
+FONTS_PATH = ASSETS_PATH / "fonts"
+FONT_FILES = {False: "DejaVuSans.ttf", True: "DejaVuSans-Bold.ttf"}
+
+
+@lru_cache(maxsize=64)
 def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
+    path = FONTS_PATH / FONT_FILES[bold]
 
-    candidates = []
+    if path.exists():
+        return ImageFont.truetype(str(path), size)
 
-    if bold:
-        candidates.extend(
-            [
-                "C:/Windows/Fonts/seguisb.ttf",
-                "C:/Windows/Fonts/arialbd.ttf",
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-                "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-            ]
-        )
-    else:
-        candidates.extend(
-            [
-                "C:/Windows/Fonts/segoeui.ttf",
-                "C:/Windows/Fonts/arial.ttf",
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-                "/System/Library/Fonts/Supplemental/Arial.ttf",
-            ]
-        )
-
-    for path in candidates:
-        if Path(path).exists():
-            return ImageFont.truetype(path, size)
-
-    # Police intégrée à Pillow, à la bonne taille (sinon le texte est minuscule)
+    print(f"⚠️ Police introuvable : {path} (police de secours, sans accents)")
     return ImageFont.load_default(size=size)
