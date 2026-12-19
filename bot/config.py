@@ -1,4 +1,5 @@
 import os
+import shutil
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -39,4 +40,25 @@ GUILD_ID = get_optional_int("GUILD_ID")
 TWITCH_CLIENT_ID = get_required_env("TWITCH_CLIENT_ID")
 TWITCH_CLIENT_SECRET = get_required_env("TWITCH_CLIENT_SECRET")
 
-FFMPEG_PATH = get_required_env("FFMPEG_PATH")
+
+def find_ffmpeg() -> str:
+    """FFMPEG_PATH s'il existe sur cette machine, sinon le ffmpeg installé (ex. dans l'image Docker).
+
+    Évite qu'un chemin Windows copié depuis le .env local (E:\\ffmpeg\\...) casse la musique sur le serveur.
+    """
+    wanted = os.getenv("FFMPEG_PATH", "").strip()
+
+    if wanted and (Path(wanted).is_file() or shutil.which(wanted)):
+        return wanted
+
+    found = shutil.which("ffmpeg")
+
+    if wanted:
+        print(f"⚠️ FFMPEG_PATH introuvable sur cette machine ({wanted}) : utilisation de {found or 'ffmpeg'}.")
+    elif found is None:
+        print("⚠️ ffmpeg introuvable : la musique ne pourra pas être jouée (installe ffmpeg ou renseigne FFMPEG_PATH).")
+
+    return found or "ffmpeg"
+
+
+FFMPEG_PATH = find_ffmpeg()
