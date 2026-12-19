@@ -4,23 +4,27 @@ from database.connection import DatabaseConnection
 from database.repositories.economy import ENSURE
 
 
+def boost_query(table: str) -> str:
+    """Ajoute un boost (XPBoosts ou CoinBoosts) : un boost déjà actif est prolongé, et le plus fort
+    des deux multiplicateurs est gardé. Retourne la fin du boost."""
+    return f"""
+        INSERT INTO {table} (GuildId, UserId, Multiplier, ExpiresAt)
+        VALUES ($1, $2, $3, NOW() + make_interval(hours => $4))
+        ON CONFLICT (GuildId, UserId) DO UPDATE SET
+            Multiplier = CASE WHEN {table}.ExpiresAt > NOW()
+                              THEN GREATEST({table}.Multiplier, EXCLUDED.Multiplier) ELSE EXCLUDED.Multiplier END,
+            ExpiresAt = GREATEST({table}.ExpiresAt, NOW()) + make_interval(hours => $4)
+        RETURNING ExpiresAt
+    """
+
+
 class PerksRepository(DatabaseConnection):
     """Effets achetés à la boutique : boost d'XP, boucliers de série, couleur et crime personnalisés."""
 
     async def add_xp_boost(self, guild_id: int, user_id: int, multiplier: int, hours: int) -> datetime:
-        """Boost d'XP (multiplicateur en %, 200 = ×2). Un boost déjà actif est prolongé ; le plus fort
-        des deux multiplicateurs est gardé. Retourne la fin du boost."""
-        query = """
-            INSERT INTO XPBoosts (GuildId, UserId, Multiplier, ExpiresAt)
-            VALUES ($1, $2, $3, NOW() + make_interval(hours => $4))
-            ON CONFLICT (GuildId, UserId) DO UPDATE SET
-                Multiplier = CASE WHEN XPBoosts.ExpiresAt > NOW()
-                                  THEN GREATEST(XPBoosts.Multiplier, EXCLUDED.Multiplier) ELSE EXCLUDED.Multiplier END,
-                ExpiresAt = GREATEST(XPBoosts.ExpiresAt, NOW()) + make_interval(hours => $4)
-            RETURNING ExpiresAt
-        """
+        """Boost d'XP (multiplicateur en %, 200 = ×2). Retourne la fin du boost."""
         async with self._get_pool().acquire() as connection:
-            return await connection.fetchval(query, guild_id, user_id, multiplier, hours)
+            return await connection.fetchval(boost_query("XPBoosts"), guild_id, user_id, multiplier, hours)
 
     async def get_xp_multiplier(self, guild_id: int, user_id: int) -> int:
         """Multiplicateur d'XP en cours, en % (100 : pas de boost)."""
@@ -39,11 +43,11 @@ class PerksRepository(DatabaseConnection):
                 )
 
     async def get_perks(self, guild_id: int, user_id: int) -> dict:
-        """{"colorroleid": …, "crime": …} (None si rien d'acheté)."""
-        query = "SELECT ColorRoleId, Crime FROM MemberPerks WHERE GuildId = $1 AND UserId = $2"
+        """{"colorroleid": …, "crime": …, "goldposter": …} (None / False si rien d'acheté)."""
+        query = "SELECT ColorRoleId, Crime, GoldPoster FROM MemberPerks WHERE GuildId = $1 AND UserId = $2"
         async with self._get_pool().acquire() as connection:
             row = await connection.fetchrow(query, guild_id, user_id)
-        return dict(row) if row else {"colorroleid": None, "crime": None}
+        return dict(row) if row else {"colorroleid": None, "crime": None, "goldposter": False}
 
     async def set_color_role(self, guild_id: int, user_id: int, role_id: int) -> None:
         query = """

@@ -21,6 +21,17 @@
     <button class="btn secondary share" (click)="share()">{{ (copied() ? 'Lien copié !' : '🔗 Partager') | t }}</button>
   </div>
 
+  @if (p.badges.length) {
+    <div class="badges">
+      @for (b of p.badges; track $index) {
+        <span class="badge-chip" [title]="b.name">
+          @if (emojiUrl(b.emoji); as url) { <img [src]="url" alt="" /> } @else { {{ b.emoji }} }
+          {{ b.name }}
+        </span>
+      }
+    </div>
+  }
+
   <div class="top">
     @if (!cardFailed()) {
       <img class="card" [src]="cardUrl()" [alt]="'Carte de profil' | t" (error)="cardFailed.set(true)" />

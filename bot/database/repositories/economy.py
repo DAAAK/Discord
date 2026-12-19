@@ -56,15 +56,16 @@ class EconomyRepository(DatabaseConnection):
                 return left
 
     async def claim_daily(self, guild_id: int, user_id: int, base: int, bonus: int,
-                          streak_max: int) -> tuple[int, int, int, bool] | datetime:
-        """/daily : (pièces gagnées, série de jours, nouveau solde, bouclier utilisé), ou l'heure du prochain.
+                          streak_max: int) -> tuple[int, int, int, bool, bool] | datetime:
+        """/daily : (pièces gagnées, série, nouveau solde, bouclier utilisé, doublé), ou l'heure du prochain.
         Gain : base + bonus par jour de série au-delà du premier (série comptée jusqu'à streak_max).
-        Un jour oublié (moins de 72 h) ne casse pas la série si le membre a un bouclier."""
+        Un jour oublié (moins de 72 h) ne casse pas la série si le membre a un bouclier.
+        /daily doublé acheté à la boutique : gain ×2."""
         async with self._get_pool().acquire() as connection:
             async with connection.transaction():
                 await connection.execute(ENSURE, guild_id, user_id)
                 row = await connection.fetchrow(
-                    "SELECT LastDaily, Streak, Shields, NOW() AS now FROM Wallets "
+                    "SELECT LastDaily, Streak, Shields, DoubleDailies, NOW() AS now FROM Wallets "
                     "WHERE GuildId = $1 AND UserId = $2 FOR UPDATE", guild_id, user_id,
                 )
                 last, now = row["lastdaily"], row["now"]
@@ -74,10 +75,11 @@ class EconomyRepository(DatabaseConnection):
 
                 shield = hours is not None and STREAK_HOURS <= hours < STREAK_HOURS + 24 and row["shields"] > 0
                 streak = row["streak"] + 1 if hours is not None and (hours < STREAK_HOURS or shield) else 1
-                gained = base + bonus * (min(streak, streak_max) - 1)
+                doubled = row["doubledailies"] > 0
+                gained = (base + bonus * (min(streak, streak_max) - 1)) * (2 if doubled else 1)
                 balance = await connection.fetchval(
-                    "UPDATE Wallets SET Balance = Balance + $3, LastDaily = $4, Streak = $5, Shields = Shields - $6 "
-                    "WHERE GuildId = $1 AND UserId = $2 RETURNING Balance",
-                    guild_id, user_id, gained, now, streak, int(shield),
+                    "UPDATE Wallets SET Balance = Balance + $3, LastDaily = $4, Streak = $5, Shields = Shields - $6, "
+                    "DoubleDailies = DoubleDailies - $7 WHERE GuildId = $1 AND UserId = $2 RETURNING Balance",
+                    guild_id, user_id, gained, now, streak, int(shield), int(doubled),
                 )
-                return gained, streak, balance, shield
+                return gained, streak, balance, shield, doubled

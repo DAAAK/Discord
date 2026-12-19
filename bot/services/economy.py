@@ -26,7 +26,9 @@ async def reward_game(bot, member: discord.abc.User, key: str, count: int = 1) -
 
     if amount <= 0:
         return 0, options
-    return await bot.database.earn_game_coins(guild.id, member.id, amount, options["gameDailyCap"]), options
+    boost = await bot.database.get_coin_multiplier(guild.id, member.id)  # boost acheté : gain et plafond
+    cap = options["gameDailyCap"] * boost // 100
+    return await bot.database.earn_game_coins(guild.id, member.id, amount * boost // 100, cap), options
 
 
 async def reward_level_up(bot, member: discord.Member) -> tuple[int, dict | None]:

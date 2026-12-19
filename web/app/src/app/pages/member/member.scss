@@ -32,3 +32,10 @@
 @media (max-width: 800px) {
   .top { grid-template-columns: 1fr; }
 }
+
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 18px; }
+.badge-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--panel-2); border: 1px solid var(--border); font-size: 14px;
+  img { width: 18px; height: 18px; }
+}

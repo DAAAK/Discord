@@ -200,6 +200,8 @@ export interface PublicMember {
   quizWins: number;
   /** null : module Économie désactivé sur ce serveur */
   economy: (Currency & { balance: number; rank: number | null }) | null;
+  /** Badges achetés à la boutique */
+  badges: { emoji: string; name: string }[];
   rarities: GachaRarity[];
 }
 
@@ -239,7 +241,9 @@ export interface MemberList {
 }
 
 /** Article de la boutique (acheté avec /shop sur Discord) */
-export type ItemKind = 'role' | 'custom' | 'xp_boost' | 'xp_pack' | 'gacha' | 'streak_shield' | 'color' | 'crime';
+export type ItemKind =
+  | 'role' | 'custom' | 'xp_boost' | 'xp_pack' | 'gacha' | 'streak_shield' | 'color' | 'crime'
+  | 'mystery_box' | 'gacha_pack' | 'coin_boost' | 'daily_double' | 'badge' | 'golden_poster';
 
 export interface ShopItem {
   id: number;
@@ -253,6 +257,8 @@ export interface ShopItem {
   amount: number | null;
   /** gacha : rareté minimum */
   rarity: string | null;
+  /** badge : l'emoji affiché */
+  emoji: string | null;
   stock: number | null;
   enabled: boolean;
 }
@@ -288,4 +294,10 @@ export interface EconomyOverview {
     expiresAt: string | null;
     ended: boolean;
   }[];
+}
+
+/** Emoji du serveur (<:nom:id>) → son image ; null pour un emoji normal. */
+export function customEmojiUrl(emoji: string): string | null {
+  const match = /^<(a?):\w+:(\d+)>$/.exec(emoji.trim());
+  return match ? `https://cdn.discordapp.com/emojis/${match[2]}.${match[1] ? 'gif' : 'png'}?size=48` : null;
 }

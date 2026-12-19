@@ -4,7 +4,8 @@ from discord import app_commands
 from services.economy import coins
 from services.i18n import t
 
-from .effects import ASKS_INPUT, describe
+from .describe import describe
+from .effects import ASKS_INPUT
 from .modals import PerkModal
 from .purchase import buy_item
 
@@ -19,11 +20,13 @@ def item_line(item: dict, options: dict, language: str) -> str:
 
 
 class ShopView(discord.ui.View):
-    """Menu d'achat sous /shop : chacun achète pour lui-même."""
+    """Menu d'achat sous /shop : chacun achète pour lui-même (ou, avec offrir_a, pour ce membre :
+    le menu n'est alors visible que par celui qui offre)."""
 
-    def __init__(self, cog, items: list[dict], options: dict, language: str):
+    def __init__(self, cog, items: list[dict], options: dict, language: str,
+                 recipient: discord.Member | None = None):
         super().__init__(timeout=300)
-        self.cog, self.language = cog, language
+        self.cog, self.language, self.recipient = cog, language, recipient
         self.items = {item["id"]: item for item in items}
         select = discord.ui.Select(placeholder=t(language, "economy.shop_pick"), options=[
             discord.SelectOption(label=item["name"][:100], value=str(item["id"]),
@@ -37,10 +40,10 @@ class ShopView(discord.ui.View):
 
     async def _buy(self, interaction: discord.Interaction) -> None:
         item = self.items[int(self.select.values[0])]
-        if item["kind"] in ASKS_INPUT:  # couleur ou crime à écrire d'abord : payé à la validation
+        if item["kind"] in ASKS_INPUT and self.recipient is None:  # à écrire d'abord : payé à la validation
             await interaction.response.send_modal(PerkModal(self.cog, item, self.language))
             return
-        await buy_item(self.cog, interaction, item["id"])
+        await buy_item(self.cog, interaction, item["id"], recipient=self.recipient)
 
     async def on_timeout(self) -> None:
         if self.message is not None:
@@ -53,22 +56,31 @@ class ShopView(discord.ui.View):
 class ShopCommand:
 
     @app_commands.command(name="shop", description="Affiche la boutique du serveur et achète avec tes pièces.")
-    async def shop(self, interaction: discord.Interaction) -> None:
+    @app_commands.describe(offrir_a="Offre l'article choisi à ce membre (c'est toi qui paies)")
+    async def shop(self, interaction: discord.Interaction, offrir_a: discord.Member | None = None) -> None:
         guild_id = interaction.guild_id
         language = await self.bot.guild_settings.language(guild_id)
         options = await self.bot.guild_settings.options(guild_id, "economy")
+        recipient = offrir_a if offrir_a and offrir_a.id != interaction.user.id else None
+
+        if recipient is not None and recipient.bot:
+            await interaction.response.send_message(t(language, "economy.pay_invalid"), ephemeral=True)
+            return
+
         items = await self.bot.database.get_shop_items(guild_id)
         balance = await self.bot.database.get_balance(guild_id, interaction.user.id)
+        title = t(language, "economy.shop_gift_title", name=recipient.display_name) if recipient \
+            else t(language, "economy.shop_title", name=interaction.guild.name)
 
-        embed = discord.Embed(title=t(language, "economy.shop_title", name=interaction.guild.name), color=0xF1C40F)
+        embed = discord.Embed(title=title, color=0xF1C40F)
         embed.description = "\n\n".join(item_line(item, options, language) for item in items[:25]) \
             or t(language, "economy.shop_empty")
         embed.set_footer(text=t(language, "economy.shop_footer", balance=coins(balance, options)))
 
         if not items:
-            await interaction.response.send_message(embed=embed)
+            await interaction.response.send_message(embed=embed, ephemeral=recipient is not None)
             return
 
-        view = ShopView(self, items, options, language)
-        await interaction.response.send_message(embed=embed, view=view)
+        view = ShopView(self, items, options, language, recipient)
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=recipient is not None)
         view.message = await interaction.original_response()

@@ -54,17 +54,17 @@ def test_balance_never_goes_negative_and_transfer_is_all_or_nothing():
 
 def test_daily_once_then_streak_grows_or_resets():
     async def scenario(db):
-        assert await db.claim_daily(G, 1, 100, 20, 3) == (100, 1, 100, False)
+        assert await db.claim_daily(G, 1, 100, 20, 3) == (100, 1, 100, False, False)
         assert isinstance(await db.claim_daily(G, 1, 100, 20, 3), datetime)  # déjà pris
 
         await _set_last_daily(db, 1, 21)  # le lendemain : série de 2
-        assert await db.claim_daily(G, 1, 100, 20, 3) == (120, 2, 220, False)
+        assert await db.claim_daily(G, 1, 100, 20, 3) == (120, 2, 220, False, False)
         for expected_streak in (3, 4):  # bonus plafonné à 3 jours de série
             await _set_last_daily(db, 1, 25)
-            assert await db.claim_daily(G, 1, 100, 20, 3) == (140, expected_streak, 220 + 140 * (expected_streak - 2), False)
+            assert await db.claim_daily(G, 1, 100, 20, 3) == (140, expected_streak, 220 + 140 * (expected_streak - 2), False, False)
 
         await _set_last_daily(db, 1, 60)  # plus de 48 h : la série repart à 1
-        gained, streak, _, _ = await db.claim_daily(G, 1, 100, 20, 3)
+        gained, streak, *_ = await db.claim_daily(G, 1, 100, 20, 3)
         assert (gained, streak) == (100, 1)
     run(scenario)
 
@@ -143,12 +143,12 @@ def test_streak_shield_saves_one_missed_day_only():
         await db.claim_daily(G, 1, 100, 10, 7)
         assert await db.add_streak_shield(G, 1) == 1
         await _set_last_daily(db, 1, 60)  # un jour oublié : le bouclier sauve la série
-        assert await db.claim_daily(G, 1, 100, 10, 7) == (110, 2, 210, True)
+        assert await db.claim_daily(G, 1, 100, 10, 7) == (110, 2, 210, True, False)
         assert (await db.get_wallet(G, 1))["shields"] == 0
 
         await db.add_streak_shield(G, 1)
         await _set_last_daily(db, 1, 80)  # plus d'un jour oublié : série perdue, bouclier gardé
-        assert (await db.claim_daily(G, 1, 100, 10, 7))[1:] == (1, 310, False)
+        assert (await db.claim_daily(G, 1, 100, 10, 7))[1:] == (1, 310, False, False)
         assert (await db.get_wallet(G, 1))["shields"] == 1
     run(scenario)
 
@@ -164,10 +164,10 @@ def test_xp_boost_is_extended_and_perks_are_saved():
             await connection.execute("UPDATE XPBoosts SET ExpiresAt = NOW() - INTERVAL '1 minute'")
         assert await db.get_xp_multiplier(G, 1) == 100
 
-        assert await db.get_perks(G, 1) == {"colorroleid": None, "crime": None}
+        assert await db.get_perks(G, 1) == {"colorroleid": None, "crime": None, "goldposter": False}
         await db.set_color_role(G, 1, 77)
         await db.set_crime(G, 1, "vol de cookies")
-        assert await db.get_perks(G, 1) == {"colorroleid": 77, "crime": "vol de cookies"}
+        assert await db.get_perks(G, 1) == {"colorroleid": 77, "crime": "vol de cookies", "goldposter": False}
         await db.set_crime(G, 1, None)
         assert (await db.get_perks(G, 1))["crime"] is None
 
@@ -180,4 +180,26 @@ def test_xp_boost_is_extended_and_perks_are_saved():
         assert (item["kind"], item["amount"]) == ("xp_boost", 200)
         async with db.pool.acquire() as connection:
             assert await connection.fetchval("SELECT ExpiresAt FROM ShopPurchases") is None
+    run(scenario)
+
+
+def test_doubled_dailies_coin_boost_badges_and_golden_poster():
+    async def scenario(db):
+        assert await db.add_double_dailies(G, 1, 2) == 2
+        assert await db.claim_daily(G, 1, 100, 0, 1) == (200, 1, 200, False, True)
+        assert (await db.get_wallet(G, 1))["doubledailies"] == 1
+
+        assert await db.get_coin_multiplier(G, 1) == 100
+        await db.add_coin_boost(G, 1, 200, 3)
+        assert await db.get_coin_multiplier(G, 1) == 200
+
+        assert await db.add_badge(G, 1, 5, "👑", "Roi") is True
+        assert await db.add_badge(G, 1, 5, "👑", "Roi") is False  # une seule fois
+        await db.add_badge(G, 1, 6, "🐉", "Dragon")
+        assert [b["emoji"] for b in await db.get_badges(G, 1)] == ["👑", "🐉"]
+
+        assert (await db.get_perks(G, 1))["goldposter"] is False
+        await db.set_crime(G, 1, "vol de cookies")
+        await db.set_gold_poster(G, 1)
+        assert await db.get_perks(G, 1) == {"colorroleid": None, "crime": "vol de cookies", "goldposter": True}
     run(scenario)

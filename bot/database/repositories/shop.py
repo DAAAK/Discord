@@ -1,6 +1,6 @@
 from database.connection import DatabaseConnection
 
-ITEM_COLUMNS = "Id, Kind, Name, Description, Price, RoleId, DurationHours, Amount, Rarity, Stock, Enabled"
+ITEM_COLUMNS = "Id, Kind, Name, Description, Price, RoleId, DurationHours, Amount, Rarity, Emoji, Stock, Enabled"
 
 
 class ShopError(Exception):

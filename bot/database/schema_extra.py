@@ -50,4 +50,18 @@ CREATE TABLE IF NOT EXISTS MemberPerks (
     GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, ColorRoleId BIGINT, Crime TEXT,
     PRIMARY KEY (GuildId, UserId)
 );
+-- Autres articles : coffre mystère, pack de tirages (Amount = tirages), boost de pièces (Amount = %, durée),
+-- /daily doublé (Amount = nombre de /daily), badge (Emoji), affiche WANTED dorée
+ALTER TABLE ShopItems ADD COLUMN IF NOT EXISTS Emoji TEXT;
+ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS DoubleDailies INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE MemberPerks ADD COLUMN IF NOT EXISTS GoldPoster BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS CoinBoosts (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, Multiplier INTEGER NOT NULL, ExpiresAt TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (GuildId, UserId)
+);
+CREATE TABLE IF NOT EXISTS MemberBadges (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, ItemId INTEGER NOT NULL, Emoji TEXT NOT NULL, Name TEXT NOT NULL,
+    CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (GuildId, UserId, ItemId)
+);
 """

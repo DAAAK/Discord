@@ -38,6 +38,8 @@ class ProfileCommandMixin:
         guild_id = interaction.guild_id
         image_path: Path | None = None
 
+        perks = await self.database.get_perks(guild_id, target.id)  # achats de la boutique
+
         try:
             image_path = await self.image_service.generate_profile_card(
                 user=target,
@@ -48,10 +50,13 @@ class ProfileCommandMixin:
                 rank=await self.database.get_user_rank(guild_id, target.id),
                 joined_at=target.joined_at,
                 language=language,
-                custom_crime=(await self.database.get_perks(guild_id, target.id))["crime"],
+                custom_crime=perks["crime"],
+                gold=perks["goldposter"],
             )
 
-            await interaction.followup.send(file=discord.File(image_path, filename="profile.png"),
+            badges = " ".join(b["emoji"] for b in await self.database.get_badges(guild_id, target.id))
+            await interaction.followup.send(content=badges or None,
+                                            file=discord.File(image_path, filename="profile.png"),
                                             view=await self._page_button(guild_id, target, language))
 
         except Exception as error:

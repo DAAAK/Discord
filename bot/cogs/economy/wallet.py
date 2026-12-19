@@ -24,6 +24,12 @@ class WalletCommands:
         embed.add_field(name=t(language, "economy.streak"), value=t(language, "economy.streak_days", days=wallet["streak"]))
         if wallet["shields"]:
             embed.add_field(name=t(language, "economy.shields"), value=f"🛡️ × {wallet['shields']}")
+        if wallet["doubledailies"]:
+            embed.add_field(name=t(language, "economy.double_dailies"), value=f"📅 × {wallet['doubledailies']}")
+        badges = await self.bot.database.get_badges(interaction.guild_id, member.id)
+        if badges:
+            embed.add_field(name=t(language, "economy.badges"), inline=False,
+                            value=" ".join(f"{b['emoji']} {b['name']}" for b in badges)[:1024])
 
         await interaction.response.send_message(embed=embed)
 

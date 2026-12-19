@@ -4,9 +4,9 @@ from discord import app_commands
 from services.i18n import t
 from utils.checks import channel_only
 
-from .anilist import AniListUnavailable, Character, character_at
+from .anilist import Character
 from .paid import SkipCooldownView
-from .rarity import Rarity, roll_rank, roll_rarity
+from .rarity import Rarity, roll_rarity
 
 
 def card_embed(character: Character, rarity: Rarity, rank: int, copies: int, xp: int, next_roll: int | None,
@@ -55,30 +55,6 @@ class GachaRollCommand:
         await interaction.response.defer()
         if not await self.draw(interaction, roll_rarity(), cooldown):
             await self.bot.database.release_gacha_roll(guild_id, member.id)
-
-    async def draw(self, interaction: discord.Interaction, rarity: Rarity, cooldown: int | None) -> bool:
-        """Tire un perso de cette rareté et l'affiche (réponse déjà différée).
-        False si AniList ne répond pas (le membre est prévenu)."""
-        guild_id, member = interaction.guild_id, interaction.user
-        language = await self.bot.guild_settings.language(guild_id)
-        rank = roll_rank(rarity)
-
-        try:
-            character = await character_at(rank)
-        except AniListUnavailable as error:
-            print(f"⚠️ Gacha : AniList indisponible ({error})")
-            await interaction.followup.send(t(language, "gacha.unavailable"), ephemeral=True)
-            return False
-
-        copies = await self.bot.database.add_gacha_card(guild_id, member.id, {
-            "id": character.id, "name": character.name, "anime": character.anime, "image": character.image,
-            "rarity": rarity.key, "rank": rank,
-        })
-        xp = await self._reward(member, rarity.xp, interaction.channel)
-        next_roll = int(discord.utils.utcnow().timestamp()) + cooldown * 60 if cooldown else None
-
-        await interaction.followup.send(embed=card_embed(character, rarity, rank, copies, xp, next_roll, language))
-        return True
 
     async def _reward(self, member: discord.Member, xp: int, channel) -> int:
         return await give_xp(self.bot, member, xp, channel)

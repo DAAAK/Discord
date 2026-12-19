@@ -139,7 +139,7 @@ and import it with `from database import Database`.
 | `__init__.py` | Exposes `Database` (`from database import Database`). |
 | `database.py` | Builds `Database` from all repositories below. **Add new repositories here.** |
 | `connection.py` | Connection pool: `connect`, `disconnect`, `test_connection`, `_get_pool`. Every repository inherits it. |
-| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab), `QuizWins`, and the economy: `Wallets` (balance, `/daily` streak, today's game earnings), `ShopItems` (created on the website; `Kind`: role, custom, xp_boost, xp_pack, gacha, streak_shield, color, crime), `ShopPurchases` (temporary roles to remove), `XPBoosts`, `MemberPerks` (personal colour role, custom WANTED crime); `Wallets.Shields` (streak shields). |
+| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab), `QuizWins`, and the economy: `Wallets` (balance, `/daily` streak, today's game earnings), `ShopItems` (created on the website; `Kind`: role, custom, xp_boost, xp_pack, gacha, streak_shield, color, crime, mystery_box, gacha_pack, coin_boost, daily_double, badge, golden_poster), `ShopPurchases` (temporary roles to remove), `XPBoosts`, `CoinBoosts`, `MemberBadges`, `MemberPerks` (personal colour role, custom WANTED crime, golden poster); `Wallets.Shields` (streak shields), `Wallets.DoubleDailies`. |
 | `migrations.py` | One-time migration: adds `GuildId` to the old tables, fills it with `GUILD_ID`, turns `UNIQUE(Name)` into `UNIQUE(GuildId, Name)`. Does nothing once done. |
 | `repositories/guild_settings.py` | `GuildSettings` table: modules, channels and permanent messages of each server. |
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
@@ -148,6 +148,7 @@ and import it with `from database import Database`.
 | `repositories/gacha.py` | `GachaRolls` (last roll, claimed atomically: no double roll) and `GachaCards` (collection, copies for duplicates). |
 | `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing, coins included). |
 | `repositories/economy.py` | Coins: balance, `add_coins`, `take_coins` (checks the balance in the same query: never negative, no double spending), `transfer_coins` (`/pay`), `claim_daily` (once every 20 h; the streak goes on if the last one is less than 48 h old, or less than 72 h with a streak shield). |
+| `repositories/perks_more.py` | Coin boost, doubled `/daily`, badges, golden poster. |
 | `repositories/perks.py` | Shop effects: `add_xp_boost` (extends an active boost, keeps the strongest multiplier), `get_xp_multiplier`, `add_streak_shield`, colour role and custom crime (`MemberPerks`). |
 | `repositories/economy_games.py` | `earn_game_coins` (game earnings capped per day), `get_wallet` (balance, rank, streak), `get_richest`. |
 | `repositories/shop.py` | Shop items, `buy_shop_item` (all or nothing: item still for sale, stock, balance), `refund_shop_purchase`, expired temporary roles. |
@@ -345,6 +346,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | File | What it does |
 |---|---|
 | `cog.py` | `GachaCog` (all the commands below). |
+| `draw.py` | `draw` (one character, for the clicker or a gift receiver) and `draw_pack` (several at once, one summary card). |
 | `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range; adds it to the collection and gives the rarity's XP (if the XP module is on). If AniList fails, the roll is given back. On cooldown, a « Tirer maintenant » button (economy: `gachaSkipPrice`). `draw()` is shared with the paid rolls. |
 | `collection.py` + `pages.py` | `/collection [membre]`: count per rarity + characters, rarest first, 15 per page with ◀ ▶ buttons (only for the one who asked, 3 min). |
 | `card.py` | `/card perso [membre]`: one character of a collection, with its picture, copies and date obtained. |
@@ -365,8 +367,11 @@ Amounts and prices are set on the website (Économie tab, defaults in `shared/mo
 | `daily.py` | `/daily`: `dailyAmount` + `streakBonus` per streak day (up to `streakMax`). |
 | `wallet.py` | `/balance [membre]` (balance, rank, streak), `/richest` (top 10 still on the server). |
 | `pay.py` | `/pay membre montant` (all or nothing), `/add-coins`, `/remove-coins` (admin, never below 0), `/reset-crime` (admin: erases a custom crime). |
-| `shop.py` + `purchase.py` | `/shop`: items for sale and a menu to buy. Checks first (`precheck`), pays, applies the item, refunds if it fails; every purchase is also announced in the shop channel chosen in `/setup`. |
-| `effects.py` | What each item kind does: role (optionally temporary), XP boost (message XP multiplied, `services/xp/service.py`), XP pack, guaranteed gacha roll (`GachaCog.draw`), streak shield, colour, crime, custom (an admin handles it). |
+| `shop.py` + `purchase.py` | `/shop [offrir_a]`: items for sale and a menu to buy, for yourself or as a gift (the menu is then only visible to the giver). Checks first (`precheck`), pays, applies the item, refunds if it fails; every purchase is also announced in the shop channel chosen in `/setup`. |
+| `effects.py` | `precheck` (before paying: module on, badge already owned, not giftable…) and `apply`, which calls the item kind's handler with a `Purchase` (`context.py`: payer, receiver, item). |
+| `give_basic.py` | Role (optionally temporary), XP boost (message XP multiplied, `services/xp/service.py`), XP pack, guaranteed gacha roll (`GachaCog.draw`), streak shield, colour, crime, custom (an admin handles it). |
+| `give_more.py` | Mystery chest (`LOOT`: coins, XP, character, shield, jackpot ×5), roll pack (`GachaCog.draw_pack`, failed rolls refunded), coin boost (game earnings and daily cap, `services/economy.py`), doubled `/daily`, badge (shown by `/profile`, `/balance`, the website), golden WANTED poster (`profile_card/paper.py` `gilded`). |
+| `describe.py` | One line per item kind, under its name in `/shop`. |
 | `custom.py` + `modals.py` | Colour (hex code → personal role placed just under the bot's role) and WANTED crime (60 characters, shown by `/profile` and the website card): the member types it in a window, pays when submitting. |
 | `expiry.py` | Every minute: removes the temporary roles bought at the shop whose time is up. |
 

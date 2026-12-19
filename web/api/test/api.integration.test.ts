@@ -125,7 +125,7 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases", "MemberBadges"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -399,6 +399,16 @@ test("économie : réglages, boutique (rôles donnables), plus riches, soldes su
   const ticket = await call(`${G}/economy/items`, "POST", { kind: "gacha", name: "Ticket", price: 900, rarity: "epic", amount: 7 });
   assert.deepEqual([ticket.body.rarity, ticket.body.amount], ["epic", null]);
   assert.equal((await call(`${G}/economy/items`, "POST", { kind: "xp_pack", name: "XP", price: 5, amount: 0 })).status, 400);
+  assert.equal((await call(`${G}/economy/items`, "POST", { kind: "gacha_pack", name: "P", price: 9, amount: 11 })).status, 400);
+  assert.equal((await call(`${G}/economy/items`, "POST", { kind: "daily_double", name: "D", price: 9, amount: 0 })).status, 400);
+  assert.equal((await call(`${G}/economy/items`, "POST", { kind: "badge", name: "Roi", price: 9, emoji: " " })).status, 400);
+  const badge = await call(`${G}/economy/items`, "POST", { kind: "badge", name: "Roi", price: 2000, emoji: " 👑 " });
+  assert.equal(badge.body.emoji, "👑");
+  const coinBoost = await call(`${G}/economy/items`, "POST", { kind: "coin_boost", name: "C", price: 2500, amount: 200, durationHours: 12 });
+  assert.deepEqual([coinBoost.body.amount, coinBoost.body.durationHours], [200, 12]);
+  for (const kind of ["mystery_box", "golden_poster"]) {
+    assert.equal((await call(`${G}/economy/items`, "POST", { kind, name: kind, price: 3000 })).status, 201);
+  }
   for (const kind of ["streak_shield", "color", "crime"]) {
     assert.equal((await call(`${G}/economy/items`, "POST", { kind, name: kind, price: 50 })).status, 201);
   }
@@ -410,7 +420,8 @@ test("économie : réglages, boutique (rôles donnables), plus riches, soldes su
 
   const overview = await call(`${G}/economy`);
   assert.deepEqual(overview.body.items.map((i: { name: string }) => i.name),
-    ["streak_shield", "color", "crime", "Choisir la musique", "XP x2", "VIP", "Ticket"]);
+    ["streak_shield", "color", "crime", "Choisir la musique", "XP x2", "VIP", "Ticket", "Roi", "C", "mystery_box",
+      "golden_poster"]);
   assert.deepEqual(overview.body.richest.map((r: { userId: string }) => r.userId), ["102", "100"]);
   assert.equal(overview.body.coins, 950);
   assert.equal(overview.body.holders, 2);
@@ -420,6 +431,10 @@ test("économie : réglages, boutique (rôles donnables), plus riches, soldes su
 
   const page = (await (await realFetch(`${base}/api/public/members/1/100`)).json()) as any;
   assert.deepEqual(page.economy, { name: "écus", emoji: "🪙", balance: 50, rank: 2 });
+  assert.deepEqual(page.badges, []);
+  await pool.query("INSERT INTO MemberBadges (GuildId, UserId, ItemId, Emoji, Name) VALUES (1, 100, 1, '👑', 'Roi')");
+  const withBadge = (await (await realFetch(`${base}/api/public/members/1/100`)).json()) as any;
+  assert.deepEqual(withBadge.badges, [{ emoji: "👑", name: "Roi" }]);
 
   const richest = await call("/api/members/1?sort=coins");
   assert.deepEqual(richest.body.members.map((m: { name: string }) => m.name), ["Caro", "Alice"]);

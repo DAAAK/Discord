@@ -73,3 +73,9 @@ def bullet_holes(canvas: Image.Image, seed: int) -> None:
     for x, y in rng.sample(spots, rng.randint(2, 3)):
         draw.ellipse((x - 13, y - 13, x + 13, y + 13), fill=BURNT)
         draw.ellipse((x - 8, y - 8, x + 8, y + 8), fill=(30, 18, 8))
+
+
+def gilded(canvas: Image.Image) -> Image.Image:
+    """Affiche dorée (achetée à la boutique) : la même affiche en tons or, du brun profond au jaune clair."""
+    gold = ImageOps.colorize(canvas.convert("L"), black="#241500", mid="#b8860b", white="#fff0a0")
+    return gold.convert("RGBA")

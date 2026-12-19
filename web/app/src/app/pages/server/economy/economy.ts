@@ -36,12 +36,18 @@ const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
   { kind: 'streak_shield', label: '🛡️ Bouclier de série', hint: 'Sauve la série du /daily si le membre oublie un jour.' },
   { kind: 'color', label: '🎨 Couleur de pseudo', hint: 'Le membre choisit sa couleur : le bot crée son rôle de couleur personnel.' },
   { kind: 'crime', label: '🤠 Crime sur l’affiche WANTED', hint: 'Le membre écrit son crime, affiché sur sa carte /profile. /reset-crime pour l’effacer.' },
+  { kind: 'mystery_box', label: '🎁 Coffre mystère', hint: 'Au hasard : pièces (30 à 200 % du prix), XP, perso, bouclier… ou le jackpot (5 fois le prix, 5 % de chance).' },
+  { kind: 'gacha_pack', label: '🎴 Pack de tirages', hint: 'Plusieurs persos tirés d’un coup (chances normales), résumés dans une seule carte.' },
+  { kind: 'coin_boost', label: '💰 Boost de pièces', hint: 'Gains des jeux, du quiz et du blind test multipliés (plafond du jour aussi) pendant la durée choisie.' },
+  { kind: 'daily_double', label: '📅 /daily doublé', hint: 'Les prochains /daily rapportent le double.' },
+  { kind: 'badge', label: '🏅 Badge de profil', hint: 'Affiché sur /profile, /balance et la page du membre. Une seule fois par membre.' },
+  { kind: 'golden_poster', label: '✨ Affiche WANTED dorée', hint: 'La carte /profile en or, pour toujours.' },
   { kind: 'custom', label: '🎁 Récompense gérée par un admin', hint: "Rien d'automatique : l'achat est annoncé dans le salon de la boutique." },
 ];
 
 const EMPTY_ITEM: Omit<ShopItem, 'id'> = {
   kind: 'role', name: '', description: '', price: 100, roleId: null, durationHours: null, amount: null, rarity: null,
-  stock: null, enabled: true,
+  emoji: null, stock: null, enabled: true,
 };
 
 /** Onglet Économie : monnaie, gains, prix, boutique (articles achetés avec /shop), plus riches. */
@@ -111,8 +117,16 @@ export class EconomyTab {
         return this.roleName(item.roleId) + (item.durationHours ? ` · ${t('{hours} h', { hours: item.durationHours })}` : '');
       case 'xp_boost':
         return t('XP ×{x} pendant {hours} h', { x: (item.amount ?? 100) / 100, hours: item.durationHours ?? 0 });
+      case 'coin_boost':
+        return t('Pièces ×{x} pendant {hours} h', { x: (item.amount ?? 100) / 100, hours: item.durationHours ?? 0 });
       case 'xp_pack':
         return `+${item.amount} XP`;
+      case 'gacha_pack':
+        return t('{count} tirages', { count: item.amount ?? 0 });
+      case 'daily_double':
+        return t('{count} /daily doublés', { count: item.amount ?? 0 });
+      case 'badge':
+        return `${item.emoji} ${t('Badge')}`;
       case 'gacha':
         return t('{rarity} ou mieux', { rarity: this.rarityLabel(item.rarity) });
       default:
@@ -123,7 +137,9 @@ export class EconomyTab {
   /** Nouveau type choisi : valeurs par défaut utiles */
   protected setKind(item: Omit<ShopItem, 'id'>, kind: ItemKind): void {
     item.kind = kind;
-    if (kind === 'xp_boost') Object.assign(item, { amount: 200, durationHours: item.durationHours ?? 24 });
+    if (kind === 'xp_boost' || kind === 'coin_boost') Object.assign(item, { amount: 200, durationHours: item.durationHours ?? 24 });
+    if (kind === 'gacha_pack') item.amount = 5;
+    if (kind === 'daily_double') item.amount = 3;
     if (kind === 'xp_pack') item.amount = 500;
     if (kind === 'gacha') item.rarity = item.rarity ?? 'epic';
   }

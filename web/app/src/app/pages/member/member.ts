@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { I18n, TranslatePipe } from '../../core/i18n';
-import { GachaRarity, PublicMember } from '../../core/models';
+import { GachaRarity, PublicMember, customEmojiUrl } from '../../core/models';
 
 /** Page publique d'un membre : sa carte /profile, ses stats et sa collection gacha (sans connexion). */
 @Component({
@@ -16,6 +16,7 @@ import { GachaRarity, PublicMember } from '../../core/models';
 export class MemberPage {
   protected readonly api = inject(ApiService);
   protected readonly i18n = inject(I18n);
+  protected readonly emojiUrl = customEmojiUrl;
   readonly guildId = input.required<string>();
   readonly userId = input.required<string>();
 

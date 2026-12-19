@@ -59,7 +59,7 @@
       <button class="btn small" [disabled]="ov.items.length >= ov.maxItems" (click)="edit()">{{ '+ Ajouter un article' | t }}</button>
     }
   </div>
-  <p class="muted">{{ "Les membres achètent avec /shop. Le bot donne l'article tout seul (rôle, boost, XP, perso, bouclier, couleur, crime) et rembourse s'il n'y arrive pas ; une récompense gérée par un admin est annoncée dans le salon de la boutique." | t }}</p>
+  <p class="muted">{{ "Les membres achètent avec /shop, pour eux ou pour offrir (/shop offrir_a). Le bot donne l'article tout seul (rôle, boost, XP, persos, coffre, badge…) et rembourse s'il n'y arrive pas ; une récompense gérée par un admin est annoncée dans le salon de la boutique." | t }}</p>
 
   @if (editing(); as e) {
     <div class="editor">
@@ -86,6 +86,22 @@
         <input type="text" maxlength="200" [(ngModel)]="e.item.description" />
       </label>
 
+      @if (e.item.kind === 'xp_boost' || e.item.kind === 'coin_boost') {
+        <div class="pair">
+          <label class="field">
+            <span>{{ 'Multiplicateur' | t }}</span>
+            <select [(ngModel)]="e.item.amount">
+              @for (b of boosts; track b) {
+                <option [ngValue]="b">×{{ b / 100 }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ 'Durée du boost (heures)' | t }}</span>
+            <input type="number" min="1" max="720" [(ngModel)]="e.item.durationHours" />
+          </label>
+        </div>
+      }
       @switch (e.item.kind) {
         @case ('role') {
           <div class="pair">
@@ -106,21 +122,24 @@
             </label>
           </div>
         }
-        @case ('xp_boost') {
-          <div class="pair">
-            <label class="field">
-              <span>{{ 'Multiplicateur' | t }}</span>
-              <select [(ngModel)]="e.item.amount">
-                @for (b of boosts; track b) {
-                  <option [ngValue]="b">×{{ b / 100 }}</option>
-                }
-              </select>
-            </label>
-            <label class="field">
-              <span>{{ 'Durée du boost (heures)' | t }}</span>
-              <input type="number" min="1" max="720" [(ngModel)]="e.item.durationHours" />
-            </label>
-          </div>
+        @case ('gacha_pack') {
+          <label class="field">
+            <span>{{ 'Nombre de tirages' | t }}</span>
+            <input type="number" min="2" max="10" [(ngModel)]="e.item.amount" />
+          </label>
+        }
+        @case ('daily_double') {
+          <label class="field">
+            <span>{{ 'Nombre de /daily doublés' | t }}</span>
+            <input type="number" min="1" max="30" [(ngModel)]="e.item.amount" />
+          </label>
+        }
+        @case ('badge') {
+          <label class="field">
+            <span>{{ 'Emoji du badge' | t }}</span>
+            <input type="text" maxlength="64" placeholder="👑" [(ngModel)]="e.item.emoji" />
+            <small>{{ 'Un emoji, ou un emoji du serveur : <:nom:id>' | t }}</small>
+          </label>
         }
         @case ('xp_pack') {
           <label class="field">
@@ -217,3 +236,4 @@
     </section>
   </div>
 }
+

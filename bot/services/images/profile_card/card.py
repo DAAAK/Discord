@@ -9,7 +9,7 @@ from ..drawing import draw_centered, fit_text
 from ..glyphs import printable
 from ..fonts import get_western_font
 from ..storage import save_temp_png
-from .paper import BROWN, DARK, aged_paper, bullet_holes, draw_frame, sepia_photo, stamp
+from .paper import BROWN, DARK, aged_paper, bullet_holes, draw_frame, gilded, sepia_photo, stamp
 
 WIDTH, HEIGHT = 800, 1180
 PHOTO_SIZE, PHOTO_Y = 400, 300
@@ -36,7 +36,8 @@ def _rule(draw: ImageDraw.ImageDraw, y: int) -> None:
 
 
 async def generate_profile_card(user, display_name: str, guild_id: int, xp: int, level: int, rank: int,
-                               joined_at=None, language: str = "fr", custom_crime: str | None = None) -> Path:
+                               joined_at=None, language: str = "fr", custom_crime: str | None = None,
+                               gold: bool = False) -> Path:
     seed = user.id ^ guild_id
     canvas = aged_paper(WIDTH, HEIGHT, seed)
     draw = ImageDraw.Draw(canvas)
@@ -77,4 +78,4 @@ async def generate_profile_card(user, display_name: str, guild_id: int, xp: int,
     font, footer = fit_text(draw, footer, 22, WIDTH - 160, bold=False)
     draw_centered(draw, footer, center, HEIGHT - 100, font, fill=BROWN)
 
-    return save_temp_png(canvas, user.id)
+    return save_temp_png(gilded(canvas) if gold else canvas, user.id)

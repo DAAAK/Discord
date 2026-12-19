@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from cogs.gacha.rarity import BY_KEY, RARITIES, roll_rarity_at_least
 from cogs.economy.custom import clean_crime, parse_color
-from cogs.economy.effects import describe
+from cogs.economy.describe import describe
 from cogs.games.cog import GamesCog
 from cogs.games.rps.views.challenge import RPSChallengeView
 from services.economy import coins, place_bet, reward_game
@@ -30,9 +30,15 @@ class Wallets:
         self.balances[user] -= amount
         return self.balances[user]
 
-    async def earn_game_coins(self, guild, user, amount, _cap):
+    boost = 100
+
+    async def earn_game_coins(self, guild, user, amount, cap):
+        self.last_cap = cap
         await self.add_coins(guild, user, amount)
         return amount
+
+    async def get_coin_multiplier(self, _guild, _user):
+        return self.boost
 
 
 def fake_bot(wallets, enabled=True):
@@ -122,9 +128,10 @@ def test_color_and_crime_inputs_are_checked():
 
 
 def test_every_item_kind_is_described():
-    base = {"roleid": 5, "durationhours": 24, "amount": 200, "rarity": "epic"}
+    base = {"roleid": 5, "durationhours": 24, "amount": 200, "rarity": "epic", "emoji": "👑"}
     texts = {kind: describe({**base, "kind": kind}, "fr") for kind in
-             ("role", "custom", "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime")}
+             ("role", "custom", "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime", "mystery_box",
+              "gacha_pack", "coin_boost", "daily_double", "badge", "golden_poster")}
     assert texts["xp_boost"] == "⚡ XP ×2 pendant 24 h"
     assert "Épique" in texts["gacha"] and "<@&5>" in texts["role"]
     assert not any(text.startswith("economy.") for text in texts.values())
@@ -187,4 +194,45 @@ def test_purchase_gives_the_item_or_refunds_it():
             return False
 
     import discord
+    asyncio.run(scenario())
+
+
+def test_coin_boost_multiplies_game_earnings_and_cap():
+    async def scenario():
+        wallets = Wallets(u1=0)
+        wallets.boost = 200
+        member = SimpleNamespace(id=1, guild=SimpleNamespace(id=1))
+        options = {**OPTIONS, "gameDailyCap": 300}
+
+        bot = fake_bot(wallets)
+        async def economy(_guild, _module):
+            return options
+        bot.guild_settings.options = economy
+        assert (await reward_game(bot, member, "gameWin"))[0] == 30
+        assert wallets.last_cap == 600
+    asyncio.run(scenario())
+
+
+def test_mystery_box_always_gives_something():
+    from cogs.economy.context import Purchase
+    from cogs.economy.give_more import open_box
+
+    async def scenario():
+        wallets = Wallets(u1=0)
+
+        async def add_streak_shield(_guild, _user):
+            return 1
+        async def add_xp(_guild, _user, _name, xp):
+            gains.append(xp)
+            return False, 1, xp
+        gains = []
+        wallets.add_streak_shield, wallets.add_xp = add_streak_shield, add_xp
+        bot = fake_bot(wallets)
+        bot.get_cog = lambda _name: None  # pas de gacha : le lot devient des pièces
+        member = SimpleNamespace(id=1, guild=SimpleNamespace(id=1), display_name="u1")
+        for seed in range(40):
+            random.seed(seed)
+            text = await open_box(Purchase(bot, None, member, {"price": 100}, None, "fr", OPTIONS))
+            assert text.startswith("🎁")
+        assert wallets.balances[1] > 0 and gains and set(gains) == {50}  # XP : la moitié du prix
     asyncio.run(scenario())

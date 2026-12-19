@@ -27,7 +27,7 @@ const BOOSTS = [150, 200, 300]; // ×1,5, ×2, ×3
 
 /** Article propre, ou le texte de la première erreur. Les champs inutiles pour le type sont mis à null. */
 async function readItem(req: Request): Promise<Omit<ShopItem, "id"> | string> {
-  const { name, description, price, roleId, durationHours, stock, enabled, amount, rarity } = req.body ?? {};
+  const { name, description, price, roleId, durationHours, stock, enabled, amount, rarity, emoji } = req.body ?? {};
   const kind = req.body?.kind ?? (roleId ? "role" : "custom");
 
   if (!ITEM_KINDS.includes(kind)) return "Type d'article inconnu";
@@ -40,7 +40,8 @@ async function readItem(req: Request): Promise<Omit<ShopItem, "id"> | string> {
 
   const item: Omit<ShopItem, "id"> = {
     kind, name: name.trim(), description: typeof description === "string" ? description.trim() : "", price,
-    roleId: null, durationHours: null, amount: null, rarity: null, stock: stock ?? null, enabled: enabled !== false,
+    roleId: null, durationHours: null, amount: null, rarity: null, emoji: null, stock: stock ?? null,
+    enabled: enabled !== false,
   };
 
   if (kind === "role") {
@@ -52,13 +53,22 @@ async function readItem(req: Request): Promise<Omit<ShopItem, "id"> | string> {
       return "Rôle introuvable, ou au-dessus du rôle du bot";
     }
     Object.assign(item, { roleId: String(roleId), durationHours: durationHours ?? null });
-  } else if (kind === "xp_boost") {
+  } else if (kind === "xp_boost" || kind === "coin_boost") {
     if (!BOOSTS.includes(amount)) return "Boost : ×1,5, ×2 ou ×3";
     if (!isInt(durationHours, 1, 720)) return "Durée du boost : entre 1 et 720 heures (30 jours)";
     Object.assign(item, { amount, durationHours });
   } else if (kind === "xp_pack") {
     if (!isInt(amount, 1, 1_000_000)) return "XP : nombre entier entre 1 et 1 000 000";
     item.amount = amount;
+  } else if (kind === "gacha_pack") {
+    if (!isInt(amount, 2, 10)) return "Pack : entre 2 et 10 tirages";
+    item.amount = amount;
+  } else if (kind === "daily_double") {
+    if (!isInt(amount, 1, 30)) return "/daily doublés : entre 1 et 30";
+    item.amount = amount;
+  } else if (kind === "badge") {
+    if (typeof emoji !== "string" || !emoji.trim() || emoji.trim().length > 64) return "Badge : un emoji obligatoire";
+    item.emoji = emoji.trim();
   } else if (kind === "gacha") {
     if (!GACHA.rarities.some((r: { key: string }) => r.key === rarity)) return "Rareté inconnue";
     item.rarity = rarity;
