@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
 import { I18n, TranslatePipe } from '../../../core/i18n';
-import { EconomyOptions, EconomyOverview, ShopItem, roleColor } from '../../../core/models';
+import { EconomyOptions, EconomyOverview, GachaRarity, ItemKind, ShopItem, roleColor } from '../../../core/models';
 
 type NumberKey = Exclude<keyof EconomyOptions, 'currencyName' | 'currencyEmoji'>;
 interface NumberField { key: NumberKey; label: string; hint: string; min: number }
@@ -27,8 +27,21 @@ const SPENDING: NumberField[] = [
   { key: 'gachaPremiumPrice', label: 'Tirage premium (gacha)', hint: '/gacha-premium : Rare ou mieux garanti. 0 = désactivé.', min: 0 },
 ];
 
+/** Types d'articles : ce que le bot donne tout seul à l'achat */
+const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
+  { kind: 'role', label: '🏷️ Rôle', hint: 'Donné tout de suite, pour toujours ou pour quelques heures.' },
+  { kind: 'xp_boost', label: "⚡ Boost d'XP", hint: "L'XP des messages est multipliée pendant la durée choisie. Un 2e achat prolonge le boost." },
+  { kind: 'xp_pack', label: "⭐ Pack d'XP", hint: "De l'XP tout de suite (passage de niveau et rôles de niveau compris)." },
+  { kind: 'gacha', label: '🎴 Tirage gacha garanti', hint: 'Un perso tiré tout de suite, de la rareté choisie ou mieux.' },
+  { kind: 'streak_shield', label: '🛡️ Bouclier de série', hint: 'Sauve la série du /daily si le membre oublie un jour.' },
+  { kind: 'color', label: '🎨 Couleur de pseudo', hint: 'Le membre choisit sa couleur : le bot crée son rôle de couleur personnel.' },
+  { kind: 'crime', label: '🤠 Crime sur l’affiche WANTED', hint: 'Le membre écrit son crime, affiché sur sa carte /profile. /reset-crime pour l’effacer.' },
+  { kind: 'custom', label: '🎁 Récompense gérée par un admin', hint: "Rien d'automatique : l'achat est annoncé dans le salon de la boutique." },
+];
+
 const EMPTY_ITEM: Omit<ShopItem, 'id'> = {
-  name: '', description: '', price: 100, roleId: null, durationHours: null, stock: null, enabled: true,
+  kind: 'role', name: '', description: '', price: 100, roleId: null, durationHours: null, amount: null, rarity: null,
+  stock: null, enabled: true,
 };
 
 /** Onglet Économie : monnaie, gains, prix, boutique (articles achetés avec /shop), plus riches. */
@@ -45,6 +58,9 @@ export class EconomyTab {
   protected readonly roleColor = roleColor;
   protected readonly gains = GAINS;
   protected readonly spending = SPENDING;
+  protected readonly kinds = KINDS;
+  protected readonly boosts = [150, 200, 300];
+  protected readonly rarities = signal<GachaRarity[]>([]);
 
   protected readonly options = signal<EconomyOptions | null>(null);
   protected readonly overview = signal<EconomyOverview | null>(null);
@@ -64,6 +80,7 @@ export class EconomyTab {
       if (!id) return;
       this.api.options<EconomyOptions>(id, 'economy').then((o) => this.options.set(o), (e) => this.fail(e));
       void this.refresh();
+      this.api.gacha(id).then((g) => this.rarities.set(g.rarities), () => undefined);
     });
   }
 
@@ -74,6 +91,41 @@ export class EconomyTab {
 
   protected roleName(id: string | null): string {
     return this.store.details()?.roles.find((r) => r.id === id)?.name ?? '?';
+  }
+
+  protected kindOf(kind: ItemKind) {
+    return KINDS.find((k) => k.kind === kind)!;
+  }
+
+  protected rarityLabel(key: string | null): string {
+    const rarity = this.rarities().find((r) => r.key === key);
+    if (!rarity) return key ?? '?';
+    return `${rarity.emoji} ${this.i18n.language() === 'en' ? rarity.labelEn : rarity.label}`;
+  }
+
+  /** Ce que donne l'article, pour le tableau */
+  protected effect(item: ShopItem): string {
+    const t = (text: string, values: Record<string, string | number> = {}) => this.i18n.t(text, values);
+    switch (item.kind) {
+      case 'role':
+        return this.roleName(item.roleId) + (item.durationHours ? ` · ${t('{hours} h', { hours: item.durationHours })}` : '');
+      case 'xp_boost':
+        return t('XP ×{x} pendant {hours} h', { x: (item.amount ?? 100) / 100, hours: item.durationHours ?? 0 });
+      case 'xp_pack':
+        return `+${item.amount} XP`;
+      case 'gacha':
+        return t('{rarity} ou mieux', { rarity: this.rarityLabel(item.rarity) });
+      default:
+        return t(this.kindOf(item.kind).label);
+    }
+  }
+
+  /** Nouveau type choisi : valeurs par défaut utiles */
+  protected setKind(item: Omit<ShopItem, 'id'>, kind: ItemKind): void {
+    item.kind = kind;
+    if (kind === 'xp_boost') Object.assign(item, { amount: 200, durationHours: item.durationHours ?? 24 });
+    if (kind === 'xp_pack') item.amount = 500;
+    if (kind === 'gacha') item.rarity = item.rarity ?? 'epic';
   }
 
   protected edit(item?: ShopItem): void {
@@ -101,8 +153,9 @@ export class EconomyTab {
     const body = {
       ...item,
       price: Number(item.price),
-      roleId: item.roleId || null,
-      durationHours: item.roleId && !blank(item.durationHours) ? Number(item.durationHours) : null,
+      roleId: item.kind === 'role' ? item.roleId || null : null,
+      durationHours: blank(item.durationHours) ? null : Number(item.durationHours),
+      amount: blank(item.amount) ? null : Number(item.amount),
       stock: blank(item.stock) ? null : Number(item.stock),
     };
     try {

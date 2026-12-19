@@ -165,5 +165,7 @@
   "Pièces misées : le bot lance aussi, le plus haut gagne (mise doublée)": "Coins bet: the bot rolls too, the highest wins (bet doubled)",
   "Pièces misées : le gagnant remporte la mise": "Coins bet: the winner takes the bet",
   "Tirage payé en pièces : Rare ou mieux garanti, sans délai.": "Roll paid with coins: Rare or better guaranteed, no waiting.",
-  "Pièces que tu donnes en plus (ou à la place d'un perso)": "Coins you give on top (or instead of a character)"
+  "Pièces que tu donnes en plus (ou à la place d'un perso)": "Coins you give on top (or instead of a character)",
+  "Efface le crime perso d'un membre (affiche WANTED).": "Erase a member's custom crime (WANTED poster).",
+  "Le membre dont le crime est effacé": "The member whose crime is erased"
 }

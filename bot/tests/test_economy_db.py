@@ -54,17 +54,17 @@ def test_balance_never_goes_negative_and_transfer_is_all_or_nothing():
 
 def test_daily_once_then_streak_grows_or_resets():
     async def scenario(db):
-        assert await db.claim_daily(G, 1, 100, 20, 3) == (100, 1, 100)
+        assert await db.claim_daily(G, 1, 100, 20, 3) == (100, 1, 100, False)
         assert isinstance(await db.claim_daily(G, 1, 100, 20, 3), datetime)  # déjà pris
 
         await _set_last_daily(db, 1, 21)  # le lendemain : série de 2
-        assert await db.claim_daily(G, 1, 100, 20, 3) == (120, 2, 220)
+        assert await db.claim_daily(G, 1, 100, 20, 3) == (120, 2, 220, False)
         for expected_streak in (3, 4):  # bonus plafonné à 3 jours de série
             await _set_last_daily(db, 1, 25)
-            assert await db.claim_daily(G, 1, 100, 20, 3) == (140, expected_streak, 220 + 140 * (expected_streak - 2))
+            assert await db.claim_daily(G, 1, 100, 20, 3) == (140, expected_streak, 220 + 140 * (expected_streak - 2), False)
 
         await _set_last_daily(db, 1, 60)  # plus de 48 h : la série repart à 1
-        gained, streak, _ = await db.claim_daily(G, 1, 100, 20, 3)
+        gained, streak, _, _ = await db.claim_daily(G, 1, 100, 20, 3)
         assert (gained, streak) == (100, 1)
     run(scenario)
 
@@ -87,8 +87,9 @@ def test_game_coins_stop_at_the_daily_cap():
 async def _item(db, price, role=None, hours=None, stock=None) -> int:
     async with db.pool.acquire() as connection:
         return await connection.fetchval(
-            "INSERT INTO ShopItems (GuildId, Name, Price, RoleId, DurationHours, Stock) VALUES ($1, $2, $3, $4, $5, $6) "
-            "RETURNING Id", G, f"Article {price}", price, role, hours, stock,
+            "INSERT INTO ShopItems (GuildId, Name, Price, RoleId, DurationHours, Stock, Kind) "
+            "VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING Id",
+            G, f"Article {price}", price, role, hours, stock, "role" if role else "custom",
         )
 
 
@@ -134,4 +135,49 @@ def test_trade_with_coins_is_cancelled_without_enough_coins():
         assert await db.trade_gacha_cards(G, 1, None, 2, 7, 50) is True  # Luffy acheté 50 pièces
         assert [c["characterid"] for c in await db.get_gacha_collection(G, 1)] == [7]
         assert (await db.get_balance(G, 1), await db.get_balance(G, 2)) == (0, 50)
+    run(scenario)
+
+
+def test_streak_shield_saves_one_missed_day_only():
+    async def scenario(db):
+        await db.claim_daily(G, 1, 100, 10, 7)
+        assert await db.add_streak_shield(G, 1) == 1
+        await _set_last_daily(db, 1, 60)  # un jour oublié : le bouclier sauve la série
+        assert await db.claim_daily(G, 1, 100, 10, 7) == (110, 2, 210, True)
+        assert (await db.get_wallet(G, 1))["shields"] == 0
+
+        await db.add_streak_shield(G, 1)
+        await _set_last_daily(db, 1, 80)  # plus d'un jour oublié : série perdue, bouclier gardé
+        assert (await db.claim_daily(G, 1, 100, 10, 7))[1:] == (1, 310, False)
+        assert (await db.get_wallet(G, 1))["shields"] == 1
+    run(scenario)
+
+
+def test_xp_boost_is_extended_and_perks_are_saved():
+    async def scenario(db):
+        assert await db.get_xp_multiplier(G, 1) == 100
+        first = await db.add_xp_boost(G, 1, 200, 2)
+        second = await db.add_xp_boost(G, 1, 150, 2)  # prolongé, le ×2 est gardé
+        assert (second - first).total_seconds() > 7000
+        assert await db.get_xp_multiplier(G, 1) == 200
+        async with db.pool.acquire() as connection:
+            await connection.execute("UPDATE XPBoosts SET ExpiresAt = NOW() - INTERVAL '1 minute'")
+        assert await db.get_xp_multiplier(G, 1) == 100
+
+        assert await db.get_perks(G, 1) == {"colorroleid": None, "crime": None}
+        await db.set_color_role(G, 1, 77)
+        await db.set_crime(G, 1, "vol de cookies")
+        assert await db.get_perks(G, 1) == {"colorroleid": 77, "crime": "vol de cookies"}
+        await db.set_crime(G, 1, None)
+        assert (await db.get_perks(G, 1))["crime"] is None
+
+        boost = await _item(db, 300)  # un boost acheté n'est pas un rôle temporaire à retirer
+        async with db.pool.acquire() as connection:
+            await connection.execute("UPDATE ShopItems SET Kind = 'xp_boost', Amount = 200, DurationHours = 1 "
+                                     "WHERE Id = $1", boost)
+        await db.add_coins(G, 1, 300)
+        item, _, _ = await db.buy_shop_item(G, 1, boost)
+        assert (item["kind"], item["amount"]) == ("xp_boost", 200)
+        async with db.pool.acquire() as connection:
+            assert await connection.fetchval("SELECT ExpiresAt FROM ShopPurchases") is None
     run(scenario)

@@ -239,13 +239,20 @@ export interface MemberList {
 }
 
 /** Article de la boutique (acheté avec /shop sur Discord) */
+export type ItemKind = 'role' | 'custom' | 'xp_boost' | 'xp_pack' | 'gacha' | 'streak_shield' | 'color' | 'crime';
+
 export interface ShopItem {
   id: number;
+  kind: ItemKind;
   name: string;
   description: string;
   price: number;
   roleId: string | null;
   durationHours: number | null;
+  /** xp_boost : multiplicateur en % (200 = ×2) ; xp_pack : XP donnée */
+  amount: number | null;
+  /** gacha : rareté minimum */
+  rarity: string | null;
   stock: number | null;
   enabled: boolean;
 }

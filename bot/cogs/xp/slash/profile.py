@@ -48,6 +48,7 @@ class ProfileCommandMixin:
                 rank=await self.database.get_user_rank(guild_id, target.id),
                 joined_at=target.joined_at,
                 language=language,
+                custom_crime=(await self.database.get_perks(guild_id, target.id))["crime"],
             )
 
             await interaction.followup.send(file=discord.File(image_path, filename="profile.png"),

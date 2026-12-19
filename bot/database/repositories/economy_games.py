@@ -27,9 +27,9 @@ class EconomyGamesRepository(DatabaseConnection):
                 return gained
 
     async def get_wallet(self, guild_id: int, user_id: int) -> dict:
-        """Solde, place au classement des plus riches (None : aucune pièce) et série de /daily."""
+        """Solde, place au classement des plus riches (None : aucune pièce), série de /daily et boucliers."""
         query = """
-            SELECT Balance, Streak, LastDaily,
+            SELECT Balance, Streak, LastDaily, Shields,
                    (SELECT COUNT(*)::int + 1 FROM Wallets o WHERE o.GuildId = w.GuildId
                       AND (o.Balance, -o.UserId) > (w.Balance, -w.UserId)) AS rank
             FROM Wallets w WHERE GuildId = $1 AND UserId = $2
@@ -37,10 +37,10 @@ class EconomyGamesRepository(DatabaseConnection):
         async with self._get_pool().acquire() as connection:
             row = await connection.fetchrow(query, guild_id, user_id)
 
-        if row is None or row["balance"] == 0:
-            return {"balance": 0, "rank": None, "streak": row["streak"] if row else 0,
-                    "lastdaily": row["lastdaily"] if row else None}
-        return dict(row)
+        wallet = dict(row) if row else {"balance": 0, "streak": 0, "lastdaily": None, "shields": 0}
+        if wallet["balance"] == 0:
+            wallet["rank"] = None
+        return wallet
 
     async def get_richest(self, guild_id: int, limit: int = 50) -> list[tuple[int, int]]:
         """(membre, solde), du plus riche au moins riche (sans les soldes à 0)."""

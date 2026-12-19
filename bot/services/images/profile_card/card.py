@@ -36,7 +36,7 @@ def _rule(draw: ImageDraw.ImageDraw, y: int) -> None:
 
 
 async def generate_profile_card(user, display_name: str, guild_id: int, xp: int, level: int, rank: int,
-                               joined_at=None, language: str = "fr") -> Path:
+                               joined_at=None, language: str = "fr", custom_crime: str | None = None) -> Path:
     seed = user.id ^ guild_id
     canvas = aged_paper(WIDTH, HEIGHT, seed)
     draw = ImageDraw.Draw(canvas)
@@ -63,7 +63,7 @@ async def generate_profile_card(user, display_name: str, guild_id: int, xp: int,
     font, name = fit_text(draw, printable(display_name, True).upper(), 56, WIDTH - 160, bold=True)
     draw_centered(draw, name, center, PHOTO_Y + PHOTO_SIZE + 30, font, fill=DARK)
 
-    font, reason = fit_text(draw, t(language, "profile.for", crime=crime(language, seed)), 26, WIDTH - 160, bold=False)
+    font, reason = fit_text(draw, t(language, "profile.for", crime=custom_crime or crime(language, seed)), 26, WIDTH - 160, bold=False)
     draw_centered(draw, reason, center, PHOTO_Y + PHOTO_SIZE + 100, font, fill=BROWN)
 
     _rule(draw, 848)

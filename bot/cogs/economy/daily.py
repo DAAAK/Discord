@@ -22,7 +22,7 @@ class DailyCommand:
             await interaction.response.send_message(t(language, "economy.daily_wait", when=when), ephemeral=True)
             return
 
-        gained, streak, balance = result
+        gained, streak, balance, shield = result
         embed = discord.Embed(
             title=t(language, "economy.daily_title"),
             description=t(language, "economy.daily_done", user=member.mention, amount=coins(gained, options)),
@@ -30,6 +30,8 @@ class DailyCommand:
         )
         embed.add_field(name=t(language, "economy.streak"), value=t(language, "economy.streak_days", days=streak))
         embed.add_field(name=t(language, "economy.balance"), value=coins(balance, options))
+        if shield:
+            embed.add_field(name="\u200b", value=t(language, "economy.shield_used"), inline=False)
         if streak < options["streakMax"] and options["streakBonus"] > 0:
             embed.set_footer(text=t(language, "economy.streak_hint", bonus=options["streakBonus"],
                                     max=options["streakMax"]))

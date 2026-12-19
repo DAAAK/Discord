@@ -4,6 +4,8 @@ import random
 from types import SimpleNamespace
 
 from cogs.gacha.rarity import BY_KEY, RARITIES, roll_rarity_at_least
+from cogs.economy.custom import clean_crime, parse_color
+from cogs.economy.effects import describe
 from cogs.games.cog import GamesCog
 from cogs.games.rps.views.challenge import RPSChallengeView
 from services.economy import coins, place_bet, reward_game
@@ -109,3 +111,80 @@ def test_premium_roll_is_never_common():
     rng = random.Random(3)
     rolled = {roll_rarity_at_least("rare", rng).key for _ in range(2000)}
     assert "common" not in rolled and rolled == {r.key for r in RARITIES if r is not BY_KEY["common"]}
+
+
+def test_color_and_crime_inputs_are_checked():
+    assert parse_color("#ff8800") == 0xFF8800 and parse_color("FF8800") == 0xFF8800
+    assert parse_color("#000000") == 0x010101  # noir pur = « pas de couleur » pour Discord
+    assert parse_color("orange") is None and parse_color("#ff88") is None
+    assert clean_crime("  vol   de\ncookies ") == "vol de cookies"
+    assert clean_crime(" ") is None and clean_crime("x" * 61) is None
+
+
+def test_every_item_kind_is_described():
+    base = {"roleid": 5, "durationhours": 24, "amount": 200, "rarity": "epic"}
+    texts = {kind: describe({**base, "kind": kind}, "fr") for kind in
+             ("role", "custom", "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime")}
+    assert texts["xp_boost"] == "⚡ XP ×2 pendant 24 h"
+    assert "Épique" in texts["gacha"] and "<@&5>" in texts["role"]
+    assert not any(text.startswith("economy.") for text in texts.values())
+
+
+def test_purchase_gives_the_item_or_refunds_it():
+    from cogs.economy.purchase import buy_item
+
+    async def scenario():
+        log, refunded, crimes = [], [], {}
+        items = [{"id": 1, "kind": "crime", "name": "Crime", "price": 50, "roleid": None, "durationhours": None,
+                  "amount": None, "rarity": None, "stock": None, "description": ""},
+                 {"id": 2, "kind": "role", "name": "VIP", "price": 80, "roleid": 9, "durationhours": None,
+                  "amount": None, "rarity": None, "stock": None, "description": ""}]
+
+        class Database(Wallets):
+            async def get_shop_items(self, _guild):
+                return items
+
+            async def buy_shop_item(self, guild, user, item_id):
+                item = next(i for i in items if i["id"] == item_id)
+                return item, await self.take_coins(guild, user, item["price"]), item_id
+
+            async def refund_shop_purchase(self, purchase):
+                refunded.append(purchase)
+
+            async def set_crime(self, _guild, user, crime):
+                crimes[user] = crime
+
+        async def channel_for(*_):
+            return None
+
+        async def add_roles(*_args, **_kwargs):
+            raise discord.Forbidden(SimpleNamespace(status=403, reason="no"), "no")
+
+        bot = fake_bot(Database(u1=200))
+        bot.guild_settings.channel_for = channel_for
+        me = SimpleNamespace(guild_permissions=SimpleNamespace(manage_roles=True), top_role=99)
+        guild = SimpleNamespace(id=1, me=me, get_role=lambda _id: Role())
+        user = SimpleNamespace(id=1, mention="<@1>", roles=[], guild=guild, add_roles=add_roles)
+        inter = interaction(1, log)
+        inter.user, inter.guild, inter.channel_id = user, guild, 10
+        inter.response.is_done = lambda: bool(log)
+
+        async def followup(*args, **kwargs):
+            log.append((args, kwargs))
+        inter.followup = SimpleNamespace(send=followup)
+
+        await buy_item(SimpleNamespace(bot=bot), inter, 1, "vol de cookies")
+        assert crimes == {1: "vol de cookies"} and "vol de cookies" in log[0][0][0]
+
+        log.clear()
+        await buy_item(SimpleNamespace(bot=bot), inter, 2)  # Discord refuse le rôle : remboursé
+        assert refunded == [2] and log[-1][1]["ephemeral"] is True
+
+    class Role:
+        managed, mention = False, "<@&9>"
+
+        def __ge__(self, _other):
+            return False
+
+    import discord
+    asyncio.run(scenario())

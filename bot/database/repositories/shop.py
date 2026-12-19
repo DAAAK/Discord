@@ -1,6 +1,6 @@
 from database.connection import DatabaseConnection
 
-ITEM_COLUMNS = "Id, Name, Description, Price, RoleId, DurationHours, Stock, Enabled"
+ITEM_COLUMNS = "Id, Kind, Name, Description, Price, RoleId, DurationHours, Amount, Rarity, Stock, Enabled"
 
 
 class ShopError(Exception):
@@ -45,7 +45,8 @@ class ShopRepository(DatabaseConnection):
                 purchase = await connection.fetchval(
                     """INSERT INTO ShopPurchases (GuildId, UserId, ItemId, ItemName, Price, RoleId, ExpiresAt)
                        VALUES ($1, $2, $3, $4, $5, $6, NOW() + make_interval(hours => $7)) RETURNING Id""",
-                    guild_id, user_id, item_id, item["name"], item["price"], item["roleid"], item["durationhours"],
+                    guild_id, user_id, item_id, item["name"], item["price"], item["roleid"],
+                    item["durationhours"] if item["kind"] == "role" else None,
                 )
                 return dict(item), balance, purchase
 

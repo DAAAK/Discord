@@ -54,6 +54,14 @@ class PayCommands:
         balance = await self.bot.database.take_coins(interaction.guild_id, membre.id, taken) if taken else current
         await self._admin_done(interaction, membre, f"-{taken}", current - taken if balance is None else balance)
 
+    @app_commands.command(name="reset-crime", description="Efface le crime perso d'un membre (affiche WANTED).")
+    @app_commands.describe(membre="Le membre dont le crime est effacé")
+    @requires_permissions(manage_guild=True)
+    async def reset_crime(self, interaction: discord.Interaction, membre: discord.Member) -> None:
+        await self.bot.database.set_crime(interaction.guild_id, membre.id, None)
+        language = await self.bot.guild_settings.language(interaction.guild_id)
+        await interaction.response.send_message(t(language, "economy.crime_reset", user=membre.mention), ephemeral=True)
+
     async def _admin_done(self, interaction: discord.Interaction, member: discord.Member, change: str,
                           balance: int) -> None:
         language = await self.bot.guild_settings.language(interaction.guild_id)

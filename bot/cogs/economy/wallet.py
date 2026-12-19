@@ -22,6 +22,8 @@ class WalletCommands:
         embed.add_field(name=t(language, "economy.balance"), value=f"**{coins(wallet['balance'], options)}**")
         embed.add_field(name=t(language, "economy.rank"), value=f"#{wallet['rank']}" if wallet["rank"] else "—")
         embed.add_field(name=t(language, "economy.streak"), value=t(language, "economy.streak_days", days=wallet["streak"]))
+        if wallet["shields"]:
+            embed.add_field(name=t(language, "economy.shields"), value=f"🛡️ × {wallet['shields']}")
 
         await interaction.response.send_message(embed=embed)
 

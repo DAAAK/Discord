@@ -42,8 +42,11 @@ class XPService:
         # Le délai est enregistré AVANT l'ajout BDD
         self.cooldowns[key] = now
 
+        # Boost d'XP acheté à la boutique (200 = ×2)
+        multiplier = await self.database.get_xp_multiplier(message.guild.id, message.author.id)
         leveled_up, new_level, new_xp = await self.database.add_xp(
-            message.guild.id, message.author.id, message.author.display_name, options["xpPerMessage"]
+            message.guild.id, message.author.id, message.author.display_name,
+            options["xpPerMessage"] * multiplier // 100,
         )
 
         if leveled_up:

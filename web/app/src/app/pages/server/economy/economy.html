@@ -59,40 +59,87 @@
       <button class="btn small" [disabled]="ov.items.length >= ov.maxItems" (click)="edit()">{{ '+ Ajouter un article' | t }}</button>
     }
   </div>
-  <p class="muted">{{ "Les membres achètent avec /shop. Un article avec un rôle le donne tout de suite (et le retire après la durée choisie) ; sans rôle, l'achat est annoncé dans le salon de la boutique pour qu'un admin s'en occupe." | t }}</p>
+  <p class="muted">{{ "Les membres achètent avec /shop. Le bot donne l'article tout seul (rôle, boost, XP, perso, bouclier, couleur, crime) et rembourse s'il n'y arrive pas ; une récompense gérée par un admin est annoncée dans le salon de la boutique." | t }}</p>
 
   @if (editing(); as e) {
     <div class="editor">
+      <label class="field">
+        <span>{{ 'Type' | t }}</span>
+        <select [ngModel]="e.item.kind" (ngModelChange)="setKind(e.item, $event)">
+          @for (k of kinds; track k.kind) {
+            <option [ngValue]="k.kind">{{ k.label | t }}</option>
+          }
+        </select>
+        <small>{{ kindOf(e.item.kind).hint | t }}</small>
+      </label>
       <div class="pair">
         <label class="field"><span>{{ 'Nom' | t }}</span><input type="text" maxlength="80" [(ngModel)]="e.item.name" /></label>
         <label class="field"><span>{{ 'Prix' | t }}</span><input type="number" min="1" [(ngModel)]="e.item.price" /></label>
-      </div>
-      <label class="field">
-        <span>{{ 'Description (optionnel)' | t }}</span>
-        <input type="text" maxlength="200" [(ngModel)]="e.item.description" />
-      </label>
-      <div class="pair">
-        <label class="field">
-          <span>{{ 'Rôle donné' | t }}</span>
-          <select [(ngModel)]="e.item.roleId">
-            <option [ngValue]="null">{{ 'Aucun (récompense gérée par un admin)' | t }}</option>
-            @for (r of assignable(); track r.id) {
-              <option [ngValue]="r.id">{{ r.name }}</option>
-            }
-          </select>
-          <small>{{ 'Seuls les rôles sous celui du bot sont proposés.' | t }}</small>
-        </label>
-        <label class="field">
-          <span>{{ 'Durée du rôle (heures)' | t }}</span>
-          <input type="number" min="1" max="8760" [disabled]="!e.item.roleId" [(ngModel)]="e.item.durationHours" />
-          <small>{{ 'Vide = rôle gardé pour toujours.' | t }}</small>
-        </label>
         <label class="field">
           <span>{{ 'Stock' | t }}</span>
           <input type="number" min="0" [(ngModel)]="e.item.stock" />
           <small>{{ 'Vide = illimité.' | t }}</small>
         </label>
       </div>
+      <label class="field">
+        <span>{{ 'Description (optionnel)' | t }}</span>
+        <input type="text" maxlength="200" [(ngModel)]="e.item.description" />
+      </label>
+
+      @switch (e.item.kind) {
+        @case ('role') {
+          <div class="pair">
+            <label class="field">
+              <span>{{ 'Rôle donné' | t }}</span>
+              <select [(ngModel)]="e.item.roleId">
+                <option [ngValue]="null" disabled>{{ 'Choisir…' | t }}</option>
+                @for (r of assignable(); track r.id) {
+                  <option [ngValue]="r.id">{{ r.name }}</option>
+                }
+              </select>
+              <small>{{ 'Seuls les rôles sous celui du bot sont proposés.' | t }}</small>
+            </label>
+            <label class="field">
+              <span>{{ 'Durée du rôle (heures)' | t }}</span>
+              <input type="number" min="1" max="8760" [(ngModel)]="e.item.durationHours" />
+              <small>{{ 'Vide = rôle gardé pour toujours.' | t }}</small>
+            </label>
+          </div>
+        }
+        @case ('xp_boost') {
+          <div class="pair">
+            <label class="field">
+              <span>{{ 'Multiplicateur' | t }}</span>
+              <select [(ngModel)]="e.item.amount">
+                @for (b of boosts; track b) {
+                  <option [ngValue]="b">×{{ b / 100 }}</option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span>{{ 'Durée du boost (heures)' | t }}</span>
+              <input type="number" min="1" max="720" [(ngModel)]="e.item.durationHours" />
+            </label>
+          </div>
+        }
+        @case ('xp_pack') {
+          <label class="field">
+            <span>{{ 'XP donnée' | t }}</span>
+            <input type="number" min="1" [(ngModel)]="e.item.amount" />
+          </label>
+        }
+        @case ('gacha') {
+          <label class="field">
+            <span>{{ 'Rareté minimum' | t }}</span>
+            <select [(ngModel)]="e.item.rarity">
+              @for (r of rarities(); track r.key) {
+                <option [ngValue]="r.key">{{ rarityLabel(r.key) }}</option>
+              }
+            </select>
+          </label>
+        }
+      }
+
       <label class="check"><input type="checkbox" [(ngModel)]="e.item.enabled" /> {{ 'En vente' | t }}</label>
       <div class="row-actions">
         <button class="btn" [disabled]="!e.item.name.trim()" (click)="saveItem()">{{ 'Enregistrer' | t }}</button>
@@ -104,18 +151,14 @@
   @if (overview(); as ov) {
     @if (ov.items.length) {
       <table class="list">
-        <thead><tr><th>{{ 'Article' | t }}</th><th>{{ 'Prix' | t }}</th><th>{{ 'Rôle' | t }}</th><th>{{ 'Stock' | t }}</th><th></th></tr></thead>
+        <thead><tr><th>{{ 'Article' | t }}</th><th>{{ 'Prix' | t }}</th><th>{{ 'Effet' | t }}</th><th>{{ 'Stock' | t }}</th><th></th></tr></thead>
         <tbody>
           @for (item of ov.items; track item.id) {
             <tr [class.off]="!item.enabled">
               <td><strong>{{ item.name }}</strong>@if (!item.enabled) { <span class="muted"> · {{ 'pas en vente' | t }}</span> }
                 @if (item.description) { <br /><small class="muted">{{ item.description }}</small> }</td>
               <td>{{ amount(item.price) }}</td>
-              <td>
-                @if (item.roleId) {
-                  {{ roleName(item.roleId) }}@if (item.durationHours) { <span class="muted"> · {{ '{hours} h' | t: { hours: item.durationHours } }}</span> }
-                } @else { <span class="muted">—</span> }
-              </td>
+              <td>{{ effect(item) }}</td>
               <td>{{ item.stock ?? '∞' }}</td>
               <td class="actions">
                 <button class="btn small secondary" (click)="edit(item)">{{ 'Modifier' | t }}</button>

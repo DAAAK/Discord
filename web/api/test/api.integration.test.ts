@@ -378,13 +378,30 @@ test("économie : réglages, boutique (rôles donnables), plus riches, soldes su
 
   const item = { name: "VIP", description: "Rôle VIP", price: 500, roleId: "201", durationHours: 24, stock: 3 };
   assert.equal((await call(`${G}/economy/items`, "POST", { ...item, roleId: "202" })).status, 400); // au-dessus du bot
-  assert.equal((await call(`${G}/economy/items`, "POST", { ...item, roleId: null })).status, 400); // durée sans rôle
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...item, kind: "role", roleId: null })).status, 400);
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...item, kind: "magie" })).status, 400);
   assert.equal((await call(`${G}/economy/items`, "POST", { ...item, price: 0 })).status, 400);
   const created = await call(`${G}/economy/items`, "POST", item);
   assert.equal(created.status, 201);
   assert.equal(created.body.roleId, "201");
   const custom = await call(`${G}/economy/items`, "POST", { name: "Choisir la musique", price: 100 });
   assert.equal(custom.body.stock, null);
+  assert.equal(custom.body.kind, "custom");
+
+  // Les autres types : boost d'XP, pack d'XP, tirage gacha, bouclier, couleur, crime
+  const boost = { kind: "xp_boost", name: "XP x2", price: 300, amount: 200, durationHours: 24 };
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...boost, amount: 500 })).status, 400);
+  assert.equal((await call(`${G}/economy/items`, "POST", { ...boost, durationHours: null })).status, 400);
+  const madeBoost = await call(`${G}/economy/items`, "POST", { ...boost, roleId: "201" });
+  assert.deepEqual([madeBoost.body.kind, madeBoost.body.amount, madeBoost.body.durationHours, madeBoost.body.roleId],
+    ["xp_boost", 200, 24, null]); // champ inutile (rôle) ignoré
+  assert.equal((await call(`${G}/economy/items`, "POST", { kind: "gacha", name: "Ticket", price: 9, rarity: "dieu" })).status, 400);
+  const ticket = await call(`${G}/economy/items`, "POST", { kind: "gacha", name: "Ticket", price: 900, rarity: "epic", amount: 7 });
+  assert.deepEqual([ticket.body.rarity, ticket.body.amount], ["epic", null]);
+  assert.equal((await call(`${G}/economy/items`, "POST", { kind: "xp_pack", name: "XP", price: 5, amount: 0 })).status, 400);
+  for (const kind of ["streak_shield", "color", "crime"]) {
+    assert.equal((await call(`${G}/economy/items`, "POST", { kind, name: kind, price: 50 })).status, 201);
+  }
 
   const updated = await call(`${G}/economy/items/${created.body.id}`, "PUT", { ...item, price: 450, enabled: false });
   assert.equal(updated.body.price, 450);
@@ -392,7 +409,8 @@ test("économie : réglages, boutique (rôles donnables), plus riches, soldes su
   assert.equal((await call(`${G}/economy/items/999999`, "PUT", item)).status, 404);
 
   const overview = await call(`${G}/economy`);
-  assert.deepEqual(overview.body.items.map((i: { name: string }) => i.name), ["Choisir la musique", "VIP"]);
+  assert.deepEqual(overview.body.items.map((i: { name: string }) => i.name),
+    ["streak_shield", "color", "crime", "Choisir la musique", "XP x2", "VIP", "Ticket"]);
   assert.deepEqual(overview.body.richest.map((r: { userId: string }) => r.userId), ["102", "100"]);
   assert.equal(overview.body.coins, 950);
   assert.equal(overview.body.holders, 2);

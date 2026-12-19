@@ -12,6 +12,7 @@ from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
 from database.repositories.level_roles import LevelRolesRepository
 from database.repositories.options import GuildOptionsRepository
+from database.repositories.perks import PerksRepository
 from database.repositories.shop import ShopRepository
 from database.repositories.playlists import (
     GuildPlaylistRepository,
@@ -63,5 +64,6 @@ class Database(
     EconomyRepository,
     EconomyGamesRepository,
     ShopRepository,
+    PerksRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

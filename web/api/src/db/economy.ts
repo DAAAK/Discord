@@ -1,18 +1,26 @@
 import { pool } from "./pool.js";
 
 /** Article de la boutique (créé ici, acheté avec /shop sur Discord). */
+export const ITEM_KINDS = ["role", "custom", "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime"] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
 export interface ShopItem {
   id: number;
+  kind: ItemKind;
   name: string;
   description: string;
   price: number;
   roleId: string | null;
   durationHours: number | null;
+  /** xp_boost : multiplicateur en % (200 = ×2) ; xp_pack : XP donnée */
+  amount: number | null;
+  /** gacha : rareté minimum */
+  rarity: string | null;
   stock: number | null;
   enabled: boolean;
 }
 
-const ITEM = `Id AS id, Name AS name, Description AS description, Price AS price, RoleId::text AS "roleId",
+const ITEM = `Id AS id, Kind AS kind, Amount AS amount, Rarity AS rarity, Name AS name, Description AS description, Price AS price, RoleId::text AS "roleId",
   DurationHours AS "durationHours", Stock AS stock, Enabled AS enabled`;
 
 export const MAX_ITEMS = 25; // un menu Discord affiche 25 choix au plus
@@ -31,9 +39,10 @@ type ItemFields = Omit<ShopItem, "id">;
 
 export async function createShopItem(guildId: string, item: ItemFields): Promise<ShopItem> {
   const { rows } = await pool.query(
-    `INSERT INTO ShopItems (GuildId, Name, Description, Price, RoleId, DurationHours, Stock, Enabled)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${ITEM}`,
-    [guildId, item.name, item.description, item.price, item.roleId, item.durationHours, item.stock, item.enabled],
+    `INSERT INTO ShopItems (GuildId, Name, Description, Price, RoleId, DurationHours, Stock, Enabled, Kind, Amount, Rarity)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ${ITEM}`,
+    [guildId, item.name, item.description, item.price, item.roleId, item.durationHours, item.stock, item.enabled,
+     item.kind, item.amount, item.rarity],
   );
   return rows[0];
 }
@@ -41,9 +50,10 @@ export async function createShopItem(guildId: string, item: ItemFields): Promise
 export async function updateShopItem(guildId: string, id: number, item: ItemFields): Promise<ShopItem | null> {
   const { rows } = await pool.query(
     `UPDATE ShopItems SET Name = $3, Description = $4, Price = $5, RoleId = $6, DurationHours = $7, Stock = $8,
-            Enabled = $9
+            Enabled = $9, Kind = $10, Amount = $11, Rarity = $12
      WHERE GuildId = $1 AND Id = $2 RETURNING ${ITEM}`,
-    [guildId, id, item.name, item.description, item.price, item.roleId, item.durationHours, item.stock, item.enabled],
+    [guildId, id, item.name, item.description, item.price, item.roleId, item.durationHours, item.stock, item.enabled,
+     item.kind, item.amount, item.rarity],
   );
   return rows[0] ?? null;
 }

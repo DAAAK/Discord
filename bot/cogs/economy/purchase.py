@@ -1,61 +1,54 @@
-"""Achat d'un article de la boutique : vérifications, paiement, rôle donné (ou pièces rendues), annonce."""
+"""Achat d'un article de la boutique : vérifications, paiement, effet (ou pièces rendues), annonce."""
 import discord
 
 from database.repositories.shop import ShopError
 from services.economy import coins
 from services.i18n import t
 
-
-def _role_problem(member: discord.Member, role: discord.Role | None) -> str | None:
-    """Clé du message d'erreur si le rôle ne peut pas être donné, sinon None."""
-    if role is None:
-        return "economy.role_missing"
-    if role in member.roles:
-        return "economy.role_owned"
-    me = member.guild.me
-    if role.managed or not me.guild_permissions.manage_roles or role >= me.top_role:
-        return "economy.role_forbidden"
-    return None
+from .custom import EffectFailed
+from .effects import apply, precheck
 
 
-async def buy_item(cog, interaction: discord.Interaction, item_id: int) -> None:
+async def _reply(interaction: discord.Interaction, text: str, ephemeral: bool) -> None:
+    mentions = discord.AllowedMentions.none()
+    if interaction.response.is_done():
+        await interaction.followup.send(text, ephemeral=ephemeral, allowed_mentions=mentions)
+    else:
+        await interaction.response.send_message(text, ephemeral=ephemeral, allowed_mentions=mentions)
+
+
+async def buy_item(cog, interaction: discord.Interaction, item_id: int, value=None) -> None:
+    """`value` : la couleur ou le crime écrit par le membre (articles color / crime)."""
     bot, guild, member = cog.bot, interaction.guild, interaction.user
     language = await bot.guild_settings.language(guild.id)
     options = await bot.guild_settings.options(guild.id, "economy")
     item = next((i for i in await bot.database.get_shop_items(guild.id) if i["id"] == item_id), None)
-    role = guild.get_role(item["roleid"]) if item and item["roleid"] else None
 
-    if item is None:
-        problem = "economy.shop_missing"
-    else:
-        problem = _role_problem(member, role) if item["roleid"] else None
+    problem = "economy.shop_missing" if item is None else await precheck(bot, member, item)
     if problem:
-        await interaction.response.send_message(t(language, problem), ephemeral=True)
+        await _reply(interaction, t(language, problem), True)
         return
+    if item["kind"] == "gacha":  # le tirage (AniList) peut prendre quelques secondes
+        await interaction.response.defer()
 
     try:
         item, balance, purchase = await bot.database.buy_shop_item(guild.id, member.id, item_id)
     except ShopError as error:
         current = coins(await bot.database.get_balance(guild.id, member.id), options)
-        await interaction.response.send_message(t(language, f"economy.shop_{error.reason}", balance=current),
-                                                ephemeral=True)
+        await _reply(interaction, t(language, f"economy.shop_{error.reason}", balance=current), True)
         return
 
-    if role is not None:
-        try:
-            await member.add_roles(role, reason=f"Boutique : {item['name']}")
-        except discord.HTTPException:
-            await bot.database.refund_shop_purchase(purchase)
-            await interaction.response.send_message(t(language, "economy.role_forbidden"), ephemeral=True)
-            return
+    try:
+        extra = await apply(bot, interaction, item, value, language)
+    except EffectFailed as error:
+        await bot.database.refund_shop_purchase(purchase)
+        if error.key:
+            await _reply(interaction, t(language, error.key), True)
+        return
 
     text = t(language, "economy.bought", user=member.mention, item=item["name"], price=coins(item["price"], options))
-    if role is not None and item["durationhours"]:
-        text += "\n" + t(language, "economy.bought_until", role=role.mention, hours=item["durationhours"])
-    elif role is None:
-        text += "\n" + t(language, "economy.bought_custom")
-
-    await interaction.response.send_message(text, allowed_mentions=discord.AllowedMentions.none())
+    text += f"\n{extra}" if extra else ""
+    await _reply(interaction, text, False)
     await interaction.followup.send(t(language, "economy.balance_left", balance=coins(balance, options)), ephemeral=True)
     await _announce(bot, guild, interaction.channel_id, text)
 

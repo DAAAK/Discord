@@ -33,4 +33,21 @@ CREATE TABLE IF NOT EXISTS ShopPurchases (
     Ended BOOLEAN NOT NULL DEFAULT FALSE, CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS ShopPurchasesExpiry ON ShopPurchases (ExpiresAt) WHERE NOT Ended AND ExpiresAt IS NOT NULL;
+-- Types d'articles : role, custom (géré par un admin), xp_boost (Amount = multiplicateur en %, durée),
+-- xp_pack (Amount = XP), gacha (Rarity = rareté minimum), streak_shield, color, crime
+ALTER TABLE ShopItems ADD COLUMN IF NOT EXISTS Kind TEXT NOT NULL DEFAULT 'role';
+ALTER TABLE ShopItems ADD COLUMN IF NOT EXISTS Amount INTEGER;
+ALTER TABLE ShopItems ADD COLUMN IF NOT EXISTS Rarity TEXT;
+UPDATE ShopItems SET Kind = 'custom' WHERE Kind = 'role' AND RoleId IS NULL;
+ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS Shields INTEGER NOT NULL DEFAULT 0;
+-- Boost d'XP acheté à la boutique (XP des messages multipliée jusqu'à ExpiresAt)
+CREATE TABLE IF NOT EXISTS XPBoosts (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, Multiplier INTEGER NOT NULL, ExpiresAt TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (GuildId, UserId)
+);
+-- Personnalisation achetée : rôle de couleur personnel, crime de l'affiche WANTED (/profile)
+CREATE TABLE IF NOT EXISTS MemberPerks (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, ColorRoleId BIGINT, Crime TEXT,
+    PRIMARY KEY (GuildId, UserId)
+);
 """
