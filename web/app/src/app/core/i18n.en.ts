@@ -89,7 +89,7 @@ export const EN: Record<string, string> = {
   'Pendu, pierre-feuille-ciseaux, dés, blind test...': 'Hangman, rock-paper-scissors, dice, blind test...',
   'Salon des jeux': 'Games channel',
   'Gacha': 'Gacha',
-  "Tirage de persos d'anime (/gacha), raretés et XP, /collection": 'Anime character rolls (/gacha), rarities and XP, /collection',
+  "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade": 'Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade',
   'Salon du gacha': 'Gacha channel',
   '🎴 Gacha': '🎴 Gacha',
   "Avec /gacha, chaque membre tire un perso d'anime au hasard parmi les {count} plus populaires d'AniList.": 'With /gacha, each member rolls a random anime character among the {count} most popular on AniList.',

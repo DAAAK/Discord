@@ -122,5 +122,13 @@
   "Le membre recherché (toi par défaut)": "The wanted member (you by default)",
   "Tire un perso d'anime au hasard (une fois par heure).": "Roll a random anime character (once an hour).",
   "Affiche la collection de persos d'anime d'un membre.": "Show a member's anime character collection.",
-  "Le membre dont tu veux voir la collection (toi par défaut)": "The member whose collection you want to see (you by default)"
+  "Le membre dont tu veux voir la collection (toi par défaut)": "The member whose collection you want to see (you by default)",
+  "Seulement les morceaux de cet artiste (ex. Tiakola)": "Only this artist's songs (e.g. Tiakola)",
+  "Affiche un perso d'une collection, avec son image.": "Show a character from a collection, with its picture.",
+  "Le perso à afficher": "The character to show",
+  "À qui est la collection (toi par défaut)": "Whose collection it is (you by default)",
+  "Propose un échange de persos d'anime à un membre.": "Offer a member an anime character trade.",
+  "Le membre avec qui échanger": "The member to trade with",
+  "Le perso de ta collection que tu donnes": "The character from your collection you give",
+  "Le perso de sa collection que tu veux (vide : c'est un cadeau)": "The character from their collection you want (empty: it's a gift)"
 }

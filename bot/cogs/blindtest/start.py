@@ -34,12 +34,13 @@ class StartBlindtestCommand:
         manches="Nombre de morceaux (1 à 15)",
         playlist="Playlist du serveur à utiliser",
         theme="Thème des morceaux (ex. rap français, années 80)",
+        artiste="Seulement les morceaux de cet artiste (ex. Tiakola)",
     )
     @app_commands.autocomplete(playlist=playlist_choices)
     @channel_only("games")
     async def blindtest(
         self, interaction: discord.Interaction, manches: app_commands.Range[int, 1, 15] = 5,
-        playlist: str | None = None, theme: str | None = None,
+        playlist: str | None = None, theme: str | None = None, artiste: str | None = None,
     ) -> None:
         language = await self.bot.guild_settings.language(interaction.guild_id)
         refusal = await self._refusal(interaction, language)
@@ -53,6 +54,9 @@ class StartBlindtestCommand:
         if playlist:
             songs = await songs_from_playlist(self.bot.database, interaction.guild_id, playlist)
             source = t(language, "blindtest.source_playlist", name=playlist)
+        elif artiste:
+            songs = await songs_from_theme(artiste, t(language, "blindtest.search_suffix"), artist=True)
+            source = t(language, "blindtest.source_artist", name=artiste)
         else:
             theme = theme or t(language, "blindtest.default_theme")
             songs = await songs_from_theme(theme, t(language, "blindtest.search_suffix"))

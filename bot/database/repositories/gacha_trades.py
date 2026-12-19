@@ -1,0 +1,76 @@
+from database.connection import DatabaseConnection
+
+CARD_COLUMNS = "CharacterId, Name, Anime, Image, Rarity, PopularityRank, Copies, FirstAt"
+
+
+class GachaTradeRepository(DatabaseConnection):
+    """Gacha : retrouver un perso d'une collection, et échanger des persos entre deux membres."""
+
+    async def get_gacha_card(self, guild_id: int, user_id: int, character_id: int) -> dict | None:
+        query = f"SELECT {CARD_COLUMNS} FROM GachaCards WHERE GuildId = $1 AND UserId = $2 AND CharacterId = $3"
+
+        async with self._get_pool().acquire() as connection:
+            row = await connection.fetchrow(query, guild_id, user_id, character_id)
+
+        return dict(row) if row else None
+
+    async def search_gacha_cards(self, guild_id: int, user_id: int, text: str, limit: int = 25) -> list[dict]:
+        """Persos d'un membre dont le nom ou l'anime contient `text` (autocomplétion), les plus rares d'abord."""
+        query = f"""
+            SELECT {CARD_COLUMNS} FROM GachaCards
+            WHERE GuildId = $1 AND UserId = $2 AND (Name ILIKE '%' || $3 || '%' OR Anime ILIKE '%' || $3 || '%')
+            ORDER BY PopularityRank LIMIT $4
+        """
+
+        async with self._get_pool().acquire() as connection:
+            rows = await connection.fetch(query, guild_id, user_id, text, limit)
+
+        return [dict(row) for row in rows]
+
+    async def trade_gacha_cards(self, guild_id: int, giver_id: int, given_id: int,
+                                taker_id: int, taken_id: int | None) -> bool:
+        """`giver` donne un exemplaire de `given_id` à `taker`, qui donne `taken_id` en retour (None :
+        cadeau). Tout ou rien : False si l'un des deux n'a plus le perso au moment d'accepter."""
+        moves = [(giver_id, given_id, taker_id)] + ([(taker_id, taken_id, giver_id)] if taken_id else [])
+
+        async with self._get_pool().acquire() as connection:
+            try:
+                async with connection.transaction():  # une exception annule tout ce qui a été fait
+                    for owner, character, receiver in moves:
+                        row = await connection.fetchrow(
+                            f"SELECT {CARD_COLUMNS} FROM GachaCards WHERE GuildId = $1 AND UserId = $2 "
+                            "AND CharacterId = $3 FOR UPDATE",
+                            guild_id, owner, character,
+                        )
+                        if row is None:
+                            raise _Cancel()
+                        await _move(connection, guild_id, owner, receiver, row)
+            except _Cancel:
+                return False
+
+        return True
+
+
+class _Cancel(Exception):
+    """Annule la transaction : un des persos n'est plus là."""
+
+
+async def _move(connection, guild_id: int, owner: int, receiver: int, row) -> None:
+    if row["copies"] > 1:
+        await connection.execute(
+            "UPDATE GachaCards SET Copies = Copies - 1 WHERE GuildId = $1 AND UserId = $2 AND CharacterId = $3",
+            guild_id, owner, row["characterid"],
+        )
+    else:
+        await connection.execute(
+            "DELETE FROM GachaCards WHERE GuildId = $1 AND UserId = $2 AND CharacterId = $3",
+            guild_id, owner, row["characterid"],
+        )
+
+    await connection.execute(
+        """INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Anime, Image, Rarity, PopularityRank)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (GuildId, UserId, CharacterId) DO UPDATE SET Copies = GachaCards.Copies + 1""",
+        guild_id, receiver, row["characterid"], row["name"], row["anime"], row["image"], row["rarity"],
+        row["popularityrank"],
+    )

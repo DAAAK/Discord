@@ -1,4 +1,4 @@
-from cogs.blindtest.answers import expected_answers, is_correct, normalize
+from cogs.blindtest.answers import expected_answers, is_correct, normalize, song_key
 
 
 def test_normalize_removes_accents_and_punctuation():
@@ -41,3 +41,11 @@ def test_artist_before_or_after_the_title():
     assert is_correct("djorobité", answers)
     assert is_correct("djorobite himraa", answers)  # faute de frappe
     assert not is_correct("himra", answers)
+
+
+def test_artist_search_titles():
+    assert is_correct("pololo", expected_answers("MHD feat. Tiakola - Pololo (Clip Officiel)"))
+    assert not is_correct("mhd", expected_answers("MHD feat. Tiakola - Pololo (Clip Officiel)"))
+    assert is_correct("cleopatre", expected_answers("Tiakola - Cléopâtre | WpointM93120 (Clip Officiel)"))
+    assert is_correct("gasolina tiakola", expected_answers("Tiakola - Gasolina (Clip officiel) ft. Rsko"))
+    assert song_key("Tiakola x Dave - Meridian (Clip officiel)") == song_key("Tiakola x Dave - Meridian (Clip officiel")

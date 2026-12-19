@@ -175,7 +175,7 @@
       "key": "gacha",
       "label": "Gacha",
       "emoji": "🎴",
-      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection",
+      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade",
       "cogs": [
         "GachaCog"
       ],
@@ -343,7 +343,7 @@
         },
         "gacha": {
           "label": "Gacha",
-          "description": "Anime character rolls (/gacha), rarities and XP, /collection"
+          "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade"
         }
       },
       "options": {

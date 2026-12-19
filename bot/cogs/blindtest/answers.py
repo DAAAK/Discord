@@ -10,6 +10,7 @@ NOISE = re.compile(
     r"\b(official|officiel|officielle|video|clip|audio|lyrics?|paroles|music|hd|4k|remaster(ed)?|visualizer)\b"
 )
 SIMILARITY = 0.8  # tolère les petites fautes de frappe
+SEPARATORS = (" - ", " – ", " — ", " | ")
 
 
 def normalize(text: str) -> str:
@@ -25,18 +26,42 @@ def normalize(text: str) -> str:
 def expected_answers(title: str) -> set[str]:
     """Réponses acceptées : le titre seul (sans l'artiste) et le titre complet nettoyé,
     l'artiste avant ou après le titre (« himra djorobite » comme « djorobite himra »)."""
-    cleaned = FEAT.sub("", BRACKETS.sub("", title))
-    answers = {cleaned}
+    artist, song = _parts(title)
+    answers = {song}
 
-    for separator in (" - ", " – ", " — ", " | "):
-        if separator in cleaned:
-            artist, song = cleaned.split(separator, 1)
-            answers |= {song, f"{artist} {song}", f"{song} {artist}"}
-            break
+    if artist:
+        answers |= {f"{artist} {song}", f"{song} {artist}"}
 
-    normalized = {normalize(NOISE.sub(" ", normalize(answer))) for answer in answers}
+    normalized = {_clean(answer) for answer in answers}
 
     return {answer for answer in normalized if answer}
+
+
+def song_key(title: str) -> str:
+    """Le morceau seul, nettoyé : deux vidéos du même morceau (clip, réupload...) ont la même clé."""
+    return _clean(_parts(title)[1])
+
+
+def _parts(title: str) -> tuple[str | None, str]:
+    """(artiste, morceau) sans « (Clip officiel) » ni « feat. X » : le feat est retiré de chaque
+    partie séparément (« MHD feat. Tiakola - Pololo » garde bien « Pololo »)."""
+    artist, song = _split(BRACKETS.sub("", title))
+
+    return (FEAT.sub("", artist) if artist else None), FEAT.sub("", song)
+
+
+def _split(title: str) -> tuple[str | None, str]:
+    """(artiste, morceau) ; « Artiste - Morceau | Chaîne » : la chaîne en fin de titre est retirée."""
+    for separator in SEPARATORS:
+        if separator in title:
+            artist, song = title.split(separator, 1)
+            return artist, song.split(" | ")[0]
+
+    return None, title
+
+
+def _clean(text: str) -> str:
+    return normalize(NOISE.sub(" ", normalize(text)))
 
 
 def is_correct(guess: str, answers: set[str]) -> bool:

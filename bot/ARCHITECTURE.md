@@ -146,6 +146,7 @@ and import it with `from database import Database`.
 | `repositories/level_roles.py` | `LevelRoles`: role given at a level. |
 | `repositories/warnings.py` | `Warnings`: `/warn` history. |
 | `repositories/gacha.py` | `GachaRolls` (last roll, claimed atomically: no double roll) and `GachaCards` (collection, copies for duplicates). |
+| `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing). |
 | `repositories/audit.py` | `AuditLog` (who changed what, from Discord or the website) + `CommandStats` (uses per command). |
 | `repositories/xp/members.py` | `ensure_members`: adds many members at once. |
 | `repositories/webtoons.py` | Webtoons table: list / add / update / delete. |
@@ -323,9 +324,12 @@ Every moderation action is also posted in the logs channel (module `logs`).
 
 | File | What it does |
 |---|---|
-| `cog.py` | `GachaCog`. |
+| `cog.py` | `GachaCog` (all the commands below). |
 | `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range; adds it to the collection and gives the rarity's XP (if the XP module is on). If AniList fails, the roll is given back. |
-| `collection.py` | `/collection [membre]`: count per rarity + the 20 rarest characters. |
+| `collection.py` + `pages.py` | `/collection [membre]`: count per rarity + characters, rarest first, 15 per page with ◀ ▶ buttons (only for the one who asked, 3 min). |
+| `card.py` | `/card perso [membre]`: one character of a collection, with its picture, copies and date obtained. |
+| `trade.py` + `trade_view.py` | `/trade membre donne [contre]`: trade offer (empty `contre`: a gift); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
+| `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
 | `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |
 
@@ -333,10 +337,10 @@ Every moderation action is also posted in the logs channel (module `logs`).
 
 | File | What it does |
 |---|---|
-| `start.py` | `/blindtest [manches] [playlist] [theme]`: checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
+| `start.py` | `/blindtest [manches] [playlist] [theme] [artiste]`: checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
 | `cog.py` | `/blindtest-stop` (the starter or a moderator) + `bot.blindtests` (running games; `/play` and `/playlist-play` wait for the end). |
 | `game.py` | `BlindtestGame`: per round, plays 15 s of the next playable song (`-ss` after the intro, `-t 15`), the first correct message within 25 s wins 25 XP (level-up included); final scoreboard, leaves the voice channel. |
-| `tracks.py` | Songs from a server playlist, or a theme searched on YouTube (« clip officiel », 1.5–8 min, no compilations / radios; SoundCloud if YouTube refuses the search). All songs come back shuffled: the extra ones are spares. |
+| `tracks.py` | Songs from a server playlist, or a theme searched on YouTube (« clip officiel », 1.5–8 min, no compilations / radios; SoundCloud if YouTube refuses the search). All songs come back shuffled: the extra ones are spares. Artist mode keeps only videos with the artist in the title (feat. included) or on their channel. Same song twice (clip, reupload) → kept once (`song_key`). |
 | `clips.py` | `next_playable`: the next song whose audio stream YouTube gives (no "same title on SoundCloud" fallback: it often plays another song than the expected answer); the stream is checked with a small request before the round is announced; after 4 refusals in a row the game stops with a YOUTUBE_COOKIES hint. `clip_source`: the FFmpeg 15 s clip. |
 | `answers.py` | Answer check: no accents, case or punctuation, `(Official Video)` / `feat.` / artist removed, small typos accepted. |
 

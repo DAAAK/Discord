@@ -8,6 +8,8 @@ import yt_dlp
 
 from cogs.music.cookies import with_cookies
 
+from .answers import normalize, song_key
+
 SEARCH_OPTIONS = with_cookies({"quiet": True, "no_warnings": True, "skip_download": True, "extract_flat": True})
 CANDIDATES = 30
 MIN_SECONDS, MAX_SECONDS = 90, 480  # ni extraits trop courts, ni compilations d'une heure
@@ -25,38 +27,49 @@ class Song:
     duration: int | None = None
 
 
-def _search(theme: str) -> list[Song]:
+def _search(query: str, artist: str | None = None) -> list[Song]:
     with yt_dlp.YoutubeDL(SEARCH_OPTIONS) as ydl:
         try:
-            info = ydl.extract_info(f"ytsearch{CANDIDATES}:{theme}", download=False)
+            info = ydl.extract_info(f"ytsearch{CANDIDATES}:{query}", download=False)
         except yt_dlp.utils.DownloadError:
-            info = ydl.extract_info(f"scsearch{CANDIDATES}:{theme}", download=False)
+            info = ydl.extract_info(f"scsearch{CANDIDATES}:{query}", download=False)
 
-    songs = []
+    songs, seen = [], set()
 
     for entry in (info or {}).get("entries") or []:
-        url = entry and (entry.get("webpage_url") or entry.get("url"))
-        duration = entry.get("duration") if entry else None
+        song = _song(entry, artist)
 
-        # Sans durée : souvent un direct. Hors limites : extrait ou compilation.
-        if not url or not entry.get("title") or not duration or not MIN_SECONDS <= duration <= MAX_SECONDS:
-            continue
-
-        if NOT_A_SONG.search(entry["title"]):
-            continue
-
-        if not str(url).startswith("http"):
-            url = f"https://www.youtube.com/watch?v={entry.get('id')}"
-
-        songs.append(Song(entry["title"], url, int(duration) if duration else None))
+        # Un même morceau en plusieurs vidéos (clip, réupload) : une seule manche
+        if song is not None and song_key(song.title) not in seen:
+            seen.add(song_key(song.title))
+            songs.append(song)
 
     return songs
 
 
-async def songs_from_theme(theme: str, suffix: str) -> list[Song]:
+def _song(entry: dict | None, artist: str | None) -> Song | None:
+    url = entry and (entry.get("webpage_url") or entry.get("url"))
+    duration = entry.get("duration") if entry else None
+
+    # Sans durée : souvent un direct. Hors limites : extrait ou compilation.
+    if not url or not entry.get("title") or not duration or not MIN_SECONDS <= duration <= MAX_SECONDS:
+        return None
+    if NOT_A_SONG.search(entry["title"]):
+        return None
+    # Mode artiste : son nom dans le titre (feat. compris) ou c'est sa chaîne
+    if artist and normalize(artist) not in normalize(f"{entry['title']} {entry.get('channel') or ''}"):
+        return None
+    if not str(url).startswith("http"):
+        url = f"https://www.youtube.com/watch?v={entry.get('id')}"
+
+    return Song(entry["title"], url, int(duration))
+
+
+async def songs_from_theme(theme: str, suffix: str, artist: bool = False) -> list[Song]:
     """Tous les morceaux trouvés, mélangés (les premiers sont joués, les autres servent de remplaçants).
-    `suffix` (« clip officiel ») oriente la recherche vers de vrais morceaux."""
-    songs = await asyncio.to_thread(_search, f"{theme} {suffix}")
+    `suffix` (« clip officiel ») oriente la recherche vers de vrais morceaux. `artist` : `theme` est
+    un artiste, seuls ses morceaux (et ceux où il est invité) sont gardés."""
+    songs = await asyncio.to_thread(_search, f"{theme} {suffix}", theme if artist else None)
 
     return random.sample(songs, len(songs))
 
