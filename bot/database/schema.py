@@ -78,6 +78,17 @@ CREATE TABLE IF NOT EXISTS BotRuns (
     Id BIGSERIAL PRIMARY KEY, StartedAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     StoppedAt TIMESTAMPTZ, LastError TEXT
 );
+-- Gacha : dernier tirage de chaque membre, et les persos qu'il a obtenus
+CREATE TABLE IF NOT EXISTS GachaRolls (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, LastRollAt TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (GuildId, UserId)
+);
+CREATE TABLE IF NOT EXISTS GachaCards (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, CharacterId INTEGER NOT NULL,
+    Name TEXT NOT NULL, Anime TEXT, Image TEXT, Rarity TEXT NOT NULL, PopularityRank INTEGER NOT NULL,
+    Copies INTEGER NOT NULL DEFAULT 1, FirstAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (GuildId, UserId, CharacterId)
+);
 """
 
 

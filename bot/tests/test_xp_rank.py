@@ -39,3 +39,28 @@ def test_rank_matches_leaderboard_and_has_a_single_first():
             await db.disconnect()
 
     asyncio.run(scenario())
+
+
+def test_gacha_cooldown_duplicates_and_collection():
+    async def scenario():
+        db = await _fresh_database()
+        try:
+            assert await db.claim_gacha_roll(G, 1, 60) is None  # premier tirage : accepté
+            assert await db.claim_gacha_roll(G, 1, 60) is not None  # tout de suite après : refusé
+            assert await db.claim_gacha_roll(G, 2, 60) is None  # un autre membre n'est pas bloqué
+
+            await db.release_gacha_roll(G, 1)  # AniList en panne : tirage rendu
+            assert await db.claim_gacha_roll(G, 1, 60) is None
+
+            card = {"id": 7, "name": "Gojo", "anime": "JJK", "image": None, "rarity": "mythic", "rank": 1}
+            assert await db.add_gacha_card(G, 1, card) == 1
+            assert await db.add_gacha_card(G, 1, card) == 2  # doublon
+            await db.add_gacha_card(G, 1, {**card, "id": 8, "name": "Nobody", "rarity": "common", "rank": 4000})
+
+            collection = await db.get_gacha_collection(G, 1)
+            assert [(c["name"], c["copies"]) for c in collection] == [("Gojo", 2), ("Nobody", 1)]
+            assert await db.get_gacha_collection(G, 2) == []
+        finally:
+            await db.disconnect()
+
+    asyncio.run(scenario())

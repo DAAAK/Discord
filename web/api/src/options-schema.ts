@@ -26,6 +26,9 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     cardJoinMessages: { type: "texts", max: 30, length: 120 },
     cardLeaveMessages: { type: "texts", max: 30, length: 120 },
   },
+  gacha: {
+    cooldownMinutes: { type: "int", min: 5, max: 1440 },
+  },
 };
 
 /** Valeurs propres, ou le texte de la première erreur. Les champs inconnus sont ignorés. */

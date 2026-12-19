@@ -1,0 +1,10 @@
+{
+  "pool": 5000,
+  "rarities": [
+    { "key": "mythic", "label": "Mythique", "labelEn": "Mythic", "emoji": "🔴", "stars": 5, "color": "#E5484D", "ranks": [1, 50], "chance": 1, "xp": 250 },
+    { "key": "legendary", "label": "Légendaire", "labelEn": "Legendary", "emoji": "🟡", "stars": 4, "color": "#F5A524", "ranks": [51, 300], "chance": 4, "xp": 100 },
+    { "key": "epic", "label": "Épique", "labelEn": "Epic", "emoji": "🟣", "stars": 3, "color": "#9B59B6", "ranks": [301, 1000], "chance": 10, "xp": 50 },
+    { "key": "rare", "label": "Rare", "labelEn": "Rare", "emoji": "🔵", "stars": 2, "color": "#3498DB", "ranks": [1001, 2500], "chance": 25, "xp": 25 },
+    { "key": "common", "label": "Commun", "labelEn": "Common", "emoji": "⚪", "stars": 1, "color": "#95A5A6", "ranks": [2501, 5000], "chance": 60, "xp": 10 }
+  ]
+}

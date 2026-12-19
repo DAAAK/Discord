@@ -26,6 +26,7 @@ export class ServerShell {
     { path: 'welcome', label: '👋 Bienvenue' },
     { path: 'roles', label: '🏷️ Rôles' },
     { path: 'commands', label: '📖 Commandes' },
+    { path: 'gacha', label: '🎴 Gacha' },
     { path: 'music', label: '🎵 Playlists' },
     { path: 'content', label: '🗂️ Contenu' },
     { path: 'history', label: '🕘 Historique' },

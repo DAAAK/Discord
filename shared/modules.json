@@ -172,6 +172,17 @@
       "channel": "Salon des jeux"
     },
     {
+      "key": "gacha",
+      "label": "Gacha",
+      "emoji": "🎴",
+      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection",
+      "cogs": [
+        "GachaCog"
+      ],
+      "permissions": [],
+      "channel": "Salon du gacha"
+    },
+    {
       "key": "polls",
       "label": "Sondages",
       "emoji": "📊",
@@ -263,6 +274,9 @@
         "A sellé son cheval et a mis les voiles.",
         "Parti sans payer sa tournée…"
       ]
+    },
+    "gacha": {
+      "cooldownMinutes": 60
     }
   },
   "placeholders": {
@@ -326,6 +340,10 @@
         "roles": {
           "label": "Roles",
           "description": "Level rewards, self-assignable roles, /roles"
+        },
+        "gacha": {
+          "label": "Gacha",
+          "description": "Anime character rolls (/gacha), rarities and XP, /collection"
         }
       },
       "options": {

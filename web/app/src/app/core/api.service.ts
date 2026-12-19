@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 
 import {
+  GachaOverview,
   AuditEntry,
   BotCommand,
   Catalog,
@@ -71,6 +72,9 @@ export class ApiService {
   options = <T>(id: string, module: string) => this.get<T>(`/api/guilds/${id}/options/${module}`);
   saveOptions = <T>(id: string, module: string, value: Partial<T>) =>
     this.send(this.http.put<T>(`/api/guilds/${id}/options/${module}`, value));
+
+  // Gacha : raretés et meilleurs collectionneurs
+  gacha = (id: string) => this.get<GachaOverview>(`/api/guilds/${id}/gacha`);
 
   // XP et récompenses de niveau
   leaderboard = (id: string, search: string, offset: number) =>

@@ -145,6 +145,7 @@ and import it with `from database import Database`.
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
 | `repositories/level_roles.py` | `LevelRoles`: role given at a level. |
 | `repositories/warnings.py` | `Warnings`: `/warn` history. |
+| `repositories/gacha.py` | `GachaRolls` (last roll, claimed atomically: no double roll) and `GachaCards` (collection, copies for duplicates). |
 | `repositories/audit.py` | `AuditLog` (who changed what, from Discord or the website) + `CommandStats` (uses per command). |
 | `repositories/xp/members.py` | `ensure_members`: adds many members at once. |
 | `repositories/webtoons.py` | Webtoons table: list / add / update / delete. |
@@ -317,6 +318,16 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `hangman/logic/game.py` | `HangmanGame`: the game state (word, letters, lives, win). |
 | `hangman/logic/embed.py` | The hangman embed (drawing, letters, lives). |
 | `hangman/logic/words.py` | The list of words. |
+
+### `cogs/gacha/` – anime character gacha (module Gacha)
+
+| File | What it does |
+|---|---|
+| `cog.py` | `GachaCog`. |
+| `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range; adds it to the collection and gives the rarity's XP (if the XP module is on). If AniList fails, the roll is given back. |
+| `collection.py` | `/collection [membre]`: count per rarity + the 20 rarest characters. |
+| `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |
+| `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |
 
 ### `cogs/blindtest/` – voice blind test (module Jeux)
 

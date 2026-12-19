@@ -51,5 +51,18 @@
   "profile.since": " • Dans le coin depuis le {date}",
   "profile.date_format": "%d/%m/%Y",
   "profile.error": "Une erreur est survenue pendant l'impression de l'affiche.",
-  "blindtest.unplayable": "⚠️ Impossible de lire les extraits, la partie s'arrête. YouTube bloque peut-être le bot : un admin doit vérifier la variable YOUTUBE_COOKIES."
+  "blindtest.unplayable": "⚠️ Impossible de lire les extraits, la partie s'arrête. YouTube bloque peut-être le bot : un admin doit vérifier la variable YOUTUBE_COOKIES.",
+  "gacha.cooldown": "⏳ Ton prochain tirage sera prêt {when}.",
+  "gacha.unavailable": "⚠️ La base de persos (AniList) ne répond pas. Ton tirage n'est pas compté : réessaie dans une minute.",
+  "gacha.unknown_anime": "Anime inconnu",
+  "gacha.rarity": "Rareté",
+  "gacha.popularity": "Popularité",
+  "gacha.rank": "n°{rank} des persos les plus aimés",
+  "gacha.new": "✨ Nouveau perso dans ta collection !",
+  "gacha.duplicate": "🔁 Doublon ! Tu l'as maintenant en **{copies}** exemplaires.",
+  "gacha.next": "Prochain tirage {when}",
+  "gacha.collection_title": "🎴 Collection de {name}",
+  "gacha.collection_empty": "Aucun perso pour l'instant : lance `/gacha` !",
+  "gacha.collection_more": "… et {count} autres",
+  "gacha.collection_footer": "{unique} persos différents • {rolls} tirages"
 }

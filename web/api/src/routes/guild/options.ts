@@ -4,7 +4,7 @@ import { audit } from "../../db/audit.js";
 import { getModuleOptions, updateModuleOptions } from "../../db/options.js";
 import { OPTION_RULES, validateOptions } from "../../options-schema.js";
 
-/** Réglages d'un module (xp, welcome) : GET / PUT /options/:module */
+/** Réglages d'un module (xp, welcome, gacha) : GET / PUT /options/:module */
 export const optionsRouter = Router({ mergeParams: true });
 
 optionsRouter.get("/:module", async (req, res) => {

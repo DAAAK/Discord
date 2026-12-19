@@ -9,6 +9,7 @@ Angular (`app/`) + API Node/TypeScript (`api/`). Connexion avec Discord :
   - **Bienvenue** : messages d'arrivée / de départ (variables `{user}`, `{server}`…), carte image ;
   - **Rôles** : publier un panneau de rôles en libre-service (boutons) ;
   - **Commandes** : toutes les commandes du bot par module (lues dans le code, rien à saisir) ;
+  - **Gacha** : délai entre deux tirages, tableau des raretés (chances, XP), meilleurs collectionneurs ;
   - **Contenu** : GIFs, webtoons, streamers Twitch ;
   - **Historique** : qui a changé quoi, depuis le site ou depuis Discord ;
 - le **propriétaire du bot** (celui du Developer Portal, ou listé dans `OWNER_IDS`) voit en plus tous
@@ -83,7 +84,7 @@ tourner sur la base de `bot/.env`.
 | `api/src/app.ts` / `server.ts` | Application Express (routes, erreurs, site compilé) / démarrage |
 | `api/src/routes/` | `auth` (connexion Discord), `guilds` (liste), `commands` (commandes du bot), `owner` (tableau de bord), `status` (page de statut publique) |
 | `api/src/bot-api.ts` | Appels à l'API interne du bot (`BOT_API_URL` + `BOT_API_TOKEN`) : statut, aperçus des cartes, recherche et import de musiques |
-| `api/src/routes/guild/` | Un serveur : `details`, `settings`, `options` (réglages XP/bienvenue), `xp` (classement, rôles de niveau), `content` (GIFs, webtoons, streamers), `panels` (panneaux de rôles), `playlists` (playlists et recherche de musiques), `previews` (aperçus des cartes), `audit` |
+| `api/src/routes/guild/` | Un serveur : `details`, `settings`, `options` (réglages XP/bienvenue), `xp` (classement, rôles de niveau), `content` (GIFs, webtoons, streamers), `panels` (panneaux de rôles), `playlists` (playlists et recherche de musiques), `previews` (aperçus des cartes), `gacha` (raretés de `shared/gacha.json` + meilleurs collectionneurs), `audit` |
 | `api/src/options-schema.ts` / `content-kinds.ts` | Validation des réglages et du contenu |
 | `api/src/access.ts` | Qui peut gérer quel serveur (admin du serveur ou propriétaire du bot) |
 | `api/src/discord/` | Appels à l'API Discord (token du bot / de l'utilisateur), calcul des permissions |

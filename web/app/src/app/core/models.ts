@@ -155,3 +155,21 @@ export interface BotCommand {
 export function roleColor(role: { color: number }): string {
   return role.color ? `#${role.color.toString(16).padStart(6, '0')}` : 'var(--muted)';
 }
+
+export interface GachaRarity {
+  key: string;
+  label: string;
+  labelEn: string;
+  emoji: string;
+  stars: number;
+  color: string;
+  ranks: [number, number];
+  chance: number;
+  xp: number;
+}
+
+export interface GachaOverview {
+  pool: number;
+  rarities: GachaRarity[];
+  collectors: { userId: string; userName: string | null; unique: number; rolls: number; bestName: string; bestRarity: string }[];
+}

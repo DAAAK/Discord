@@ -117,7 +117,7 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -168,6 +168,22 @@ test("réglages des modules", { skip }, async () => {
   assert.equal(saved.body.xpPerMessage, 15);
   assert.equal(saved.body.cooldownSeconds, 120);
   assert.equal((await call(`${G}/options/music`)).status, 404);
+});
+
+test("gacha : délai réglable, raretés et collectionneurs", { skip }, async () => {
+  const { pool } = await import("../src/db/pool.js");
+  await pool.query(
+    `INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Rarity, PopularityRank, Copies) VALUES
+     (1, 100, 1, 'Gojo', 'mythic', 1, 2), (1, 100, 2, 'Nobody', 'common', 4000, 1), (1, 101, 3, 'Miku', 'legendary', 90, 1)`,
+  );
+  assert.equal((await call(`${G}/options/gacha`)).body.cooldownMinutes, 60);
+  assert.equal((await call(`${G}/options/gacha`, "PUT", { cooldownMinutes: 1 })).status, 400);
+  assert.equal((await call(`${G}/options/gacha`, "PUT", { cooldownMinutes: 120 })).body.cooldownMinutes, 120);
+
+  const { body } = await call(`${G}/gacha`);
+  assert.equal(body.rarities.length, 5);
+  assert.deepEqual(body.collectors[0], { userId: "100", userName: "alice", unique: 2, rolls: 3, bestName: "Gojo", bestRarity: "mythic" });
+  assert.equal(body.collectors[1].userName, "bob");
 });
 
 test("récompenses de niveau", { skip }, async () => {
