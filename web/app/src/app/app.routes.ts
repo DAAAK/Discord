@@ -4,6 +4,10 @@ import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage) },
+  {
+    path: 'leaderboard/:id',
+    loadComponent: () => import('./pages/leaderboard/leaderboard').then((m) => m.PublicLeaderboardPage),
+  },
   { path: 'status', loadComponent: () => import('./pages/status/status').then((m) => m.StatusPage) },
   {
     path: 'servers',

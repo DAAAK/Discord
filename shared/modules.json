@@ -57,12 +57,12 @@
     },
     "connect": {
       "label": "Se connecter en vocal",
-      "reason": "Musique",
+      "reason": "Musique, blind test",
       "bit": "1048576"
     },
     "speak": {
       "label": "Parler en vocal",
-      "reason": "Musique",
+      "reason": "Musique, blind test",
       "bit": "2097152"
     }
   },
@@ -159,12 +159,15 @@
       "key": "games",
       "label": "Jeux",
       "emoji": "🎲",
-      "description": "Pendu, pierre-feuille-ciseaux, dés...",
+      "description": "Pendu, pierre-feuille-ciseaux, dés, blind test...",
       "cogs": [
-        "GamesCog"
+        "GamesCog",
+        "BlindtestCog"
       ],
       "permissions": [
-        "manage_messages"
+        "manage_messages",
+        "connect",
+        "speak"
       ],
       "channel": "Salon des jeux"
     },
@@ -237,7 +240,8 @@
       "cooldownSeconds": 120,
       "ignoredChannels": [],
       "levelUpMessage": "🎉 {user} a atteint le **niveau {level}** !",
-      "stackRoles": true
+      "stackRoles": true,
+      "publicLeaderboard": false
     },
     "welcome": {
       "joinMessage": "Bienvenue {user} sur **{server}** !",
@@ -302,7 +306,7 @@
         },
         "games": {
           "label": "Games",
-          "description": "Hangman, rock-paper-scissors, dice..."
+          "description": "Hangman, rock-paper-scissors, dice, blind test..."
         },
         "polls": {
           "label": "Polls",

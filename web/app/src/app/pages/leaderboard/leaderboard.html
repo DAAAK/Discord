@@ -1,0 +1,43 @@
+@if (board(); as b) {
+  <div class="head">
+    @if (icon(b.guild); as src) {
+      <img class="guild-icon" [src]="src" alt="" />
+    } @else {
+      <div class="guild-icon">{{ b.guild.name[0] }}</div>
+    }
+    <div>
+      <h1>{{ b.guild.name }}</h1>
+      <span class="muted">{{ 'Classement XP' | t }}
+        @if (b.guild.memberCount) { · {{ '{count} membres' | t: { count: b.guild.memberCount } }} }
+      </span>
+    </div>
+  </div>
+
+  <ol class="board">
+    @for (m of b.members; track m.rank) {
+      <li class="panel" [class.podium]="m.rank <= 3">
+        <span class="rank">{{ medal(m.rank) }}</span>
+        <img class="avatar" [src]="m.avatar" alt="" loading="lazy" />
+        <div class="who">
+          <strong>{{ m.name }}</strong>
+          <div class="bar" [attr.aria-label]="'Progression vers le niveau suivant' | t">
+            <span [style.width.%]="m.progress"></span>
+          </div>
+        </div>
+        <div class="stats">
+          <strong>{{ 'Niveau' | t }} {{ m.level }}</strong>
+          <span class="muted">{{ m.xp | number }} XP</span>
+        </div>
+      </li>
+    } @empty {
+      <p class="muted">{{ "Personne n'a encore gagné d'XP sur ce serveur." | t }}</p>
+    }
+  </ol>
+} @else if (error(); as e) {
+  <section class="panel notice">
+    <h1>{{ 'Classement indisponible' | t }}</h1>
+    <p class="muted">{{ e | t }}</p>
+  </section>
+} @else {
+  <p class="muted">{{ 'Chargement…' | t }}</p>
+}

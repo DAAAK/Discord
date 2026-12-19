@@ -12,6 +12,7 @@ EXTENSIONS = [
     "cogs.polls",
     "cogs.moderation",
     "cogs.games",
+    "cogs.blindtest",
     "cogs.twitch",
     "cogs.music",
     "cogs.playlist",

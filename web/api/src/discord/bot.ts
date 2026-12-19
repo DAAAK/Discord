@@ -45,6 +45,23 @@ export const botMember = async (guildId: string) =>
     return discord<Member>(`/guilds/${guildId}/members/${me.id}`, BOT);
   });
 
+/** Membres d'un serveur (1000 par page, 10 pages max), gardés 5 minutes. Nécessite l'intent « membres ». */
+export const guildMembers = (id: string) =>
+  cached(`guild:${id}:members`, 300, async () => {
+    const all: Member[] = [];
+    let after = "0";
+
+    for (let page = 0; page < 10; page++) {
+      const batch = await discord<Member[]>(`/guilds/${id}/members?limit=1000&after=${after}`, BOT);
+      all.push(...batch);
+
+      if (batch.length < 1000) break;
+      after = batch.at(-1)!.user!.id;
+    }
+
+    return all;
+  });
+
 /** Le bot envoie un message (embed, boutons...) dans un salon. */
 export const sendMessage = (channelId: string, body: object) =>
   discord<{ id: string }>(`/channels/${channelId}/messages`, BOT, { method: "POST", body: JSON.stringify(body) });

@@ -46,6 +46,18 @@
         {{ 'Cumuler les rôles de niveau (sinon, seul le plus haut est gardé)' | t }}
       </label>
 
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="opts.publicLeaderboard" />
+        {{ 'Classement public : une page que tout le monde peut voir sans se connecter' | t }}
+      </label>
+      @if (opts.publicLeaderboard) {
+        <div class="row-actions" style="margin: 4px 0 2px; flex-wrap: wrap; word-break: break-all">
+          <a [href]="publicUrl()" target="_blank" rel="noopener">{{ publicUrl() }}</a>
+          <button type="button" class="btn secondary small" (click)="copyPublicUrl()">{{ 'Copier' | t }}</button>
+        </div>
+        <small class="muted">{{ 'Pseudos, avatars, niveaux et XP des 100 premiers. Enregistre pour activer le lien.' | t }}</small>
+      }
+
       <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
     </section>
   }

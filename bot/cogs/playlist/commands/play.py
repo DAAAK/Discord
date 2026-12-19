@@ -2,6 +2,7 @@ import discord
 
 from discord import app_commands
 
+from services.i18n import t
 from utils.checks import channel_only
 
 from ..autocomplete import guild_playlist_autocomplete
@@ -17,9 +18,7 @@ class PlaylistPlayCommand:
         name="playlist-play",
         description="Ajoute une de tes playlists au lecteur.",
     )
-    @app_commands.describe(
-        playlist="Playlist à écouter",
-    )
+    @app_commands.describe(playlist="Playlist à écouter")
     @app_commands.autocomplete(playlist=guild_playlist_autocomplete)
     @channel_only("music")
     async def playlist_play(
@@ -36,12 +35,15 @@ class PlaylistPlayCommand:
         if not isinstance(interaction.user, discord.Member):
             return
 
+        # Le blind test utilise le vocal : la musique attend la fin de la partie.
+        if guild.id in getattr(self.bot, "blindtests", {}):
+            language = await self.bot.guild_settings.language(guild.id)
+            await interaction.response.send_message(t(language, "blindtest.music_blocked"), ephemeral=True)
+            return
+
         # Vérifie le vocal de l'utilisateur
         if interaction.user.voice is None or interaction.user.voice.channel is None:
-            await interaction.response.send_message(
-                "❌ Tu dois être dans un salon vocal.",
-                ephemeral=True,
-            )
+            await interaction.response.send_message("❌ Tu dois être dans un salon vocal.", ephemeral=True)
             return
 
         user_voice_channel = interaction.user.voice.channel

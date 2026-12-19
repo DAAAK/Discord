@@ -112,5 +112,10 @@
   "Nouveau nom": "New name",
   "Importe une playlist YouTube entière dans une de tes playlists.": "Import a whole YouTube playlist into one of your playlists.",
   "Playlist Discord de destination": "Destination playlist",
-  "URL de la playlist YouTube": "YouTube playlist URL"
+  "URL de la playlist YouTube": "YouTube playlist URL",
+  "Blind test en vocal : le premier qui trouve le titre gagne de l'XP.": "Voice blind test: the first to find the title wins XP.",
+  "Nombre de morceaux (1 à 15)": "Number of songs (1 to 15)",
+  "Playlist du serveur à utiliser": "Server playlist to use",
+  "Thème des morceaux (ex. rap français, années 80)": "Song theme (e.g. French rap, 80s)",
+  "Arrête le blind test en cours.": "Stop the running blind test."
 }

@@ -315,6 +315,16 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `hangman/logic/embed.py` | The hangman embed (drawing, letters, lives). |
 | `hangman/logic/words.py` | The list of words. |
 
+### `cogs/blindtest/` – voice blind test (module Jeux)
+
+| File | What it does |
+|---|---|
+| `start.py` | `/blindtest [manches] [playlist] [theme]`: checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
+| `cog.py` | `/blindtest-stop` (the starter or a moderator) + `bot.blindtests` (running games; `/play` and `/playlist-play` wait for the end). |
+| `game.py` | `BlindtestGame`: per round, plays 15 s of the song (`-ss` after the intro, `-t 15`), the first correct message within 25 s wins 25 XP (level-up included); final scoreboard, leaves the voice channel. |
+| `tracks.py` | Songs from a server playlist, or a theme searched on YouTube (« clip officiel », 1.5–8 min, no compilations / radios; SoundCloud if YouTube refuses). |
+| `answers.py` | Answer check: no accents, case or punctuation, `(Official Video)` / `feat.` / artist removed, small typos accepted. |
+
 ### `cogs/webtoons/`
 | File | What it does |
 |---|---|

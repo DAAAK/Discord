@@ -2,6 +2,8 @@ from typing import Optional
 
 import discord
 
+from services.i18n import t
+
 
 class PlayVoiceMixin:
 
@@ -16,6 +18,12 @@ class PlayVoiceMixin:
                 "❌ Cette commande doit être " "utilisée dans un serveur.",
                 ephemeral=True,
             )
+            return None
+
+        # Le blind test utilise le vocal : la musique attend la fin de la partie.
+        if interaction.guild.id in getattr(self.bot, "blindtests", {}):
+            language = await self.bot.guild_settings.language(interaction.guild.id)
+            await interaction.response.send_message(t(language, "blindtest.music_blocked"), ephemeral=True)
             return None
 
         if not isinstance(

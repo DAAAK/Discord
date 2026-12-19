@@ -86,7 +86,7 @@ export const EN: Record<string, string> = {
   'XP par message, /rank, /leaderboard': 'XP per message, /rank, /leaderboard',
   'Salon des level-up': 'Level-up channel',
   'Jeux': 'Games',
-  'Pendu, pierre-feuille-ciseaux, dés...': 'Hangman, rock-paper-scissors, dice...',
+  'Pendu, pierre-feuille-ciseaux, dés, blind test...': 'Hangman, rock-paper-scissors, dice, blind test...',
   'Salon des jeux': 'Games channel',
   'Sondages': 'Polls',
   '/poll avec réactions': '/poll with reactions',
@@ -126,6 +126,7 @@ export const EN: Record<string, string> = {
   'Gérer les rôles': 'Manage roles',
   'Récompenses de niveau, rôles en libre-service': 'Level rewards, self-assignable roles',
   'Se connecter en vocal': 'Connect to voice',
+  'Musique, blind test': 'Music, blind test',
   'Parler en vocal': 'Speak in voice',
 
   // XP
@@ -158,6 +159,16 @@ export const EN: Record<string, string> = {
   'Modifier': 'Edit',
   '← Précédent': '← Previous',
   'Suivant →': 'Next →',
+
+  'Classement public : une page que tout le monde peut voir sans se connecter': 'Public leaderboard: a page anyone can see without logging in',
+  'Copier': 'Copy',
+  'Lien copié.': 'Link copied.',
+  'Pseudos, avatars, niveaux et XP des 100 premiers. Enregistre pour activer le lien.': 'Names, avatars, levels and XP of the top 100. Save to activate the link.',
+  'Classement XP': 'XP leaderboard',
+  'Progression vers le niveau suivant': 'Progress to the next level',
+  "Personne n'a encore gagné d'XP sur ce serveur.": 'Nobody has earned XP on this server yet.',
+  'Classement indisponible': 'Leaderboard unavailable',
+  "Ce classement n'est pas public": 'This leaderboard is not public',
 
   // Bienvenue
   'Le module': 'The',

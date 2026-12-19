@@ -1,0 +1,34 @@
+from cogs.blindtest.answers import expected_answers, is_correct, normalize
+
+
+def test_normalize_removes_accents_and_punctuation():
+    assert normalize("  Été, à Paris !! ") == "ete a paris"
+    assert normalize("Rock & Roll") == "rock et roll"
+
+
+def test_youtube_title_is_cleaned():
+    answers = expected_answers("Daft Punk - Around The World (Official Music Video Remastered)")
+    assert "around the world" in answers
+    assert "daft punk around the world" in answers
+
+
+def test_good_answers_are_accepted():
+    answers = expected_answers("Stromae - Alors On Danse (Official Video) [HD]")
+    assert is_correct("alors on danse", answers)
+    assert is_correct("Alors on danse !", answers)
+    assert is_correct("alors on dance", answers)  # faute de frappe
+    assert is_correct("stromae alors on danse", answers)
+
+
+def test_wrong_or_too_short_answers_are_refused():
+    answers = expected_answers("Stromae - Alors On Danse (Official Video)")
+    assert not is_correct("stromae", answers)  # l'artiste seul ne suffit pas
+    assert not is_correct("a", answers)
+    assert not is_correct("on", answers)
+    assert not is_correct("papaoutai", answers)
+
+
+def test_featuring_and_titles_without_artist():
+    answers = expected_answers("Bande organisée (feat. Naps) - Clip officiel")
+    assert is_correct("bande organisee", answers)
+    assert is_correct("Get Lucky", expected_answers("Get Lucky"))

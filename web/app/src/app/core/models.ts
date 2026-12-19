@@ -52,6 +52,12 @@ export interface BotStatus {
   error?: string;
 }
 
+/** Classement public d'un serveur */
+export interface PublicLeaderboard {
+  guild: { id: string; name: string; icon: string | null; memberCount: number | null };
+  members: { rank: number; name: string; avatar: string; level: number; xp: number; progress: number }[];
+}
+
 export interface Playlist {
   id: string;
   name: string;

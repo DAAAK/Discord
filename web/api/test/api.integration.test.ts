@@ -81,6 +81,13 @@ async function fakeDiscord(input: string | URL | Request, init: RequestInit = {}
     ]);
   }
   if (path === "/guilds/1/members/999") return json({ roles: ["204"] });
+  if (path === "/guilds/1/members?limit=1000&after=0") {
+    // bob (101) a quitté le serveur ; le bot (999) n'est jamais classé
+    return json([
+      { roles: [], nick: "Alice du Saloon", user: { id: "100", username: "alice", global_name: null, avatar: "abc" } },
+      { roles: [], user: { id: "999", username: "bot", global_name: null, avatar: null, bot: true } },
+    ]);
+  }
   if (path === "/channels/10/messages" && init.method === "POST") {
     sent.push(JSON.parse(String(init.body)));
     return json({ id: "m1" });
@@ -272,4 +279,19 @@ test("playlists : créer, renommer, morceaux, ordre, import, supprimer", { skip 
 
   assert.equal((await call(`${P}/${id}`, "DELETE")).status, 204);
   assert.equal((await call(`${P}/${id}/tracks`)).status, 404);
+});
+
+test("classement public : seulement si le serveur l'a activé, sans connexion", { skip }, async () => {
+  const url = `${base}/api/public/leaderboard/1`;
+  assert.equal((await realFetch(url)).status, 404); // désactivé par défaut
+  assert.equal((await realFetch(`${base}/api/public/leaderboard/5`)).status, 404);
+
+  await call(`${G}/options/xp`, "PUT", { publicLeaderboard: true });
+  const board = await realFetch(url).then((res) => res.json());
+
+  assert.equal(board.guild.name, "Mine");
+  assert.deepEqual(board.members.map((m: { name: string }) => m.name), ["Alice du Saloon"]); // bob est parti
+  assert.equal(board.members[0].avatar, "https://cdn.discordapp.com/avatars/100/abc.png?size=64");
+  assert.ok(board.members[0].progress >= 0 && board.members[0].progress <= 100);
+  assert.equal("userId" in board.members[0], false); // pas d'ID exposé
 });

@@ -39,4 +39,6 @@ export interface Channel {
 
 export interface Member {
   roles: string[];
+  nick?: string | null;
+  user?: DiscordUser & { bot?: boolean };
 }
