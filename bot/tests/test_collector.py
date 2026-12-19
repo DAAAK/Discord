@@ -29,11 +29,11 @@ def test_messages_sent_while_the_game_is_busy_are_not_lost():
 
 
 def test_quiz_catches_the_right_answer_sent_during_an_image_change(monkeypatch):
-    from cogs.games.quiz import command, picture
+    from cogs.games.quiz import obscure
     from cogs.games.quiz.picture import name_answers
+    from cogs.games.words.rounds import wait_answer
 
-    monkeypatch.setattr(command, "STAGE_SECONDS", 0.05)
-    monkeypatch.setattr(picture, "STAGE_SECONDS", 0.05)
+    monkeypatch.setattr(obscure, "STAGE_SECONDS", 0.05)
 
     async def scenario():
         listeners, edits = [], []
@@ -46,11 +46,9 @@ def test_quiz_catches_the_right_answer_sent_during_an_image_change(monkeypatch):
                 await listeners[0](SimpleNamespace(content=text, channel=SimpleNamespace(id=10),
                                                    author=SimpleNamespace(bot=False)))
 
-        cog = SimpleNamespace(bot=bot)
-        winner = await command.QuizCommand._quiz_answer(
-            cog, SimpleNamespace(id=10), name_answers("Kuro Nero"), SimpleNamespace(edit=edit),
-            picture.Image.new("RGB", (40, 60)), "fr",
-        )
-        assert winner is not None and winner.content == "nero"
+        picture = obscure.Image.new("RGB", (40, 60))
+        winner, seconds = await wait_answer(bot, 10, name_answers("Kuro Nero"), 1,
+                                            obscure.sharpen_picture(SimpleNamespace(edit=edit), picture, "fr"))
+        assert winner is not None and winner.content == "nero" and obscure.stage_at(seconds) == 1
 
     asyncio.run(scenario())

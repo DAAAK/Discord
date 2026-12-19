@@ -1,22 +1,17 @@
-"""Image du quiz perso : la photo AniList, pixelisée puis de plus en plus nette."""
+"""Image du quiz perso : la photo AniList (cachée puis de plus en plus nette : obscure.py)."""
 import asyncio
 import random
 from io import BytesIO
 
 import aiohttp
-import discord
 from PIL import Image, UnidentifiedImageError
 
 from cogs.blindtest.answers import normalize
-from services.i18n import t
 
 from cogs.gacha.anilist import AniListUnavailable, character_at
 
 TIMEOUT = aiohttp.ClientTimeout(total=10)
 MAX_BYTES = 5_000_000
-WIDTH = 320
-STAGES = (6, 12, 24)  # carrés de large : de très flou à reconnaissable
-STAGE_SECONDS = 12
 PICK_TRIES = 3
 # Mots trop courants pour valoir une réponse à eux seuls (« de », « no »…)
 PARTICLES = {"de", "no", "la", "le", "di", "da", "du", "von", "van", "el"}
@@ -47,18 +42,6 @@ async def _read_all(response: aiohttp.ClientResponse) -> bytes:
     return bytes(data)
 
 
-def pixelated(picture: Image.Image, blocks: int) -> discord.File:
-    """L'image réduite à `blocks` carrés de large, puis agrandie sans lissage (gros pixels)."""
-    ratio = picture.height / picture.width
-    small = picture.resize((blocks, max(1, round(blocks * ratio))), Image.Resampling.BILINEAR)
-    big = small.resize((WIDTH, round(WIDTH * ratio)), Image.Resampling.NEAREST)
-
-    buffer = BytesIO()
-    big.save(buffer, "PNG")
-    buffer.seek(0)
-    return discord.File(buffer, filename="quiz.png")
-
-
 def name_answers(name: str) -> set[str]:
     """Réponses acceptées : le nom complet (dans les deux sens), ou un des mots du nom.
     « Monkey D. Luffy » : « luffy », « monkey d luffy », « luffy monkey d »…"""
@@ -80,14 +63,3 @@ async def pick_character(top: int):
         if picture is not None and name_answers(character.name):
             return character, picture
     return None
-
-
-async def sharpen_picture(message, picture: Image.Image, language: str) -> None:
-    """L'image du quiz devient plus nette toutes les STAGE_SECONDS (en parallèle de l'écoute du salon)."""
-    for stage, blocks in enumerate(STAGES[1:], start=2):
-        await asyncio.sleep(STAGE_SECONDS)
-        try:
-            await message.edit(content=t(language, "quiz.clearer", stage=stage, stages=len(STAGES)),
-                               attachments=[pixelated(picture, blocks)])
-        except discord.HTTPException:
-            pass

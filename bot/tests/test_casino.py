@@ -1,0 +1,136 @@
+"""Blackjack, machine à sous, plus ou moins et devinettes (sans base : faux portefeuille de test_economy)."""
+import asyncio
+import random
+from itertools import product
+from types import SimpleNamespace
+
+from cogs.blindtest.answers import normalize
+from cogs.games.casino import slots
+from cogs.games.casino.blackjack_view import BlackjackView
+from cogs.games.casino.cards import hand_value
+from cogs.games.casino.higherlower_view import HigherLowerView, odds
+from cogs.games.cog import GamesCog
+from cogs.games.quiz.command import speed_points
+from cogs.games.quiz.fuzzy import is_right
+from cogs.games.quiz.obscure import stage_at
+from cogs.games.words.anagram import scramble
+from cogs.games.words.emoji_list import ANIMES
+from cogs.games.words.emoji_quiz import pick_anime
+from cogs.games.words.rounds import hint
+from services.economy import pay_back
+
+from test_economy import OPTIONS, Wallets, fake_bot
+
+
+def player(user_id, log):
+    """Fausse interaction : la commande et les clics sur les boutons."""
+    async def send_message(*args, **kwargs):
+        log.append(("send", kwargs))
+
+    async def edit_message(**kwargs):
+        log.append(("edit", kwargs))
+
+    async def edit_original_response(**kwargs):
+        log.append(("edit", kwargs))
+
+    async def original_response():
+        return None
+    return SimpleNamespace(user=SimpleNamespace(id=user_id, mention=f"<@{user_id}>"), guild_id=1,
+                           response=SimpleNamespace(send_message=send_message, edit_message=edit_message),
+                           original_response=original_response, edit_original_response=edit_original_response)
+
+
+def test_card_values_and_payouts():
+    assert hand_value([(1, "♠"), (13, "♥")]) == 21 and hand_value([(1, "♠"), (1, "♥"), (9, "♦")]) == 21
+    assert hand_value([(10, "♠"), (12, "♥"), (5, "♦")]) == 25
+
+    async def scenario():
+        wallets = Wallets(u1=0)
+        bot = fake_bot(wallets)
+        assert "+50" in await pay_back(bot, 1, 1, 100, 150, OPTIONS, "fr") and wallets.balances[1] == 150
+        assert "rendue" in await pay_back(bot, 1, 1, 100, 100, OPTIONS, "fr") and wallets.balances[1] == 250
+        assert "-100" in await pay_back(bot, 1, 1, 100, 0, OPTIONS, "fr") and wallets.balances[1] == 250
+    asyncio.run(scenario())
+
+
+def test_slots_keep_a_small_edge_for_the_bot():
+    total = sum(weight for _, weight, _ in slots.SYMBOLS)
+    weights = {symbol: weight / total for symbol, weight, _ in slots.SYMBOLS}
+    rtp = sum(weights[a] * weights[b] * weights[c] * slots.multiplier([a, b, c])
+              for a, b, c in product(weights, repeat=3))
+    assert 0.85 < rtp < 0.95  # le joueur récupère ~89 % des mises sur la durée
+    assert slots.multiplier(["💎"] * 3) == 50 and slots.multiplier(["🍥", "🍥", "🐉"]) == 1.5
+    assert slots.multiplier(["🍥", "🍙", "🐉"]) == 0
+
+
+def test_slots_pay_what_the_reels_show(monkeypatch):
+    monkeypatch.setattr(slots, "FRAME_SECONDS", 0)
+
+    async def scenario():
+        for seed in range(30):
+            random.seed(seed)
+            wallets, log = Wallets(u1=100), []
+            cog = GamesCog(fake_bot(wallets))
+            await cog.slots.callback(cog, player(1, log), mise=10)
+            line = log[-1][1]["embed"].description.split("\n")[0]
+            reels = [reel.strip() for reel in line.split("**|**")[1:4]]
+            assert wallets.balances[1] == 90 + int(10 * slots.multiplier(reels))
+            assert log[-1][1]["view"] is not None  # bouton Rejouer
+    asyncio.run(scenario())
+
+
+def test_blackjack_double_and_results():
+    async def scenario():
+        wallets, log = Wallets(u1=100), []  # mise de 50 déjà retirée
+        cog = GamesCog(fake_bot(wallets))
+        view = BlackjackView(cog, player(1, log), 50, OPTIONS, "fr")
+        view.hand, view.dealer = [(5, "♠"), (6, "♥")], [(10, "♣"), (7, "♦")]
+        random.seed(1)
+        await view.double(player(1, log))
+        assert view.bet == 100 and view.done and len(view.hand) == 3
+        key, returned = view.outcome()
+        assert wallets.balances[1] == 50 + returned  # 100 - 50 (le double) + ce qui est rendu
+        assert returned == {"games.bj_win": 200, "games.bj_dealer_bust": 200, "games.bj_push": 100}.get(key, 0)
+
+        view = BlackjackView(cog, player(1, log), 40, OPTIONS, "fr")
+        view.hand, view.dealer = [(1, "♠"), (13, "♥")], [(10, "♣"), (7, "♦")]
+        assert view.outcome() == ("games.bj_blackjack", 100)
+        view.hand = [(10, "♠"), (9, "♥"), (5, "♦")]
+        assert view.outcome() == ("games.bj_bust", 0)
+        assert not await view.interaction_check(player(2, log))  # pas sa partie
+    asyncio.run(scenario())
+
+
+def test_higherlower_multiplies_then_cash_out_or_lose():
+    assert odds(13, True) is None and odds(1, False) is None
+    assert round(odds(7, True), 2) == 1.90 and round(odds(2, True), 2) == round(0.95 * 12 / 11, 2)
+
+    async def scenario():
+        wallets, log = Wallets(u1=0), []
+        cog = GamesCog(fake_bot(wallets))
+        view = HigherLowerView(cog, player(1, log), 100, OPTIONS, "fr")
+        view.cards = [(2, "♠")]
+        random.seed(3)
+        while not view.done and len(view.cards) < 3:
+            await view.guess(True, player(1, log))
+        if view.done:  # perdu : rien n'est rendu
+            assert wallets.balances[1] == 0
+        else:
+            gain = view.gain
+            await view.cash_out(player(1, log))
+            assert wallets.balances[1] == gain > 100
+    asyncio.run(scenario())
+
+
+def test_guessing_games_want_the_exact_answer():
+    assert speed_points(stage_at(3)) == 3 and speed_points(stage_at(15)) == 2 and speed_points(stage_at(99)) == 1
+    assert hint("ONE PIECE") == "O _ _   P _ _ _ _"
+    assert sorted(normalize(scramble("Monkey D. Luffy")).split()[2]) == sorted("luffy")
+    assert len({title for _, title, _ in ANIMES}) == len(ANIMES)
+
+    emojis, title, answers = pick_anime()
+    assert emojis and is_right(title, answers) and is_right(title.upper() + " !", answers)
+    assert not is_right(title[:-1], answers)  # une lettre en moins : faux, comme au quiz perso
+    _, _, titans = next(a for a in ANIMES if a[1] == "L'Attaque des Titans")
+    answers = {normalize(answer) for answer in ("L'Attaque des Titans", *titans)}
+    assert is_right("snk", answers) and is_right("l'attaque des titans", answers) and not is_right("titans", answers)

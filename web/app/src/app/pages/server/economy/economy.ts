@@ -15,14 +15,14 @@ const GAINS: NumberField[] = [
   { key: 'streakBonus', label: 'Bonus par jour de série', hint: 'En plus du /daily, pour chaque jour consécutif.', min: 0 },
   { key: 'streakMax', label: 'Série maximale (jours)', hint: 'Au-delà, le bonus ne monte plus.', min: 1 },
   { key: 'gameWin', label: 'Victoire à un jeu', hint: 'Pendu, pierre-feuille-ciseaux (sans mise).', min: 0 },
-  { key: 'quizWin', label: 'Bonne réponse au quiz perso', hint: '/quiz-perso', min: 0 },
+  { key: 'quizWin', label: 'Bonne réponse à une devinette', hint: '/quiz-emoji, /anagramme ; /quiz-perso ×3 si trouvé à la 1re image, ×2 à la 2e.', min: 0 },
   { key: 'blindtestPoint', label: 'Point au blind test', hint: 'Versé à la fin de la partie.', min: 0 },
   { key: 'gameDailyCap', label: 'Plafond par jour des jeux', hint: 'Jeux, quiz et blind test ensemble. 0 = sans plafond.', min: 0 },
   { key: 'levelUpCoins', label: 'Passage de niveau', hint: 'À chaque niveau XP gagné.', min: 0 },
 ];
 
 const SPENDING: NumberField[] = [
-  { key: 'maxBet', label: 'Mise maximale', hint: '/coinflip, /dice, /rps avec l’option mise.', min: 1 },
+  { key: 'maxBet', label: 'Mise maximale', hint: '/blackjack, /slots, /higherlower ; /coinflip, /dice, /rps avec l’option mise.', min: 1 },
   { key: 'gachaSkipPrice', label: 'Tirer sans attendre (gacha)', hint: 'Bouton sous « prochain tirage dans… ». 0 = désactivé.', min: 0 },
   { key: 'gachaPremiumPrice', label: 'Tirage premium (gacha)', hint: '/gacha-premium : Rare ou mieux garanti. 0 = désactivé.', min: 0 },
 ];

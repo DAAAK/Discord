@@ -168,5 +168,16 @@
   "Pièces que tu donnes en plus (ou à la place d'un perso)": "Coins you give on top (or instead of a character)",
   "Efface le crime perso d'un membre (affiche WANTED).": "Erase a member's custom crime (WANTED poster).",
   "Le membre dont le crime est effacé": "The member whose crime is erased",
-  "Offre l'article choisi à ce membre (c'est toi qui paies)": "Give the chosen item to this member (you pay)"
+  "Offre l'article choisi à ce membre (c'est toi qui paies)": "Give the chosen item to this member (you pay)",
+  "Blackjack contre le bot : approche-toi de 21 sans dépasser.": "Blackjack against the bot: get close to 21 without going over.",
+  "Pièces misées : doublées si tu bats le croupier, ×2,5 avec un blackjack": "Coins bet: doubled if you beat the dealer, ×2.5 with a blackjack",
+  "Machine à sous : trois symboles pareils pour gagner gros.": "Slot machine: three matching symbols to win big.",
+  "Pièces misées : ×2 à ×10 avec trois pareils, ×50 pour le jackpot 💎": "Coins bet: ×2 to ×10 with three of a kind, ×50 for the 💎 jackpot",
+  "Plus ou moins : devine si la carte suivante est plus haute.": "Higher or lower: guess whether the next card is higher.",
+  "Pièces misées : chaque bonne réponse augmente le gain, encaisse quand tu veux": "Coins bet: every right guess raises the win, cash out whenever you want",
+  "Devine l'anime caché derrière trois emojis.": "Guess the anime hidden behind three emojis.",
+  "Remets dans l'ordre les lettres du nom d'un perso d'anime.": "Unscramble the letters of an anime character's name.",
+  "Pixelisée (gros carrés) ou floue. Plus tu trouves tôt, plus tu gagnes.": "Pixelated (big squares) or blurred. The sooner you find it, the more you win.",
+  "Pixelisée": "Pixelated",
+  "Floue": "Blurred"
 }

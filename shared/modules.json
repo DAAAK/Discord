@@ -160,7 +160,7 @@
       "key": "games",
       "label": "Jeux",
       "emoji": "🎲",
-      "description": "Pendu, pierre-feuille-ciseaux, dés, blind test, quiz perso...",
+      "description": "Pendu, pierre-feuille-ciseaux, dés, blind test, quiz perso, quiz emoji, anagramme, blackjack, machine à sous...",
       "cogs": [
         "GamesCog",
         "BlindtestCog"
@@ -351,7 +351,7 @@
         },
         "games": {
           "label": "Games",
-          "description": "Hangman, rock-paper-scissors, dice, blind test, character quiz..."
+          "description": "Hangman, rock-paper-scissors, dice, blind test, character quiz, emoji quiz, anagram, blackjack, slots..."
         },
         "polls": {
           "label": "Polls",

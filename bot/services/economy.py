@@ -79,3 +79,16 @@ async def settle_bet(bot, guild_id: int, user_id: int, bet: int, outcome: str, o
     else:
         balance = await bot.database.get_balance(guild_id, user_id)
     return t(language, f"economy.bet_{outcome}", amount=coins(bet, options), balance=coins(balance, options))
+
+
+async def pay_back(bot, guild_id: int, user_id: int, bet: int, returned: int, options: dict, language: str) -> str:
+    """Fin d'une partie de casino (mise déjà retirée) : rend `returned` pièces au joueur (0 : tout perdu,
+    la mise : égalité, plus : gagné). Retourne la ligne à afficher sous le résultat."""
+    if returned:
+        balance = await bot.database.add_coins(guild_id, user_id, returned)
+    else:
+        balance = await bot.database.get_balance(guild_id, user_id)
+    if returned > bet:
+        return t(language, "economy.payout_win", amount=coins(returned - bet, options), balance=coins(balance, options))
+    key = "economy.bet_draw" if returned == bet else "economy.bet_lose"
+    return t(language, key, amount=coins(bet - returned, options), balance=coins(balance, options))

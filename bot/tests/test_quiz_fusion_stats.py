@@ -5,7 +5,8 @@ from PIL import Image
 
 from cogs.games.quiz.fuzzy import is_right as is_correct
 from cogs.gacha.fusion import FUSIBLE, upgrade
-from cogs.games.quiz.picture import name_answers, pixelated
+from cogs.games.quiz.obscure import blurred, pixelated
+from cogs.games.quiz.picture import name_answers
 from cogs.gacha.rarity import BY_KEY
 from cogs.stats.cog import voice_members
 from cogs.stats.counter import ActivityCounter
@@ -25,6 +26,8 @@ def test_quiz_accepts_first_name_last_name_or_full_name():
 def test_pixelated_picture_keeps_the_ratio():
     file = pixelated(Image.new("RGB", (230, 345), "red"), 6)
     with Image.open(file.fp) as picture:
+        assert picture.size == (320, 480)
+    with Image.open(blurred(Image.new("RGB", (230, 345), "red"), 6).fp) as picture:  # quiz en image floue
         assert picture.size == (320, 480)
 
 
