@@ -54,3 +54,23 @@ def test_voice_minutes_skip_bots_and_afk():
     guild = SimpleNamespace(afk_channel=afk, voice_channels=[SimpleNamespace(id=1, members=[human, human, bot]), afk],
                             stage_channels=[])
     assert voice_members(guild) == 2
+
+
+def test_picture_arriving_in_several_chunks_is_read_whole():
+    import asyncio
+    from io import BytesIO
+
+    from cogs.gacha.quiz_image import _read_all
+
+    buffer = BytesIO()
+    Image.new("RGB", (230, 345), "blue").save(buffer, "PNG")
+    data = buffer.getvalue()
+
+    class Content:
+        async def iter_chunked(self, size):
+            for start in range(0, len(data), 1000):  # comme sur le réseau : par morceaux
+                yield data[start:start + 1000]
+
+    whole = asyncio.run(_read_all(SimpleNamespace(content=Content())))
+    assert whole == data
+    assert Image.open(BytesIO(whole)).convert("RGB").size == (230, 345)

@@ -25,12 +25,23 @@ async def download_picture(url: str | None) -> Image.Image | None:
     try:
         async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
             async with session.get(url) as response:
-                if response.status != 200:
+                if response.status != 200 or (response.content_length or 0) > MAX_BYTES:
                     return None
-                data = await response.content.read(MAX_BYTES)
+                data = await _read_all(response)
         return Image.open(BytesIO(data)).convert("RGB")
-    except (aiohttp.ClientError, asyncio.TimeoutError, UnidentifiedImageError, OSError):
+    except (aiohttp.ClientError, asyncio.TimeoutError, UnidentifiedImageError, OSError) as error:
+        print(f"⚠️ Quiz : image illisible ({url}) : {error}")
         return None
+
+
+async def _read_all(response: aiohttp.ClientResponse) -> bytes:
+    """Toute l'image (content.read(n) ne rend que ce qui est déjà arrivé : image tronquée)."""
+    data = bytearray()
+    async for chunk in response.content.iter_chunked(65536):
+        data += chunk
+        if len(data) > MAX_BYTES:
+            raise OSError("image trop lourde")
+    return bytes(data)
 
 
 def pixelated(picture: Image.Image, blocks: int) -> discord.File:
