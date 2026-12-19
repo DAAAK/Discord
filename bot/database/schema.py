@@ -73,6 +73,11 @@ CREATE TABLE IF NOT EXISTS CommandStats (
     GuildId BIGINT NOT NULL, Command TEXT NOT NULL, Uses BIGINT NOT NULL DEFAULT 0,
     LastUsed TIMESTAMPTZ, PRIMARY KEY (GuildId, Command)
 );
+-- Démarrages du bot : arrêt brutal (crash) et redémarrages en boucle -> alerte au propriétaire
+CREATE TABLE IF NOT EXISTS BotRuns (
+    Id BIGSERIAL PRIMARY KEY, StartedAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    StoppedAt TIMESTAMPTZ, LastError TEXT
+);
 """
 
 

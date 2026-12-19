@@ -107,11 +107,13 @@ and import it with `from database import Database`.
 | File | What it does |
 |---|---|
 | `main.py` | Entry point. Creates the bot and runs it with `DISCORD_TOKEN`. |
-| `config.py` | Loads `.env`: token, DB URL, Twitch keys, FFmpeg path, and the optional `GUILD_ID` (only used to attach pre-multi-server data to your original server). Crashes early with a clear message if one is missing. |
+| `config.py` | Loads `.env`: token, DB URL, Twitch keys, FFmpeg path, `BOT_API_TOKEN` / `BOT_API_PORT` (internal API), `BACKUP_CHANNEL_ID`, and the optional `GUILD_ID` (only used to attach pre-multi-server data to your original server). Crashes early with a clear message if one is missing. |
 | `requirements.txt` / `requirements-dev.txt` | Python dependencies / + pytest. |
 | `Dockerfile` | Image of the bot (Python + ffmpeg), built from the repo root. |
 | `tests/` | pytest: XP formula, templates, catalog (permission bits, cogs), settings cache, level rewards, the 100-line rule, and the repositories on a throw-away database (`TEST_DATABASE_URL`). |
 | `.env` / `.env.example` | Your secrets / a template of the variables needed (in `bot/`; the website's API reads it too). |
+| `locales/` | Bot texts in French and English (`fr.json`, `en.json`, flat keys like `card.level`) + `commands.en.json` (English descriptions of the slash commands, keyed by the French text). |
+| `tools/restore_backup.py` | Restores a nightly backup zip into a database (`--yes` required: the tables are emptied first). |
 | `assets/crapule/` | The robot mascot: `cartes/` (welcome / goodbye cards), `robot_fond_transparent/` (poses used on the images). |
 
 ### `core/` – the bot itself
@@ -121,10 +123,14 @@ and import it with `from database import Database`.
 | `__init__.py` | Exposes `DiscordBot`. |
 | `bot.py` | The `DiscordBot` class: creates the services, start-up sequence (`setup_hook`, then `LISTEN` for changes made on the website), `on_ready`, `on_message`, `on_member_join`, command usage stats (`on_app_command_completion`), clean shutdown. |
 | `intents.py` | Which Discord events the bot is allowed to receive (members, messages, voice, presences). |
-| `extensions.py` | **The list of cogs to load** (add new cogs here) + global slash command sync (removes the old copies on `GUILD_ID`). |
-| `tree.py` | `ModuleCommandTree`: blocks commands of modules disabled in `/setup` + fallback error messages. |
+| `extensions.py` | **The list of cogs to load** (add new cogs here) + global slash command sync (commands deleted from the code disappear from Discord). |
+| `stale_commands.py` | After start-up, removes commands still registered server by server (left by old versions): the bot only uses global commands. |
+| `lifecycle.py` | Everything running next to the commands: starts the live status, the nightly backup, the internal API, the event-loop monitor, the stale-command cleanup; clean stop on `SIGTERM` (Railway redeploy); start-up alert to the owner; `AlertOnErrorMixin` (event errors → owner DM). |
+| `presence.py` | Live status every 30 s: « Écoute <title> » when music plays, « Dort 💤 » from 1 h to 8 h (Paris), otherwise « Surveille N cowboys » and friends, rotating every 2 min. |
+| `backup_task.py` | Every night at 3 h (Paris): all tables as CSV in a zip, sent to `BACKUP_CHANNEL_ID` or to the owner in DM. |
+| `loop_monitor.py` | Warns in the logs when the bot is blocked for more than 1.5 s (commands would expire). |
+| `tree.py` | `ModuleCommandTree`: blocks commands of modules disabled in `/setup` + fallback error messages (in the server's language); a real crash in a command alerts the owner. |
 | `members.py` | Adds the members of every server (one query per server) and every new member to the XP table. |
-| `startup.py` | Console prints: data counts at start, the "Connecté" banner, the presence debug block. |
 
 ### `database/` – PostgreSQL
 
@@ -133,7 +139,7 @@ and import it with `from database import Database`.
 | `__init__.py` | Exposes `Database` (`from database import Database`). |
 | `database.py` | Builds `Database` from all repositories below. **Add new repositories here.** |
 | `connection.py` | Connection pool: `connect`, `disconnect`, `test_connection`, `_get_pool`. Every repository inherits it. |
-| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`. |
+| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`. |
 | `migrations.py` | One-time migration: adds `GuildId` to the old tables, fills it with `GUILD_ID`, turns `UNIQUE(Name)` into `UNIQUE(GuildId, Name)`. Does nothing once done. |
 | `repositories/guild_settings.py` | `GuildSettings` table: modules, channels and permanent messages of each server. |
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
@@ -144,6 +150,8 @@ and import it with `from database import Database`.
 | `repositories/webtoons.py` | Webtoons table: list / add / update / delete. |
 | `repositories/gifs.py` | Gifs table: list / add / update / delete. |
 | `repositories/bot_commands.py` | `BotCommands`: the bot's slash commands (name, description, module, staff), rewritten at start-up; the website reads it. |
+| `repositories/bot_runs.py` | `BotRuns`: one row per start; a run without `StoppedAt` = the bot crashed; counts the starts of the last 10 minutes (restart loop); keeps the last error. |
+| `repositories/backup.py` | `dump_tables`: every table (except the website sessions) as CSV, in a zip. |
 | `repositories/streamers.py` | Streamers table: list / add / update / delete + save live status. |
 | `repositories/xp/queries.py` | Read XP: a user's XP, level, and the full leaderboard. |
 | `repositories/xp/rank.py` | A user's rank position + `get_xp_stats` (progress toward next level). |
@@ -163,8 +171,12 @@ and import it with `from database import Database`.
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest), if the `roles` module is on. |
 | `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
 | `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
-| `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). |
+| `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` (defaults in the server's language), `language(guild)` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). |
 | `permissions/catalog.py` | Loads **the list of modules** (cogs, needed permissions, channel) and of every permission with *why* the bot needs it from `shared/modules.json` (edit that file: the website uses it too). |
+| `i18n/__init__.py` | `t(language, "card.level", level=7)`: a bot text in French or English (`locales/`). |
+| `i18n/commands.py` | `CommandTranslator`: English slash command descriptions for members whose Discord app is in English; `describe()` for the help menu. |
+| `alerts/owner.py` | `OwnerAlerts` (`bot.alerts`): DMs to the application owner; the same error is sent at most once per 10 minutes. |
+| `alerts/startup.py` | The start-up alert text: previous run crashed, restart loop. |
 | `permissions/checker.py` | Checks which permissions the bot has / misses, builds the minimal invite permissions. |
 | `twitch/client.py` | `TwitchService`, built from the 3 pieces below. |
 | `twitch/auth.py` | Gets and caches the Twitch access token, builds request headers. |
@@ -182,12 +194,24 @@ and import it with `from database import Database`.
 | `images/paths.py` | Path to the `assets/` folder. |
 | `images/storage.py` | Saves the generated image to a temporary PNG file. |
 
+### `bot_api/` – internal API for the website
+
+A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT_API_TOKEN` is set. Every call needs `Authorization: Bearer <BOT_API_TOKEN>`; on Railway the website reaches it through the private network.
+
+| File | What it does |
+|---|---|
+| `server.py` | Token check, error → JSON (`LookupError` 404, `ValueError` 400), start-up. |
+| `health.py` | `GET /health`: online, latency, uptime, servers, members, voice connections, deployed commit. |
+| `previews.py` | `GET /preview/welcome` and `/preview/rank`: the real cards, with the member's real avatar (website previews). |
+| `music.py` | `GET /music/search` (YouTube, else SoundCloud) and `/music/playlist` (tracks of a YouTube playlist) for the website's playlist tab. |
+
 ### `events/` and `utils/`
 
 | File | What it does |
 |---|---|
 | `events/messages.py` | Called on every message → gives XP through `XPService`. |
 | `utils/checks.py` | `@requires_permissions(manage_guild=True)` (staff commands, Discord permissions) and `@channel_only("music")` (command allowed only in the channel chosen for that module in `/setup`) + their error types. |
+| `utils/clock.py` | `PARIS` time zone (night status, nightly backup). |
 | `utils/templates.py` | `fill_template`: replaces `{user}`, `{server}`, `{count}`, `{level}`… in admin-written messages (never crashes). |
 | `utils/audit.py` | `audit(interaction, action, ...)`: writes a line in the change history. |
 | `utils/permanent_message.py` | Creates or updates a bot message that stays in a channel (help menu, webtoon list) and remembers its ID in the DB. |

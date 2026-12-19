@@ -50,7 +50,9 @@ class WelcomeCog(commands.Cog):
 
         try:
             if options["sendImage"] and channel.permissions_for(member.guild.me).attach_files:
-                path = await generate_welcome_card(member, joining, self._card_message(member, joining, options))
+                language = await self.bot.guild_settings.language(member.guild.id)
+                message = self._card_message(member, joining, options)
+                path = await generate_welcome_card(member, joining, message, language)
                 await channel.send(text, file=discord.File(path, filename="bienvenue.png"))
             else:
                 await channel.send(text)

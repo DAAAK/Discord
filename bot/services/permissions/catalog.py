@@ -53,3 +53,18 @@ def module_for_cog(cog_name: str) -> Module | None:
             return module
 
     return None
+
+
+# Textes anglais (libellés des modules, réglages par défaut), pour les serveurs réglés en anglais.
+_LOCALIZED: dict[str, dict] = _CATALOG.get("localized", {})
+
+
+def default_options(module_key: str, language: str) -> dict:
+    """Réglages par défaut d'un module, dans la langue du serveur."""
+    translated = _LOCALIZED.get(language, {}).get("options", {}).get(module_key, {})
+
+    return {**DEFAULT_OPTIONS.get(module_key, {}), **translated}
+
+
+def module_label(module: Module, language: str) -> str:
+    return _LOCALIZED.get(language, {}).get("modules", {}).get(module.key, {}).get("label", module.label)

@@ -4,6 +4,7 @@ import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage) },
+  { path: 'status', loadComponent: () => import('./pages/status/status').then((m) => m.StatusPage) },
   {
     path: 'servers',
     canActivate: [authGuard],
@@ -25,6 +26,7 @@ export const routes: Routes = [
       { path: 'welcome', loadComponent: () => import('./pages/server/welcome/welcome').then((m) => m.WelcomeTab) },
       { path: 'roles', loadComponent: () => import('./pages/server/roles/roles').then((m) => m.RolesTab) },
       { path: 'commands', loadComponent: () => import('./pages/server/commands/commands').then((m) => m.CommandsTab) },
+      { path: 'music', loadComponent: () => import('./pages/server/music/music').then((m) => m.MusicTab) },
       { path: 'content', loadComponent: () => import('./pages/server/content/content').then((m) => m.ContentTab) },
       { path: 'history', loadComponent: () => import('./pages/server/history/history').then((m) => m.HistoryTab) },
     ],

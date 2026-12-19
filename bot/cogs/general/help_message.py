@@ -3,7 +3,9 @@ from discord.ext import commands
 
 from database import Database
 from services.commands_catalog import list_commands
-from services.permissions import MODULES
+from services.i18n import t
+from services.i18n.commands import describe
+from services.permissions import MODULES, module_label
 from utils.permanent_message import upsert_permanent_message
 
 FIELD_LIMIT = 1024
@@ -29,7 +31,8 @@ class HelpMessageMixin:
     database: Database
 
     async def build_help_embed(self, guild_id: int) -> discord.Embed:
-        embed = discord.Embed(title="📖 Commandes disponibles", color=discord.Color.green())
+        language = await self.bot.guild_settings.language(guild_id)
+        embed = discord.Embed(title=t(language, "help.title"), color=discord.Color.green())
         everything = list_commands(self.bot.tree)
 
         for module in MODULES.values():
@@ -37,19 +40,19 @@ class HelpMessageMixin:
                 continue
 
             lines = [
-                f"`/{command.name}` — {command.description}"
+                f"`/{command.name}` — {describe(command.description, language)}"
                 for command in everything
                 if command.module == module.key and not command.staff
             ]
 
             for index, chunk in enumerate(_chunks(lines)):
-                name = f"{module.emoji} {module.label}" if index == 0 else "\u200b"
+                name = f"{module.emoji} {module_label(module, language)}" if index == 0 else "\u200b"
                 embed.add_field(name=name, value=chunk, inline=False)
 
         if not embed.fields:
-            embed.description = "*Aucune commande disponible.*"
+            embed.description = t(language, "help.empty")
 
-        embed.set_footer(text="Les commandes d'administration n'apparaissent que pour les membres autorisés.")
+        embed.set_footer(text=t(language, "help.footer"))
         return embed
 
     async def refresh_help_message(self, guild_id: int, fallback_channel_id: int | None = None) -> bool:

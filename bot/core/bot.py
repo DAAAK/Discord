@@ -4,34 +4,32 @@ from discord.ext import commands
 import config
 from core.extensions import load_extensions, sync_commands
 from core.intents import build_intents
-from core.loop_monitor import watch_event_loop
+from core.lifecycle import AlertOnErrorMixin, announce_start, start_background, stop_background
 from core.members import initialize_all_guilds, initialize_guild_members, register_new_member
 from core.tree import ModuleCommandTree
 from database import Database
+from services.alerts import OwnerAlerts
 from services.commands_catalog import list_commands
+from services.i18n.commands import CommandTranslator
 from events.messages import MessageEvents
 from services.guild_settings import GuildSettingsService
 from services.twitch import TwitchService
 from services.xp import XPService
 
 
-class DiscordBot(commands.Bot):
+class DiscordBot(AlertOnErrorMixin, commands.Bot):
 
     def __init__(self):
-        super().__init__(
-            command_prefix="!", intents=build_intents(), tree_cls=ModuleCommandTree
-        )
+        super().__init__(command_prefix="!", intents=build_intents(), tree_cls=ModuleCommandTree)
 
         self.database = Database(config.DATABASE_URL)
         self.guild_settings = GuildSettingsService(self.database)
         self.xp_service = XPService(self.database, self.guild_settings)
 
-        self.twitch_service = TwitchService(
-            client_id=config.TWITCH_CLIENT_ID,
-            client_secret=config.TWITCH_CLIENT_SECRET,
-        )
+        self.twitch_service = TwitchService(client_id=config.TWITCH_CLIENT_ID, client_secret=config.TWITCH_CLIENT_SECRET)
 
         self.message_events = MessageEvents(self.xp_service, self.guild_settings)
+        self.alerts = OwnerAlerts(self)
 
     async def setup_hook(self):
         print("Initialisation du bot...")
@@ -45,6 +43,7 @@ class DiscordBot(commands.Bot):
         await self.database.prepare_schema(config.GUILD_ID)
 
         await load_extensions(self)
+        await self.tree.set_translator(CommandTranslator())
         await sync_commands(self)
 
         # Liste des commandes pour le site + menus d'aide à actualiser si elle a changé
@@ -53,7 +52,7 @@ class DiscordBot(commands.Bot):
         # Changements faits depuis le site d'administration (web/)
         await self.guild_settings.listen(self.on_settings_changed_from_web)
 
-        self.loop.create_task(watch_event_loop())
+        await start_background(self)
 
     async def on_settings_changed_from_web(self, guild_id: int) -> None:
         guild = self.get_guild(guild_id)
@@ -79,6 +78,10 @@ class DiscordBot(commands.Bot):
         await initialize_guild_members(self.database, guild)
 
     async def close(self):
+        if self.is_closed():
+            return
+
+        await stop_background(self)
         await self.guild_settings.close()
         await self.database.disconnect()
         await super().close()
@@ -88,5 +91,6 @@ class DiscordBot(commands.Bot):
             return
 
         print(f"✅ Connecté en tant que {self.user} sur {len(self.guilds)} serveur(s).")
+        await announce_start(self)
 
         await initialize_all_guilds(self, self.database)

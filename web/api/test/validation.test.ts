@@ -55,3 +55,14 @@ test("permissions : base + modules, sans doublon", () => {
   assert.ok(names.includes("ban_members") && names.includes("connect"));
   assert.equal(permissionBits(["ban_members"]), 1n << 2n);
 });
+
+test("options : langue du serveur", () => {
+  assert.deepEqual(validateOptions("general", { language: "en" }), { language: "en" });
+  assert.equal(typeof validateOptions("general", { language: "de" }), "string");
+});
+
+test("chaque module a un libellé anglais", () => {
+  for (const module of catalog.modules) {
+    assert.ok(catalog.localized.en.modules[module.key]?.label, module.key);
+  }
+});

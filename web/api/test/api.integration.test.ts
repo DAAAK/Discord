@@ -37,8 +37,23 @@ const role = (id: string, name: string, position: number, managed = false) => ({
 });
 
 // Faux Discord : un serveur "1" que l'utilisateur gère, un serveur "5" où il n'est pas.
+// Faux bot : son API interne (statut, aperçus, musiques), avec le jeton partagé.
+const botQueries: URLSearchParams[] = [];
+function fakeBot(url: URL, init: RequestInit) {
+  if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t") return json({ error: "Jeton invalide" }, 401);
+  botQueries.push(url.searchParams);
+  if (url.pathname === "/health") return json({ online: true, latencyMs: 40, guilds: 2, members: 50, uptimeSeconds: 60 });
+  if (url.pathname === "/preview/welcome") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } });
+  if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
+  if (url.pathname === "/music/playlist") {
+    return json({ title: "Mix", tracks: [{ title: "A", url: "https://youtu.be/a" }, { title: "B", url: "https://youtu.be/b" }, { title: "Bad", url: "javascript:x" }] });
+  }
+  return json({ error: "inconnu" }, 404);
+}
+
 async function fakeDiscord(input: string | URL | Request, init: RequestInit = {}) {
   const url = String(input);
+  if (url.startsWith("http://bot.internal")) return fakeBot(new URL(url), init);
   if (!url.startsWith("https://discord.com")) return realFetch(input, init);
   const path = url.replace("https://discord.com/api/v10", "");
   const isBot = String((init.headers as Record<string, string>)?.Authorization ?? "").startsWith("Bot");
@@ -97,11 +112,12 @@ before(async () => {
   Object.assign(process.env, {
     DATABASE_URL: TEST_URL, DISCORD_TOKEN: "bot", DISCORD_CLIENT_ID: "123", DISCORD_CLIENT_SECRET: "x",
     DISCORD_REDIRECT_URI: "http://localhost/api/auth/callback", SESSION_SECRET: "s", OWNER_IDS: "42",
+    BOT_API_URL: "http://bot.internal", BOT_API_TOKEN: "t",
   });
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -201,4 +217,59 @@ test("historique et statistiques propriétaire", { skip }, async () => {
   assert.equal(stats.guildCount, 2);
   assert.equal(stats.topCommands[0].command, "rank");
   assert.equal(stats.guilds.find((g: { id: string }) => g.id === "1").commandUses, 8);
+});
+
+test("statut du bot (page publique) et aperçus des cartes", { skip }, async () => {
+  const status = await realFetch(`${base}/api/status`).then((res) => res.json());
+  assert.deepEqual([status.reachable, status.online, status.guilds], [true, true, 2]);
+
+  const preview = await realFetch(`${base}${G}/preview/welcome?joining=0&message=Salut&language=en`, { headers: { cookie } });
+  assert.equal(preview.headers.get("content-type"), "image/png");
+  // La photo est celle de la personne connectée, sur ce serveur
+  assert.deepEqual(Object.fromEntries(botQueries.at(-1)!), { guild: "1", user: "42", language: "en", joining: "0", message: "Salut" });
+  assert.equal((await call(`${G}/preview/autre`)).status, 404);
+});
+
+test("langue du serveur : textes par défaut traduits, valeurs perso gardées", { skip }, async () => {
+  assert.equal((await call(`${G}/options/general`, "PUT", { language: "de" })).status, 400);
+  assert.equal((await call(`${G}/options/general`, "PUT", { language: "en" })).body.language, "en");
+  assert.match((await call(`${G}/options/welcome`)).body.joinMessage, /^Welcome/);
+
+  await call(`${G}/options/welcome`, "PUT", { leaveMessage: "Bye {name}" });
+  await call(`${G}/options/general`, "PUT", { language: "fr" });
+  const welcome = (await call(`${G}/options/welcome`)).body;
+  assert.match(welcome.joinMessage, /^Bienvenue/); // valeur par défaut : suit la langue
+  assert.equal(welcome.leaveMessage, "Bye {name}"); // valeur personnalisée : gardée
+});
+
+test("playlists : créer, renommer, morceaux, ordre, import, supprimer", { skip }, async () => {
+  const P = `${G}/playlists`;
+  const created = await call(P, "POST", { name: "Saloon" });
+  assert.equal(created.status, 201);
+  assert.equal((await call(P, "POST", { name: "saloon" })).status, 409);
+  const id = created.body.id;
+
+  assert.equal((await call(`${P}/${id}`, "PATCH", { name: "Saloon du soir" })).status, 200);
+  assert.equal((await call(`${G}/music/search?q=hello`)).body[0].title, "Hello");
+
+  assert.equal((await call(`${P}/${id}/tracks`, "POST", { title: "X", url: "javascript:alert(1)" })).status, 400);
+  await call(`${P}/${id}/tracks`, "POST", { title: "Un", url: "https://youtu.be/1", duration: 100 });
+  const imported = await call(`${P}/${id}/import`, "POST", { url: "https://youtube.com/playlist?list=x" });
+  assert.deepEqual([imported.body.added, imported.body.skipped], [2, 1]);
+
+  const tracks = imported.body.tracks as { id: string; title: string; position: number }[];
+  assert.deepEqual(tracks.map((t) => t.title), ["Un", "A", "B"]);
+
+  const reordered = await call(`${P}/${id}/order`, "PUT", { trackIds: [tracks[2].id, tracks[0].id, tracks[1].id] });
+  assert.deepEqual(reordered.body.map((t: { title: string }) => t.title), ["B", "Un", "A"]);
+  assert.equal((await call(`${P}/${id}/order`, "PUT", { trackIds: [tracks[0].id] })).status, 400);
+
+  const afterRemove = await call(`${P}/${id}/tracks/${tracks[0].id}`, "DELETE");
+  assert.deepEqual(afterRemove.body.map((t: { title: string; position: number }) => [t.title, t.position]), [["B", 1], ["A", 2]]);
+
+  const list = (await call(P)).body;
+  assert.deepEqual([list[0].name, list[0].trackCount, list[0].userId], ["Saloon du soir", 2, "42"]);
+
+  assert.equal((await call(`${P}/${id}`, "DELETE")).status, 204);
+  assert.equal((await call(`${P}/${id}/tracks`)).status, 404);
 });

@@ -34,6 +34,42 @@ export interface Catalog {
   modules: ModuleInfo[];
   options: Record<string, Record<string, unknown>>;
   placeholders: Record<string, string>;
+  /** Langues du bot : code -> nom */
+  languages: Record<string, string>;
+}
+
+/** Statut public du bot (page /status) */
+export interface BotStatus {
+  reachable: boolean;
+  online: boolean;
+  latencyMs?: number | null;
+  startedAt?: string | null;
+  uptimeSeconds?: number;
+  guilds?: number;
+  members?: number;
+  voiceConnections?: number;
+  version?: string | null;
+  error?: string;
+}
+
+export interface Playlist {
+  id: string;
+  name: string;
+  userId: string;
+  createdAt: string;
+  trackCount: number;
+  /** Durée totale en secondes */
+  duration: number;
+}
+
+export interface Track {
+  id?: string;
+  title: string;
+  url: string;
+  uploader?: string | null;
+  duration?: number | null;
+  thumbnail?: string | null;
+  position?: number;
 }
 
 export interface GuildSettings {

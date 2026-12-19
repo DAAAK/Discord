@@ -9,6 +9,7 @@ from ..fonts import get_font
 from ..robot import paste_robot
 from ..storage import save_temp_png
 from .avatar import draw_status
+from services.i18n import t
 
 WIDTH, HEIGHT = 1000, 400
 AVATAR_X, AVATAR_Y, AVATAR_SIZE = 50, 45, 190
@@ -34,7 +35,7 @@ def _draw_bar(draw: ImageDraw.ImageDraw, progress: float) -> int:
 
 
 async def generate_rank_card(user, display_name: str, status: discord.Status, level: int, rank: int,
-                             current_xp: int, next_level_xp: int) -> Path:
+                             current_xp: int, next_level_xp: int, language: str = "fr") -> Path:
     canvas = Image.new("RGBA", (WIDTH, HEIGHT), "white")
     draw = ImageDraw.Draw(canvas)
 
@@ -50,9 +51,9 @@ async def generate_rank_card(user, display_name: str, status: discord.Status, le
     center = AVATAR_X + AVATAR_SIZE // 2
     font, name = fit_text(draw, display_name, 34, 260, bold=True)
     draw_centered(draw, name, center, AVATAR_Y + AVATAR_SIZE + 22, font)
-    draw_centered(draw, f"Rang #{rank}", center, AVATAR_Y + AVATAR_SIZE + 70, get_font(28), fill=MUTED)
+    draw_centered(draw, t(language, "card.rank", rank=rank), center, AVATAR_Y + AVATAR_SIZE + 70, get_font(28), fill=MUTED)
 
-    draw.text((BAR_X0, 40), f"NIVEAU {level}", font=get_font(64, bold=True), fill=INK)
+    draw.text((BAR_X0, 40), t(language, "card.level", level=level), font=get_font(64, bold=True), fill=INK)
 
     # Barre d'XP + le robot qui pointe exactement la fin de la progression
     progress = max(0.0, min(1.0, current_xp / next_level_xp)) if next_level_xp else 0.0
@@ -62,7 +63,7 @@ async def generate_rank_card(user, display_name: str, status: discord.Status, le
     paste_robot(canvas, pose, ROBOT_HEIGHT, end, BAR_Y0 - 3)
 
     small = get_font(24)
-    draw.text((BAR_X0, BAR_Y1 + 14), f"Encore {max(0, next_level_xp - current_xp):,} XP".replace(",", " "), font=small, fill=MUTED)
+    draw.text((BAR_X0, BAR_Y1 + 14), t(language, "card.remaining", xp=f"{max(0, next_level_xp - current_xp):,}".replace(",", " ")), font=small, fill=MUTED)
     draw.text((BAR_X1, BAR_Y1 + 14), f"{current_xp:,} / {next_level_xp:,} XP".replace(",", " "),
               font=get_font(24, bold=True), fill=INK, anchor="ra")
 

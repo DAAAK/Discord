@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { audit } from "../../db/audit.js";
-import { getModuleOptions, saveModuleOptions } from "../../db/options.js";
+import { getModuleOptions, updateModuleOptions } from "../../db/options.js";
 import { OPTION_RULES, validateOptions } from "../../options-schema.js";
 
 /** Réglages d'un module (xp, welcome) : GET / PUT /options/:module */
@@ -33,10 +33,8 @@ optionsRouter.put("/:module", async (req, res) => {
     return;
   }
 
-  // On repart des réglages actuels : un champ absent garde sa valeur.
-  const merged = { ...(await getModuleOptions(guildId, module)), ...values };
-
-  await saveModuleOptions(guildId, module, merged);
+  // Un champ absent garde sa valeur actuelle.
+  const merged = await updateModuleOptions(guildId, module, values);
   await audit(req, guildId, `options.${module}`, values);
 
   res.json(merged);

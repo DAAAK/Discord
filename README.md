@@ -58,12 +58,35 @@ Deux services dans le même projet que la base PostgreSQL, tous deux construits 
 
 | Service | Dockerfile | Variables |
 |---|---|---|
-| Bot | `bot/Dockerfile` | `DISCORD_TOKEN`, `DATABASE_URL`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, optionnel `YOUTUBE_COOKIES` (voir ci-dessous) |
-| Site | `web/Dockerfile` | les mêmes `DISCORD_TOKEN`, `DATABASE_URL` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `PUBLIC_URL`, `DISCORD_REDIRECT_URI` (`https://<domaine>/api/auth/callback`), `NODE_ENV=production` |
+| Bot | `bot/Dockerfile` | `DISCORD_TOKEN`, `DATABASE_URL`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BOT_API_TOKEN` ; optionnels `YOUTUBE_COOKIES` (voir ci-dessous), `BACKUP_CHANNEL_ID` |
+| Site | `web/Dockerfile` | les mêmes `DISCORD_TOKEN`, `DATABASE_URL` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `PUBLIC_URL`, `DISCORD_REDIRECT_URI` (`https://<domaine>/api/auth/callback`), `NODE_ENV=production`, `BOT_API_URL`, `BOT_API_TOKEN` |
 
 Dans Railway : *Settings → Build → Dockerfile Path*. Pour le site, génère un domaine public et ajoute
 son URL de redirection dans le Developer Portal. Un seul bot doit tourner à la fois avec le même token
 (arrête la version locale).
+
+### Le site parle au bot (statut, aperçus, playlists)
+
+Le bot ouvre une petite API HTTP (port 8080) que seul le site utilise, par le **réseau privé** de Railway
+(pas de domaine public à créer pour le bot) :
+
+1. Génère un secret : `openssl rand -hex 32`.
+2. Service **bot** : `BOT_API_TOKEN=<le secret>`.
+3. Service **site** : `BOT_API_TOKEN=<le même secret>` et `BOT_API_URL=http://${{bot.RAILWAY_PRIVATE_DOMAIN}}:8080`
+   (remplace `bot` par le nom exact du service du bot dans Railway).
+
+Sans ces variables, tout le reste marche ; la page `/status` affiche « Hors ligne » et les aperçus de cartes
+ne s'affichent pas.
+
+### Alertes et sauvegardes
+
+- **Alertes** : le propriétaire de l'application Discord reçoit un message privé si le bot s'est arrêté
+  brutalement, redémarre en boucle (3 démarrages en 10 minutes) ou rencontre une erreur dans une commande
+  (une fois par 10 minutes pour la même erreur). Un redéploiement Railway n'est pas une alerte.
+- **Sauvegarde** : chaque nuit à 3 h (heure de Paris), toutes les tables partent en CSV dans un zip, en
+  message privé au propriétaire ou dans le salon `BACKUP_CHANNEL_ID` (10 Mo max sur Discord). Pour restaurer :
+  `python bot/tools/restore_backup.py sauvegarde-AAAA-MM-JJ.zip "<DATABASE_URL>" --yes` (vide puis remplit les
+  tables de la sauvegarde). Les backups de Railway (onglet *Backups* de la base) restent un bon complément.
 
 ### Musique : YouTube bloque le serveur
 

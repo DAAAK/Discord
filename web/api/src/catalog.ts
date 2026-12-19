@@ -28,6 +28,10 @@ export interface Catalog {
   /** Réglages par défaut de chaque module (xp, welcome...) */
   options: Record<string, Record<string, unknown>>;
   placeholders: Record<string, string>;
+  /** Langues proposées aux serveurs : code -> nom */
+  languages: Record<string, string>;
+  /** Textes traduits : langue -> libellés des modules et réglages par défaut */
+  localized: Record<string, { modules: Record<string, { label: string; description: string }>; options: Record<string, Record<string, unknown>> }>;
 }
 
 export const catalog: Catalog = JSON.parse(readFileSync(path, "utf-8"));
@@ -47,4 +51,9 @@ export function requiredPermissions(moduleKeys: string[]): string[] {
 
 export function permissionBits(names: string[]): bigint {
   return names.reduce((bits, name) => bits | BigInt(catalog.permissions[name].bit), 0n);
+}
+
+/** Réglages par défaut d'un module dans une langue (le français sert de base). */
+export function defaultOptions(module: string, language: string): Record<string, unknown> {
+  return { ...catalog.options[module], ...catalog.localized[language]?.options[module] };
 }

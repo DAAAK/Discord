@@ -13,6 +13,9 @@ import {
   LeaderboardMember,
   Me,
   OwnerStats,
+  BotStatus,
+  Playlist,
+  Track,
 } from './models';
 
 /** Message d'erreur lisible renvoyé par l'API ({ error: "..." }). */
@@ -88,6 +91,34 @@ export class ApiService {
     this.send(this.http.put(`/api/guilds/${id}/content/${kind}/${encodeURIComponent(key)}`, value));
   deleteContent = (id: string, kind: ContentKind, key: string) =>
     this.send(this.http.delete(`/api/guilds/${id}/content/${kind}/${encodeURIComponent(key)}`));
+
+  // Statut public du bot
+  status = () => this.get<BotStatus>('/api/status');
+
+  // Playlists (les mêmes que /playlist-* sur Discord)
+  playlists = (id: string) => this.get<Playlist[]>(`/api/guilds/${id}/playlists`);
+  createPlaylist = (id: string, name: string) =>
+    this.send(this.http.post<{ id: string; name: string }>(`/api/guilds/${id}/playlists`, { name }));
+  renamePlaylist = (id: string, playlistId: string, name: string) =>
+    this.send(this.http.patch(`/api/guilds/${id}/playlists/${playlistId}`, { name }));
+  deletePlaylist = (id: string, playlistId: string) =>
+    this.send(this.http.delete(`/api/guilds/${id}/playlists/${playlistId}`));
+  tracks = (id: string, playlistId: string) => this.get<Track[]>(`/api/guilds/${id}/playlists/${playlistId}/tracks`);
+  addTrack = (id: string, playlistId: string, track: Track) =>
+    this.send(this.http.post<Track[]>(`/api/guilds/${id}/playlists/${playlistId}/tracks`, track));
+  removeTrack = (id: string, playlistId: string, trackId: string) =>
+    this.send(this.http.delete<Track[]>(`/api/guilds/${id}/playlists/${playlistId}/tracks/${trackId}`));
+  reorderTracks = (id: string, playlistId: string, trackIds: string[]) =>
+    this.send(this.http.put<Track[]>(`/api/guilds/${id}/playlists/${playlistId}/order`, { trackIds }));
+  importPlaylist = (id: string, playlistId: string, url: string) =>
+    this.send(
+      this.http.post<{ added: number; skipped: number; source: string; tracks: Track[] }>(
+        `/api/guilds/${id}/playlists/${playlistId}/import`,
+        { url },
+      ),
+    );
+  searchMusic = (id: string, query: string) =>
+    this.get<Track[]>(`/api/guilds/${id}/music/search?q=${encodeURIComponent(query)}`);
 
   createRolePanel = (id: string, panel: { channelId: string; title: string; description: string; roleIds: string[] }) =>
     this.send(this.http.post(`/api/guilds/${id}/role-panels`, panel));

@@ -1,5 +1,7 @@
 from database.repositories.audit import AuditRepository
+from database.repositories.backup import BackupRepository
 from database.repositories.bot_commands import BotCommandsRepository
+from database.repositories.bot_runs import BotRunsRepository
 from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
 from database.repositories.level_roles import LevelRolesRepository
@@ -43,5 +45,7 @@ class Database(
     LevelRolesRepository,
     AuditRepository,
     WarningsRepository,
+    BotRunsRepository,
+    BackupRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

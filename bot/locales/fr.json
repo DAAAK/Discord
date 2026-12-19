@@ -1,0 +1,23 @@
+{
+  "common.guild_only": "Cette commande doit être utilisée dans un serveur.",
+  "tree.module_disabled": "{emoji} Le module **{label}** n'est pas activé sur ce serveur.\nUn administrateur peut l'activer avec `/setup` ou sur le site.",
+  "tree.missing_permission": "❌ Tu n'as pas les permissions requises pour utiliser cette commande.",
+  "tree.wrong_channel": "❌ Cette commande peut uniquement être utilisée dans <#{channel}>.",
+  "tree.error": "❌ Une erreur est survenue pendant l'exécution de la commande.",
+  "help.title": "📖 Commandes disponibles",
+  "help.empty": "*Aucune commande disponible.*",
+  "help.footer": "Les commandes d'administration n'apparaissent que pour les membres autorisés.",
+  "card.welcome": "BIENVENUE",
+  "card.goodbye": "AU REVOIR",
+  "card.level": "NIVEAU {level}",
+  "card.rank": "Rang #{rank}",
+  "card.remaining": "Encore {xp} XP",
+  "card.leaderboard": "CLASSEMENT",
+  "rank.member_not_found": "Impossible de récupérer ce membre.",
+  "rank.error": "Une erreur est survenue pendant la génération de la carte de rang.",
+  "leaderboard.empty": "Le classement XP est vide.",
+  "leaderboard.line": "└ Niveau **{level}** • {xp} XP",
+  "levelup.title": "🎉 Niveau supérieur !",
+  "levelup.reward": "Récompense",
+  "card.level_abbr": "Niv. {level}"
+}

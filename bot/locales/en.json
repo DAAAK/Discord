@@ -1,0 +1,23 @@
+{
+  "common.guild_only": "This command must be used in a server.",
+  "tree.module_disabled": "{emoji} The **{label}** module is not enabled on this server.\nAn administrator can enable it with `/setup` or on the website.",
+  "tree.missing_permission": "❌ You don't have the permissions required to use this command.",
+  "tree.wrong_channel": "❌ This command can only be used in <#{channel}>.",
+  "tree.error": "❌ Something went wrong while running the command.",
+  "help.title": "📖 Available commands",
+  "help.empty": "*No command available.*",
+  "help.footer": "Admin commands are only shown to authorized members.",
+  "card.welcome": "WELCOME",
+  "card.goodbye": "GOODBYE",
+  "card.level": "LEVEL {level}",
+  "card.rank": "Rank #{rank}",
+  "card.remaining": "{xp} XP to go",
+  "card.leaderboard": "LEADERBOARD",
+  "rank.member_not_found": "Couldn't find this member.",
+  "rank.error": "Something went wrong while generating the rank card.",
+  "leaderboard.empty": "The XP leaderboard is empty.",
+  "leaderboard.line": "└ Level **{level}** • {xp} XP",
+  "levelup.title": "🎉 Level Up!",
+  "levelup.reward": "Reward",
+  "card.level_abbr": "Lvl {level}"
+}

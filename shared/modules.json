@@ -229,6 +229,9 @@
     }
   ],
   "options": {
+    "general": {
+      "language": "fr"
+    },
     "xp": {
       "xpPerMessage": 5,
       "cooldownSeconds": 120,
@@ -265,5 +268,88 @@
     "{server}": "Nom du serveur",
     "{count}": "Nombre de membres",
     "{level}": "Niveau atteint (XP)"
+  },
+  "languages": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "localized": {
+    "en": {
+      "modules": {
+        "help": {
+          "label": "Help",
+          "description": "Command menu (/help)"
+        },
+        "welcome": {
+          "label": "Welcome",
+          "description": "Join and leave messages with an image"
+        },
+        "moderation": {
+          "label": "Moderation",
+          "description": "/ban, /kick, /purge, /warn, /timeout"
+        },
+        "logs": {
+          "label": "Logs",
+          "description": "Journal: sanctions, deleted or edited messages"
+        },
+        "music": {
+          "label": "Music",
+          "description": "Player, DJ and playlists"
+        },
+        "xp": {
+          "label": "Levels & XP",
+          "description": "XP per message, /rank, /leaderboard"
+        },
+        "games": {
+          "label": "Games",
+          "description": "Hangman, rock-paper-scissors, dice..."
+        },
+        "polls": {
+          "label": "Polls",
+          "description": "/poll with reactions"
+        },
+        "twitch": {
+          "label": "Twitch",
+          "description": "Live notifications"
+        },
+        "webtoons": {
+          "label": "Webtoons",
+          "description": "List of followed webtoons"
+        },
+        "gifs": {
+          "label": "GIFs",
+          "description": "Saved GIFs (/gif)"
+        },
+        "roles": {
+          "label": "Roles",
+          "description": "Level rewards, self-assignable roles, /roles"
+        }
+      },
+      "options": {
+        "xp": {
+          "levelUpMessage": "🎉 {user} reached **level {level}**!"
+        },
+        "welcome": {
+          "joinMessage": "Welcome {user} to **{server}**!",
+          "leaveMessage": "**{name}** left the server.",
+          "cardJoinMessages": [
+            "Member #{count} • {server}",
+            "A new cowboy rides into the saloon!",
+            "Pour the drinks, a stranger is in town!",
+            "The sheriff has his eye on you… welcome!",
+            "Tie up your horse and come on in!",
+            "Next round's on the newcomer!"
+          ],
+          "cardLeaveMessages": [
+            "left {server}",
+            "Another one riding off into the sunset…",
+            "The saloon will be quieter without you.",
+            "Happy trails, cowboy!",
+            "Saddled up and hit the road.",
+            "Left without paying for the round…"
+          ]
+        }
+      }
+    }
   }
 }

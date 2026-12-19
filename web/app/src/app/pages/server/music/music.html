@@ -1,0 +1,94 @@
+@if (message(); as m) {
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+}
+
+@if (!enabled()) {
+  <p class="panel notice">Le module <strong>Musique</strong> est désactivé : les playlists restent modifiables ici,
+    mais il faut l'activer dans <a routerLink="../general">Général</a> pour les écouter.</p>
+}
+
+<div class="music">
+  <section class="panel">
+    <h2>Playlists</h2>
+    <form class="row" (ngSubmit)="create()">
+      <input name="newName" [(ngModel)]="newName" placeholder="Nouvelle playlist" maxlength="100" />
+      <button class="btn" [disabled]="!newName.trim() || busy()">Créer</button>
+    </form>
+
+    <ul class="playlists">
+      @for (p of playlists(); track p.id) {
+        <li>
+          <button type="button" [class.active]="p.id === selectedId()" (click)="select(p)">
+            <strong>{{ p.name }}</strong>
+            <span class="muted">{{ p.trackCount }} morceau{{ p.trackCount > 1 ? 'x' : '' }} · {{ duration(p.duration) || '0:00' }}</span>
+          </button>
+        </li>
+      } @empty {
+        <li class="muted">Aucune playlist sur ce serveur.</li>
+      }
+    </ul>
+    <small class="muted">Sur Discord : <code>/playlist-play</code> pour écouter une playlist.</small>
+  </section>
+
+  <section class="panel">
+    @if (selected(); as p) {
+      <form class="row" (ngSubmit)="rename()">
+        <input name="renameTo" [(ngModel)]="renameTo" maxlength="100" aria-label="Nom de la playlist" />
+        <button class="btn secondary" [disabled]="!renameTo.trim() || renameTo.trim() === p.name || busy()">Renommer</button>
+        <button type="button" class="btn danger" (click)="remove()" [disabled]="busy()">Supprimer</button>
+      </form>
+
+      <ol class="tracks">
+        @for (t of tracks(); track t.id; let i = $index, last = $last) {
+          <li>
+            @if (t.thumbnail) {
+              <img [src]="t.thumbnail" alt="" loading="lazy" />
+            }
+            <div class="info">
+              <a [href]="t.url" target="_blank" rel="noopener">{{ t.title }}</a>
+              <span class="muted">{{ t.uploader }} {{ duration(t.duration) ? '· ' + duration(t.duration) : '' }}</span>
+            </div>
+            <div class="actions">
+              <button type="button" class="icon" title="Monter" (click)="move(i, -1)" [disabled]="i === 0 || busy()">↑</button>
+              <button type="button" class="icon" title="Descendre" (click)="move(i, 1)" [disabled]="last || busy()">↓</button>
+              <button type="button" class="icon danger" title="Retirer" (click)="removeTrack(t)" [disabled]="busy()">✕</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="muted">Playlist vide : cherche un morceau ou importe une playlist YouTube.</li>
+        }
+      </ol>
+
+      <h3>Ajouter un morceau</h3>
+      <form class="row" (ngSubmit)="search()">
+        <input name="query" [(ngModel)]="query" placeholder="Titre, artiste…" maxlength="200" />
+        <button class="btn secondary" [disabled]="!query.trim() || busy()">{{ busy() === 'search' ? 'Recherche…' : 'Chercher' }}</button>
+      </form>
+      <ul class="results">
+        @for (r of results(); track r.url) {
+          <li>
+            @if (r.thumbnail) {
+              <img [src]="r.thumbnail" alt="" loading="lazy" />
+            }
+            <div class="info">
+              <a [href]="r.url" target="_blank" rel="noopener">{{ r.title }}</a>
+              <span class="muted">{{ r.uploader }} {{ duration(r.duration) ? '· ' + duration(r.duration) : '' }}</span>
+            </div>
+            <button type="button" class="btn" (click)="add(r)" [disabled]="busy()">Ajouter</button>
+          </li>
+        }
+      </ul>
+
+      <h3>Importer une playlist YouTube</h3>
+      <form class="row" (ngSubmit)="importFromYoutube()">
+        <input name="importUrl" [(ngModel)]="importUrl" placeholder="https://www.youtube.com/playlist?list=…" />
+        <button class="btn secondary" [disabled]="!importUrl.trim() || busy()">
+          {{ busy() === 'import' ? 'Import en cours…' : 'Importer' }}
+        </button>
+      </form>
+      <small class="muted">Les morceaux sont ajoutés à la fin (500 maximum par playlist).</small>
+    } @else {
+      <p class="muted">Choisis une playlist à gauche, ou crée-en une.</p>
+    }
+  </section>
+</div>

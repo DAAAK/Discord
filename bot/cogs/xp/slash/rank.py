@@ -3,6 +3,8 @@ from pathlib import Path
 import discord
 from discord import app_commands
 
+from services.i18n import t
+
 
 class RankCommandMixin:
 
@@ -21,19 +23,16 @@ class RankCommandMixin:
         await interaction.response.defer()
 
         selected_user = user or interaction.user
+        language = await self.bot.guild_settings.language(interaction.guild_id)
 
         if interaction.guild is None:
-            await interaction.followup.send(
-                "Cette commande doit être utilisée dans un serveur.", ephemeral=True
-            )
+            await interaction.followup.send(t(language, "common.guild_only"), ephemeral=True)
             return
 
         target = interaction.guild.get_member(selected_user.id)
 
         if target is None:
-            await interaction.followup.send(
-                "Impossible de récupérer ce membre.", ephemeral=True
-            )
+            await interaction.followup.send(t(language, "rank.member_not_found"), ephemeral=True)
             return
 
         print(f"STATUS DEBUG | " f"{target.display_name} = {target.status}")
@@ -58,6 +57,7 @@ class RankCommandMixin:
                 rank=rank,
                 current_xp=current_xp,
                 next_level_xp=next_level_xp,
+                language=language,
             )
 
             await interaction.followup.send(
@@ -68,10 +68,7 @@ class RankCommandMixin:
 
             print(f"❌ Erreur /rank : {error}")
 
-            await interaction.followup.send(
-                "Une erreur est survenue pendant " "la génération de la carte de rang.",
-                ephemeral=True,
-            )
+            await interaction.followup.send(t(language, "rank.error"), ephemeral=True)
 
         finally:
 

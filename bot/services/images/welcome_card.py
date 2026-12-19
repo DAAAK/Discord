@@ -7,7 +7,9 @@ from .avatar import download_avatar
 from .drawing import INK, MUTED, draw_centered, fit_text, paste_circle
 from .glyphs import printable
 from .paths import ASSETS_PATH
+from .fonts import get_font
 from .storage import save_temp_png
+from services.i18n import t
 
 CARDS_PATH = ASSETS_PATH / "crapule" / "cartes"
 
@@ -25,11 +27,23 @@ def _layout(joining: bool) -> tuple[int, int]:
     return left - AVATAR_GAP - AVATAR_SIZE, (top + bottom) // 2 - AVATAR_SIZE // 2
 
 
-async def generate_welcome_card(member: discord.Member, joining: bool, message: str) -> Path:
+def _translate_title(draw: ImageDraw.ImageDraw, joining: bool, language: str) -> None:
+    """Le titre français est imprimé sur la carte : dans une autre langue, on le remplace."""
+    if language == "fr":
+        return
+
+    left, top, right, bottom = TITLE_BOX[joining]
+    draw.rectangle((left - 4, top - 4, right + 4, bottom + 4), fill="white")
+    title = t(language, "card.welcome" if joining else "card.goodbye")
+    draw.text((left, bottom), title, font=get_font(68, bold=True), fill=INK, anchor="ls")
+
+
+async def generate_welcome_card(member: discord.Member, joining: bool, message: str, language: str = "fr") -> Path:
     """Carte d'arrivée / de départ : la carte du robot + l'avatar, le pseudo et `message` dessous."""
     card = CARDS_PATH / ("bienvenue.png" if joining else "au_revoir.png")
     canvas = Image.open(card).convert("RGBA")
     draw = ImageDraw.Draw(canvas)
+    _translate_title(draw, joining, language)
 
     try:
         avatar = await download_avatar(member)

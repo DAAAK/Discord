@@ -10,6 +10,25 @@
     </p>
   }
 
+  <section class="panel language">
+    <h2>Langue du bot</h2>
+    <div class="language-row">
+      <select [value]="language()" (change)="saveLanguage($any($event.target).value)" aria-label="Langue du bot">
+        @for (entry of languages(); track entry[0]) {
+          <option [value]="entry[0]">{{ entry[1] }}</option>
+        }
+      </select>
+      @if (languageSaved()) {
+        <span class="badge ok">Enregistré</span>
+      }
+    </div>
+    <small class="muted">
+      Messages du bot, cartes (bienvenue, rang, classement) et menu d'aide. Les textes que tu as personnalisés
+      restent tels quels ; ceux par défaut passent dans la nouvelle langue. Les descriptions des commandes
+      suivent la langue de l'application Discord de chaque membre.
+    </small>
+  </section>
+
   <div class="layout">
     <section class="panel">
       <h2>Modules</h2>

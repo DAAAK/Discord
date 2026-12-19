@@ -88,6 +88,12 @@
   </section>
 </div>
 
+<section class="panel rank-preview" style="margin-top: 20px">
+  <h2>Ta carte de rang</h2>
+  <p class="muted">Ce que donne <code>/rank</code> pour toi sur ce serveur, avec ta photo et ton XP actuels.</p>
+  <app-card-preview card="rank" [guildId]="store.id()" style="display: block; max-width: 640px" />
+</section>
+
 <section class="panel" style="margin-top: 20px">
   <div class="row-actions" style="justify-content: space-between">
     <h2>Classement <span class="muted">({{ total() }})</span></h2>

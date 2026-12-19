@@ -4,6 +4,7 @@ import discord
 
 from database import Database
 from services.guild_settings import GuildSettingsService
+from services.i18n import t
 from services.xp.rewards import apply_level_roles
 from utils.templates import fill_template
 
@@ -71,9 +72,10 @@ class XPService:
             return
 
         options = await self.guild_settings.options(guild.id, "xp")
+        language = await self.guild_settings.language(guild.id)
 
         embed = discord.Embed(
-            title="🎉 Level Up!",
+            title=t(language, "levelup.title"),
             description=fill_template(options["levelUpMessage"], user, guild, level=level),
             color=discord.Color.gold(),
         )
@@ -81,7 +83,7 @@ class XPService:
         embed.set_footer(text=f"XP: {xp}")
 
         if added:
-            embed.add_field(name="Récompense", value=" ".join(role.mention for role in added))
+            embed.add_field(name=t(language, "levelup.reward"), value=" ".join(role.mention for role in added))
 
         try:
             await channel.send(embed=embed)

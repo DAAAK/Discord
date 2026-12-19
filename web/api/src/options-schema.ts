@@ -3,10 +3,14 @@ type Rule =
   | { type: "text"; max: number; required?: boolean }
   | { type: "bool" }
   | { type: "ids"; max: number }
-  | { type: "texts"; max: number; length: number };
+  | { type: "texts"; max: number; length: number }
+  | { type: "choice"; values: string[] };
 
 /** Réglages modifiables depuis le site, par module. Les valeurs par défaut sont dans shared/modules.json. */
 export const OPTION_RULES: Record<string, Record<string, Rule>> = {
+  general: {
+    language: { type: "choice", values: ["fr", "en"] },
+  },
   xp: {
     xpPerMessage: { type: "int", min: 0, max: 1000 },
     cooldownSeconds: { type: "int", min: 0, max: 86400 },
@@ -41,6 +45,8 @@ export function validateOptions(module: string, body: Record<string, unknown>): 
       if (typeof value !== "string" || value.length > rule.max || (rule.required && !value.trim())) {
         return `${name} : texte de ${rule.max} caractères maximum${rule.required ? ", non vide" : ""}`;
       }
+    } else if (rule.type === "choice") {
+      if (typeof value !== "string" || !rule.values.includes(value)) return `${name} : ${rule.values.join(" ou ")}`;
     } else if (rule.type === "bool") {
       if (typeof value !== "boolean") return `${name} : vrai ou faux`;
     } else if (rule.type === "texts") {

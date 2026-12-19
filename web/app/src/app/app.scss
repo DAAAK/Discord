@@ -30,3 +30,10 @@ main {
   margin: 0 auto;
   padding: 32px 24px 64px;
 }
+
+.status-link {
+  margin: 0 auto 0 20px;
+  font-size: 14px;
+  text-decoration: none;
+  &:hover { color: var(--text); }
+}

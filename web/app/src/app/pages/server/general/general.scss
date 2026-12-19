@@ -67,3 +67,9 @@ h2 { margin: 0 0 14px; font-size: 17px; }
 .reason, .small { font-size: 13px; }
 
 .danger-zone { border-color: rgba(218, 55, 60, .5); }
+
+.language {
+  margin-bottom: 20px;
+  .language-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  select { min-width: 200px; }
+}

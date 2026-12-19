@@ -16,5 +16,6 @@ pycparser==3.12
 PyNaCl==1.6.2
 python-dotenv==1.2.4
 typing_extensions==4.16.0
+tzdata==2026.6
 yarl==1.25.1
 yt-dlp==2026.10.21

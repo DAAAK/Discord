@@ -1,7 +1,4 @@
-import discord
 from discord.ext import commands
-
-import config
 
 EXTENSIONS = [
     "cogs.onboarding",
@@ -37,9 +34,5 @@ async def sync_commands(bot: commands.Bot) -> None:
 
     print(f"✅ {len(synced)} slash command(s) synchronisée(s) sur tous les serveurs.")
 
-    # Avant, les commandes étaient copiées sur GUILD_ID uniquement :
-    # on retire ces copies pour ne pas les voir en double sur ce serveur.
-    if config.GUILD_ID:
-        guild = discord.Object(id=config.GUILD_ID)
-        bot.tree.clear_commands(guild=guild)
-        await bot.tree.sync(guild=guild)
+    # Les commandes supprimées du code disparaissent avec ce sync global ; les anciennes copies
+    # enregistrées serveur par serveur sont retirées après le démarrage (core/stale_commands.py).

@@ -6,6 +6,8 @@ import { contentRouter } from "./content.js";
 import { guildDetails } from "./details.js";
 import { optionsRouter } from "./options.js";
 import { panelsRouter } from "./panels.js";
+import { playlistsRouter, searchMusic } from "./playlists.js";
+import { previewsRouter } from "./previews.js";
 import { updateSettings } from "./settings.js";
 import { xpRouter } from "./xp.js";
 import { guildIdOf } from "./params.js";
@@ -19,6 +21,9 @@ guildRouter.put("/settings", updateSettings);
 guildRouter.use("/options", optionsRouter);
 guildRouter.use("/content", contentRouter);
 guildRouter.use("/role-panels", panelsRouter);
+guildRouter.use("/playlists", playlistsRouter);
+guildRouter.get("/music/search", searchMusic);
+guildRouter.use("/preview", previewsRouter);
 guildRouter.use("/", xpRouter);
 
 guildRouter.get("/audit", async (req, res) => {

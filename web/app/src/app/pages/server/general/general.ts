@@ -24,6 +24,11 @@ export class GeneralTab {
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
 
+  // Langue du bot sur ce serveur (messages, cartes, menu d'aide)
+  protected readonly language = signal('fr');
+  protected readonly languageSaved = signal(false);
+  protected readonly languages = computed(() => Object.entries(this.store.catalog()?.languages ?? { fr: 'Français' }));
+
   protected readonly missing = computed(
     () => this.store.details()?.permissions.filter((p) => p.status === 'missing') ?? [],
   );
@@ -39,6 +44,24 @@ export class GeneralTab {
       this.modules.set(new Set(details.settings?.modules ?? catalog.modules.map((m) => m.key)));
       this.channels.set({ ...(details.settings?.channels ?? {}) });
     });
+
+    effect(() => {
+      const id = this.store.id();
+      if (id) void this.api.options<{ language: string }>(id, 'general').then((o) => this.language.set(o.language));
+    });
+  }
+
+  async saveLanguage(language: string): Promise<void> {
+    this.error.set(null);
+    this.languageSaved.set(false);
+
+    try {
+      const saved = await this.api.saveOptions<{ language: string }>(this.store.id(), 'general', { language });
+      this.language.set(saved.language);
+      this.languageSaved.set(true);
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    }
   }
 
   protected toggle(key: string): void {

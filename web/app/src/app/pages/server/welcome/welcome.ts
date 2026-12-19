@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { CardPreview } from '../../../shared/card-preview';
 
 interface WelcomeOptions {
   joinMessage: string;
@@ -23,7 +24,7 @@ interface WelcomeForm extends WelcomeOptions {
 /** Onglet Bienvenue : textes d'arrivée / départ et image. */
 @Component({
   selector: 'app-server-welcome',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, CardPreview],
   template: `
     @if (message(); as m) {
       <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
@@ -71,15 +72,19 @@ interface WelcomeForm extends WelcomeOptions {
             <p class="preview">{{ preview(opts.leaveMessage) }}</p>
           }
           @if (opts.sendImage) {
-            <h3>Sous l'avatar, sur la carte</h3>
-            <p class="muted">Une de ces phrases, au hasard :</p>
+            <h3>La carte, avec ta photo de profil</h3>
+            <app-card-preview card="welcome" [guildId]="store.id()" [joining]="selected().joining"
+                              [message]="selectedLine(opts)" />
+            <p class="muted">Une de ces phrases est tirée au hasard. Clique sur une phrase pour voir sa carte :</p>
             <ul class="card-lines">
               @for (line of lines(opts.joinLines); track $index) {
-                <li>👋 {{ preview(line, true) }}</li>
+                <li><button type="button" [class.active]="selected().joining && selected().index === $index"
+                            (click)="selected.set({ joining: true, index: $index })">👋 {{ preview(line, true) }}</button></li>
               }
               @if (opts.leaveEnabled) {
                 @for (line of lines(opts.leaveLines); track $index) {
-                  <li>💤 {{ preview(line, true) }}</li>
+                  <li><button type="button" [class.active]="!selected().joining && selected().index === $index"
+                              (click)="selected.set({ joining: false, index: $index })">💤 {{ preview(line, true) }}</button></li>
                 }
               }
             </ul>
@@ -91,13 +96,18 @@ interface WelcomeForm extends WelcomeOptions {
   `,
   styles: `.preview { background: var(--panel-2); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 6px; }
            .notice { border-color: var(--warn); }
-           .card-lines { padding-left: 4px; list-style: none; margin: 6px 0 12px; } .card-lines li { margin: 3px 0; }`,
+           .card-lines { padding-left: 0; list-style: none; margin: 6px 0 12px; } .card-lines li { margin: 2px 0; }
+           .card-lines button { all: unset; cursor: pointer; display: block; width: 100%; padding: 4px 8px; border-radius: 6px; }
+           .card-lines button:hover { background: var(--panel-2); }
+           .card-lines button.active { background: var(--panel-2); outline: 1px solid var(--accent); }`,
 })
 export class WelcomeTab {
   private readonly api = inject(ApiService);
   protected readonly store = inject(GuildStore);
   protected readonly options = signal<WelcomeForm | null>(null);
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);
+  /** Phrase dont on montre la carte */
+  protected readonly selected = signal({ joining: true, index: 0 });
 
   protected readonly enabled = computed(() => {
     const settings = this.store.details()?.settings;
@@ -117,6 +127,13 @@ export class WelcomeTab {
 
   private toForm(options: WelcomeOptions): WelcomeForm {
     return { ...options, joinLines: options.cardJoinMessages.join('\n'), leaveLines: options.cardLeaveMessages.join('\n') };
+  }
+
+  /** La phrase choisie (texte brut : le bot remplace lui-même les variables). */
+  protected selectedLine(form: WelcomeForm): string {
+    const { joining, index } = this.selected();
+    const lines = this.lines(joining ? form.joinLines : form.leaveLines);
+    return lines[index] ?? lines[0] ?? '';
   }
 
   protected lines(text: string): string[] {

@@ -4,7 +4,8 @@ from typing import Awaitable, Callable
 import asyncpg
 
 from database import Database
-from services.permissions import DEFAULT_OPTIONS
+from services.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from services.permissions import default_options
 
 # Canal PostgreSQL sur lequel le site d'administration annonce un changement.
 NOTIFY_CHANNEL = "guild_settings_changed"
@@ -63,9 +64,23 @@ class GuildSettingsService:
 
         return settings["channels"].get(module_key)
 
-    async def options(self, guild_id: int, module_key: str) -> dict:
-        """Réglages d'un module : valeurs par défaut du catalogue + celles choisies sur le site."""
+    async def _saved_options(self, guild_id: int) -> dict:
         if guild_id not in self._options:
             self._options[guild_id] = await self.database.get_guild_options(guild_id)
 
-        return {**DEFAULT_OPTIONS.get(module_key, {}), **self._options[guild_id].get(module_key, {})}
+        return self._options[guild_id]
+
+    async def language(self, guild_id: int | None) -> str:
+        """Langue du serveur (fr / en), choisie sur le site."""
+        if guild_id is None:
+            return DEFAULT_LANGUAGE
+
+        language = (await self._saved_options(guild_id)).get("general", {}).get("language")
+
+        return language if language in LANGUAGES else DEFAULT_LANGUAGE
+
+    async def options(self, guild_id: int, module_key: str) -> dict:
+        """Réglages d'un module : valeurs par défaut (dans la langue du serveur) + celles du site."""
+        saved = (await self._saved_options(guild_id)).get(module_key, {})
+
+        return {**default_options(module_key, await self.language(guild_id)), **saved}

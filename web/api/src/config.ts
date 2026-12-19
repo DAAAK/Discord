@@ -23,5 +23,8 @@ export const config = {
   sessionSecret: required("SESSION_SECRET"),
   port: Number(process.env.PORT ?? 3000),
   production: process.env.NODE_ENV === "production",
+  // API interne du bot (statut, aperçus des cartes, recherche de musiques). Optionnelle.
+  botApiUrl: (process.env.BOT_API_URL ?? "").replace(/\/$/, ""),
+  botApiToken: process.env.BOT_API_TOKEN ?? "",
   extraOwnerIds: (process.env.OWNER_IDS ?? "").split(",").map((id) => id.trim()).filter(Boolean),
 };
