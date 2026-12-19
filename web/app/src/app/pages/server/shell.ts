@@ -24,6 +24,7 @@ export class ServerShell {
     { path: 'xp', label: '⭐ XP' },
     { path: 'welcome', label: '👋 Bienvenue' },
     { path: 'roles', label: '🏷️ Rôles' },
+    { path: 'commands', label: '📖 Commandes' },
     { path: 'content', label: '🗂️ Contenu' },
     { path: 'history', label: '🕘 Historique' },
   ];

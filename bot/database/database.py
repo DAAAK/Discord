@@ -1,5 +1,5 @@
 from database.repositories.audit import AuditRepository
-from database.repositories.commands import CommandRepository
+from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
 from database.repositories.level_roles import LevelRolesRepository
@@ -30,7 +30,7 @@ class Database(
     XPRankRepository,
     XPWriteRepository,
     XPMembersRepository,
-    CommandRepository,
+    BotCommandsRepository,
     StreamerRepository,
     PlaylistManageRepository,
     UserPlaylistRepository,

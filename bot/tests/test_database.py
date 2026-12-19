@@ -9,6 +9,7 @@ import os
 import pytest
 
 from database import Database
+from services.commands_catalog import CommandInfo
 from services.guild_settings import GuildSettingsService
 
 URL = os.getenv("TEST_DATABASE_URL")
@@ -55,6 +56,11 @@ def test_repositories_on_fresh_database():
 
             xp = await GuildSettingsService(db).options(G, "xp")
             assert xp["xpPerMessage"] == 20 and xp["cooldownSeconds"] == 120
+
+            catalog = [CommandInfo("rank", "Ton rang", "xp", False), CommandInfo("setup", "Config", None, True)]
+            assert await db.replace_bot_commands(catalog)
+            assert not await db.replace_bot_commands(list(reversed(catalog)))  # rien n'a changé
+            assert await db.replace_bot_commands(catalog[:1])
 
             assert await db.create_playlist(G, 1, "Chill")
             assert not await db.create_playlist(G, 1, "chill")  # insensible à la casse

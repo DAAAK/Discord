@@ -4,6 +4,7 @@ import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 
 import {
   AuditEntry,
+  BotCommand,
   Catalog,
   ContentKind,
   GuildDetails,
@@ -54,6 +55,7 @@ export class ApiService {
   catalog = () => this.get<Catalog>('/api/catalog');
   guilds = () => this.get<{ guilds: GuildSummary[]; isOwner: boolean }>('/api/guilds');
   guild = (id: string) => this.get<GuildDetails>(`/api/guilds/${id}`);
+  commands = () => this.get<BotCommand[]>('/api/commands');
   ownerStats = () => this.get<OwnerStats>('/api/owner/stats');
   audit = (id: string) => this.get<AuditEntry[]>(`/api/guilds/${id}/audit`);
 
@@ -78,7 +80,7 @@ export class ApiService {
     this.send(this.http.put(`/api/guilds/${id}/level-roles/${level}`, { roleId }));
   deleteLevelRole = (id: string, level: number) => this.send(this.http.delete(`/api/guilds/${id}/level-roles/${level}`));
 
-  // Contenu : GIFs, webtoons, streamers, menu d'aide
+  // Contenu : GIFs, webtoons, streamers
   content = <T>(id: string, kind: ContentKind) => this.get<T[]>(`/api/guilds/${id}/content/${kind}`);
   createContent = (id: string, kind: ContentKind, value: object) =>
     this.send(this.http.post(`/api/guilds/${id}/content/${kind}`, value));

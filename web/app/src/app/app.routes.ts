@@ -24,6 +24,7 @@ export const routes: Routes = [
       { path: 'xp', loadComponent: () => import('./pages/server/xp/xp').then((m) => m.XpTab) },
       { path: 'welcome', loadComponent: () => import('./pages/server/welcome/welcome').then((m) => m.WelcomeTab) },
       { path: 'roles', loadComponent: () => import('./pages/server/roles/roles').then((m) => m.RolesTab) },
+      { path: 'commands', loadComponent: () => import('./pages/server/commands/commands').then((m) => m.CommandsTab) },
       { path: 'content', loadComponent: () => import('./pages/server/content/content').then((m) => m.ContentTab) },
       { path: 'history', loadComponent: () => import('./pages/server/history/history').then((m) => m.HistoryTab) },
     ],

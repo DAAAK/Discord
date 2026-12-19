@@ -104,7 +104,15 @@ export interface OwnerStats {
   recentChanges: AuditEntry[];
 }
 
-export type ContentKind = 'gifs' | 'webtoons' | 'streamers' | 'help';
+export type ContentKind = 'gifs' | 'webtoons' | 'streamers';
+
+/** Slash command du bot (liste écrite en base par le bot à son démarrage). */
+export interface BotCommand {
+  name: string;
+  description: string;
+  module: string | null;
+  staff: boolean;
+}
 
 export function roleColor(role: { color: number }): string {
   return role.color ? `#${role.color.toString(16).padStart(6, '0')}` : 'var(--muted)';

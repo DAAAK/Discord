@@ -101,9 +101,12 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "Commands", "AuditLog", "CommandStats", "GuildSettings"]) {
+  for (const table of ["UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
+  await pool.query(
+    "INSERT INTO BotCommands (Name, Description, Module, StaffOnly) VALUES ('rank', 'Ton rang', 'xp', false), ('setup', 'Config', NULL, true)",
+  );
   await pool.query("INSERT INTO UserXP (GuildId, UserId, UserName, XP, Level) VALUES (1, 100, 'alice', 500, 7), (1, 101, 'bob', 30, 1)");
 
   const { app } = await import("../src/app.js");
@@ -132,6 +135,14 @@ test("serveur : rôles donnables et catégories", { skip }, async () => {
 test("sans connexion → 401", { skip }, async () => {
   const res = await realFetch(`${base}${G}`);
   assert.equal(res.status, 401);
+});
+
+test("liste des commandes du bot (lue dans le code par le bot)", { skip }, async () => {
+  assert.deepEqual((await call("/api/commands")).body, [
+    { name: "setup", description: "Config", module: null, staff: true },
+    { name: "rank", description: "Ton rang", module: "xp", staff: false },
+  ]);
+  assert.equal((await call(`${G}/content/help`)).status, 404); // plus modifiable à la main
 });
 
 test("réglages des modules", { skip }, async () => {

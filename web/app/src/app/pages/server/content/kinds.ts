@@ -46,12 +46,4 @@ export const KINDS: KindDef[] = [
     key: { name: 'userId', label: 'ID Discord du membre', type: 'text', placeholder: '123456789012345678' },
     fields: [{ name: 'twitchUsername', label: 'Pseudo Twitch', type: 'text' }],
   },
-  {
-    kind: 'help',
-    label: "Menu d'aide",
-    module: 'help',
-    hint: "Entrées affichées dans le menu d'aide (/help).",
-    key: { name: 'name', label: 'Commande', type: 'text', placeholder: '/rank' },
-    fields: [{ name: 'description', label: 'Description', type: 'textarea' }],
-  },
 ];

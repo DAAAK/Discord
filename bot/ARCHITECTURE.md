@@ -143,7 +143,7 @@ and import it with `from database import Database`.
 | `repositories/xp/members.py` | `ensure_members`: adds many members at once. |
 | `repositories/webtoons.py` | Webtoons table: list / add / update / delete. |
 | `repositories/gifs.py` | Gifs table: list / add / update / delete. |
-| `repositories/commands.py` | Commands table (the `/help` menu): list / add / update / delete. |
+| `repositories/bot_commands.py` | `BotCommands`: the bot's slash commands (name, description, module, staff), rewritten at start-up; the website reads it. |
 | `repositories/streamers.py` | Streamers table: list / add / update / delete + save live status. |
 | `repositories/xp/queries.py` | Read XP: a user's XP, level, and the full leaderboard. |
 | `repositories/xp/rank.py` | A user's rank position + `get_xp_stats` (progress toward next level). |
@@ -161,6 +161,7 @@ and import it with `from database import Database`.
 |---|---|
 | `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), posts the level-up message in the XP channel (or the current channel). |
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest), if the `roles` module is on. |
+| `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
 | `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
 | `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). |
 | `permissions/catalog.py` | Loads **the list of modules** (cogs, needed permissions, channel) and of every permission with *why* the bot needs it from `shared/modules.json` (edit that file: the website uses it too). |
@@ -213,10 +214,11 @@ Only the other files are listed below.
 ### `cogs/general/` – help menu
 | File | What it does |
 |---|---|
-| `cog.py` | `GeneralCog` + its error handler. |
-| `help_message.py` | Rebuilds the pinned help message from the DB + autocomplete of command names. |
-| `slash/help.py` | `/help` (refresh the menu), `/add-cmd`. |
-| `slash/manage.py` | `/update-cmd`, `/delete-cmd`. |
+| `cog.py` | `GeneralCog` + its error handler; refreshes every help menu after a start-up where the commands changed. |
+| `help_message.py` | Builds the help menu **from the code**: public commands of the enabled modules, one section per module. |
+| `slash/help.py` | `/help` (refresh the menu). |
+
+Nothing to add by hand: a new command appears in `/help` and on the website as soon as the bot restarts (all help menus are refreshed when the command list changed).
 
 ### `cogs/gifs/`
 | File | What it does |

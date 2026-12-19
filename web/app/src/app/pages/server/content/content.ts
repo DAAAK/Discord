@@ -8,7 +8,7 @@ import { KINDS, KindDef } from './kinds';
 
 type Row = Record<string, string | number>;
 
-/** Onglet Contenu : GIFs, webtoons, streamers et menu d'aide. */
+/** Onglet Contenu : GIFs, webtoons et streamers. */
 @Component({
   selector: 'app-server-content',
   imports: [FormsModule, NgTemplateOutlet],

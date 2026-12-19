@@ -30,13 +30,6 @@ test("GIF : URL http(s) obligatoire", () => {
   assert.deepEqual(CONTENT_KINDS.gifs.validate({ name: " a ", url: "https://x" }, false), { name: "a", url: "https://x" });
 });
 
-test("aide : le / initial est retiré", () => {
-  assert.deepEqual(CONTENT_KINDS.help.validate({ name: "/rank", description: "Ton rang" }, false), {
-    name: "rank",
-    description: "Ton rang",
-  });
-});
-
 test("streamer : ID Discord et pseudo Twitch vérifiés", () => {
   assert.equal(typeof CONTENT_KINDS.streamers.validate({ userId: "12", twitchUsername: "abc" }, false), "string");
   assert.deepEqual(CONTENT_KINDS.streamers.validate({ userId: "123456789012345678", twitchUsername: "Alice_TV" }, false), {

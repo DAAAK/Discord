@@ -42,20 +42,6 @@ export const CONTENT_KINDS: Record<string, ContentKind> = {
       return { name: name ?? "", chapter, status };
     },
   },
-  help: {
-    table: "Commands",
-    key: { column: "Name", name: "name" },
-    fields: [{ column: "Description", name: "description" }],
-    refreshBot: true,
-    validate(body, partial) {
-      const raw = text(body, "name", 100);
-      const name = raw && raw.startsWith("/") ? raw.slice(1) : raw;
-      const description = text(body, "description", 1000);
-      if (!partial && !name) return "Nom manquant";
-      if (!description) return "Description manquante";
-      return { name: name ?? "", description };
-    },
-  },
   streamers: {
     table: "Streamers",
     key: { column: "DiscordUserId", name: "userId", bigint: true },

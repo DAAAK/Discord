@@ -14,7 +14,7 @@ const ACTIONS: Record<string, string> = {
   'options.welcome': 'Messages de bienvenue modifiés',
 };
 
-const KINDS: Record<string, string> = { gifs: 'GIF', webtoons: 'Webtoon', streamers: 'Streamer', help: "Entrée d'aide" };
+const KINDS: Record<string, string> = { gifs: 'GIF', webtoons: 'Webtoon', streamers: 'Streamer' };
 const VERBS: Record<string, string> = { create: 'ajouté(e)', update: 'modifié(e)', delete: 'supprimé(e)' };
 
 /** Libellé lisible d'une action du journal. */

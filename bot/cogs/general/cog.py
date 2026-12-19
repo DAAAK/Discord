@@ -9,16 +9,33 @@ from utils.checks import (
 )
 
 from .help_message import HelpMessageMixin
-from .slash import HelpCommandsMixin, ManageCommandsMixin
+from .slash import HelpCommandsMixin
 
 
-class GeneralCog(
-    ManageCommandsMixin, HelpCommandsMixin, HelpMessageMixin, commands.Cog
-):
+class GeneralCog(HelpCommandsMixin, HelpMessageMixin, commands.Cog):
 
     def __init__(self, bot: commands.Bot, database: Database):
         self.bot = bot
         self.database = database
+
+    @commands.Cog.listener()
+    async def on_ready(self) -> None:
+        # Les commandes du bot ont changé (nouvelle version) : on met à jour tous les menus d'aide.
+        if not getattr(self.bot, "commands_changed", False):
+            return
+
+        self.bot.commands_changed = False
+
+        for guild in self.bot.guilds:
+            if await self.bot.guild_settings.channel_for(guild.id, "help") is None:
+                continue
+            if not await self.bot.guild_settings.is_enabled(guild.id, "help"):
+                continue
+
+            try:
+                await self.refresh_help_message(guild.id)
+            except discord.HTTPException as error:
+                print(f"⚠️ Menu d'aide de {guild.name} non mis à jour : {error}")
 
     @commands.Cog.listener()
     async def on_guild_configured(self, guild: discord.Guild) -> None:

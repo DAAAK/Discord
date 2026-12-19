@@ -7,6 +7,7 @@ from core.intents import build_intents
 from core.members import initialize_all_guilds, initialize_guild_members, register_new_member
 from core.tree import ModuleCommandTree
 from database import Database
+from services.commands_catalog import list_commands
 from events.messages import MessageEvents
 from services.guild_settings import GuildSettingsService
 from services.twitch import TwitchService
@@ -44,6 +45,9 @@ class DiscordBot(commands.Bot):
 
         await load_extensions(self)
         await sync_commands(self)
+
+        # Liste des commandes pour le site + menus d'aide à actualiser si elle a changé
+        self.commands_changed = await self.database.replace_bot_commands(list_commands(self.tree))
 
         # Changements faits depuis le site d'administration (web/)
         await self.guild_settings.listen(self.on_settings_changed_from_web)

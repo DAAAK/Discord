@@ -6,6 +6,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { catalog } from "./catalog.js";
 import { DiscordError } from "./discord/rest.js";
 import { authRouter } from "./routes/auth.js";
+import { commandsRouter } from "./routes/commands.js";
 import { guildsRouter } from "./routes/guilds.js";
 import { ownerRouter } from "./routes/owner.js";
 import { sessionMiddleware } from "./session.js";
@@ -18,6 +19,7 @@ app.use(sessionMiddleware);
 
 app.use("/api/auth", authRouter);
 app.use("/api/guilds", guildsRouter);
+app.use("/api/commands", commandsRouter);
 app.use("/api/owner", ownerRouter);
 app.get("/api/catalog", (_req, res) => {
   res.json(catalog);

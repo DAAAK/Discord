@@ -8,7 +8,8 @@ Angular (`app/`) + API Node/TypeScript (`api/`). Connexion avec Discord :
     récompenses de niveau (rôles), classement avec modification de l'XP d'un membre ;
   - **Bienvenue** : messages d'arrivée / de départ (variables `{user}`, `{server}`…), carte image ;
   - **Rôles** : publier un panneau de rôles en libre-service (boutons) ;
-  - **Contenu** : GIFs, webtoons, streamers Twitch, entrées du menu d'aide ;
+  - **Commandes** : toutes les commandes du bot par module (lues dans le code, rien à saisir) ;
+  - **Contenu** : GIFs, webtoons, streamers Twitch ;
   - **Historique** : qui a changé quoi, depuis le site ou depuis Discord ;
 - le **propriétaire du bot** (celui du Developer Portal, ou listé dans `OWNER_IDS`) voit en plus tous
   les serveurs du bot et un **tableau de bord** (serveurs, membres, commandes les plus utilisées,
@@ -80,8 +81,8 @@ tourner sur la base de `bot/.env`.
 | Dossier | Rôle |
 |---|---|
 | `api/src/app.ts` / `server.ts` | Application Express (routes, erreurs, site compilé) / démarrage |
-| `api/src/routes/` | `auth` (connexion Discord), `guilds` (liste), `owner` (tableau de bord) |
-| `api/src/routes/guild/` | Un serveur : `details`, `settings`, `options` (réglages XP/bienvenue), `xp` (classement, rôles de niveau), `content` (GIFs, webtoons, streamers, aide), `panels` (panneaux de rôles), `audit` |
+| `api/src/routes/` | `auth` (connexion Discord), `guilds` (liste), `commands` (commandes du bot), `owner` (tableau de bord) |
+| `api/src/routes/guild/` | Un serveur : `details`, `settings`, `options` (réglages XP/bienvenue), `xp` (classement, rôles de niveau), `content` (GIFs, webtoons, streamers), `panels` (panneaux de rôles), `audit` |
 | `api/src/options-schema.ts` / `content-kinds.ts` | Validation des réglages et du contenu |
 | `api/src/access.ts` | Qui peut gérer quel serveur (admin du serveur ou propriétaire du bot) |
 | `api/src/discord/` | Appels à l'API Discord (token du bot / de l'utilisateur), calcul des permissions |

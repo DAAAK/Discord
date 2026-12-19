@@ -1,70 +1,59 @@
 import discord
-from discord import app_commands
 from discord.ext import commands
 
 from database import Database
-from services.permissions import module_for_cog
+from services.commands_catalog import list_commands
+from services.permissions import MODULES
 from utils.permanent_message import upsert_permanent_message
+
+FIELD_LIMIT = 1024
+
+
+def _chunks(lines: list[str]) -> list[str]:
+    """Découpe les lignes en blocs qui tiennent dans un champ d'embed."""
+    chunks, current = [], ""
+
+    for line in lines:
+        if current and len(current) + len(line) + 1 > FIELD_LIMIT:
+            chunks.append(current)
+            current = ""
+        current = f"{current}\n{line}" if current else line
+
+    return [*chunks, current] if current else chunks
 
 
 class HelpMessageMixin:
+    """Menu d'aide généré depuis les commandes du code, pour les modules activés du serveur."""
 
     bot: commands.Bot
     database: Database
 
-    # =====================================================
-    # AUTOCOMPLETE COMMAND
-    # =====================================================
+    async def build_help_embed(self, guild_id: int) -> discord.Embed:
+        embed = discord.Embed(title="📖 Commandes disponibles", color=discord.Color.green())
+        everything = list_commands(self.bot.tree)
 
-    async def command_autocomplete(
-        self, interaction: discord.Interaction, current: str
-    ) -> list[app_commands.Choice[str]]:
-
-        commands_list = await self.database.get_all_commands(interaction.guild_id)
-
-        current = current.lower()
-
-        return [
-            app_commands.Choice(name=name, value=name)
-            for name, _ in commands_list
-            if current in name.lower()
-        ][:25]
-
-    async def _default_commands(self, guild_id: int) -> list[tuple[str, str]]:
-        """Sans entrée personnalisée : les commandes des modules activés."""
-        result = []
-
-        for command in self.bot.tree.get_commands():
-            if command.default_permissions is not None or not command.binding:
-                continue  # commandes réservées au staff : pas dans le menu public
-
-            module = module_for_cog(type(command.binding).__name__)
-
-            if module and not await self.bot.guild_settings.is_enabled(guild_id, module.key):
+        for module in MODULES.values():
+            if not await self.bot.guild_settings.is_enabled(guild_id, module.key):
                 continue
 
-            result.append((command.name, command.description))
+            lines = [
+                f"`/{command.name}` — {command.description}"
+                for command in everything
+                if command.module == module.key and not command.staff
+            ]
 
-        return result
+            for index, chunk in enumerate(_chunks(lines)):
+                name = f"{module.emoji} {module.label}" if index == 0 else "\u200b"
+                embed.add_field(name=name, value=chunk, inline=False)
 
-    async def refresh_help_message(
-        self, guild_id: int, fallback_channel_id: int | None = None
-    ) -> bool:
+        if not embed.fields:
+            embed.description = "*Aucune commande disponible.*"
 
-        commands_list = await self.database.get_all_commands(guild_id)
-        commands_list = commands_list or await self._default_commands(guild_id)
-        commands_list.sort(key=lambda item: item[0].lower())
+        embed.set_footer(text="Les commandes d'administration n'apparaissent que pour les membres autorisés.")
+        return embed
 
-        embed = discord.Embed(
-            title="📖 Here are the commands you can use", color=discord.Color.green()
-        )
-
-        if not commands_list:
-            embed.description = "*No commands registered.*"
-
-        for name, description in commands_list[:25]:
-            command_name = name if name.startswith("/") else f"/{name}"
-            embed.add_field(name=command_name, value=description, inline=True)
+    async def refresh_help_message(self, guild_id: int, fallback_channel_id: int | None = None) -> bool:
+        embed = await self.build_help_embed(guild_id)
 
         message = await upsert_permanent_message(
             self.bot, guild_id, "help", embed, fallback_channel_id=fallback_channel_id
