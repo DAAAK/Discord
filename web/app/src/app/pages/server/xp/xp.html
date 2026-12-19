@@ -46,6 +46,18 @@
         {{ 'Cumuler les rôles de niveau (sinon, seul le plus haut est gardé)' | t }}
       </label>
 
+      <h2 style="margin-top: 20px">{{ 'XP gagnée dans les jeux' | t }}</h2>
+      <p class="muted">{{ "Le gacha se règle dans l'onglet Gacha (XP par rareté). Le casino ne donne pas d'XP." | t }}</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 14px">
+        @for (f of games; track f.key) {
+          <label class="field">
+            <span>{{ f.label | t }}</span>
+            <input type="number" min="0" [(ngModel)]="$any(opts)[f.key]" />
+            <small>{{ f.hint | t }}</small>
+          </label>
+        }
+      </div>
+
       <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
     </section>
   }

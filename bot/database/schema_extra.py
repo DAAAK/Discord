@@ -64,6 +64,11 @@ CREATE TABLE IF NOT EXISTS MemberBadges (
     CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (GuildId, UserId, ItemId)
 );
+-- XP gagnée dans les jeux aujourd'hui (plafond par jour : gameXpDailyCap)
+CREATE TABLE IF NOT EXISTS GameXp (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, Day DATE NOT NULL, Earned INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (GuildId, UserId)
+);
 -- « Victoire à un jeu » (gameWin) séparé par jeu : la valeur déjà choisie passe au pendu et au pierre-feuille-ciseaux
 UPDATE GuildSettings SET Options = jsonb_set(Options, '{economy}', (Options -> 'economy') - 'gameWin' || jsonb_build_object(
     'hangmanWin', Options -> 'economy' -> 'gameWin', 'rpsWin', Options -> 'economy' -> 'gameWin'))

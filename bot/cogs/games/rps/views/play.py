@@ -80,7 +80,7 @@ class RPSPlayMixin:
             inline=True,
         )
 
-        stakes = await self.pay_stakes(interaction.guild_id, winner, language)
+        stakes = await self.pay_stakes(interaction.guild_id, winner, language, interaction.channel)
         embed.add_field(
             name="Résultat",
             value=result + (f"\n{stakes}" if stakes else ""),

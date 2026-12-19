@@ -41,6 +41,15 @@ class Wallets:
     async def get_coin_multiplier(self, _guild, _user):
         return self.boost
 
+    xp: dict = {}
+
+    async def cap_game_xp(self, _guild, _user, amount, cap):
+        return amount if cap <= 0 else min(amount, cap)
+
+    async def add_xp(self, _guild, user, _name, amount):
+        self.xp = {**self.xp, user: self.xp.get(user, 0) + amount}
+        return False, 1, self.xp[user]
+
 
 def fake_bot(wallets, enabled=True):
     async def language(_guild):
@@ -49,8 +58,8 @@ def fake_bot(wallets, enabled=True):
     async def is_enabled(_guild, module):
         return enabled or module != "economy"
 
-    async def options(_guild, _module):
-        return OPTIONS
+    async def options(_guild, module):
+        return OPTIONS if module == "economy" else default_options(module, "fr")
     return SimpleNamespace(database=wallets, guild_settings=SimpleNamespace(
         language=language, is_enabled=is_enabled, options=options))
 
@@ -97,11 +106,12 @@ def test_duel_winner_takes_both_bets_and_timeout_refunds():
     async def scenario():
         wallets = Wallets(u1=0, u2=0)  # les deux mises (30 chacun) sont déjà retirées
         cog = SimpleNamespace(bot=fake_bot(wallets))
-        alice = SimpleNamespace(id=1, mention="<@1>", guild=SimpleNamespace(id=1))
-        bob = SimpleNamespace(id=2, mention="<@2>", guild=SimpleNamespace(id=1))
+        alice = SimpleNamespace(id=1, mention="<@1>", display_name="alice", guild=SimpleNamespace(id=1))
+        bob = SimpleNamespace(id=2, mention="<@2>", display_name="bob", guild=SimpleNamespace(id=1))
         view = RPSChallengeView(cog, alice, bob, "rock", bet=30, options=OPTIONS)
 
-        assert "60" in await view.pay_stakes(1, "opponent", "fr")
+        result = await view.pay_stakes(1, "opponent", "fr")
+        assert "60" in result and "+10 XP" in result and wallets.xp == {2: 10}  # rpsXp, même avec mise
         assert wallets.balances == {1: 0, 2: 60}
         await view.pay_stakes(1, "draw", "fr")
         assert wallets.balances == {1: 30, 2: 90}

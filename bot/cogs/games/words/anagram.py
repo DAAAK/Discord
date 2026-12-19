@@ -17,7 +17,6 @@ from cogs.games.replay import ReplayView
 from .rounds import reward_winner, wait_answer
 
 SECONDS = 45
-XP = 20
 TOP = 300  # parmi les 300 persos les plus aimés d'AniList : des noms qu'on peut connaître
 PICK_TRIES = 3
 
@@ -92,5 +91,5 @@ async def _reveal(bot, channel, character: Character, winner, language: str, rep
         text = t(language, "words.timeout", answer=character.name)
     else:
         text = t(language, "words.found", user=winner.author.mention, answer=character.name)
-        text += await reward_winner(bot, winner, XP, language, "anagramWin")
+        text += await reward_winner(bot, winner, language, "anagramWin", "anagramXp")
     replay.message = await channel.send(text, embed=embed, view=replay)

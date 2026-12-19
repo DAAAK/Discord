@@ -9,7 +9,7 @@ from utils.checks import channel_only
 from cogs.games.replay import ReplayView
 
 from .catalog import THEME_SUGGESTIONS, catalog_songs
-from .game import XP_PER_WIN, BlindtestGame
+from .game import BlindtestGame
 from .tracks import songs_from_playlist, songs_from_theme
 
 
@@ -89,8 +89,10 @@ class StartBlindtestCommand:
             await interaction.followup.send(t(language, "blindtest.connect_failed"))
             return
 
-        await interaction.followup.send(t(language, "blindtest.started", rounds=min(manches, len(songs)), source=source, xp=XP_PER_WIN))
-        game = BlindtestGame(self.bot, interaction.channel, voice, songs, manches, language, replay)
+        xp = (await self.bot.guild_settings.options(interaction.guild_id, "xp"))["blindtestXp"]
+        await interaction.followup.send(t(language, "blindtest.started", rounds=min(manches, len(songs)), source=source,
+                                          xp=xp))
+        game = BlindtestGame(self.bot, interaction.channel, voice, songs, manches, language, replay, xp)
         task = asyncio.create_task(game.run())
         self.games[interaction.guild_id] = (task, interaction.user.id)
         task.add_done_callback(lambda _: self.games.pop(interaction.guild_id, None))

@@ -37,7 +37,7 @@ Paths in the rest of this document are relative to `bot/`.
    3. loads every cog listed in `core/extensions.py`,
    4. syncs the slash commands globally (every server the bot is in).
 4. `on_ready` adds the members of every server to the XP table (`core/members.py`).
-5. Every message goes to `events/messages.py` → `services/xp/` (XP gain, if the XP module is on) and then to commands.
+5. Every message goes to `events/messages.py` → `services/xp/` (XP gain, if the XP module is on) and then to commands. Games give XP through `services/xp/games.py` `reward_game_xp`: amounts set on the website's XP tab (`hangmanXp`, `rpsXp`, `quizXpEasy/Normal/Hard`, `emojiXp`, `anagramXp`, `blindtestXp`), at most `gameXpDailyCap` per member per day. Gacha XP per rarity is set on the Gacha tab (`xpCommon`… `xpMythic`, default from `shared/gacha.json`).
 
 ### Multi-server: everything is configured with `/setup`
 
@@ -139,7 +139,7 @@ and import it with `from database import Database`.
 | `__init__.py` | Exposes `Database` (`from database import Database`). |
 | `database.py` | Builds `Database` from all repositories below. **Add new repositories here.** |
 | `connection.py` | Connection pool: `connect`, `disconnect`, `test_connection`, `_get_pool`. Every repository inherits it. |
-| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab), `QuizWins`, and the economy: `Wallets` (balance, `/daily` streak, today's game earnings), `ShopItems` (created on the website; `Kind`: role, custom, xp_boost, xp_pack, gacha, streak_shield, color, crime, mystery_box, gacha_pack, coin_boost, daily_double, badge, golden_poster), `ShopPurchases` (temporary roles to remove), `XPBoosts`, `CoinBoosts`, `MemberBadges`, `MemberPerks` (personal colour role, custom WANTED crime, golden poster); `Wallets.Shields` (streak shields), `Wallets.DoubleDailies`. |
+| `schema.py` | Creates every table if missing (a brand new database works out of the box): settings, XP, gifs, webtoons, streamers, help, playlists, `LevelRoles`, `Warnings`, `AuditLog`, `CommandStats`, `BotRuns`, gacha. `schema_extra.py`: `ServerActivity` (hourly counters for the site's Statistics tab), `QuizWins`, and the economy: `Wallets` (balance, `/daily` streak, today's game earnings), `ShopItems` (created on the website; `Kind`: role, custom, xp_boost, xp_pack, gacha, streak_shield, color, crime, mystery_box, gacha_pack, coin_boost, daily_double, badge, golden_poster), `ShopPurchases` (temporary roles to remove), `XPBoosts`, `CoinBoosts`, `MemberBadges`, `MemberPerks` (personal colour role, custom WANTED crime, golden poster); `Wallets.Shields` (streak shields), `Wallets.DoubleDailies`; `GameXp` (XP earned in games today, for the daily cap). |
 | `migrations.py` | One-time migration: adds `GuildId` to the old tables, fills it with `GUILD_ID`, turns `UNIQUE(Name)` into `UNIQUE(GuildId, Name)`. Does nothing once done. |
 | `repositories/guild_settings.py` | `GuildSettings` table: modules, channels and permanent messages of each server. |
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
@@ -149,6 +149,7 @@ and import it with `from database import Database`.
 | `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing, coins included). |
 | `repositories/economy.py` | Coins: balance, `add_coins`, `take_coins` (checks the balance in the same query: never negative, no double spending), `transfer_coins` (`/pay`), `claim_daily` (once every 20 h; the streak goes on if the last one is less than 48 h old, or less than 72 h with a streak shield). |
 | `repositories/perks_more.py` | Coin boost, doubled `/daily`, badges, golden poster. |
+| `repositories/xp_games.py` | `cap_game_xp`: game XP counted per member and per day, never over the cap. |
 | `repositories/perks.py` | Shop effects: `add_xp_boost` (extends an active boost, keeps the strongest multiplier), `get_xp_multiplier`, `add_streak_shield`, colour role and custom crime (`MemberPerks`). |
 | `repositories/economy_games.py` | `earn_game_coins` (game earnings capped per day), `get_wallet` (balance, rank, streak), `get_richest`. |
 | `repositories/shop.py` | Shop items, `buy_shop_item` (all or nothing: item still for sale, stock, balance), `refund_shop_purchase`, expired temporary roles. |
@@ -388,7 +389,7 @@ Amounts and prices are set on the website (Économie tab, defaults in `shared/mo
 |---|---|
 | `start.py` | `/blindtest [manches] [playlist] [theme] [artiste]` (theme with suggestions): checks (voice, no game or music running), picks the songs, joins the voice channel, starts the game. |
 | `cog.py` | `/blindtest-stop` (the starter or a moderator) + `bot.blindtests` (running games; `/play` and `/playlist-play` wait for the end). |
-| `game.py` | `BlindtestGame`: runs the rounds, gives 25 XP per point (level-up included), final scoreboard (and `blindtestPoint` coins per point, economy), leaves the voice channel. |
+| `game.py` | `BlindtestGame`: runs the rounds, gives `blindtestXp` XP per point (XP tab of the website, default 25; daily game XP cap; level-up included), final scoreboard (and `blindtestPoint` coins per point, economy), leaves the voice channel. |
 | `round.py` | One round: plays 15 s of the next playable song, announces the goal, waits up to 25 s. A catalog song (anime / Disney) has two parts: the work (anime or film, +1 pt) and the title (+1 pt), found by anyone, in separate messages or both in one (`guess.py`). Any other song: the title only (+1 pt). Shows what was not found when the time is up. |
 | `song.py` | `Song` (title, url, duration, kind, work, aliases) and `song_parts`: the parts to find and their accepted answers. |
 | `catalog.py` | Strict themes: a theme with « disney » uses only the Disney catalog (French version, or original if the theme says anglais / VO / english, or by default on an English server); a theme with « anime / manga / opening » uses only the anime catalog. Other themes go to the YouTube search. Also the theme suggestions of the autocomplete. |

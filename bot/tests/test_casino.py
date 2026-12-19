@@ -138,3 +138,23 @@ def test_guessing_games_want_the_exact_answer():
     _, _, titans = next(a for a in ANIMES if a[1] == "L'Attaque des Titans")
     answers = {normalize(answer) for answer in ("L'Attaque des Titans", *titans)}
     assert is_right("snk", answers) and is_right("l'attaque des titans", answers) and not is_right("titans", answers)
+
+
+def test_game_xp_follows_the_settings_and_the_daily_cap():
+    from services.xp.games import reward_game_xp
+
+    async def scenario():
+        wallets = Wallets(u1=0)
+        bot = fake_bot(wallets)
+        member = SimpleNamespace(id=1, display_name="u1", guild=SimpleNamespace(id=1))
+        settings = {"hangmanXp": 20, "quizXpHard": 80, "gameXpDailyCap": 100}
+
+        async def options(_guild, _module):
+            return settings
+        bot.guild_settings.options = options
+        assert await reward_game_xp(bot, member, "hangmanXp", None) == 20
+        assert await reward_game_xp(bot, member, "quizXpHard", None, count=3) == 100  # 240 plafonnés à 100
+        settings["hangmanXp"] = 0
+        assert await reward_game_xp(bot, member, "hangmanXp", None) == 0 and wallets.xp == {1: 120}
+        assert await reward_game_xp(bot, SimpleNamespace(id=2), "quizXpHard", None) == 0  # hors serveur
+    asyncio.run(scenario())

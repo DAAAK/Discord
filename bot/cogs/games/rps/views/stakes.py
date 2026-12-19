@@ -3,6 +3,7 @@ import discord
 
 from services.economy import coins, gained_text, reward_game
 from services.i18n import t
+from services.xp.games import reward_game_xp, xp_text
 
 
 class RPSStakesMixin:
@@ -21,8 +22,8 @@ class RPSStakesMixin:
         )
         return False
 
-    async def pay_stakes(self, guild_id: int, winner: str, language: str) -> str:
-        """Après le duel : ligne à ajouter au résultat (mises gagnées ou rendues, gain de victoire)."""
+    async def pay_stakes(self, guild_id: int, winner: str, language: str, channel=None) -> str:
+        """Après le duel : ligne à ajouter au résultat (mises gagnées ou rendues, gain de victoire, XP)."""
         database = self.cog.bot.database
         if self.bet and winner == "draw":
             for player in (self.challenger, self.opponent):
@@ -32,12 +33,14 @@ class RPSStakesMixin:
         if winner == "draw":
             return ""
         player = self.challenger if winner == "challenger" else self.opponent
+        xp = xp_text(language, await reward_game_xp(self.cog.bot, player, "rpsXp", channel))
         if self.bet:
             await database.add_coins(guild_id, player.id, self.bet * 2)
-            return t(language, "economy.duel_won", user=player.mention, amount=coins(self.bet * 2, self.options))
-
-        gained, options = await reward_game(self.cog.bot, player, "rpsWin")
-        return gained_text(language, gained, options)
+            won = t(language, "economy.duel_won", user=player.mention, amount=coins(self.bet * 2, self.options))
+        else:
+            gained, options = await reward_game(self.cog.bot, player, "rpsWin")
+            won = gained_text(language, gained, options)
+        return " ".join(part for part in (won, xp) if part)
 
     async def refund_challenger(self) -> None:
         """Défi expiré : le challenger récupère sa mise."""

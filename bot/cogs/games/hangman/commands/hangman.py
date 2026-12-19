@@ -4,6 +4,7 @@ import discord
 from discord import app_commands
 
 from services.economy import gained_text, reward_game
+from services.xp.games import reward_game_xp, xp_text
 from utils.checks import channel_only
 
 from cogs.games.hangman.logic.game import HangmanGame
@@ -69,10 +70,12 @@ class HangmanCommands:
                              winner: discord.Member | None = None) -> None:
         """Fin de partie (gagnée ou perdue) : dernier affichage, pièces du gagnant, bouton Rejouer."""
         if winner is not None:
+            language = await self.bot.guild_settings.language(message.guild.id)
             gained, options = await reward_game(self.bot, winner, "hangmanWin")
-            if gained:
-                language = await self.bot.guild_settings.language(message.guild.id)
-                embed.description += "\n" + gained_text(language, gained, options)
+            xp = await reward_game_xp(self.bot, winner, "hangmanXp", message.channel)
+            rewards = " ".join(part for part in (gained_text(language, gained, options), xp_text(language, xp)) if part)
+            if rewards:
+                embed.description = (embed.description or "") + "\n" + rewards
         view = await ReplayView.create(self, self.hangman, message.guild.id)
         await game.message.edit(embed=embed, view=view)
         view.message = game.message

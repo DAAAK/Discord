@@ -6,6 +6,14 @@ import { GuildStore } from '../../../core/guild-store';
 import { I18n, TranslatePipe } from '../../../core/i18n';
 import { GachaOverview, GachaRarity } from '../../../core/models';
 
+const RARITY_KEYS = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+type GachaOptions = { cooldownMinutes: number } & Record<string, number>;
+
+/** xpCommon, xpRare… */
+function xpKey(rarity: string): string {
+  return 'xp' + rarity[0].toUpperCase() + rarity.slice(1);
+}
+
 /** Onglet Gacha : délai entre deux tirages, raretés (chances et XP), meilleurs collectionneurs. */
 @Component({
   selector: 'app-server-gacha',
@@ -28,7 +36,7 @@ import { GachaOverview, GachaRarity } from '../../../core/models';
 
       <section class="panel">
         <h2>{{ 'Raretés' | t }}</h2>
-        <p class="muted">{{ "Plus un perso est aimé sur AniList, plus il est rare. L'XP est donnée si le module XP est actif." | t }}</p>
+        <p class="muted">{{ "Plus un perso est aimé sur AniList, plus il est rare. L'XP (modifiable) est donnée si le module XP est actif, aussi pour une fusion." | t }}</p>
         <table class="list">
           <thead><tr><th>{{ 'Rareté' | t }}</th><th>{{ 'Chance' | t }}</th><th>{{ 'Popularité' | t }}</th><th>XP</th></tr></thead>
           <tbody>
@@ -37,11 +45,12 @@ import { GachaOverview, GachaRarity } from '../../../core/models';
                 <td><span [style.color]="r.color">{{ r.emoji }} {{ '★'.repeat(r.stars) }}</span> {{ label(r) }}</td>
                 <td>{{ r.chance }} %</td>
                 <td class="muted">{{ 'n°{from} à {to}' | t: { from: r.ranks[0], to: r.ranks[1] } }}</td>
-                <td>+{{ r.xp }}</td>
+                <td><input type="number" min="0" style="width: 90px" [(ngModel)]="xp[r.key]" /></td>
               </tr>
             }
           </tbody>
         </table>
+        <button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button>
       </section>
     </div>
 
@@ -79,12 +88,14 @@ export class GachaTab {
   protected readonly overview = signal<GachaOverview | null>(null);
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);
   protected cooldown = 60;
+  /** XP par rareté (réglages xpCommon, xpRare… du module gacha) */
+  protected xp: Record<string, number> = {};
 
   constructor() {
     effect(() => {
       const id = this.store.id();
       if (!id) return;
-      void this.api.options<{ cooldownMinutes: number }>(id, 'gacha').then((o) => (this.cooldown = o.cooldownMinutes));
+      void this.api.options<GachaOptions>(id, 'gacha').then((o) => this.read(o));
       this.api.gacha(id).then(
         (overview) => this.overview.set(overview),
         (error) => this.message.set({ ok: false, text: errorMessage(error) }),
@@ -100,12 +111,16 @@ export class GachaTab {
     return this.overview()?.rarities.find((r) => r.key === key)?.emoji ?? '';
   }
 
+  private read(options: GachaOptions) {
+    this.cooldown = options.cooldownMinutes;
+    this.xp = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[xpKey(key)]]));
+  }
+
   async save() {
     try {
-      const saved = await this.api.saveOptions<{ cooldownMinutes: number }>(this.store.id(), 'gacha', {
-        cooldownMinutes: Number(this.cooldown),
-      });
-      this.cooldown = saved.cooldownMinutes;
+      const values: Record<string, number> = { cooldownMinutes: Number(this.cooldown) };
+      for (const key of RARITY_KEYS) values[xpKey(key)] = Number(this.xp[key]);
+      this.read(await this.api.saveOptions<GachaOptions>(this.store.id(), 'gacha', values));
       this.message.set({ ok: true, text: 'Réglages enregistrés : le bot les applique tout de suite.' });
     } catch (error) {
       this.message.set({ ok: false, text: errorMessage(error) });

@@ -203,3 +203,16 @@ def test_doubled_dailies_coin_boost_badges_and_golden_poster():
         await db.set_gold_poster(G, 1)
         assert await db.get_perks(G, 1) == {"colorroleid": None, "crime": "vol de cookies", "goldposter": True}
     run(scenario)
+
+
+def test_game_xp_is_capped_per_day():
+    async def scenario(db):
+        assert await db.cap_game_xp(G, 1, 300, 500) == 300
+        assert await db.cap_game_xp(G, 1, 300, 500) == 200  # plafond du jour atteint
+        assert await db.cap_game_xp(G, 1, 50, 500) == 0
+        assert await db.cap_game_xp(G, 2, 50, 500) == 50  # chaque membre a son plafond
+        assert await db.cap_game_xp(G, 1, 999, 0) == 999  # 0 = sans plafond
+        async with db.pool.acquire() as connection:  # le lendemain : on repart de zéro
+            await connection.execute("UPDATE GameXp SET Day = CURRENT_DATE - 1 WHERE UserId = 1")
+        assert await db.cap_game_xp(G, 1, 300, 500) == 300
+    run(scenario)

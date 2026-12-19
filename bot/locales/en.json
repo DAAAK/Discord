@@ -248,5 +248,6 @@
   "words.anagram_hint": "💡 Hint: this character is from *{anime}*.",
   "words.found": "✅ {user} found it: **{answer}**!",
   "words.timeout": "⏱️ Nobody found it! It was **{answer}**.",
-  "quiz.speed": "⚡ Found at picture {stage}/{stages}: rewards ×{points}"
+  "quiz.speed": "⚡ Found at picture {stage}/{stages}: rewards ×{points}",
+  "games.xp_gained": "✨ +{xp} XP"
 }

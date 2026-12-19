@@ -4,6 +4,7 @@ import discord
 from discord import app_commands
 
 from services.economy import gained_text, place_bet, reward_game, settle_bet
+from services.xp.games import reward_game_xp, xp_text
 
 from cogs.games.rps.views.replay import RPSReplayView
 from cogs.games.rps.views.utils import RPSUtilsMixin
@@ -30,6 +31,9 @@ class RPSVsBot:
         else:
             result, color = "🤖 **Le bot a gagné !**", discord.Color.red()
 
+        if winner == "challenger":
+            xp = await reward_game_xp(self.bot, interaction.user, "rpsXp", interaction.channel)
+            result += ("\n" + xp_text(language, xp)) if xp else ""
         if bet:
             result += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, bet,
                                               OUTCOMES[winner], options, language)

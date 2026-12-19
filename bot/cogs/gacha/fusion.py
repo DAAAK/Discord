@@ -64,7 +64,7 @@ class GachaFusionCommand:
             )
             return
 
-        xp = await self._reward(member, target.xp, interaction.channel)
+        xp = await self._reward(member, target, interaction.channel)
         intro = t(language, "gacha.fusion_done", user=member.mention, cost=FUSION_COST,
                   source=f"{source.emoji} {source.name(language)}", target=f"{target.emoji} {target.name(language)}")
         await interaction.followup.send(intro, embed=card_embed(character, target, rank, copies, xp, None, language))

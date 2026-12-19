@@ -26,6 +26,7 @@ from database.repositories.playlists import (
 from database.repositories.streamers import StreamerRepository
 from database.repositories.warnings import WarningsRepository
 from database.repositories.webtoons import WebtoonRepository
+from database.repositories.xp_games import XPGamesRepository
 from database.repositories.xp import (
     XPMembersRepository,
     XPQueryRepository,
@@ -67,5 +68,6 @@ class Database(
     ShopRepository,
     PerksRepository,
     PerksMoreRepository,
+    XPGamesRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

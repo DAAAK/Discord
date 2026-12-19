@@ -18,6 +18,15 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     ignoredChannels: { type: "ids", max: 100 },
     levelUpMessage: { type: "text", max: 1000, required: true },
     stackRoles: { type: "bool" },
+    gameXpDailyCap: { type: "int", min: 0, max: 10_000_000 },
+    hangmanXp: { type: "int", min: 0, max: 100_000 },
+    rpsXp: { type: "int", min: 0, max: 100_000 },
+    quizXpEasy: { type: "int", min: 0, max: 100_000 },
+    quizXpNormal: { type: "int", min: 0, max: 100_000 },
+    quizXpHard: { type: "int", min: 0, max: 100_000 },
+    emojiXp: { type: "int", min: 0, max: 100_000 },
+    anagramXp: { type: "int", min: 0, max: 100_000 },
+    blindtestXp: { type: "int", min: 0, max: 100_000 },
   },
   welcome: {
     joinMessage: { type: "text", max: 1000, required: true },
@@ -29,6 +38,11 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
   },
   gacha: {
     cooldownMinutes: { type: "int", min: 5, max: 1440 },
+    xpCommon: { type: "int", min: 0, max: 100_000 },
+    xpRare: { type: "int", min: 0, max: 100_000 },
+    xpEpic: { type: "int", min: 0, max: 100_000 },
+    xpLegendary: { type: "int", min: 0, max: 100_000 },
+    xpMythic: { type: "int", min: 0, max: 100_000 },
   },
   economy: {
     currencyName: { type: "text", max: 30, required: true },

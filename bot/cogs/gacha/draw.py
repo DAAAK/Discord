@@ -22,7 +22,7 @@ class GachaDrawMixin:
             "id": character.id, "name": character.name, "anime": character.anime, "image": character.image,
             "rarity": rarity.key, "rank": rank,
         })
-        return character, rank, copies, await self._reward(member, rarity.xp, channel)
+        return character, rank, copies, await self._reward(member, rarity, channel)
 
     async def draw(self, interaction: discord.Interaction, rarity: Rarity, cooldown: int | None,
                    member: discord.Member | None = None) -> bool:

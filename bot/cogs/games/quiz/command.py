@@ -12,8 +12,8 @@ from cogs.games.words.rounds import reward_winner, wait_answer
 from .obscure import STAGE_SECONDS, STAGES, hidden, sharpen_picture, stage_at
 from .picture import name_answers, pick_character
 
-# Difficulté : parmi combien des persos les plus aimés d'AniList, et l'XP gagnée
-DIFFICULTIES = {"facile": (200, 20), "normal": (1000, 40), "difficile": (5000, 80)}
+# Difficulté : parmi combien des persos les plus aimés d'AniList, et le réglage d'XP (onglet XP du site)
+DIFFICULTIES = {"facile": (200, "quizXpEasy"), "normal": (1000, "quizXpNormal"), "difficile": (5000, "quizXpHard")}
 
 
 def speed_points(stage: int, bonus: int = 3) -> int:
@@ -40,7 +40,7 @@ class QuizCommand:
                          image: app_commands.Choice[str] | None = None) -> None:
         language = await self.bot.guild_settings.language(interaction.guild_id)
         channel = interaction.channel
-        top, xp = DIFFICULTIES[difficulte.value if difficulte else "normal"]
+        top, xp_key = DIFFICULTIES[difficulte.value if difficulte else "normal"]
         style = image.value if image else "pixel"
 
         if channel.id in self.quiz_channels:
@@ -65,11 +65,11 @@ class QuizCommand:
                                                 sharpen_picture(message, picture, language, style))
             replay = await ReplayView.create(self, self.quiz_perso, interaction.guild_id, difficulte=difficulte,
                                              image=image)
-            await self._quiz_reveal(channel, character, winner, stage_at(seconds), xp, language, replay)
+            await self._quiz_reveal(channel, character, winner, stage_at(seconds), xp_key, language, replay)
         finally:
             self.quiz_channels.discard(channel.id)
 
-    async def _quiz_reveal(self, channel, character: Character, winner, stage: int, xp: int, language: str,
+    async def _quiz_reveal(self, channel, character: Character, winner, stage: int, xp_key: str, language: str,
                            replay) -> None:
         anime = character.anime or t(language, "gacha.unknown_anime")
         embed = discord.Embed(title=character.name, url=character.url, description=f"*{anime}*", color=0x3498DB)
@@ -85,6 +85,6 @@ class QuizCommand:
         points = speed_points(stage, options["quizSpeedBonus"])
         embed.set_footer(text=t(language, "quiz.wins", count=wins))
         text = t(language, "quiz.found", user=winner.author.mention, name=character.name)
-        text += await reward_winner(self.bot, winner, xp, language, "quizWin", points)
+        text += await reward_winner(self.bot, winner, language, "quizWin", xp_key, points)
         text += "\n" + t(language, "quiz.speed", stage=stage + 1, stages=len(STAGES), points=points)
         replay.message = await channel.send(text, embed=embed, view=replay)

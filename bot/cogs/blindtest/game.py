@@ -5,23 +5,22 @@ from discord.ext import commands
 
 from services.economy import coins, reward_game
 from services.i18n import t
+from services.xp.games import reward_game_xp
 
 from .round import RoundMixin
 from .song import Song
 
 PAUSE_SECONDS = 4
-XP_PER_WIN = 25  # par point (titre, anime ou film trouvé)
 MEDALS = ["🥇", "🥈", "🥉"]
 
 
 class BlindtestGame(RoundMixin):
     """Une partie : un extrait par manche ; chaque bonne réponse rapporte 1 point et de l'XP."""
 
-    xp_per_point = XP_PER_WIN
-
     def __init__(self, bot: commands.Bot, channel, voice: discord.VoiceClient, songs: list[Song], rounds: int,
-                 language: str, replay: discord.ui.View | None = None):
+                 language: str, replay: discord.ui.View | None = None, xp_per_point: int = 25):
         self.bot, self.channel, self.voice, self.replay = bot, channel, voice, replay
+        self.xp_per_point = xp_per_point  # réglage blindtestXp (onglet XP du site), affiché à chaque point
         # Les morceaux en trop servent de remplaçants quand un extrait est illisible
         self.pool, self.rounds, self.language = iter(songs), min(rounds, len(songs)), language
         self.scores: dict[int, int] = {}
@@ -46,10 +45,7 @@ class BlindtestGame(RoundMixin):
                 self.replay.message = message
 
     async def _reward(self, member: discord.Member) -> None:
-        leveled_up, level, xp = await self.bot.database.add_xp(member.guild.id, member.id, member.display_name, XP_PER_WIN)
-
-        if leveled_up:
-            await self.bot.xp_service.send_level_up(member, level, xp, self.channel)
+        await reward_game_xp(self.bot, member, "blindtestXp", self.channel)  # plafonnée par jour
 
     async def _pay_points(self, embed: discord.Embed) -> None:
         """Pièces de fin de partie : un montant par point marqué (si l'économie est activée)."""

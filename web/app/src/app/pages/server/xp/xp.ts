@@ -13,7 +13,29 @@ interface XpOptions {
   ignoredChannels: string[];
   levelUpMessage: string;
   stackRoles: boolean;
+  gameXpDailyCap: number;
+  hangmanXp: number;
+  rpsXp: number;
+  quizXpEasy: number;
+  quizXpNormal: number;
+  quizXpHard: number;
+  emojiXp: number;
+  anagramXp: number;
+  blindtestXp: number;
 }
+
+/** XP gagnée à chaque jeu (réglages du module XP, lus par le bot : services/xp/games.py) */
+const GAMES: { key: keyof XpOptions; label: string; hint: string }[] = [
+  { key: 'hangmanXp', label: 'Pendu gagné', hint: '/hangman : pour celui qui trouve le mot.' },
+  { key: 'rpsXp', label: 'Pierre-feuille-ciseaux gagné', hint: '/rps contre le bot ou en duel, avec ou sans mise.' },
+  { key: 'quizXpEasy', label: 'Quiz perso facile', hint: '× le bonus de rapidité (onglet Économie).' },
+  { key: 'quizXpNormal', label: 'Quiz perso normal', hint: '× le bonus de rapidité (onglet Économie).' },
+  { key: 'quizXpHard', label: 'Quiz perso difficile', hint: '× le bonus de rapidité (onglet Économie).' },
+  { key: 'emojiXp', label: 'Quiz emoji trouvé', hint: '/quiz-emoji' },
+  { key: 'anagramXp', label: 'Anagramme trouvée', hint: '/anagramme' },
+  { key: 'blindtestXp', label: 'Point au blind test', hint: 'Pour chaque bonne réponse.' },
+  { key: 'gameXpDailyCap', label: "Plafond d'XP des jeux par jour", hint: 'Tous les jeux ci-dessus ensemble, par membre. 0 = sans plafond.' },
+];
 
 /** Onglet XP : réglages, récompenses de niveau, classement. */
 @Component({
@@ -25,6 +47,7 @@ export class XpTab {
   private readonly api = inject(ApiService);
   protected readonly store = inject(GuildStore);
   protected readonly roleColor = roleColor;
+  protected readonly games = GAMES;
 
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);
   protected readonly options = signal<XpOptions | null>(null);
@@ -65,7 +88,9 @@ export class XpTab {
 
   async saveOptions() {
     try {
-      this.options.set(await this.api.saveOptions(this.store.id(), 'xp', this.options()!));
+      const values = { ...this.options()! } as Record<string, unknown>;
+      for (const field of GAMES) values[field.key] = Number(values[field.key]);
+      this.options.set(await this.api.saveOptions<XpOptions>(this.store.id(), 'xp', values));
       this.flash(true, 'Réglages enregistrés : le bot les applique tout de suite.');
     } catch (error) {
       this.flash(false, errorMessage(error));

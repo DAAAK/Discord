@@ -268,7 +268,16 @@
       "cooldownSeconds": 120,
       "ignoredChannels": [],
       "levelUpMessage": "🎉 {user} a atteint le **niveau {level}** !",
-      "stackRoles": true
+      "stackRoles": true,
+      "gameXpDailyCap": 500,
+      "hangmanXp": 20,
+      "rpsXp": 10,
+      "quizXpEasy": 20,
+      "quizXpNormal": 40,
+      "quizXpHard": 80,
+      "emojiXp": 20,
+      "anagramXp": 20,
+      "blindtestXp": 25
     },
     "welcome": {
       "joinMessage": "Bienvenue {user} sur **{server}** !",
@@ -293,7 +302,12 @@
       ]
     },
     "gacha": {
-      "cooldownMinutes": 60
+      "cooldownMinutes": 60,
+      "xpCommon": 10,
+      "xpRare": 25,
+      "xpEpic": 50,
+      "xpLegendary": 100,
+      "xpMythic": 250
     },
     "economy": {
       "currencyName": "pièces",

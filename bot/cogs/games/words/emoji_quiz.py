@@ -17,7 +17,6 @@ from .emoji_list import ANIMES
 from .rounds import hint, reward_winner, wait_answer
 
 SECONDS = 40
-XP = 20
 RECENT = deque(maxlen=25)  # titres déjà sortis récemment : pas deux fois le même de suite
 
 
@@ -56,7 +55,7 @@ class EmojiQuizCommand:
                 text = t(language, "words.timeout", answer=title)
             else:
                 text = t(language, "words.found", user=winner.author.mention, answer=title)
-                text += await reward_winner(self.bot, winner, XP, language, "emojiWin")
+                text += await reward_winner(self.bot, winner, language, "emojiWin", "emojiXp")
             replay.message = await channel.send(text, view=replay)
         finally:
             self.quiz_channels.discard(channel.id)

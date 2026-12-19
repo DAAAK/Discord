@@ -56,8 +56,10 @@ class GachaRollCommand:
         if not await self.draw(interaction, roll_rarity(), cooldown):
             await self.bot.database.release_gacha_roll(guild_id, member.id)
 
-    async def _reward(self, member: discord.Member, xp: int, channel) -> int:
-        return await give_xp(self.bot, member, xp, channel)
+    async def _reward(self, member: discord.Member, rarity, channel) -> int:
+        """XP du perso tiré : réglée par rareté sur le site (onglet Gacha), sinon celle de shared/gacha.json."""
+        options = await self.bot.guild_settings.options(member.guild.id, "gacha")
+        return await give_xp(self.bot, member, options.get(f"xp{rarity.key.capitalize()}", rarity.xp), channel)
 
 
 async def give_xp(bot, member: discord.Member, xp: int, channel) -> int:

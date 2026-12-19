@@ -248,5 +248,6 @@
   "words.anagram_hint": "💡 Indice : c'est un perso de *{anime}*.",
   "words.found": "✅ {user} a trouvé : **{answer}** !",
   "words.timeout": "⏱️ Personne n'a trouvé ! C'était **{answer}**.",
-  "quiz.speed": "⚡ Trouvé à l'image {stage}/{stages} : gains ×{points}"
+  "quiz.speed": "⚡ Trouvé à l'image {stage}/{stages} : gains ×{points}",
+  "games.xp_gained": "✨ +{xp} XP"
 }
