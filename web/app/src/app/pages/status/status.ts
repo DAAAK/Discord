@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 
-import { ApiService } from '../../core/api.service';
+import { ApiService, errorMessage } from '../../core/api.service';
 import { BotStatus } from '../../core/models';
 
 /** Page publique : le bot est-il en ligne ? Rafraîchie toute seule toutes les 15 secondes. */
@@ -62,8 +62,8 @@ export class StatusPage {
   private async refresh(): Promise<void> {
     try {
       this.status.set(await this.api.status());
-    } catch {
-      this.status.set({ reachable: false, online: false, error: 'Le site ne répond pas.' });
+    } catch (error) {
+      this.status.set({ reachable: false, online: false, error: `Le site ne répond pas : ${errorMessage(error)}` });
     }
     this.checkedAt.set(new Date().toLocaleTimeString('fr-FR'));
   }

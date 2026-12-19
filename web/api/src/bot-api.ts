@@ -16,7 +16,14 @@ export async function botApi(
     throw new BotUnavailable("API du bot non configurée (BOT_API_URL / BOT_API_TOKEN)");
   }
 
-  const url = new URL(`${config.botApiUrl}${path}`);
+  let url: URL;
+  try {
+    url = new URL(`${config.botApiUrl}${path}`);
+  } catch {
+    // Ex. « http://:8080 » : la référence ${{service.RAILWAY_PRIVATE_DOMAIN}} ne correspond à aucun service
+    throw new BotUnavailable(`BOT_API_URL invalide (« ${config.botApiUrl} ») : vérifie le nom du service du bot`);
+  }
+
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) url.searchParams.set(key, value);
   }
@@ -26,8 +33,9 @@ export async function botApi(
       headers: { Authorization: `Bearer ${config.botApiToken}` },
       signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
-    throw new BotUnavailable("Le bot ne répond pas");
+  } catch (error) {
+    console.error(`⚠️ API du bot injoignable (${url.host}) :`, (error as Error).cause ?? error);
+    throw new BotUnavailable(`Le bot ne répond pas à ${url.host}`);
   }
 }
 
