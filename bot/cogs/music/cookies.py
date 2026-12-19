@@ -41,6 +41,17 @@ def _write_cookie_file() -> str | None:
 COOKIE_FILE = _write_cookie_file()
 
 
+class _QuietLogger:
+    """yt-dlp n'écrit rien lui-même : ses erreurs remontent en exception, et le bot les journalise
+    une seule fois avec son propre message (évite les « ERROR: [youtube]… » en double)."""
+
+    def debug(self, message: str) -> None: ...
+    def info(self, message: str) -> None: ...
+    def warning(self, message: str) -> None: ...
+    def error(self, message: str) -> None: ...
+
+
 def with_cookies(options: dict) -> dict:
-    """Copie des options yt-dlp, avec les cookies YouTube s'il y en a."""
-    return {**options, "cookiefile": COOKIE_FILE} if COOKIE_FILE else dict(options)
+    """Copie des options yt-dlp : silencieuses, avec les cookies YouTube s'il y en a."""
+    options = {**options, "logger": _QuietLogger()}
+    return {**options, "cookiefile": COOKIE_FILE} if COOKIE_FILE else options
