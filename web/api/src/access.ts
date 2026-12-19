@@ -30,6 +30,25 @@ export async function managedGuilds(req: Request): Promise<PartialGuild[]> {
   });
 }
 
+/** Serveurs dont la personne connectée est membre et où le bot est installé. */
+export async function memberGuilds(req: Request): Promise<PartialGuild[]> {
+  const { user, accessToken } = req.session;
+  if (!user || !accessToken) return [];
+
+  const [mine, withBot] = await Promise.all([
+    cached(`user:${user.id}:guilds`, 60, () => fetchUserGuilds(accessToken)),
+    botGuilds(),
+  ]);
+  const botIds = new Set(withBot.map((guild) => guild.id));
+  return mine.filter((guild) => botIds.has(guild.id));
+}
+
+/** La personne connectée est-elle membre de ce serveur (ou propriétaire du bot) ? */
+export async function isMemberOf(req: Request, guildId: string): Promise<boolean> {
+  if (!req.session.user || !req.session.accessToken) return false;
+  return (await isOwner(req)) || (await memberGuilds(req)).some((guild) => guild.id === guildId);
+}
+
 /** 404 si le bot n'y est pas, 403 si l'utilisateur ne peut pas gérer ce serveur. */
 export async function requireGuildAccess(req: Request, res: Response, next: NextFunction): Promise<void> {
   const guildId = String(req.params.guildId);

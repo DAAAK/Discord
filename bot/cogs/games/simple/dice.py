@@ -5,6 +5,8 @@ from discord import app_commands
 
 from utils.checks import channel_only
 
+from cogs.games.replay import ReplayView
+
 
 class DiceCommands:
 
@@ -33,4 +35,6 @@ class DiceCommands:
             color=discord.Color.blue(),
         )
 
-        await interaction.response.send_message(embed=embed)
+        view = await ReplayView.create(self, self.dice, interaction.guild_id, sides=sides)
+        await interaction.response.send_message(embed=embed, view=view)
+        view.message = await interaction.original_response()

@@ -3,7 +3,9 @@
 .avatar { width: 72px; height: 72px; border-radius: 50%; }
 .server { display: inline-flex; align-items: center; gap: 6px; }
 .server img { width: 20px; height: 20px; border-radius: 50%; }
-.share { margin-left: auto; }
+.members { margin-left: auto; }
+.share { margin-left: 8px; }
+.head:not(:has(.members)) .share { margin-left: auto; }
 
 .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
 .card { width: 100%; border-radius: var(--radius); }

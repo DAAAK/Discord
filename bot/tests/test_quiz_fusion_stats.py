@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 from PIL import Image
 
-from cogs.blindtest.answers import is_correct
+from cogs.games.quiz.fuzzy import is_right as is_correct
 from cogs.gacha.fusion import FUSIBLE, upgrade
-from cogs.gacha.quiz_image import name_answers, pixelated
+from cogs.games.quiz.picture import name_answers, pixelated
 from cogs.gacha.rarity import BY_KEY
 from cogs.stats.cog import voice_members
 from cogs.stats.counter import ActivityCounter
@@ -13,9 +13,10 @@ from cogs.stats.counter import ActivityCounter
 
 def test_quiz_accepts_first_name_last_name_or_full_name():
     answers = name_answers("Monkey D. Luffy")
-    for guess in ("luffy", "Monkey D Luffy", "monkey luffy", "luffi"):
+    for guess in ("luffy", "Monkey D Luffy", "monkey luffy", "Luffy D. Monkey"):
         assert is_correct(guess, answers), guess
     assert not is_correct("zoro", answers)
+    assert not is_correct("lufy", answers) and not is_correct("monkey d lufy", answers)
     assert not is_correct("d", answers)
     assert is_correct("ai", name_answers("Ai Hoshino"))
     assert not is_correct("de", name_answers("Marco de la Cruz"))  # particule seule : non
@@ -60,7 +61,7 @@ def test_picture_arriving_in_several_chunks_is_read_whole():
     import asyncio
     from io import BytesIO
 
-    from cogs.gacha.quiz_image import _read_all
+    from cogs.games.quiz.picture import _read_all
 
     buffer = BytesIO()
     Image.new("RGB", (230, 345), "blue").save(buffer, "PNG")
@@ -74,3 +75,18 @@ def test_picture_arriving_in_several_chunks_is_read_whole():
     whole = asyncio.run(_read_all(SimpleNamespace(content=Content())))
     assert whole == data
     assert Image.open(BytesIO(whole)).convert("RGB").size == (230, 345)
+
+
+def test_close_but_different_names_are_refused():
+    light = name_answers("Light Yagami")
+    assert not is_correct("yami", light)  # 2 lettres de moins
+    assert not is_correct("yagmi", light)  # aucune faute acceptée
+    assert is_correct("yagami", light) and is_correct("Light Yagami", light)
+    assert not is_correct("zenos", name_answers("Genos"))  # une lettre différente : un autre nom
+    assert not is_correct("naru", name_answers("Naruto Uzumaki"))
+    assert not is_correct("naruot", name_answers("Naruto Uzumaki"))
+    assert not is_correct("uzumako", name_answers("Naruto Uzumaki"))  # même sur un nom long
+    assert is_correct("Uzumaki", name_answers("Naruto Uzumaki"))
+    assert not is_correct("kenma kozme", name_answers("Kenma Kozume"))
+    assert is_correct("KENMA KOZUME !", name_answers("Kenma Kozume"))  # casse et ponctuation ignorées
+    assert not is_correct("len", name_answers("Ken Kaneki"))

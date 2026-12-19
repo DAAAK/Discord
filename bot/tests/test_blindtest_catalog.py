@@ -54,12 +54,12 @@ def test_round_gives_one_point_per_part_to_whoever_finds_it(monkeypatch):
 
     inbox = [message(1, "naruto"), message(1, "kimetsu no yaiba"), message(2, "kimetsu"), message(2, "gurenge")]
 
-    async def wait_for(_event, check, timeout):
-        while inbox:
-            candidate = inbox.pop(0)
-            if check(candidate):
-                return candidate
-        raise asyncio.TimeoutError
+    def add_listener(listener, _name):  # le salon reçoit les messages dès que la manche écoute
+        for candidate in inbox:
+            asyncio.get_running_loop().create_task(listener(candidate))
+
+    def remove_listener(_listener, _name):
+        pass
 
     async def playing(_voice, _pool):
         return song
@@ -68,13 +68,14 @@ def test_round_gives_one_point_per_part_to_whoever_finds_it(monkeypatch):
         sent.append(text)
 
     voice = SimpleNamespace(play=lambda _source: None, is_playing=lambda: False)
-    game = BlindtestGame(SimpleNamespace(wait_for=wait_for), SimpleNamespace(id=1, send=send), voice, [song], 1, "fr")
+    game = BlindtestGame(SimpleNamespace(add_listener=add_listener, remove_listener=remove_listener), SimpleNamespace(id=1, send=send), voice, [song], 1, "fr")
 
     async def reward(member):
         rewarded.append(member.id)
 
     game._reward = reward
     monkeypatch.setattr(round_module, "play_next", playing)
+    monkeypatch.setattr(round_module, "ANSWER_SECONDS", 0.2)
 
     assert asyncio.run(game._round(1))
     assert game.scores == {1: 1, 2: 1} and rewarded == [1, 2]

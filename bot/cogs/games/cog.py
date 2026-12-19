@@ -9,6 +9,7 @@ from cogs.games.hangman.commands.listener import HangmanListener
 from cogs.games.hangman.commands.word import HangmanWordProcessing
 from cogs.games.hangman.logic.game import HangmanGame
 from cogs.games.hangman.logic.words import HANGMAN_WORDS
+from cogs.games.quiz.command import QuizCommand
 from cogs.games.rps.commands.rps import RPSCommands
 from cogs.games.rps.commands.vs_bot import RPSVsBot
 from cogs.games.rps.commands.vs_user import RPSVsUser
@@ -25,6 +26,7 @@ class GamesCog(
     RPSCommands,
     CoinflipCommands,
     DiceCommands,
+    QuizCommand,
     commands.Cog,
 ):
 
@@ -32,5 +34,6 @@ class GamesCog(
         self.bot = bot
 
         self.active_hangman_games: dict[int, HangmanGame] = {}
+        self.quiz_channels: set[int] = set()  # un seul quiz perso à la fois par salon
 
     HANGMAN_WORDS = HANGMAN_WORDS

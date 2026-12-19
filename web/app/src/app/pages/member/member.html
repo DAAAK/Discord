@@ -15,6 +15,9 @@
         {{ p.guild.name }}
       </span>
     </div>
+    @if (api.me()) {
+      <a class="btn secondary members" [routerLink]="['/members', p.guild.id]">{{ '👥 Membres' | t }}</a>
+    }
     <button class="btn secondary share" (click)="share()">{{ (copied() ? 'Lien copié !' : '🔗 Partager') | t }}</button>
   </div>
 

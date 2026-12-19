@@ -35,12 +35,7 @@ class HangmanLetterProcessing:
                     f"Le mot était **{game.word}**."
                 )
 
-                await game.message.edit(embed=embed)
-
-                self.active_hangman_games.pop(
-                    message.channel.id,
-                    None,
-                )
+                await self.finish_hangman(game, embed, message)
 
                 return
 
@@ -69,12 +64,7 @@ class HangmanLetterProcessing:
                 f"💀 Plus aucun essai !\n\n" f"Le mot était **{game.word}**."
             )
 
-            await game.message.edit(embed=embed)
-
-            self.active_hangman_games.pop(
-                message.channel.id,
-                None,
-            )
+            await self.finish_hangman(game, embed, message)
 
             return
 

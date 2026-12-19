@@ -3,6 +3,8 @@ import random
 import discord
 from discord import app_commands
 
+from cogs.games.rps.views.replay import RPSReplayView
+
 
 class RPSVsBot:
 
@@ -78,4 +80,6 @@ class RPSVsBot:
             inline=False,
         )
 
-        await interaction.response.send_message(embed=embed)
+        view = RPSReplayView(self, await self.bot.guild_settings.language(interaction.guild_id))
+        await interaction.response.send_message(embed=embed, view=view)
+        view.message = await interaction.original_response()

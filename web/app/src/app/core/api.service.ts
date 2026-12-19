@@ -16,6 +16,8 @@ import {
   OwnerStats,
   BotStatus,
   Playlist,
+  MemberList,
+  MemberServer,
   PublicMember,
   ServerStats,
   Track,
@@ -86,6 +88,11 @@ export class ApiService {
 
   // Page publique d'un membre (sans connexion)
   publicMember = (guildId: string, userId: string) => this.get<PublicMember>(`/api/public/members/${guildId}/${userId}`);
+
+  // Espace membre : mes serveurs, et la liste des membres de chacun
+  myServers = () => this.get<MemberServer[]>('/api/members');
+  members = (guildId: string, search: string, offset: number) =>
+    this.get<MemberList>(`/api/members/${guildId}?search=${encodeURIComponent(search)}&offset=${offset}`);
 
   // XP et récompenses de niveau
   leaderboard = (id: string, search: string, offset: number) =>

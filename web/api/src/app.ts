@@ -8,6 +8,7 @@ import { DiscordError } from "./discord/rest.js";
 import { authRouter } from "./routes/auth.js";
 import { commandsRouter } from "./routes/commands.js";
 import { guildsRouter } from "./routes/guilds.js";
+import { membersRouter } from "./routes/members.js";
 import { ownerRouter } from "./routes/owner.js";
 import { publicRouter } from "./routes/public.js";
 import { statusRouter } from "./routes/status.js";
@@ -26,6 +27,7 @@ app.use("/api/commands", commandsRouter);
 app.use("/api/owner", ownerRouter);
 app.use("/api/status", statusRouter);
 app.use("/api/public", publicRouter);
+app.use("/api/members", membersRouter);
 app.get("/api/catalog", (_req, res) => {
   res.json(catalog);
 });

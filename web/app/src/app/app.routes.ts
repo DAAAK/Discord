@@ -6,6 +6,13 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage) },
   { path: 'status', loadComponent: () => import('./pages/status/status').then((m) => m.StatusPage) },
   // Page publique d'un membre : visible sans connexion, lien partagé depuis /profile sur Discord
+  // Espace membre : mon profil sur chaque serveur, et la liste des membres
+  { path: 'me', canActivate: [authGuard], loadComponent: () => import('./pages/me/me').then((m) => m.MePage) },
+  {
+    path: 'members/:guildId',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/members/members').then((m) => m.MembersPage),
+  },
   { path: 'u/:guildId/:userId', loadComponent: () => import('./pages/member/member').then((m) => m.MemberPage) },
   {
     path: 'servers',

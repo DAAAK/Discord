@@ -160,7 +160,7 @@
       "key": "games",
       "label": "Jeux",
       "emoji": "🎲",
-      "description": "Pendu, pierre-feuille-ciseaux, dés, blind test...",
+      "description": "Pendu, pierre-feuille-ciseaux, dés, blind test, quiz perso...",
       "cogs": [
         "GamesCog",
         "BlindtestCog"
@@ -168,7 +168,9 @@
       "permissions": [
         "manage_messages",
         "connect",
-        "speak"
+        "speak",
+        "attach_files",
+        "add_reactions"
       ],
       "channel": "Salon des jeux"
     },
@@ -176,7 +178,7 @@
       "key": "gacha",
       "label": "Gacha",
       "emoji": "🎴",
-      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade, /fusion, /quiz-perso",
+      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade, /fusion",
       "cogs": [
         "GachaCog"
       ],
@@ -321,7 +323,7 @@
         },
         "games": {
           "label": "Games",
-          "description": "Hangman, rock-paper-scissors, dice, blind test..."
+          "description": "Hangman, rock-paper-scissors, dice, blind test, character quiz..."
         },
         "polls": {
           "label": "Polls",
@@ -345,7 +347,7 @@
         },
         "gacha": {
           "label": "Gacha",
-          "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade, /fusion, /quiz-perso"
+          "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade, /fusion"
         }
       },
       "options": {

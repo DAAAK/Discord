@@ -6,6 +6,8 @@ from discord import app_commands
 from services.i18n import t
 from utils.checks import channel_only
 
+from cogs.games.replay import ReplayView
+
 from .catalog import THEME_SUGGESTIONS, catalog_songs
 from .game import XP_PER_WIN, BlindtestGame
 from .tracks import songs_from_playlist, songs_from_theme
@@ -52,6 +54,7 @@ class StartBlindtestCommand:
         playlist: str | None = None, theme: str | None = None, artiste: str | None = None,
     ) -> None:
         language = await self.bot.guild_settings.language(interaction.guild_id)
+        replay = ReplayView(self, self.blindtest, language, manches=manches, playlist=playlist, theme=theme, artiste=artiste)
         refusal = await self._refusal(interaction, language)
 
         if refusal:
@@ -87,7 +90,7 @@ class StartBlindtestCommand:
             return
 
         await interaction.followup.send(t(language, "blindtest.started", rounds=min(manches, len(songs)), source=source, xp=XP_PER_WIN))
-        game = BlindtestGame(self.bot, interaction.channel, voice, songs, manches, language)
+        game = BlindtestGame(self.bot, interaction.channel, voice, songs, manches, language, replay)
         task = asyncio.create_task(game.run())
         self.games[interaction.guild_id] = (task, interaction.user.id)
         task.add_done_callback(lambda _: self.games.pop(interaction.guild_id, None))

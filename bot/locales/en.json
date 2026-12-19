@@ -113,5 +113,8 @@
   "quiz.xp": " (+{xp} XP)",
   "quiz.timeout": "⏱️ Nobody found it! It was **{name}**.",
   "quiz.wins": "{count} correct quiz answer(s)",
-  "profile.page_button": "See my page"
+  "profile.page_button": "See my page",
+  "games.replay": "Play again",
+  "games.replay_used": "Someone already started this game again.",
+  "games.rematch_players_only": "❌ Only the two players of the duel can start the rematch."
 }

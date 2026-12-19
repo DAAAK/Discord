@@ -113,5 +113,8 @@
   "quiz.xp": " (+{xp} XP)",
   "quiz.timeout": "⏱️ Personne n'a trouvé ! C'était **{name}**.",
   "quiz.wins": "{count} bonne(s) réponse(s) au quiz",
-  "profile.page_button": "Voir ma page"
+  "profile.page_button": "Voir ma page",
+  "games.replay": "Rejouer",
+  "games.replay_used": "Quelqu'un a déjà relancé cette partie.",
+  "games.rematch_players_only": "❌ Seuls les deux joueurs du duel peuvent lancer la revanche."
 }

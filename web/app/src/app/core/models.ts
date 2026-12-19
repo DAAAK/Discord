@@ -200,3 +200,29 @@ export interface PublicMember {
   quizWins: number;
   rarities: GachaRarity[];
 }
+
+export interface MemberServer {
+  id: string;
+  name: string;
+  icon: string | null;
+}
+
+/** Ligne de la liste des membres d'un serveur (/members/:guildId). */
+export interface MemberRow {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string;
+  level: number;
+  xp: number;
+  rank: number | null;
+  cards: number;
+  quizWins: number;
+}
+
+export interface MemberList {
+  guild: MemberServer;
+  publicProfiles: boolean;
+  total: number;
+  members: MemberRow[];
+}

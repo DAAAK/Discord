@@ -407,4 +407,12 @@ export const EN: Record<string, string> = {
   "Arrivées": "Joins",
   "Départs": "Leaves",
   '{days} jours': '{days} days',
+  "Mon profil": "My profile",
+  "Choisis un serveur pour voir ta carte, ton niveau et ta collection.": "Pick a server to see your card, your level and your collection.",
+  "👥 Membres": "👥 Members",
+  "Tu n'es sur aucun serveur où le bot est installé.": "You're not on any server where the bot is installed.",
+  "← Mes serveurs": "← My servers",
+  "Niveau {level}": "Level {level}",
+  "Voir plus": "Show more",
+  "Réservé aux membres de ce serveur": "Only for members of this server",
 };

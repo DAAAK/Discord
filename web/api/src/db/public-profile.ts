@@ -25,3 +25,32 @@ export async function getPublicProfile(guildId: string, userId: string) {
     quizWins: quiz.rows[0]?.wins ?? 0,
   };
 }
+
+export interface MemberStats {
+  xp: number;
+  level: number;
+  rank: number | null;
+  cards: number;
+  quizWins: number;
+}
+
+/** Stats de chaque membre du serveur qui a de l'XP, des persos ou des quiz (liste des membres). */
+export async function getMemberStats(guildId: string): Promise<Map<string, MemberStats>> {
+  const { rows } = await pool.query(
+    `WITH ranked AS (
+       SELECT UserId, XP, Level, ROW_NUMBER() OVER (ORDER BY Level DESC, XP DESC, UserId)::int AS rank
+       FROM UserXP WHERE GuildId = $1
+     ),
+     cards AS (SELECT UserId, COUNT(*)::int AS cards FROM GachaCards WHERE GuildId = $1 GROUP BY UserId),
+     quiz AS (SELECT UserId, Wins FROM QuizWins WHERE GuildId = $1)
+     SELECT COALESCE(r.UserId, c.UserId, q.UserId)::text AS "userId",
+            COALESCE(r.XP, 0) AS xp, COALESCE(r.Level, 0) AS level, r.rank,
+            COALESCE(c.cards, 0) AS cards, COALESCE(q.Wins, 0) AS "quizWins"
+     FROM ranked r
+     FULL JOIN cards c ON c.UserId = r.UserId
+     FULL JOIN quiz q ON q.UserId = COALESCE(r.UserId, c.UserId)`,
+    [guildId],
+  );
+
+  return new Map(rows.map(({ userId, ...stats }) => [userId as string, stats as MemberStats]));
+}

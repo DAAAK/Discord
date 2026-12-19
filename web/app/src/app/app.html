@@ -12,8 +12,10 @@
       @if (me.isOwner) {
         <a routerLink="/dashboard" class="badge accent" [title]="'Statistiques de tous les serveurs' | t">{{ 'Tableau de bord' | t }}</a>
       }
-      <img [src]="avatar(me.user)" alt="" />
-      <span>{{ me.user.global_name ?? me.user.username }}</span>
+      <a routerLink="/me" class="me" [title]="'Mon profil' | t">
+        <img [src]="avatar(me.user)" alt="" />
+        <span>{{ me.user.global_name ?? me.user.username }}</span>
+      </a>
       <button class="btn secondary" (click)="logout()">{{ 'Déconnexion' | t }}</button>
     </div>
   }

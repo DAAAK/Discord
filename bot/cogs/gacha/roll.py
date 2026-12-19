@@ -71,13 +71,17 @@ class GachaRollCommand:
         await interaction.followup.send(embed=card_embed(character, rarity, rank, copies, xp, next_roll, language))
 
     async def _reward(self, member: discord.Member, xp: int, channel) -> int:
-        """XP de la rareté, si le module XP est activé sur le serveur (sinon 0)."""
-        if not await self.bot.guild_settings.is_enabled(member.guild.id, "xp"):
-            return 0
+        return await give_xp(self.bot, member, xp, channel)
 
-        leveled_up, level, total = await self.bot.database.add_xp(member.guild.id, member.id, member.display_name, xp)
 
-        if leveled_up:
-            await self.bot.xp_service.send_level_up(member, level, total, channel)
+async def give_xp(bot, member: discord.Member, xp: int, channel) -> int:
+    """XP gagnée (gacha, quiz), si le module XP est activé sur le serveur (sinon 0)."""
+    if not await bot.guild_settings.is_enabled(member.guild.id, "xp"):
+        return 0
 
-        return xp
+    leveled_up, level, total = await bot.database.add_xp(member.guild.id, member.id, member.display_name, xp)
+
+    if leveled_up:
+        await bot.xp_service.send_level_up(member, level, total, channel)
+
+    return xp

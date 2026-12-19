@@ -4,6 +4,8 @@ import asyncio
 
 import discord
 
+from utils.collector import MessageCollector
+
 from .clips import CLIP_SECONDS, play_next
 from .guess import found_parts
 from .song import Part, Song, song_parts
@@ -44,24 +46,16 @@ class RoundMixin:
         return f"{song.title} — *{song.work}*" if song.work else song.title
 
     async def _collect(self, parts: list[Part]) -> list[Part]:
-        """Attend les bonnes réponses ; retourne ce qui n'a pas été trouvé."""
+        """Attend les bonnes réponses ; retourne ce qui n'a pas été trouvé. Les messages envoyés
+        pendant qu'on donne des points sont gardés (MessageCollector) : aucun n'est perdu."""
         remaining = list(parts)
-        loop = asyncio.get_running_loop()
-        deadline = loop.time() + ANSWER_SECONDS
+        deadline = asyncio.get_running_loop().time() + ANSWER_SECONDS
 
-        def check(message: discord.Message) -> bool:
-            return (message.channel.id == self.channel.id and not message.author.bot
-                    and bool(found_parts(message.content, remaining)))
-
-        while remaining:
-            try:
-                message = await self.bot.wait_for("message", check=check, timeout=max(0.0, deadline - loop.time()))
-            except asyncio.TimeoutError:
-                break
-
-            for part in found_parts(message.content, remaining):
-                remaining.remove(part)
-                await self._score(message, part)
+        async with MessageCollector(self.bot, self.channel.id) as messages:
+            while remaining and (message := await messages.next(deadline)) is not None:
+                for part in found_parts(message.content, remaining):
+                    remaining.remove(part)
+                    await self._score(message, part)
 
         return remaining
 

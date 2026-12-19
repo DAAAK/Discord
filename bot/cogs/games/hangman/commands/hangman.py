@@ -6,6 +6,7 @@ from discord import app_commands
 from utils.checks import channel_only
 
 from cogs.games.hangman.logic.game import HangmanGame
+from cogs.games.replay import ReplayView
 
 
 class HangmanCommands:
@@ -62,3 +63,10 @@ class HangmanCommands:
         await interaction.response.send_message(embed=embed)
 
         game.message = await interaction.original_response()
+
+    async def finish_hangman(self, game: HangmanGame, embed: discord.Embed, message: discord.Message) -> None:
+        """Fin de partie (gagnée ou perdue) : dernier affichage + bouton Rejouer."""
+        view = await ReplayView.create(self, self.hangman, message.guild.id)
+        await game.message.edit(embed=embed, view=view)
+        view.message = game.message
+        self.active_hangman_games.pop(message.channel.id, None)

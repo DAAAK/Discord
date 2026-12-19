@@ -19,8 +19,8 @@ class BlindtestGame(RoundMixin):
     xp_per_point = XP_PER_WIN
 
     def __init__(self, bot: commands.Bot, channel, voice: discord.VoiceClient, songs: list[Song], rounds: int,
-                 language: str):
-        self.bot, self.channel, self.voice = bot, channel, voice
+                 language: str, replay: discord.ui.View | None = None):
+        self.bot, self.channel, self.voice, self.replay = bot, channel, voice, replay
         # Les morceaux en trop servent de remplaçants quand un extrait est illisible
         self.pool, self.rounds, self.language = iter(songs), min(rounds, len(songs)), language
         self.scores: dict[int, int] = {}
@@ -38,7 +38,9 @@ class BlindtestGame(RoundMixin):
         finally:  # fin normale ou /blindtest-stop : scores et départ du vocal
             if self.voice.is_connected():
                 await self.voice.disconnect(force=True)
-            await self.channel.send(embed=self.scoreboard())
+            message = await self.channel.send(embed=self.scoreboard(), view=self.replay)
+            if self.replay is not None:
+                self.replay.message = message
 
     async def _reward(self, member: discord.Member) -> None:
         leveled_up, level, xp = await self.bot.database.add_xp(member.guild.id, member.id, member.display_name, XP_PER_WIN)

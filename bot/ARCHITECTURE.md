@@ -314,6 +314,8 @@ Every moderation action is also posted in the logs channel (module `logs`).
 ### `cogs/games/`
 | File | What it does |
 |---|---|
+| `replay.py` | « 🔁 Rejouer » button under the end of every game (coinflip, dice, hangman, quiz, blind test): runs the same command with the same options for whoever clicks, once; gone after 15 min. Rock-paper-scissors uses `rps/views/replay.py`: 🪨 📄 ✂️ buttons to play again at once (against the bot: anyone; duel: a rematch for one of the two players). |
+| `quiz/command.py` + `quiz/picture.py` | `/quiz-perso [difficulte]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80). Accepted: the full name either way, or one word of it (« luffy »), small typos included. One quiz per channel, in the games channel. Uses the gacha's AniList client and XP reward. |
 | `errors.py` | Error handler for all games (wrong channel, ...). |
 | `simple/dice.py` | `/dice`. |
 | `simple/coinflip.py` | `/coinflip`. |
@@ -342,7 +344,6 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `card.py` | `/card perso [membre]`: one character of a collection, with its picture, copies and date obtained. |
 | `trade.py` + `trade_view.py` | `/trade membre donne [contre]`: trade offer (empty `contre`: a gift); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
 | `fusion.py` | `/fusion rarete`: 5 duplicates of a rarity → a guaranteed character of the rarity above (mythic cannot be fused). The characters with the most duplicates go first, each keeps one copy; done in one transaction (`gacha_fusion.py`). Not counted as a roll (no cooldown). |
-| `quiz.py` + `quiz_image.py` | `/quiz-perso [difficulte]`: a random AniList character (top 200 / 1 000 / 5 000), its picture pixelated then sharper every 12 s (3 steps); the first right message wins XP (20 / 40 / 80). Accepted: the full name either way, or one word of it (« luffy »), small typos included. One quiz per channel. |
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
 | `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |

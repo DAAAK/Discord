@@ -81,6 +81,13 @@ async function fakeDiscord(input: string | URL | Request, init: RequestInit = {}
     ]);
   }
   if (path === "/guilds/1/members/999") return json({ roles: ["204"] });
+  if (path === "/guilds/1/members?limit=1000&after=0") {
+    return json([
+      { nick: null, avatar: null, user: { id: "100", username: "alice", global_name: "Alice", avatar: null } },
+      { nick: "Caro", avatar: null, user: { id: "102", username: "carol", avatar: null } },
+      { nick: null, avatar: null, user: { id: "999", username: "bot", avatar: null, bot: true } },
+    ]);
+  }
   if (path === "/guilds/1/members/100") return json({ roles: [], nick: null, avatar: null, user: { id: "100", username: "alice", global_name: "Alice", avatar: null } });
   if (path === "/channels/10/messages" && init.method === "POST") {
     sent.push(JSON.parse(String(init.body)));
@@ -322,7 +329,8 @@ test("page publique d'un membre : XP, rang, collection, quiz ; désactivable par
   assert.equal((await realFetch(`${base}/api/public/members/1/abc`)).status, 404);
 
   await call(`${G}/options/general`, "PUT", { publicProfiles: false });
-  assert.equal((await realFetch(`${base}/api/public/members/1/100`)).status, 404);
+  assert.equal((await realFetch(`${base}/api/public/members/1/100`)).status, 404); // inconnu : non
+  assert.equal((await call("/api/public/members/1/100")).status, 200); // membre connecté : oui
   await call(`${G}/options/general`, "PUT", { publicProfiles: true });
 });
 
@@ -343,4 +351,19 @@ test("statistiques du serveur : jours complétés, heures de pointe dans le fuse
   const tokyo = await call(`${G}/stats?days=7&tz=Asia/Tokyo`);
   assert.equal(tokyo.body.hours[(new Date().getUTCHours() + 9) % 24].messages, 12);
   assert.equal((await call(`${G}/stats?tz=Pas/UnFuseau`)).body.timeZone, "UTC");
+});
+
+test("liste des membres : réservée aux membres, classés, sans les bots, avec recherche", { skip }, async () => {
+  const servers = await call("/api/members");
+  assert.deepEqual(servers.body.map((g: { id: string }) => g.id), ["1"]); // le serveur 5 : pas membre
+
+  const list = await call("/api/members/1");
+  assert.equal(list.status, 200);
+  assert.deepEqual(list.body.members.map((m: { name: string }) => m.name), ["Alice", "Caro"]);
+  assert.equal(list.body.members[0].cards > 0, true);
+  assert.equal(list.body.members[1].rank, null); // pas encore d'XP
+
+  assert.deepEqual((await call("/api/members/1?search=car")).body.members.map((m: { id: string }) => m.id), ["102"]);
+  assert.notEqual((await call("/api/members/5")).status, 200); // propriétaire du bot : accès, mais serveur inconnu
+  assert.equal((await realFetch(`${base}/api/members/1`)).status, 401); // pas connecté
 });

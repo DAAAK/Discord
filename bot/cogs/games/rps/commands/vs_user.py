@@ -45,6 +45,7 @@ class RPSVsUser:
         # mais surtout PAS affiché avant que l'autre joue.
 
         view = RPSChallengeView(
+            cog=self,
             challenger=interaction.user,
             opponent=user,
             challenger_choice=choice.value,

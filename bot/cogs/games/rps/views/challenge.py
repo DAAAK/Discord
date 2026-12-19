@@ -14,12 +14,14 @@ class RPSChallengeView(
 
     def __init__(
         self,
+        cog,
         challenger: discord.Member,
         opponent: discord.Member,
         challenger_choice: str,
     ):
         super().__init__(timeout=60)
 
+        self.cog = cog
         self.challenger = challenger
         self.opponent = opponent
         self.challenger_choice = challenger_choice

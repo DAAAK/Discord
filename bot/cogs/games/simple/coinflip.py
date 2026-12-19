@@ -5,6 +5,8 @@ from discord import app_commands
 
 from utils.checks import channel_only
 
+from cogs.games.replay import ReplayView
+
 
 class CoinflipCommands:
 
@@ -34,4 +36,6 @@ class CoinflipCommands:
             color=discord.Color.gold(),
         )
 
-        await interaction.response.send_message(embed=embed)
+        view = await ReplayView.create(self, self.coinflip, interaction.guild_id)
+        await interaction.response.send_message(embed=embed, view=view)
+        view.message = await interaction.original_response()

@@ -1,5 +1,7 @@
 import discord
 
+from cogs.games.rps.views.replay import RPSReplayView
+
 
 class RPSPlayMixin:
 
@@ -78,14 +80,11 @@ class RPSPlayMixin:
             inline=False,
         )
 
-        # Désactive tous les boutons
-        for item in self.children:
-            if isinstance(item, discord.ui.Button):
-                item.disabled = True
+        # Les boutons du duel laissent place à ceux de la revanche
+        language = await self.cog.bot.guild_settings.language(interaction.guild_id)
+        replay = RPSReplayView(self.cog, language, players=(self.challenger, self.opponent))
 
-        await interaction.response.edit_message(
-            embed=embed,
-            view=self,
-        )
+        await interaction.response.edit_message(embed=embed, view=replay)
+        replay.message = interaction.message
 
         self.stop()
