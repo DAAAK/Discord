@@ -146,6 +146,8 @@ export type ContentKind = 'gifs' | 'webtoons' | 'streamers';
 export interface BotCommand {
   name: string;
   description: string;
+  /** Traduction anglaise, si elle existe */
+  descriptionEn: string | null;
   module: string | null;
   staff: boolean;
 }

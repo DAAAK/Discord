@@ -4,32 +4,33 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { TranslatePipe } from '../../../core/i18n';
 import { roleColor } from '../../../core/models';
 
 /** Onglet Rôles : panneaux de rôles en libre-service (boutons). */
 @Component({
   selector: 'app-server-roles',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TranslatePipe],
   template: `
     @if (message(); as m) {
-      <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+      <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
     }
 
     <div class="columns">
       <section class="panel">
-        <h2>Nouveau panneau de rôles</h2>
-        <p class="muted">Les membres cliquent sur un bouton pour prendre ou rendre le rôle.</p>
+        <h2>{{ 'Nouveau panneau de rôles' | t }}</h2>
+        <p class="muted">{{ 'Les membres cliquent sur un bouton pour prendre ou rendre le rôle.' | t }}</p>
 
-        <label class="field"><span>Salon</span>
+        <label class="field"><span>{{ 'Salon' | t }}</span>
           <select [(ngModel)]="channelId">
-            <option value="" disabled>Choisir…</option>
+            <option value="" disabled>{{ 'Choisir…' | t }}</option>
             @for (c of store.details()?.channels; track c.id) {
               <option [value]="c.id">#{{ c.name }}</option>
             }
           </select>
         </label>
-        <label class="field"><span>Titre</span><input type="text" maxlength="256" [(ngModel)]="title" /></label>
-        <label class="field"><span>Description (optionnel)</span><textarea [(ngModel)]="description"></textarea></label>
+        <label class="field"><span>{{ 'Titre' | t }}</span><input type="text" maxlength="256" [(ngModel)]="title" /></label>
+        <label class="field"><span>{{ 'Description (optionnel)' | t }}</span><textarea [(ngModel)]="description"></textarea></label>
 
         <div class="field">
           <span>Rôles ({{ selected().size }}/25)</span>
@@ -39,20 +40,20 @@ import { roleColor } from '../../../core/models';
                 <span [style.color]="selected().has(role.id) ? 'white' : roleColor(role)">●</span> {{ role.name }}
               </button>
             } @empty {
-              <span class="muted">Aucun rôle donnable : place le rôle du bot au-dessus des rôles voulus.</span>
+              <span class="muted">{{ 'Aucun rôle donnable : place le rôle du bot au-dessus des rôles voulus.' | t }}</span>
             }
           </div>
         </div>
 
-        <button class="btn" [disabled]="!channelId || !title.trim() || !selected().size" (click)="publish()">Publier</button>
+        <button class="btn" [disabled]="!channelId || !title.trim() || !selected().size" (click)="publish()">{{ 'Publier' | t }}</button>
       </section>
 
       <section class="panel">
-        <h2>Récompenses de niveau</h2>
-        <p class="muted">Les rôles donnés automatiquement selon le niveau se règlent dans l'onglet
-          <a routerLink="../xp">XP</a>.</p>
-        <h2 style="margin-top: 20px">Depuis Discord</h2>
-        <p class="muted"><code>/role-panel</code> (jusqu'à 5 rôles), <code>/level-role-add</code>, <code>/level-roles</code>.</p>
+        <h2>{{ 'Récompenses de niveau' | t }}</h2>
+        <p class="muted">{{ "Les rôles donnés automatiquement selon le niveau se règlent dans l'onglet" | t }}
+          <a routerLink="../xp">{{ 'XP' | t }}</a>.</p>
+        <h2 style="margin-top: 20px">{{ 'Depuis Discord' | t }}</h2>
+        <p class="muted"><code>/role-panel</code> {{ "(jusqu'à 5 rôles)," | t }} <code>/level-role-add</code>, <code>/level-roles</code>.</p>
       </section>
     </div>
   `,

@@ -1,31 +1,31 @@
 @if (message(); as m) {
-  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
 }
 
 <div class="columns">
   @if (options(); as opts) {
     <section class="panel">
-      <h2>Réglages</h2>
+      <h2>{{ 'Réglages' | t }}</h2>
 
       <label class="field">
-        <span>XP par message</span>
+        <span>{{ 'XP par message' | t }}</span>
         <input type="number" min="0" max="1000" [(ngModel)]="opts.xpPerMessage" />
       </label>
 
       <label class="field">
-        <span>Délai entre deux gains (secondes)</span>
+        <span>{{ 'Délai entre deux gains (secondes)' | t }}</span>
         <input type="number" min="0" max="86400" [(ngModel)]="opts.cooldownSeconds" />
-        <small>Évite qu'on gagne de l'XP en spammant.</small>
+        <small>{{ "Évite qu'on gagne de l'XP en spammant." | t }}</small>
       </label>
 
       <label class="field">
-        <span>Message de level-up</span>
+        <span>{{ 'Message de level-up' | t }}</span>
         <textarea [(ngModel)]="opts.levelUpMessage"></textarea>
-        <small>Variables : {{ '{user}' }} {{ '{name}' }} {{ '{level}' }} {{ '{server}' }}</small>
+        <small>{{ 'Variables :' | t }} {{ '{user}' }} {{ '{name}' }} {{ '{level}' }} {{ '{server}' }}</small>
       </label>
 
       <div class="field">
-        <span>Salons sans XP</span>
+        <span>{{ 'Salons sans XP' | t }}</span>
         <div class="chips">
           @for (c of store.details()?.categories; track c.id) {
             <button class="chip" [class.on]="opts.ignoredChannels.includes(c.id)" (click)="toggleIgnored(c.id)">
@@ -38,38 +38,38 @@
             </button>
           }
         </div>
-        <small>Une catégorie ignorée compte pour tous ses salons.</small>
+        <small>{{ 'Une catégorie ignorée compte pour tous ses salons.' | t }}</small>
       </div>
 
       <label class="check">
         <input type="checkbox" [(ngModel)]="opts.stackRoles" />
-        Cumuler les rôles de niveau (sinon, seul le plus haut est gardé)
+        {{ 'Cumuler les rôles de niveau (sinon, seul le plus haut est gardé)' | t }}
       </label>
 
-      <button class="btn" (click)="saveOptions()">Enregistrer</button>
+      <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
     </section>
   }
 
   <section class="panel">
-    <h2>Récompenses de niveau</h2>
-    <p class="muted">Le rôle est donné quand le membre atteint le niveau (module Rôles actif).</p>
+    <h2>{{ 'Récompenses de niveau' | t }}</h2>
+    <p class="muted">{{ 'Le rôle est donné quand le membre atteint le niveau (module Rôles actif).' | t }}</p>
 
     <table class="list">
       <tbody>
         @for (reward of levelRoles(); track reward.level) {
           <tr>
-            <td>Niveau <strong>{{ reward.level }}</strong></td>
+            <td>{{ 'Niveau' | t }} <strong>{{ reward.level }}</strong></td>
             <td>
               @if (roleById().get(reward.roleId); as role) {
                 <span [style.color]="roleColor(role)">● {{ role.name }}</span>
               } @else {
-                <span class="muted">Rôle supprimé</span>
+                <span class="muted">{{ 'Rôle supprimé' | t }}</span>
               }
             </td>
-            <td><button class="btn secondary small" (click)="removeLevelRole(reward.level)">Retirer</button></td>
+            <td><button class="btn secondary small" (click)="removeLevelRole(reward.level)">{{ 'Retirer' | t }}</button></td>
           </tr>
         } @empty {
-          <tr><td class="muted">Aucune récompense pour l'instant.</td></tr>
+          <tr><td class="muted">{{ "Aucune récompense pour l'instant." | t }}</td></tr>
         }
       </tbody>
     </table>
@@ -77,31 +77,31 @@
     <div class="row-actions" style="margin-top: 14px">
       <input type="number" min="1" max="1000" [(ngModel)]="newLevel" style="width: 90px" />
       <select [(ngModel)]="newRoleId" style="flex: 1">
-        <option value="" disabled>Choisir un rôle…</option>
+        <option value="" disabled>{{ 'Choisir un rôle…' | t }}</option>
         @for (role of assignableRoles(); track role.id) {
           <option [value]="role.id">{{ role.name }}</option>
         }
       </select>
-      <button class="btn small" [disabled]="!newRoleId" (click)="addLevelRole()">Ajouter</button>
+      <button class="btn small" [disabled]="!newRoleId" (click)="addLevelRole()">{{ 'Ajouter' | t }}</button>
     </div>
-    <small class="muted">Seuls les rôles placés sous celui du bot peuvent être donnés.</small>
+    <small class="muted">{{ 'Seuls les rôles placés sous celui du bot peuvent être donnés.' | t }}</small>
   </section>
 </div>
 
 <section class="panel rank-preview" style="margin-top: 20px">
-  <h2>Ta carte de rang</h2>
-  <p class="muted">Ce que donne <code>/rank</code> pour toi sur ce serveur, avec ta photo et ton XP actuels.</p>
+  <h2>{{ 'Ta carte de rang' | t }}</h2>
+  <p class="muted">{{ 'Ce que donne' | t }} <code>/rank</code> {{ 'pour toi sur ce serveur, avec ta photo et ton XP actuels.' | t }}</p>
   <app-card-preview card="rank" [guildId]="store.id()" style="display: block; max-width: 640px" />
 </section>
 
 <section class="panel" style="margin-top: 20px">
   <div class="row-actions" style="justify-content: space-between">
-    <h2>Classement <span class="muted">({{ total() }})</span></h2>
-    <input type="search" placeholder="Rechercher un membre…" [(ngModel)]="search" (input)="loadMembers(0)" style="max-width: 260px" />
+    <h2>{{ 'Classement' | t }} <span class="muted">({{ total() }})</span></h2>
+    <input type="search" [placeholder]="'Rechercher un membre…' | t" [(ngModel)]="search" (input)="loadMembers(0)" style="max-width: 260px" />
   </div>
 
   <table class="list">
-    <thead><tr><th>#</th><th>Membre</th><th>Niveau</th><th>XP</th><th></th></tr></thead>
+    <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Niveau' | t }}</th><th>{{ 'XP' | t }}</th><th></th></tr></thead>
     <tbody>
       @for (member of members(); track member.userId; let i = $index) {
         <tr>
@@ -119,7 +119,7 @@
             @if (editing()[member.userId] !== undefined) {
               <button class="btn small" (click)="saveXp(member)">OK</button>
             } @else {
-              <button class="btn secondary small" (click)="startEdit(member)">Modifier</button>
+              <button class="btn secondary small" (click)="startEdit(member)">{{ 'Modifier' | t }}</button>
             }
           </td>
         </tr>
@@ -128,7 +128,7 @@
   </table>
 
   <div class="row-actions" style="margin-top: 12px">
-    <button class="btn secondary small" [disabled]="offset() === 0" (click)="loadMembers(offset() - 25)">← Précédent</button>
-    <button class="btn secondary small" [disabled]="offset() + 25 >= total()" (click)="loadMembers(offset() + 25)">Suivant →</button>
+    <button class="btn secondary small" [disabled]="offset() === 0" (click)="loadMembers(offset() - 25)">{{ '← Précédent' | t }}</button>
+    <button class="btn secondary small" [disabled]="offset() + 25 >= total()" (click)="loadMembers(offset() + 25)">{{ 'Suivant →' | t }}</button>
   </div>
 </section>

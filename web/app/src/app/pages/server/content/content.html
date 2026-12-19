@@ -1,27 +1,27 @@
 <nav class="sub">
   @for (def of kinds; track def.kind) {
-    <button class="btn small" [class.secondary]="def !== current()" (click)="select(def)">{{ def.label }}</button>
+    <button class="btn small" [class.secondary]="def !== current()" (click)="select(def)">{{ def.label | t }}</button>
   }
 </nav>
 
 @if (message(); as m) {
-  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
 }
 
 <section class="panel">
   <p class="muted">
-    {{ current().hint }}
+    {{ current().hint | t }}
     @if (moduleOff()) {
-      <span class="badge warn">Module désactivé sur ce serveur</span>
+      <span class="badge warn">{{ 'Module désactivé sur ce serveur' | t }}</span>
     }
   </p>
 
   <table class="list">
     <thead>
       <tr>
-        <th>{{ current().key.label }}</th>
+        <th>{{ current().key.label | t }}</th>
         @for (f of current().fields; track f.name) {
-          <th>{{ f.label }}</th>
+          <th>{{ f.label | t }}</th>
         }
         <th></th>
       </tr>
@@ -34,7 +34,7 @@
             <ng-container *ngTemplateOutlet="input; context: { row: draft, f }" />
           </td>
         }
-        <td class="actions"><button class="btn small" (click)="add()">Ajouter</button></td>
+        <td class="actions"><button class="btn small" (click)="add()">{{ 'Ajouter' | t }}</button></td>
       </tr>
 
       @for (row of rows() ?? []; track keyOf(row)) {
@@ -45,22 +45,22 @@
               <td><ng-container *ngTemplateOutlet="input; context: { row: edit, f }" /></td>
             }
             <td class="actions">
-              <button class="btn small" (click)="save(keyOf(row))">Enregistrer</button>
-              <button class="btn small secondary" (click)="editing.set(null)">Annuler</button>
+              <button class="btn small" (click)="save(keyOf(row))">{{ 'Enregistrer' | t }}</button>
+              <button class="btn small secondary" (click)="editing.set(null)">{{ 'Annuler' | t }}</button>
             </td>
           } @else {
             @for (f of current().fields; track f.name) {
               <td class="muted">{{ row[f.name] }}</td>
             }
             <td class="actions">
-              <button class="btn small secondary" (click)="startEdit(row)">Modifier</button>
-              <button class="btn small danger" (click)="remove(keyOf(row))">Supprimer</button>
+              <button class="btn small secondary" (click)="startEdit(row)">{{ 'Modifier' | t }}</button>
+              <button class="btn small danger" (click)="remove(keyOf(row))">{{ 'Supprimer' | t }}</button>
             </td>
           }
         </tr>
       } @empty {
         <tr><td [attr.colspan]="current().fields.length + 2" class="muted">
-          {{ rows() === null ? 'Chargement…' : 'Rien pour l’instant.' }}
+          {{ (rows() === null ? 'Chargement…' : 'Rien pour l’instant.') | t }}
         </td></tr>
       }
     </tbody>

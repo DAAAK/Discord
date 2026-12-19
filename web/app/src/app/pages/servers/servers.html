@@ -1,16 +1,16 @@
 <div class="title">
-  <h1>Serveurs</h1>
-  <input placeholder="Rechercher un serveur…" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+  <h1>{{ 'Serveurs' | t }}</h1>
+  <input [placeholder]="'Rechercher un serveur…' | t" [value]="filter()" (input)="filter.set($any($event.target).value)" />
 </div>
 
 @if (error()) {
-  <p class="badge danger">{{ error() }}</p>
+  <p class="badge danger">{{ error() | t }}</p>
 } @else if (guilds() === null) {
-  <p class="muted">Chargement…</p>
+  <p class="muted">{{ 'Chargement…' | t }}</p>
 } @else {
-  <h2>Avec le bot <span class="muted">({{ withBot().length }})</span></h2>
+  <h2>{{ 'Avec le bot' | t }} <span class="muted">({{ withBot().length }})</span></h2>
   @if (isOwner()) {
-    <p class="muted">En tant que propriétaire du bot, tu vois tous les serveurs où il est installé.</p>
+    <p class="muted">{{ 'En tant que propriétaire du bot, tu vois tous les serveurs où il est installé.' | t }}</p>
   }
 
   <div class="grid">
@@ -25,23 +25,23 @@
           <strong>{{ guild.name }}</strong>
           <div class="tags">
             @if (guild.configured) {
-              <span class="badge ok">Configuré</span>
+              <span class="badge ok">{{ 'Configuré' | t }}</span>
             } @else {
-              <span class="badge warn">À configurer</span>
+              <span class="badge warn">{{ 'À configurer' | t }}</span>
             }
             @if (!guild.managedByMe) {
-              <span class="badge">Accès propriétaire</span>
+              <span class="badge">{{ 'Accès propriétaire' | t }}</span>
             }
           </div>
         </div>
       </a>
     } @empty {
-      <p class="muted">Le bot n'est sur aucun de tes serveurs.</p>
+      <p class="muted">{{ "Le bot n'est sur aucun de tes serveurs." | t }}</p>
     }
   </div>
 
   @if (withoutBot().length) {
-    <h2>Sans le bot <span class="muted">({{ withoutBot().length }})</span></h2>
+    <h2>{{ 'Sans le bot' | t }} <span class="muted">({{ withoutBot().length }})</span></h2>
     <div class="grid">
       @for (guild of withoutBot(); track guild.id) {
         <div class="panel card">
@@ -52,7 +52,7 @@
           }
           <div class="info">
             <strong>{{ guild.name }}</strong>
-            <a class="btn secondary small" [href]="guild.inviteUrl" target="_blank" rel="noopener">Ajouter le bot</a>
+            <a class="btn secondary small" [href]="guild.inviteUrl" target="_blank" rel="noopener">{{ 'Ajouter le bot' | t }}</a>
           </div>
         </div>
       }

@@ -3,17 +3,20 @@ import { Router } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { I18n, TranslatePipe } from '../../../core/i18n';
 import { ModuleInfo } from '../../../core/models';
 
 /** Onglet Général : modules, salons, permissions du bot, retirer le bot. */
 @Component({
   selector: 'app-server-general',
+  imports: [TranslatePipe],
   templateUrl: './general.html',
   styleUrl: './general.scss',
 })
 export class GeneralTab {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
   protected readonly store = inject(GuildStore);
 
   protected readonly error = signal<string | null>(null);
@@ -82,7 +85,7 @@ export class GeneralTab {
 
   protected permissionLabels(module: ModuleInfo): string {
     const permissions = this.store.catalog()?.permissions ?? {};
-    return module.permissions.map((name) => permissions[name]?.label ?? name).join(', ');
+    return module.permissions.map((name) => this.i18n.t(permissions[name]?.label ?? name)).join(', ');
   }
 
   async save(): Promise<void> {
@@ -103,7 +106,7 @@ export class GeneralTab {
   async removeBot(): Promise<void> {
     const name = this.store.details()?.guild.name;
 
-    if (!confirm(`Retirer le bot de « ${name} » ? Il faudra le réinviter pour le récupérer.`)) return;
+    if (!confirm(this.i18n.t('Retirer le bot de « {name} » ? Il faudra le réinviter pour le récupérer.', { name: name ?? '' }))) return;
 
     await this.api.removeBot(this.store.id());
     await this.router.navigate(['/servers']);

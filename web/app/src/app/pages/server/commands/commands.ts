@@ -3,11 +3,13 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { I18n, TranslatePipe } from '../../../core/i18n';
 import { BotCommand } from '../../../core/models';
 
 interface Section {
   key: string;
   title: string;
+  emoji: string;
   enabled: boolean;
   commands: BotCommand[];
 }
@@ -15,24 +17,23 @@ interface Section {
 /** Onglet Commandes : toutes les commandes du bot, par module (lecture seule, viennent du code). */
 @Component({
   selector: 'app-server-commands',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   template: `
     @if (error()) {
-      <p class="badge danger">{{ error() }}</p>
+      <p class="badge danger">{{ error() | t }}</p>
     }
 
     <p class="muted">
-      Liste tirée du code du bot, mise à jour à chaque démarrage. Le menu <code>/help</code> sur Discord affiche
-      les commandes publiques des modules activés. Active ou désactive un module dans
-      <a routerLink="../general">Général</a>.
+      {{ 'Liste tirée du code du bot, mise à jour à chaque démarrage. Le menu' | t }} <code>/help</code> {{ 'sur Discord affiche les commandes publiques des modules activés. Active ou désactive un module dans' | t }}
+      <a routerLink="../general">{{ 'Général' | t }}</a>.
     </p>
 
     @for (section of sections(); track section.key) {
       <section class="panel" [class.off]="!section.enabled">
         <h2>
-          {{ section.title }}
+          {{ section.emoji }} {{ section.title | t }}
           @if (!section.enabled) {
-            <span class="badge warn">Module désactivé</span>
+            <span class="badge warn">{{ 'Module désactivé' | t }}</span>
           }
         </h2>
         <table class="list">
@@ -40,10 +41,10 @@ interface Section {
             @for (c of section.commands; track c.name) {
               <tr>
                 <td class="name"><code>/{{ c.name }}</code></td>
-                <td>{{ c.description }}</td>
+                <td>{{ i18n.language() === 'en' ? (c.descriptionEn ?? c.description) : c.description }}</td>
                 <td class="tag">
                   @if (c.staff) {
-                    <span class="badge" title="Visible seulement par les membres qui ont la permission">🔒 Staff</span>
+                    <span class="badge" [title]="'Visible seulement par les membres qui ont la permission' | t">{{ '🔒 Staff' | t }}</span>
                   }
                 </td>
               </tr>
@@ -53,7 +54,7 @@ interface Section {
       </section>
     } @empty {
       @if (!error()) {
-        <p class="muted">{{ loaded() ? 'Aucune commande : le bot doit démarrer au moins une fois avec cette version.' : 'Chargement…' }}</p>
+        <p class="muted">{{ (loaded() ? 'Aucune commande : le bot doit démarrer au moins une fois avec cette version.' : 'Chargement…') | t }}</p>
       }
     }
   `,
@@ -66,6 +67,7 @@ interface Section {
 })
 export class CommandsTab {
   private readonly api = inject(ApiService);
+  protected readonly i18n = inject(I18n);
   private readonly store = inject(GuildStore);
   private readonly commands = signal<BotCommand[]>([]);
   protected readonly loaded = signal(false);
@@ -78,10 +80,11 @@ export class CommandsTab {
     const isOn = (key: string) => !settings || settings.modules.includes(key);
 
     const sections: Section[] = [
-      { key: '', title: '⚙️ Configuration du bot', enabled: true, commands: all.filter((c) => c.module === null) },
+      { key: '', title: 'Configuration du bot', emoji: '⚙️', enabled: true, commands: all.filter((c) => c.module === null) },
       ...modules.map((m) => ({
         key: m.key,
-        title: `${m.emoji} ${m.label}`,
+        title: m.label,
+        emoji: m.emoji,
         enabled: isOn(m.key),
         commands: all.filter((c) => c.module === m.key),
       })),

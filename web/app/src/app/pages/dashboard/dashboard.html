@@ -1,19 +1,19 @@
-<h1>Tableau de bord</h1>
+<h1>{{ 'Tableau de bord' | t }}</h1>
 
 @if (error()) {
-  <p class="badge danger">{{ error() }}</p>
+  <p class="badge danger">{{ error() | t }}</p>
 }
 
 @if (stats(); as s) {
   <div class="tiles">
-    <div class="panel tile"><span class="muted">Serveurs</span><strong>{{ s.guildCount | number }}</strong></div>
-    <div class="panel tile"><span class="muted">Membres (approx.)</span><strong>{{ s.memberCount | number }}</strong></div>
-    <div class="panel tile"><span class="muted">Configurés</span><strong>{{ s.configuredCount | number }}</strong></div>
+    <div class="panel tile"><span class="muted">{{ 'Serveurs' | t }}</span><strong>{{ s.guildCount | number }}</strong></div>
+    <div class="panel tile"><span class="muted">{{ 'Membres (approx.)' | t }}</span><strong>{{ s.memberCount | number }}</strong></div>
+    <div class="panel tile"><span class="muted">{{ 'Configurés' | t }}</span><strong>{{ s.configuredCount | number }}</strong></div>
   </div>
 
   <div class="columns">
     <section class="panel">
-      <h2>Commandes les plus utilisées</h2>
+      <h2>{{ 'Commandes les plus utilisées' | t }}</h2>
       @for (c of s.topCommands; track c.command) {
         <div class="bar">
           <span class="name">/{{ c.command }}</span>
@@ -21,14 +21,14 @@
           <span class="muted num">{{ c.uses | number }}</span>
         </div>
       } @empty {
-        <p class="muted">Aucune commande utilisée pour l'instant.</p>
+        <p class="muted">{{ "Aucune commande utilisée pour l'instant." | t }}</p>
       }
     </section>
 
     <section class="panel">
-      <h2>Serveurs</h2>
+      <h2>{{ 'Serveurs' | t }}</h2>
       <table class="list">
-        <thead><tr><th>Serveur</th><th class="num">Membres</th><th class="num">Commandes</th><th></th></tr></thead>
+        <thead><tr><th>{{ 'Serveur' | t }}</th><th class="num">{{ 'Membres' | t }}</th><th class="num">{{ 'Commandes' | t }}</th><th></th></tr></thead>
         <tbody>
           @for (g of s.guilds; track g.id) {
             <tr>
@@ -44,7 +44,7 @@
               <td class="num">{{ g.commandUses | number }}</td>
               <td>
                 @if (!g.configured) {
-                  <span class="badge warn">À configurer</span>
+                  <span class="badge warn">{{ 'À configurer' | t }}</span>
                 }
               </td>
             </tr>
@@ -55,9 +55,9 @@
   </div>
 
   <section class="panel" style="margin-top: 16px">
-    <h2>Derniers changements (tous serveurs)</h2>
+    <h2>{{ 'Derniers changements (tous serveurs)' | t }}</h2>
     <app-audit-list [entries]="s.recentChanges" [showGuild]="true" />
   </section>
 } @else if (!error()) {
-  <p class="muted">Chargement…</p>
+  <p class="muted">{{ 'Chargement…' | t }}</p>
 }

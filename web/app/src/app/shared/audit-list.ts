@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 
+import { TranslatePipe } from '../core/i18n';
 import { AuditEntry } from '../core/models';
 
 const ACTIONS: Record<string, string> = {
@@ -12,6 +13,13 @@ const ACTIONS: Record<string, string> = {
   'role_panel.create': 'Panneau de rôles publié',
   'options.xp': 'Réglages XP modifiés',
   'options.welcome': 'Messages de bienvenue modifiés',
+  'options.general': 'Langue du bot modifiée',
+  'playlist.create': 'Playlist créée',
+  'playlist.rename': 'Playlist renommée',
+  'playlist.delete': 'Playlist supprimée',
+  'playlist.track_add': 'Morceau ajouté à une playlist',
+  'playlist.track_remove': 'Morceau retiré d’une playlist',
+  'playlist.import': 'Playlist YouTube importée',
 };
 
 const KINDS: Record<string, string> = { gifs: 'GIF', webtoons: 'Webtoon', streamers: 'Streamer' };
@@ -27,7 +35,7 @@ export function actionLabel(action: string): string {
 /** Liste des changements (journal d'audit). */
 @Component({
   selector: 'app-audit-list',
-  imports: [DatePipe],
+  imports: [DatePipe, TranslatePipe],
   template: `
     <table class="list">
       <tbody>
@@ -38,16 +46,16 @@ export function actionLabel(action: string): string {
               <td>{{ entry.guildName ?? entry.guildId }}</td>
             }
             <td>
-              <strong>{{ label(entry.action) }}</strong>
+              <strong>{{ label(entry.action) | t }}</strong>
               <div class="muted details">{{ details(entry) }}</div>
             </td>
             <td class="nowrap">
-              {{ entry.actorName ?? 'Inconnu' }}
+              {{ entry.actorName ?? ('Inconnu' | t) }}
               <span class="badge" [class.accent]="entry.source === 'site'">{{ entry.source === 'site' ? 'Site' : 'Discord' }}</span>
             </td>
           </tr>
         } @empty {
-          <tr><td class="muted">Aucun changement enregistré.</td></tr>
+          <tr><td class="muted">{{ 'Aucun changement enregistré.' | t }}</td></tr>
         }
       </tbody>
     </table>

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { I18n, TranslatePipe } from '../../../core/i18n';
 import { CardPreview } from '../../../shared/card-preview';
 
 interface WelcomeOptions {
@@ -24,58 +25,58 @@ interface WelcomeForm extends WelcomeOptions {
 /** Onglet Bienvenue : textes d'arrivée / départ et image. */
 @Component({
   selector: 'app-server-welcome',
-  imports: [FormsModule, RouterLink, CardPreview],
+  imports: [FormsModule, RouterLink, CardPreview, TranslatePipe],
   template: `
     @if (message(); as m) {
-      <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text }}</p>
+      <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
     }
 
     @if (!enabled()) {
-      <p class="panel notice">Le module <strong>Bienvenue</strong> est désactivé : active-le dans
-        <a routerLink="../general">Général</a> et choisis son salon.</p>
+      <p class="panel notice">{{ 'Le module' | t }} <strong>{{ 'Bienvenue' | t }}</strong> {{ 'est désactivé : active-le dans' | t }}
+        <a routerLink="../general">{{ 'Général' | t }}</a> {{ 'et choisis son salon.' | t }}</p>
     }
 
     @if (options(); as opts) {
       <div class="columns">
         <section class="panel">
-          <h2>Messages</h2>
+          <h2>{{ 'Messages' | t }}</h2>
           <label class="field">
-            <span>Arrivée</span>
+            <span>{{ 'Arrivée' | t }}</span>
             <textarea [(ngModel)]="opts.joinMessage"></textarea>
           </label>
-          <label class="check"><input type="checkbox" [(ngModel)]="opts.leaveEnabled" /> Annoncer les départs</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="opts.leaveEnabled" /> {{ 'Annoncer les départs' | t }}</label>
           <label class="field">
-            <span>Départ</span>
+            <span>{{ 'Départ' | t }}</span>
             <textarea [(ngModel)]="opts.leaveMessage" [disabled]="!opts.leaveEnabled"></textarea>
           </label>
-          <label class="check"><input type="checkbox" [(ngModel)]="opts.sendImage" /> Joindre une carte image (avatar + pseudo)</label>
+          <label class="check"><input type="checkbox" [(ngModel)]="opts.sendImage" /> {{ 'Joindre une carte image (avatar + pseudo)' | t }}</label>
           @if (opts.sendImage) {
             <label class="field">
-              <span>Phrases de la carte d'arrivée <small class="muted">(une par ligne, tirée au hasard)</small></span>
+              <span>{{ "Phrases de la carte d'arrivée" | t }} <small class="muted">{{ '(une par ligne, tirée au hasard)' | t }}</small></span>
               <textarea rows="6" [(ngModel)]="opts.joinLines"></textarea>
             </label>
             @if (opts.leaveEnabled) {
               <label class="field">
-                <span>Phrases de la carte de départ <small class="muted">(une par ligne, tirée au hasard)</small></span>
+                <span>{{ 'Phrases de la carte de départ' | t }} <small class="muted">{{ '(une par ligne, tirée au hasard)' | t }}</small></span>
                 <textarea rows="6" [(ngModel)]="opts.leaveLines"></textarea>
               </label>
             }
           }
-          <small class="muted">Variables : {{ placeholders() }}</small>
-          <div style="margin-top: 14px"><button class="btn" (click)="save()">Enregistrer</button></div>
+          <small class="muted">{{ 'Variables :' | t }} {{ placeholders() }}</small>
+          <div style="margin-top: 14px"><button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button></div>
         </section>
 
         <section class="panel">
-          <h2>Aperçu</h2>
+          <h2>{{ 'Aperçu' | t }}</h2>
           <p class="preview">{{ preview(opts.joinMessage) }}</p>
           @if (opts.leaveEnabled) {
             <p class="preview">{{ preview(opts.leaveMessage) }}</p>
           }
           @if (opts.sendImage) {
-            <h3>La carte, avec ta photo de profil</h3>
+            <h3>{{ 'La carte, avec ta photo de profil' | t }}</h3>
             <app-card-preview card="welcome" [guildId]="store.id()" [joining]="selected().joining"
                               [message]="selectedLine(opts)" />
-            <p class="muted">Une de ces phrases est tirée au hasard. Clique sur une phrase pour voir sa carte :</p>
+            <p class="muted">{{ 'Une de ces phrases est tirée au hasard. Clique sur une phrase pour voir sa carte :' | t }}</p>
             <ul class="card-lines">
               @for (line of lines(opts.joinLines); track $index) {
                 <li><button type="button" [class.active]="selected().joining && selected().index === $index"
@@ -89,7 +90,7 @@ interface WelcomeForm extends WelcomeOptions {
               }
             </ul>
           }
-          <small class="muted">Sans salon choisi, le bot utilise le salon système du serveur.</small>
+          <small class="muted">{{ 'Sans salon choisi, le bot utilise le salon système du serveur.' | t }}</small>
         </section>
       </div>
     }
@@ -103,6 +104,7 @@ interface WelcomeForm extends WelcomeOptions {
 })
 export class WelcomeTab {
   private readonly api = inject(ApiService);
+  private readonly i18n = inject(I18n);
   protected readonly store = inject(GuildStore);
   protected readonly options = signal<WelcomeForm | null>(null);
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);
@@ -146,7 +148,7 @@ export class WelcomeTab {
     return text
       .replaceAll('{user}', onCard ? 'Alice' : '@Alice')
       .replaceAll('{name}', 'Alice')
-      .replaceAll('{server}', guild?.name ?? 'le serveur')
+      .replaceAll('{server}', guild?.name ?? this.i18n.t('le serveur'))
       .replaceAll('{count}', String(guild?.memberCount ?? 42));
   }
 

@@ -1,15 +1,20 @@
 <header>
-  <a routerLink="/servers" class="brand">🤖 Administration du bot</a>
-  <a routerLink="/status" class="status-link muted">● Statut</a>
+  <a routerLink="/servers" class="brand">{{ '🤖 Administration du bot' | t }}</a>
+  <a routerLink="/status" class="status-link muted">{{ '● Statut' | t }}</a>
+
+  <div class="site-language" role="group" [attr.aria-label]="'Langue du site' | t">
+    <button type="button" [class.on]="i18n.language() === 'fr'" (click)="i18n.setLanguage('fr')">FR</button>
+    <button type="button" [class.on]="i18n.language() === 'en'" (click)="i18n.setLanguage('en')">EN</button>
+  </div>
 
   @if (api.me(); as me) {
     <div class="user">
       @if (me.isOwner) {
-        <a routerLink="/dashboard" class="badge accent" title="Statistiques de tous les serveurs">Tableau de bord</a>
+        <a routerLink="/dashboard" class="badge accent" [title]="'Statistiques de tous les serveurs' | t">{{ 'Tableau de bord' | t }}</a>
       }
       <img [src]="avatar(me.user)" alt="" />
       <span>{{ me.user.global_name ?? me.user.username }}</span>
-      <button class="btn secondary" (click)="logout()">Déconnexion</button>
+      <button class="btn secondary" (click)="logout()">{{ 'Déconnexion' | t }}</button>
     </div>
   }
 </header>

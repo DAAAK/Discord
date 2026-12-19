@@ -89,5 +89,6 @@ tourner sur la base de `bot/.env`.
 | `api/src/discord/` | Appels à l'API Discord (token du bot / de l'utilisateur), calcul des permissions |
 | `api/src/db/` | Accès PostgreSQL ; chaque écriture fait un `NOTIFY` vers le bot et une ligne dans `AuditLog` |
 | `app/src/app/pages/` | `login`, `servers` (liste), `server/` (un onglet par dossier, dont `music` pour les playlists), `dashboard` (propriétaire), `status` (statut du bot, public) |
+| `app/src/app/core/i18n.ts` / `i18n.en.ts` | Langue du site (FR / EN, bouton en haut à droite, gardée par navigateur) : `{{ 'Texte' \| t }}` traduit un texte français grâce au dictionnaire anglais. `npm run check:i18n` liste les textes sans traduction (lancé en CI). |
 | `app/src/app/shared/` | `card-preview` (aperçu d'une carte avec ta vraie photo), `audit-list` |
 | `app/src/app/core/` | Client de l'API, `GuildStore` (serveur affiché), garde de connexion, types |

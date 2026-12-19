@@ -37,3 +37,23 @@ main {
   text-decoration: none;
   &:hover { color: var(--text); }
 }
+
+.site-language {
+  display: flex;
+  margin-right: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    cursor: pointer;
+    &:hover { color: var(--text); }
+    &.on { background: var(--accent); color: white; }
+  }
+}

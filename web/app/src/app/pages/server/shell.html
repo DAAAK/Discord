@@ -1,7 +1,7 @@
-<a routerLink="/servers" class="back muted">← Serveurs</a>
+<a routerLink="/servers" class="back muted">{{ '← Serveurs' | t }}</a>
 
 @if (store.error()) {
-  <p class="badge danger">{{ store.error() }}</p>
+  <p class="badge danger">{{ store.error() | t }}</p>
 }
 
 @if (store.details(); as d) {
@@ -14,18 +14,18 @@
     <div>
       <h1>{{ d.guild.name }}</h1>
       @if (d.guild.memberCount) {
-        <span class="muted">{{ d.guild.memberCount }} membres</span>
+        <span class="muted">{{ '{count} membres' | t: { count: d.guild.memberCount } }}</span>
       }
     </div>
   </div>
 
   <nav class="tabs">
     @for (tab of tabs; track tab.path) {
-      <a [routerLink]="tab.path" routerLinkActive="active">{{ tab.label }}</a>
+      <a [routerLink]="tab.path" routerLinkActive="active">{{ tab.label | t }}</a>
     }
   </nav>
 
   <router-outlet />
 } @else if (!store.error()) {
-  <p class="muted">Chargement…</p>
+  <p class="muted">{{ 'Chargement…' | t }}</p>
 }

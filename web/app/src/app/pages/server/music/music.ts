@@ -4,17 +4,19 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { I18n, TranslatePipe } from '../../../core/i18n';
 import { Playlist, Track } from '../../../core/models';
 
 /** Onglet Playlists : les mêmes que /playlist-* sur Discord (créer, renommer, morceaux, import YouTube). */
 @Component({
   selector: 'app-server-music',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TranslatePipe],
   templateUrl: './music.html',
   styleUrl: './music.scss',
 })
 export class MusicTab {
   private readonly api = inject(ApiService);
+  private readonly i18n = inject(I18n);
   protected readonly store = inject(GuildStore);
 
   protected readonly playlists = signal<Playlist[]>([]);
@@ -78,7 +80,7 @@ export class MusicTab {
       this.newName = '';
       await this.loadPlaylists();
       await this.select(this.playlists().find((p) => p.id === created.id) ?? null);
-      return `Playlist « ${created.name} » créée.`;
+      return this.i18n.t('Playlist « {name} » créée.', { name: created.name });
     });
 
   rename = () =>
@@ -90,7 +92,9 @@ export class MusicTab {
 
   remove = () => {
     const playlist = this.selected();
-    if (!playlist || !confirm(`Supprimer la playlist « ${playlist.name} » et ses ${playlist.trackCount} morceaux ?`)) return;
+    if (!playlist) return;
+    const question = 'Supprimer la playlist « {name} » et ses {count} morceaux ?';
+    if (!confirm(this.i18n.t(question, { name: playlist.name, count: playlist.trackCount }))) return;
 
     void this.run('delete', async () => {
       await this.api.deletePlaylist(this.store.id(), playlist.id);
@@ -109,7 +113,7 @@ export class MusicTab {
   add = (track: Track) =>
     this.run('add', async () => {
       await this.setTracks(await this.api.addTrack(this.store.id(), this.selectedId()!, track));
-      return `« ${track.title} » ajouté.`;
+      return this.i18n.t('« {title} » ajouté.', { title: track.title });
     });
 
   removeTrack = (track: Track) =>
@@ -135,8 +139,13 @@ export class MusicTab {
       const result = await this.api.importPlaylist(this.store.id(), this.selectedId()!, this.importUrl.trim());
       this.importUrl = '';
       await this.setTracks(result.tracks);
-      const skipped = result.skipped ? ` (${result.skipped} ignoré(s) : indisponibles ou limite de 500)` : '';
-      return `${result.added} morceau(x) importé(s) depuis « ${result.source} »${skipped}.`;
+      const values = { added: result.added, skipped: result.skipped, source: result.source };
+      return this.i18n.t(
+        result.skipped
+          ? '{added} morceau(x) importé(s) depuis « {source} » ({skipped} ignoré(s) : indisponibles ou limite de 500).'
+          : '{added} morceau(x) importé(s) depuis « {source} ».',
+        values,
+      );
     });
 
   protected duration(seconds?: number | null): string {

@@ -1,4 +1,7 @@
-"""Descriptions des slash commands en anglais (locales/commands.en.json, clé = texte français)."""
+"""Descriptions des slash commands en anglais (shared/commands.en.json, clé = texte français).
+
+Le fichier est dans shared/ : le site l'utilise aussi pour son onglet Commandes.
+"""
 import json
 
 import discord
@@ -6,7 +9,9 @@ from discord import app_commands
 
 from services.i18n import LOCALES_PATH
 
-_ENGLISH: dict[str, str] = json.loads((LOCALES_PATH / "commands.en.json").read_text(encoding="utf-8"))
+SHARED_PATH = LOCALES_PATH.parents[1] / "shared"
+
+_ENGLISH: dict[str, str] = json.loads((SHARED_PATH / "commands.en.json").read_text(encoding="utf-8"))
 ENGLISH_LOCALES = {discord.Locale.american_english, discord.Locale.british_english}
 _Where = app_commands.TranslationContextLocation
 TRANSLATED = {_Where.command_description, _Where.group_description, _Where.parameter_description, _Where.choice_name}

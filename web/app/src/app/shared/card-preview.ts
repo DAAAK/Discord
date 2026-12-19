@@ -1,20 +1,23 @@
 import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 
+import { TranslatePipe } from '../core/i18n';
+
 /**
  * Aperçu d'une carte (bienvenue / départ / rang) générée par le bot avec TA vraie photo de profil.
  * Recalculé une demi-seconde après la dernière modification (pas à chaque touche).
  */
 @Component({
   selector: 'app-card-preview',
+  imports: [TranslatePipe],
   template: `
     <div class="frame" [class.loading]="loading()">
       @if (image(); as src) {
-        <img [src]="src" alt="Aperçu de la carte" />
+        <img [src]="src" [alt]="'Aperçu de la carte' | t" />
       } @else if (!error()) {
-        <div class="placeholder muted">Génération de l'aperçu…</div>
+        <div class="placeholder muted">{{ "Génération de l'aperçu…" | t }}</div>
       }
       @if (error(); as e) {
-        <p class="badge warn">{{ e }}</p>
+        <p class="badge warn">{{ e | t }}</p>
       }
     </div>
   `,

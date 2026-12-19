@@ -61,4 +61,5 @@ jobs:
         working-directory: web/app
         run: |
           npm ci
+          npm run check:i18n
           npx ng build

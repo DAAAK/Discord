@@ -1,37 +1,34 @@
 @if (store.details(); as d) {
   @if (error()) {
-    <p class="badge danger">{{ error() }}</p>
+    <p class="badge danger">{{ error() | t }}</p>
   }
 
   @if (!d.settings) {
     <p class="panel notice">
-      Ce serveur n'a jamais été configuré : tous les modules sont actifs et les commandes
-      marchent dans tous les salons. Choisis ce que tu veux garder puis enregistre.
+      {{ "Ce serveur n'a jamais été configuré : tous les modules sont actifs et les commandes marchent dans tous les salons. Choisis ce que tu veux garder puis enregistre." | t }}
     </p>
   }
 
   <section class="panel language">
-    <h2>Langue du bot</h2>
+    <h2>{{ 'Langue du bot' | t }}</h2>
     <div class="language-row">
-      <select [value]="language()" (change)="saveLanguage($any($event.target).value)" aria-label="Langue du bot">
+      <select [value]="language()" (change)="saveLanguage($any($event.target).value)" [attr.aria-label]="'Langue du bot' | t">
         @for (entry of languages(); track entry[0]) {
           <option [value]="entry[0]">{{ entry[1] }}</option>
         }
       </select>
       @if (languageSaved()) {
-        <span class="badge ok">Enregistré</span>
+        <span class="badge ok">{{ 'Enregistré' | t }}</span>
       }
     </div>
     <small class="muted">
-      Messages du bot, cartes (bienvenue, rang, classement) et menu d'aide. Les textes que tu as personnalisés
-      restent tels quels ; ceux par défaut passent dans la nouvelle langue. Les descriptions des commandes
-      suivent la langue de l'application Discord de chaque membre.
+      {{ "Messages du bot, cartes (bienvenue, rang, classement) et menu d'aide. Les textes que tu as personnalisés restent tels quels ; ceux par défaut passent dans la nouvelle langue. Les descriptions des commandes suivent la langue de l'application Discord de chaque membre." | t }}
     </small>
   </section>
 
   <div class="layout">
     <section class="panel">
-      <h2>Modules</h2>
+      <h2>{{ 'Modules' | t }}</h2>
 
       @for (module of store.catalog()?.modules; track module.key) {
         <div class="module" [class.on]="modules().has(module.key)">
@@ -39,19 +36,19 @@
             <input type="checkbox" [checked]="modules().has(module.key)" (change)="toggle(module.key)" />
             <span class="emoji">{{ module.emoji }}</span>
             <span>
-              <strong>{{ module.label }}</strong>
-              <span class="muted desc">{{ module.description }}</span>
+              <strong>{{ module.label | t }}</strong>
+              <span class="muted desc">{{ module.description | t }}</span>
               @if (module.permissions.length) {
-                <span class="perm-hint">Demande : {{ permissionLabels(module) }}</span>
+                <span class="perm-hint">{{ 'Demande : {list}' | t: { list: permissionLabels(module) } }}</span>
               }
             </span>
           </label>
 
           @if (module.channel && modules().has(module.key)) {
             <div class="channel">
-              <span class="muted">{{ module.channel }}</span>
+              <span class="muted">{{ module.channel | t }}</span>
               <select (change)="setChannel(module.key, $any($event.target).value)">
-                <option value="" [selected]="!channels()[module.key]">Tous les salons</option>
+                <option value="" [selected]="!channels()[module.key]">{{ 'Tous les salons' | t }}</option>
                 @for (channel of d.channels; track channel.id) {
                   <option [value]="channel.id" [selected]="channels()[module.key] === channel.id">
                     #{{ channel.name }}{{ channel.category ? ' — ' + channel.category : '' }}
@@ -65,17 +62,17 @@
 
       <div class="actions">
         <button class="btn" (click)="save()" [disabled]="saving()">
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          {{ (saving() ? 'Enregistrement…' : 'Enregistrer') | t }}
         </button>
         @if (saved()) {
-          <span class="badge ok">Enregistré : le bot est à jour</span>
+          <span class="badge ok">{{ 'Enregistré : le bot est à jour' | t }}</span>
         }
       </div>
     </section>
 
     <aside>
       <section class="panel">
-        <h2>Permissions du bot</h2>
+        <h2>{{ 'Permissions du bot' | t }}</h2>
         <ul class="perms">
           @for (perm of d.permissions; track perm.name) {
             <li [class]="perm.status">
@@ -87,8 +84,8 @@
                 }
               </span>
               <span>
-                <strong>{{ perm.label }}</strong>
-                <span class="muted reason">{{ perm.reason }}</span>
+                <strong>{{ perm.label | t }}</strong>
+                <span class="muted reason">{{ perm.reason | t }}</span>
               </span>
             </li>
           }
@@ -96,19 +93,18 @@
 
         @if (missing().length) {
           <p class="muted small">
-            Il manque {{ missing().length }} permission(s) pour les modules activés.
-            Seul un admin du serveur peut les accorder.
+            {{ 'Il manque {count} permission(s) pour les modules activés. Seul un admin du serveur peut les accorder.' | t: { count: missing().length } }}
           </p>
-          <a class="btn" [href]="d.fixPermissionsUrl" target="_blank" rel="noopener">🔑 Accorder les permissions</a>
+          <a class="btn" [href]="d.fixPermissionsUrl" target="_blank" rel="noopener">{{ '🔑 Accorder les permissions' | t }}</a>
         } @else {
-          <p class="badge ok">Tout est en ordre</p>
+          <p class="badge ok">{{ 'Tout est en ordre' | t }}</p>
         }
       </section>
 
       <section class="panel danger-zone">
-        <h2>Zone dangereuse</h2>
-        <p class="muted small">Le bot quitte ce serveur. Sa configuration est conservée s'il revient.</p>
-        <button class="btn danger" (click)="removeBot()">Retirer le bot du serveur</button>
+        <h2>{{ 'Zone dangereuse' | t }}</h2>
+        <p class="muted small">{{ "Le bot quitte ce serveur. Sa configuration est conservée s'il revient." | t }}</p>
+        <button class="btn danger" (click)="removeBot()">{{ 'Retirer le bot du serveur' | t }}</button>
       </section>
     </aside>
   </div>

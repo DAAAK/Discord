@@ -26,7 +26,7 @@ def _texts(command) -> list[str]:
 
 @pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL non défini (certains cogs lisent la base au chargement)")
 def test_every_command_text_has_an_english_translation():
-    """Une commande ajoutée sans traduction : l'ajouter dans locales/commands.en.json."""
+    """Une commande ajoutée sans traduction : l'ajouter dans shared/commands.en.json."""
 
     async def scenario():
         bot = DiscordBot()

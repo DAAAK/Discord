@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { TranslatePipe } from '../../../core/i18n';
 import { CardPreview } from '../../../shared/card-preview';
 import { LeaderboardMember, roleColor } from '../../../core/models';
 
@@ -17,7 +18,7 @@ interface XpOptions {
 /** Onglet XP : réglages, récompenses de niveau, classement. */
 @Component({
   selector: 'app-server-xp',
-  imports: [FormsModule, CardPreview],
+  imports: [FormsModule, CardPreview, TranslatePipe],
   templateUrl: './xp.html',
 })
 export class XpTab {

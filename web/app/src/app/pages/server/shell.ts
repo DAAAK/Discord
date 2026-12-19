@@ -2,12 +2,13 @@ import { Component, effect, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { GuildStore } from '../../core/guild-store';
+import { TranslatePipe } from '../../core/i18n';
 import { guildIcon } from '../../core/models';
 
 /** Page d'un serveur : en-tête + onglets. Les onglets partagent le GuildStore. */
 @Component({
   selector: 'app-server-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe],
   providers: [GuildStore],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
+import { I18n, TranslatePipe } from '../../../core/i18n';
 import { KINDS, KindDef } from './kinds';
 
 type Row = Record<string, string | number>;
@@ -11,7 +12,7 @@ type Row = Record<string, string | number>;
 /** Onglet Contenu : GIFs, webtoons et streamers. */
 @Component({
   selector: 'app-server-content',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, TranslatePipe],
   templateUrl: './content.html',
   styles: `.sub { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
            td input, td select, td textarea { width: 100%; }
@@ -19,6 +20,7 @@ type Row = Record<string, string | number>;
 })
 export class ContentTab {
   private readonly api = inject(ApiService);
+  private readonly i18n = inject(I18n);
   protected readonly store = inject(GuildStore);
   protected readonly kinds = KINDS;
 
@@ -90,7 +92,7 @@ export class ContentTab {
   }
 
   remove(key: string) {
-    if (!confirm(`Supprimer « ${key} » ?`)) return;
+    if (!confirm(this.i18n.t('Supprimer « {name} » ?', { name: key }))) return;
     const def = this.current();
     return this.run(() => this.api.deleteContent(this.store.id(), def.kind, key), 'Supprimé.');
   }

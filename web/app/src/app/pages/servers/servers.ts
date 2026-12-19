@@ -2,11 +2,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
+import { TranslatePipe } from '../../core/i18n';
 import { GuildSummary, guildIcon } from '../../core/models';
 
 @Component({
   selector: 'app-servers',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './servers.html',
   styleUrl: './servers.scss',
 })

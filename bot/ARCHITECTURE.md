@@ -112,7 +112,7 @@ and import it with `from database import Database`.
 | `Dockerfile` | Image of the bot (Python + ffmpeg), built from the repo root. |
 | `tests/` | pytest: XP formula, templates, catalog (permission bits, cogs), settings cache, level rewards, the 100-line rule, and the repositories on a throw-away database (`TEST_DATABASE_URL`). |
 | `.env` / `.env.example` | Your secrets / a template of the variables needed (in `bot/`; the website's API reads it too). |
-| `locales/` | Bot texts in French and English (`fr.json`, `en.json`, flat keys like `card.level`) + `commands.en.json` (English descriptions of the slash commands, keyed by the French text). |
+| `locales/` | Bot texts in French and English (`fr.json`, `en.json`, flat keys like `card.level`). English slash command descriptions are in `shared/commands.en.json` (keyed by the French text; the website uses them too). |
 | `tools/restore_backup.py` | Restores a nightly backup zip into a database (`--yes` required: the tables are emptied first). |
 | `assets/crapule/` | The robot mascot: `cartes/` (welcome / goodbye cards), `robot_fond_transparent/` (poses used on the images). |
 

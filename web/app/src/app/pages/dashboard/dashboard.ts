@@ -3,13 +3,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../core/api.service';
+import { TranslatePipe } from '../../core/i18n';
 import { OwnerStats, guildIcon } from '../../core/models';
 import { AuditList } from '../../shared/audit-list';
 
 /** Tableau de bord du propriétaire du bot : tous les serveurs, commandes les plus utilisées. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, DecimalPipe, AuditList],
+  imports: [RouterLink, DecimalPipe, AuditList, TranslatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
