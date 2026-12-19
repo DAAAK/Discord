@@ -53,11 +53,11 @@ def name_answers(name: str) -> set[str]:
 
 
 def full_name_answers(name: str) -> set[str]:
-    """Réponses acceptées : le nom complet, dans les deux sens (« yui hirasawa » ou « hirasawa yui »),
-    avec ou sans les lettres seules (« monkey d luffy » ou « monkey luffy »). Le prénom seul ne suffit pas."""
+    """Réponses acceptées (anagramme) : le nom complet, dans l'ordre des mots mélangés affichés
+    (« UYU  IIAIGHMS » → « yuu ishigami », pas « ishigami yuu »), avec ou sans les lettres seules
+    (« monkey d luffy » ou « monkey luffy »). Le prénom seul ne suffit pas."""
     words = normalize(name).split()
-    long_words = [word for word in words if len(word) > 1]
-    answers = {" ".join(words), " ".join(reversed(words)), " ".join(long_words), " ".join(reversed(long_words))}
+    answers = {" ".join(words), " ".join(word for word in words if len(word) > 1)}
     return {answer for answer in answers if len(answer) >= 2}
 
 

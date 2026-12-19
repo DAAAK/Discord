@@ -131,8 +131,8 @@ def test_guessing_games_want_the_exact_answer():
     assert speed_points(0, 1) == 1 and speed_points(2, 5) == 3  # quizSpeedBonus : 1 = sans bonus
     assert hint("ONE PIECE") == "O _ _   P _ _ _ _"
     assert sorted(normalize(scramble("Monkey D. Luffy")).split()[2]) == sorted("luffy")
-    yui = full_name_answers("Yui Hirasawa")  # anagramme : le nom complet, pas le prénom seul
-    assert is_right("Yui Hirasawa", yui) and is_right("hirasawa yui", yui) and not is_right("yui", yui)
+    yui = full_name_answers("Yui Hirasawa")  # anagramme : le nom complet, dans l'ordre affiché
+    assert is_right("Yui Hirasawa", yui) and not is_right("hirasawa yui", yui) and not is_right("yui", yui)
     luffy = full_name_answers("Monkey D. Luffy")
     assert is_right("monkey d luffy", luffy) and is_right("Monkey Luffy", luffy) and not is_right("luffy", luffy)
     assert len({title for _, title, _ in ANIMES}) == len(ANIMES)
