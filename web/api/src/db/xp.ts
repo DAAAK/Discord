@@ -8,7 +8,7 @@ export async function getLeaderboard(guildId: string, search: string, offset: nu
     `SELECT UserId::text AS "userId", UserName AS "userName", XP AS xp, Level AS level,
             COUNT(*) OVER () AS total
      FROM UserXP WHERE GuildId = $1 AND UserName ILIKE '%' || $2 || '%'
-     ORDER BY Level DESC, XP DESC LIMIT $3 OFFSET $4`,
+     ORDER BY Level DESC, XP DESC, UserId LIMIT $3 OFFSET $4`,
     [guildId, search, limit, offset],
   );
 

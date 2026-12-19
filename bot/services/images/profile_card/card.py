@@ -56,7 +56,7 @@ async def generate_profile_card(user, display_name: str, guild_id: int, xp: int,
     draw.rectangle((photo_x - 12, PHOTO_Y - 12, photo_x + PHOTO_SIZE + 11, PHOTO_Y + PHOTO_SIZE + 11), fill=DARK)
     canvas.paste(sepia_photo(avatar, PHOTO_SIZE), (photo_x, PHOTO_Y))
 
-    if rank == 1:
+    if rank == 1 and xp > 0:  # seul le n°1 du classement (pas un serveur sans XP)
         mark = stamp(t(language, "profile.public_enemy"), get_western_font(34), 14)
         canvas.alpha_composite(mark, (photo_x + PHOTO_SIZE - mark.width + 70, PHOTO_Y + PHOTO_SIZE - mark.height + 30))
 

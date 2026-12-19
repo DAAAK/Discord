@@ -38,7 +38,7 @@ class XPQueryRepository(DatabaseConnection):
             SELECT UserId, UserName, Level, XP
             FROM UserXP
             WHERE GuildId = $1
-            ORDER BY Level DESC, XP DESC
+            ORDER BY Level DESC, XP DESC, UserId
         """
 
         async with pool.acquire() as connection:

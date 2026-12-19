@@ -20,16 +20,24 @@ class XPRankRepository(DatabaseConnection):
     async def get_user_rank(self, guild_id: int, user_id: int) -> int:
         pool = self._get_pool()
 
+        # Même ordre que le classement (égalité : le plus petit UserId passe devant), donc un seul n°1.
+        # Un membre sans XP n'est pas dans la table : il est classé après tout le monde.
         query = """
             WITH me AS (
                 SELECT Level, XP
                 FROM UserXP
                 WHERE GuildId = $1 AND UserId = $2
             )
-            SELECT COUNT(*) + 1
-            FROM UserXP u, me
-            WHERE u.GuildId = $1
-            AND (u.Level > me.Level OR (u.Level = me.Level AND u.XP > me.XP))
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM me) THEN (
+                SELECT COUNT(*) + 1
+                FROM UserXP u, me
+                WHERE u.GuildId = $1
+                AND (u.Level > me.Level
+                     OR (u.Level = me.Level AND u.XP > me.XP)
+                     OR (u.Level = me.Level AND u.XP = me.XP AND u.UserId < $2))
+            ) ELSE (
+                SELECT COUNT(*) + 1 FROM UserXP WHERE GuildId = $1
+            ) END
         """
 
         async with pool.acquire() as connection:
