@@ -1,11 +1,4 @@
-from .background import build_background
-from .avatar import paste_avatar, draw_status
-from .details import draw_details, draw_xp_bar
+from .avatar import draw_status
+from .card import generate_rank_card
 
-__all__ = [
-    "build_background",
-    "paste_avatar",
-    "draw_status",
-    "draw_details",
-    "draw_xp_bar",
-]
+__all__ = ["draw_status", "generate_rank_card"]

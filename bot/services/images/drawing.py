@@ -1,0 +1,41 @@
+from PIL import Image, ImageDraw, ImageOps
+
+from .fonts import get_font
+
+INK = (20, 20, 22)  # noir des contours des robots
+MUTED = (95, 99, 108)
+
+
+def fit_text(draw: ImageDraw.ImageDraw, text: str, size: int, max_width: int, bold: bool):
+    """Réduit la police (jusqu'aux 2/3), puis tronque avec « … » : un pseudo très long reste lisible."""
+    minimum = size * 2 // 3
+
+    while size > minimum and draw.textlength(text, font=get_font(size, bold=bold)) > max_width:
+        size -= 2
+
+    font = get_font(size, bold=bold)
+
+    while len(text) > 1 and draw.textlength(text, font=font) > max_width:
+        text = text[:-2] + "…"
+
+    return font, text
+
+
+def draw_centered(draw: ImageDraw.ImageDraw, text: str, center_x: int, y: int, font, fill=INK) -> None:
+    draw.text((center_x, y), text, font=font, fill=fill, anchor="mt")
+
+
+def paste_circle(canvas: Image.Image, image: Image.Image | None, x: int, y: int, size: int, outline: int = 5) -> None:
+    """Avatar rond avec un contour noir épais (même style que les robots). None : rond gris."""
+    if image is None:
+        image = Image.new("RGBA", (size, size), (200, 204, 210, 255))
+
+    fitted = ImageOps.fit(image.convert("RGBA"), (size, size), method=Image.Resampling.LANCZOS)
+
+    # Masque dessiné 4× plus grand puis réduit : bord du cercle lissé
+    mask = Image.new("L", (size * 4, size * 4), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+    mask = mask.resize((size, size), Image.Resampling.LANCZOS)
+
+    canvas.paste(fitted, (x, y), mask)
+    ImageDraw.Draw(canvas).ellipse((x, y, x + size - 1, y + size - 1), outline=INK, width=outline)

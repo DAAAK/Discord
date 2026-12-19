@@ -1,77 +1,50 @@
 import discord
 from discord import app_commands
 
+MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
+
 
 class LeaderboardCommandMixin:
 
-    @app_commands.command(
-        name="leaderboard", description="Affiche le classement XP du serveur."
-    )
+    @app_commands.command(name="leaderboard", description="Affiche le classement XP du serveur.")
     async def leaderboard(self, interaction: discord.Interaction) -> None:
-
         await interaction.response.defer()
+        guild = interaction.guild
 
-        leaderboard = await self.database.get_leaderboard(interaction.guild_id)
+        if guild is None:
+            await interaction.followup.send("Cette commande doit être utilisée dans un serveur.", ephemeral=True)
+            return
 
-        if not leaderboard:
+        # Top 10 des membres encore présents sur le serveur (sans les bots)
+        entries = []
+        for user_id, _, level, xp in await self.database.get_leaderboard(guild.id):
+            member = guild.get_member(user_id)
+            if member is not None and not member.bot:
+                entries.append((member, level, xp))
+            if len(entries) >= 10:
+                break
+
+        if not entries:
             await interaction.followup.send("Le classement XP est vide.")
             return
 
-        if interaction.guild is None:
-            await interaction.followup.send(
-                "Cette commande doit être utilisée " "dans un serveur.", ephemeral=True
-            )
-            return
+        path = None
+        try:
+            path = await self.image_service.generate_leaderboard_card(guild, entries)
+            await interaction.followup.send(file=discord.File(path, filename="classement.png"))
+        except Exception as error:  # image ratée : on affiche quand même le classement
+            print(f"❌ Image du classement ratée sur {guild.name}: {error}")
+            await interaction.followup.send(embed=self._leaderboard_embed(guild, entries))
+        finally:
+            if path is not None:
+                path.unlink(missing_ok=True)
 
-        lines = []
-
-        position = 0
-
-        for user_id, username, level, xp in leaderboard:
-
-            # On évite d'afficher les utilisateurs
-            # qui ne sont plus sur le serveur.
-            member = interaction.guild.get_member(user_id)
-
-            if member is None:
-                continue
-
-            if member.bot:
-                continue
-
-            position += 1
-
-            if position == 1:
-                medal = "🥇"
-            elif position == 2:
-                medal = "🥈"
-            elif position == 3:
-                medal = "🥉"
-            else:
-                medal = f"`#{position}`"
-
-            lines.append(
-                f"{medal} **{member.display_name}**\n"
-                f"└ Niveau **{level}** • "
-                f"{xp:,} XP"
-            )
-
-            if position >= 10:
-                break
-
-        if not lines:
-            await interaction.followup.send("Aucun utilisateur à afficher.")
-            return
-
-        embed = discord.Embed(
-            title="🏆 Leaderboard",
-            description="\n\n".join(lines),
-            color=discord.Color.gold(),
-        )
-
-        if interaction.guild.icon:
-            embed.set_thumbnail(url=interaction.guild.icon.url)
-
-        embed.set_footer(text=f"{interaction.guild.name} • Top 10")
-
-        await interaction.followup.send(embed=embed)
+    @staticmethod
+    def _leaderboard_embed(guild: discord.Guild, entries) -> discord.Embed:
+        lines = [
+            f"{MEDALS.get(position, f'`#{position}`')} **{member.display_name}**\n└ Niveau **{level}** • {xp:,} XP"
+            for position, (member, level, xp) in enumerate(entries, start=1)
+        ]
+        embed = discord.Embed(title="🏆 Leaderboard", description="\n\n".join(lines), color=discord.Color.gold())
+        embed.set_footer(text=f"{guild.name} • Top 10")
+        return embed

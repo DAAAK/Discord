@@ -112,7 +112,7 @@ and import it with `from database import Database`.
 | `Dockerfile` | Image of the bot (Python + ffmpeg), built from the repo root. |
 | `tests/` | pytest: XP formula, templates, catalog (permission bits, cogs), settings cache, level rewards, the 100-line rule, and the repositories on a throw-away database (`TEST_DATABASE_URL`). |
 | `.env` / `.env.example` | Your secrets / a template of the variables needed (in `bot/`; the website's API reads it too). |
-| `assets/` | `rank.jpg` (rank card background), `leaderboard.jpg`, `join.png`, `leave.png`. |
+| `assets/crapule/` | The robot mascot: `cartes/` (welcome / goodbye cards), `robot_fond_transparent/` (poses used on the images). |
 
 ### `core/` – the bot itself
 
@@ -170,11 +170,13 @@ and import it with `from database import Database`.
 | `twitch/auth.py` | Gets and caches the Twitch access token, builds request headers. |
 | `twitch/request.py` | Generic GET request to the Twitch API (retries once if the token expired). |
 | `twitch/api.py` | `get_stream` (is someone live?), `get_user`, `user_exists`. |
-| `images/service.py` | `ImageService.generate_rank_card`: builds the `/rank` image step by step. |
-| `images/rank_card/background.py` | Rank card background + dark gradient. |
-| `images/rank_card/avatar.py` | Round avatar with border + the coloured status dot (online, dnd, ...). |
-| `images/rank_card/details.py` | Name, rank, level texts and the XP progress bar. |
-| `images/welcome_card.py` | Welcome / goodbye card (avatar + name on `join.png` / `leave.png`). |
+| `images/service.py` | `ImageService`: `generate_rank_card`, `generate_leaderboard_card`. |
+| `images/robot.py` | Pastes a robot pose from `assets/crapule/robot_fond_transparent/` so that **its fingertip lands exactly on a point** (fingertip coordinates measured in each image: `FINGERTIPS`). |
+| `images/drawing.py` | Shared drawing helpers: round avatar with a thick black outline, text that shrinks/truncates to fit, centred text. |
+| `images/rank_card/card.py` | `/rank` card: avatar + name + rank, level, XP bar; the robot stands on the bar and points at the end of the progress (left-arm pose under 50 %, right-arm pose above, so it never leaves the card). |
+| `images/rank_card/avatar.py` | The coloured status dot (online, dnd, ...). |
+| `images/leaderboard_card.py` | `/leaderboard` image (top 10): the robot raising a bottle points at #1, the laughing robot points at the last one. |
+| `images/welcome_card.py` | Welcome / goodbye card: `assets/crapule/cartes/bienvenue.png` / `au_revoir.png` + avatar, name and a message under it. |
 | `images/avatar.py` | Downloads a user's avatar. |
 | `images/fonts.py` | Loads fonts (with fallback). |
 | `images/paths.py` | Path to the `assets/` folder. |
