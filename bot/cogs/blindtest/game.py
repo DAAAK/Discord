@@ -47,8 +47,8 @@ class BlindtestGame:
         if playable is None:
             return False
 
-        song, stream = playable
-        self.voice.play(clip_source(stream, song))
+        song, stream, headers = playable
+        self.voice.play(clip_source(stream, headers, song))
         await self.channel.send(self._t("blindtest.round", number=number, total=self.rounds, seconds=CLIP_SECONDS))
         answers = expected_answers(song.title)
 

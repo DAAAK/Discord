@@ -5,6 +5,8 @@ import discord
 import config
 
 from ..constants import FFMPEG_OPTIONS
+from ..ffmpeg_input import ffmpeg_input_options
+from ..ytdl import extract_stream
 from .state import GuildMusicState
 
 
@@ -46,16 +48,13 @@ class TrackStartMixin:
 
             # EXTRACTION AUDIO
             try:
-                stream_url = await asyncio.to_thread(
-                    self.extract_stream_url,
-                    track.query,
-                    track.title,
-                )
+                stream_url, headers = await asyncio.to_thread(extract_stream, track.query, track.title)
 
                 source = discord.FFmpegOpusAudio(
                     stream_url,
                     executable=config.FFMPEG_PATH,
-                    **FFMPEG_OPTIONS,
+                    before_options=f"{ffmpeg_input_options(headers)} {FFMPEG_OPTIONS['before_options']}",
+                    options=FFMPEG_OPTIONS["options"],
                 )
 
             except Exception as error:

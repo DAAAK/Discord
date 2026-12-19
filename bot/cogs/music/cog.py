@@ -18,7 +18,7 @@ from .player.message import PlayerMessageMixin
 from .player.playback import PlaybackMixin
 from .player.start import TrackStartMixin
 from .player.state import GuildMusicState
-from .ytdl import extract_stream_url, search_track
+from .ytdl import search_track
 
 
 # =========================================================
@@ -70,4 +70,3 @@ class MusicCog(
 
     format_duration = staticmethod(format_duration)
     search_track = staticmethod(search_track)
-    extract_stream_url = staticmethod(extract_stream_url)

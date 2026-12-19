@@ -6,20 +6,36 @@ autre morceau (ou un morceau protégé), et l'extrait ne correspondrait plus à 
 import asyncio
 from collections.abc import Iterator
 
+import aiohttp
 import discord
 
 import config
 from cogs.music.constants import FFMPEG_OPTIONS
-from cogs.music.ytdl import extract_stream_url
+from cogs.music.ffmpeg_input import ffmpeg_input_options, supports_request_size
+from cogs.music.ytdl import extract_stream
 
 from .tracks import Song, clip_start
 
 CLIP_SECONDS = 15  # durée de l'extrait joué
 MAX_TRIES = 4  # morceaux illisibles d'affilée avant d'abandonner la partie
+PROBE_TIMEOUT = aiohttp.ClientTimeout(total=8)
 
 
-async def next_playable(pool: Iterator[Song]) -> tuple[Song, str] | None:
-    """Le prochain morceau dont on obtient le flux audio, ou None (plus de morceaux / tous refusés)."""
+async def stream_answers(url: str, headers: dict[str, str]) -> bool:
+    """Le flux répond-il vraiment ? Mieux vaut le savoir avant d'annoncer la manche (sinon 25 s de
+    silence). Sans `-request_size`, FFmpeg demande tout le fichier : on teste la même requête."""
+    wanted = "bytes=0-1023" if supports_request_size() else "bytes=0-"
+
+    try:
+        async with aiohttp.ClientSession(timeout=PROBE_TIMEOUT) as session:
+            async with session.get(url, headers={**headers, "Range": wanted}) as response:
+                return response.status in (200, 206)
+    except (aiohttp.ClientError, asyncio.TimeoutError):
+        return False
+
+
+async def next_playable(pool: Iterator[Song]) -> tuple[Song, str, dict[str, str]] | None:
+    """Le prochain morceau dont le flux audio répond, ou None (plus de morceaux / tous refusés)."""
     for _ in range(MAX_TRIES):
         song = next(pool, None)
 
@@ -27,15 +43,21 @@ async def next_playable(pool: Iterator[Song]) -> tuple[Song, str] | None:
             return None
 
         try:
-            return song, await asyncio.to_thread(extract_stream_url, song.url)
+            stream, headers = await asyncio.to_thread(extract_stream, song.url)
         except Exception as error:
             print(f"⚠️ Blind test : extrait illisible ({song.title}) : {str(error)[:120]}")
+            continue
+
+        if await stream_answers(stream, headers):
+            return song, stream, headers
+
+        print(f"⚠️ Blind test : flux refusé à la lecture ({song.title}), morceau suivant.")
 
     return None
 
 
-def clip_source(stream: str, song: Song) -> discord.FFmpegOpusAudio:
-    before = f"-ss {clip_start(song.duration)} {FFMPEG_OPTIONS['before_options']}"
+def clip_source(stream: str, headers: dict[str, str], song: Song) -> discord.FFmpegOpusAudio:
+    before = f"-ss {clip_start(song.duration)} {ffmpeg_input_options(headers)} {FFMPEG_OPTIONS['before_options']}"
     options = f"-vn -t {CLIP_SECONDS}"
 
     return discord.FFmpegOpusAudio(stream, executable=config.FFMPEG_PATH, before_options=before, options=options)

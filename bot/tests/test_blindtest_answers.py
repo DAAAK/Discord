@@ -32,3 +32,12 @@ def test_featuring_and_titles_without_artist():
     answers = expected_answers("Bande organisée (feat. Naps) - Clip officiel")
     assert is_correct("bande organisee", answers)
     assert is_correct("Get Lucky", expected_answers("Get Lucky"))
+
+
+def test_artist_before_or_after_the_title():
+    answers = expected_answers("HIMRA - DJOROBITÉ")
+    assert is_correct("djorobite himra", answers)
+    assert is_correct("Himra Djorobité", answers)
+    assert is_correct("djorobité", answers)
+    assert is_correct("djorobite himraa", answers)  # faute de frappe
+    assert not is_correct("himra", answers)

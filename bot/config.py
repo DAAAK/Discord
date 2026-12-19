@@ -48,7 +48,6 @@ BOT_API_PORT = get_optional_int("BOT_API_PORT") or 8080
 # Sauvegarde nocturne de la base : envoyée dans ce salon, sinon en message privé au propriétaire.
 BACKUP_CHANNEL_ID = get_optional_int("BACKUP_CHANNEL_ID")
 
-
 def find_ffmpeg() -> str:
     """FFMPEG_PATH s'il existe sur cette machine, sinon le ffmpeg installé (ex. dans l'image Docker).
 

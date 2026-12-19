@@ -326,7 +326,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `cog.py` | `/blindtest-stop` (the starter or a moderator) + `bot.blindtests` (running games; `/play` and `/playlist-play` wait for the end). |
 | `game.py` | `BlindtestGame`: per round, plays 15 s of the next playable song (`-ss` after the intro, `-t 15`), the first correct message within 25 s wins 25 XP (level-up included); final scoreboard, leaves the voice channel. |
 | `tracks.py` | Songs from a server playlist, or a theme searched on YouTube (« clip officiel », 1.5–8 min, no compilations / radios; SoundCloud if YouTube refuses the search). All songs come back shuffled: the extra ones are spares. |
-| `clips.py` | `next_playable`: the next song whose audio stream YouTube gives (no "same title on SoundCloud" fallback: it often plays another song than the expected answer); after 4 refusals in a row the game stops with a YOUTUBE_COOKIES hint. `clip_source`: the FFmpeg 15 s clip. |
+| `clips.py` | `next_playable`: the next song whose audio stream YouTube gives (no "same title on SoundCloud" fallback: it often plays another song than the expected answer); the stream is checked with a small request before the round is announced; after 4 refusals in a row the game stops with a YOUTUBE_COOKIES hint. `clip_source`: the FFmpeg 15 s clip. |
 | `answers.py` | Answer check: no accents, case or punctuation, `(Official Video)` / `feat.` / artist removed, small typos accepted. |
 
 ### `cogs/webtoons/`
@@ -369,7 +369,8 @@ songs when the queue is empty.
 | `constants.py` | yt-dlp and FFmpeg options. |
 | `models.py` | `MusicTrack`: title, url, duration, thumbnail, who asked. |
 | `formatting.py` | `format_duration` (e.g. `3:45`). |
-| `ytdl.py` | Search on YouTube + get the audio stream URL. |
+| `ytdl.py` | Search on YouTube + get the audio stream URL and the HTTP headers yt-dlp used (`extract_stream`). |
+| `ffmpeg_input.py` | FFmpeg input options for a YouTube stream: yt-dlp's headers, and `-request_size` (read in 1 MB pieces: some YouTube URLs answer 403 to a whole-file request). Detected at runtime, since FFmpeg older than 7.1 doesn't know it. |
 | `commands/play.py` | `/play`. |
 | `commands/voice.py` | Finds the user's voice channel and joins it. |
 | `commands/controls.py` | `/pause`, `/resume`, `/skip`. |

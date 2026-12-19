@@ -23,14 +23,15 @@ def normalize(text: str) -> str:
 
 
 def expected_answers(title: str) -> set[str]:
-    """Réponses acceptées : le titre seul (sans l'artiste) et le titre complet nettoyé."""
+    """Réponses acceptées : le titre seul (sans l'artiste) et le titre complet nettoyé,
+    l'artiste avant ou après le titre (« himra djorobite » comme « djorobite himra »)."""
     cleaned = FEAT.sub("", BRACKETS.sub("", title))
     answers = {cleaned}
 
     for separator in (" - ", " – ", " — ", " | "):
         if separator in cleaned:
             artist, song = cleaned.split(separator, 1)
-            answers |= {song, f"{artist} {song}"}
+            answers |= {song, f"{artist} {song}", f"{song} {artist}"}
             break
 
     normalized = {normalize(NOISE.sub(" ", normalize(answer))) for answer in answers}
