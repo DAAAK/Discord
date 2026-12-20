@@ -7,6 +7,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
+# Deno : yt-dlp en a besoin pour résoudre les défis JavaScript de YouTube. Sans lui, même avec
+# des cookies, YouTube répond « Sign in to confirm you're not a bot ».
+COPY --from=denoland/deno:bin-2.9.9 /deno /usr/local/bin/deno
+
 WORKDIR /app
 COPY bot/requirements.txt bot/requirements.txt
 RUN pip install --no-cache-dir -r bot/requirements.txt

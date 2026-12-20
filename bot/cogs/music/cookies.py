@@ -1,6 +1,7 @@
 import base64
 import binascii
 import os
+import shutil
 import tempfile
 import time
 
@@ -59,6 +60,9 @@ def cookie_report(text: str, now: float | None = None) -> str:
 
 
 COOKIE_FILE = _write_cookie_file()
+
+if shutil.which("deno") is None:  # yt-dlp ne passe plus les défis JavaScript de YouTube sans lui
+    print("⚠️ Deno introuvable : YouTube risque de refuser les morceaux (voir bot/Dockerfile).")
 
 
 class _QuietLogger:

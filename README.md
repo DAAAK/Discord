@@ -99,6 +99,10 @@ alors sur SoundCloud. Pour garder YouTube, donne-lui des cookies d'un compte You
 3. `base64 -i cookies.txt | pbcopy` et colle le résultat dans la variable `YOUTUBE_COOKIES` du service bot.
 4. Supprime `cookies.txt` de ton ordinateur. À refaire quand YouTube bloque de nouveau (cookies expirés).
 
+Au démarrage, les logs du bot disent si les cookies sont lus (« 🍪 Cookies YouTube chargés… compte connecté »).
+yt-dlp a aussi besoin de **Deno** (installé par `bot/Dockerfile`) : sans lui, YouTube bloque même avec des cookies.
+Le blind test, lui, n'utilise pas SoundCloud : la version SoundCloud serait souvent un autre morceau.
+
 ## Ajouter un module
 
 Ajoute-le dans [shared/modules.json](shared/modules.json) (cogs, permissions nécessaires, salon) :
