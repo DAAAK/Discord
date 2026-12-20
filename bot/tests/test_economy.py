@@ -43,6 +43,10 @@ class Wallets:
 
     xp: dict = {}
     doubles = 0  # charges « Double ou rien »
+    rewards: list = []  # historique de /inventory
+
+    async def log_reward(self, _guild, user, source, text):
+        self.rewards = [*self.rewards, (user, source, text)]
 
     async def use_double_win(self, _guild, _user):
         if self.doubles <= 0:

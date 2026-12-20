@@ -1,9 +1,8 @@
-"""Lots de la roue (/roue) et des coffres sauvages : pièces, boost, perso gacha, bouclier, tour, Double ou rien."""
+"""Lots de la roue (/roue) et des coffres sauvages : pièces, boost, lancer /gacha gratuit, bouclier, tour, Double ou rien."""
 import random
 
 import discord
 
-from cogs.gacha.rarity import roll_rarity
 from services.economy import coins
 from services.i18n import t
 
@@ -14,7 +13,7 @@ WHEEL = [
     ("🪙", "coins_small", 30), ("⚡", "boost", 10), ("💰", "coins", 25), ("🛡️", "shield", 8),
     ("💵", "coins_big", 12), ("🎴", "gacha", 8), ("🎲", "double", 5), ("💎", "jackpot", 2),
 ]
-CHEST_ITEMS = ["shield", "spin", "double", "boost"]  # objet possible dans un coffre sauvage
+CHEST_ITEMS = ["shield", "spin", "double", "boost", "gacha"]  # objet possible dans un coffre sauvage
 
 
 def spin_wheel() -> int:
@@ -55,8 +54,8 @@ async def give_coins(bot, member: discord.Member, amount: int, options: dict, la
 
 async def give_item(bot, interaction: discord.Interaction, member: discord.Member, prize: str,
                     language: str) -> str | None:
-    """Donne un objet ; retourne sa ligne, ou None s'il ne peut pas être donné ici (perso sans gacha,
-    AniList en panne) : l'appelant donne alors des pièces à la place."""
+    """Donne un objet ; retourne sa ligne, ou None s'il ne peut pas être donné ici (lancer /gacha
+    sans le module Gacha) : l'appelant donne alors des pièces à la place."""
     guild_id, database = member.guild.id, bot.database
     if prize == "shield":
         return t(language, "economy.prize_shield", count=await database.add_streak_shield(guild_id, member.id))
@@ -67,8 +66,6 @@ async def give_item(bot, interaction: discord.Interaction, member: discord.Membe
     if prize == "boost":
         until = await database.add_coin_boost(guild_id, member.id, *BOOST)
         return t(language, "economy.prize_boost", when=f"<t:{int(until.timestamp())}:R>")
-    gacha = bot.get_cog("GachaCog")
-    if prize == "gacha" and gacha and await bot.guild_settings.is_enabled(guild_id, "gacha") \
-            and await gacha.draw(interaction, roll_rarity(), None, member):
-        return t(language, "economy.prize_gacha")
+    if prize == "gacha" and bot.get_cog("GachaCog") and await bot.guild_settings.is_enabled(guild_id, "gacha"):
+        return t(language, "economy.prize_gacha", count=await database.add_gacha_tickets(guild_id, member.id, 1))
     return None

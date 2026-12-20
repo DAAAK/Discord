@@ -46,6 +46,7 @@ class WheelCommand:
         if found is None:  # case de pièces, ou objet impossible ici : des pièces à la place
             found = await give_coins(self.bot, member, amount or options["wheelCoins"], options, language)
 
+        await self.bot.database.log_reward(guild_id, member.id, "wheel", found)
         key = "economy.wheel_jackpot" if prize == "jackpot" else "economy.wheel_won"
         embed.description = t(language, key, user=member.mention, prize=found)
         embed.set_image(url="attachment://roue.png")  # la roue arrêtée (le GIF ne reboucle pas)

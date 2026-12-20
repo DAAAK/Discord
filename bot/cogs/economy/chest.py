@@ -38,6 +38,7 @@ class ChestView(discord.ui.View):
         item = chest_item(options)
         if item and (line := await give_item(self.bot, interaction, member, item, language)):
             found.append(line)
+        await self.bot.database.log_reward(member.guild.id, member.id, "chest", " + ".join(found))
         text = t(language, "economy.chest_opened", user=member.mention, prize="\n".join(found))
         await interaction.edit_original_response(embed=discord.Embed(description=text, color=0x2ECC71), view=None)
 

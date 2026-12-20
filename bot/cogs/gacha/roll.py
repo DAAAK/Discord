@@ -45,6 +45,8 @@ class GachaRollCommand:
 
         next_at = await self.bot.database.claim_gacha_roll(guild_id, member.id, cooldown)
 
+        if next_at is not None and await self._free_roll(interaction, language):
+            return
         if next_at is not None:  # trop tôt : bouton pour tirer quand même en payant (module Économie)
             when = f"<t:{int(next_at.timestamp())}:R>"
             view = await SkipCooldownView.create(self, member, cooldown)
@@ -55,6 +57,20 @@ class GachaRollCommand:
         await interaction.response.defer()
         if not await self.draw(interaction, roll_rarity(), cooldown):
             await self.bot.database.release_gacha_roll(guild_id, member.id)
+
+    async def _free_roll(self, interaction: discord.Interaction, language: str) -> bool:
+        """Délai pas fini mais un lancer gratuit (gagné à la roue) en réserve : il est utilisé, sans toucher
+        au délai. False si le membre n'en a pas."""
+        guild_id, member = interaction.guild_id, interaction.user
+        left = await self.bot.database.use_gacha_ticket(guild_id, member.id)
+        if left is None:
+            return False
+        await interaction.response.defer()
+        if await self.draw(interaction, roll_rarity(), None):
+            await interaction.followup.send(t(language, "gacha.ticket_used", count=left), ephemeral=True)
+        else:  # AniList en panne : le lancer est rendu
+            await self.bot.database.add_gacha_tickets(guild_id, member.id, 1)
+        return True
 
     async def _reward(self, member: discord.Member, rarity, channel) -> int:
         """XP du perso tiré : réglée par rareté sur le site (onglet Gacha), sinon celle de shared/gacha.json."""

@@ -10,6 +10,8 @@ const ACTIONS: Record<string, string> = {
   'xp.set': 'XP modifiée',
   'xp.reset': "XP d'un membre remise à zéro",
   'xp.reset_all': 'XP de tout le serveur remise à zéro',
+  'economy.reset': "Économie d'un membre remise à zéro",
+  'economy.reset_all': 'Économie de tout le serveur remise à zéro',
   'level_role.set': 'Récompense de niveau définie',
   'level_role.delete': 'Récompense de niveau supprimée',
   'role_panel.create': 'Panneau de rôles publié',

@@ -65,6 +65,15 @@ def test_prizes_and_chest_first_click_wins():
         bot = fake_bot(wallets)
         bot.get_cog = lambda _name: None
         assert await give_item(bot, None, MEMBER, "gacha", "fr") is None  # pas de gacha : des pièces à la place
+        tickets = []
+
+        async def add_gacha_tickets(_guild, user, count):
+            tickets.append(user)
+            return len(tickets)
+        wallets.add_gacha_tickets = add_gacha_tickets
+        bot.get_cog = lambda _name: object()  # avec le gacha : un lancer /gacha gratuit en réserve
+        assert "lancer /gacha gratuit" in await give_item(bot, None, MEMBER, "gacha", "fr") and tickets == [1]
+        bot.get_cog = lambda _name: None
         assert "1" in await give_item(bot, None, MEMBER, "spin", "fr")
 
         log = []
@@ -87,4 +96,95 @@ def test_prizes_and_chest_first_click_wins():
         await view.open(clicker(2))
         assert wallets.balances[1] > 0 and wallets.balances[2] == 0
         assert [kind for kind, _ in log] == ["opened", "late"] and log[1][1]["ephemeral"] is True
+        assert [(user, source) for user, source, _ in wallets.rewards] == [(1, "chest")]  # noté pour /inventory
+    asyncio.run(scenario())
+
+
+def test_inventory_lists_reserve_boosts_and_history():
+    from datetime import datetime, timezone
+
+    from cogs.economy.inventory import InventoryCommand
+
+    async def scenario():
+        wallets, sent = Wallets(u1=120), []
+        later = datetime(2030, 1, 1, tzinfo=timezone.utc)
+
+        async def get_wallet(_guild, _user):
+            return {"balance": 120, "shields": 2, "doubledailies": 0, "spins": 3, "doublewins": 1, "gachatickets": 0}
+
+        async def get_boosts(_guild, _user):
+            return {"xp": None, "coins": (200, later)}
+
+        async def get_perks(_guild, _user):
+            return {"colorroleid": 5, "crime": None, "goldposter": True}
+
+        async def get_badges(_guild, _user):
+            return [{"emoji": "👑", "name": "Roi"}]
+
+        async def get_rewards(_guild, _user):
+            return [{"source": "wheel", "text": "**+100 🪙**", "createdat": later}]
+        for name, function in dict(get_wallet=get_wallet, get_boosts=get_boosts, get_perks=get_perks,
+                                   get_badges=get_badges, get_rewards=get_rewards).items():
+            setattr(wallets, name, function)
+
+        async def send_message(**kwargs):
+            sent.append(kwargs["embed"])
+        user = SimpleNamespace(id=1, display_name="u1", display_avatar=SimpleNamespace(url="https://a/b.png"))
+        inter = SimpleNamespace(user=user, guild_id=1, response=SimpleNamespace(send_message=send_message))
+        cog = SimpleNamespace(bot=fake_bot(wallets))
+        await InventoryCommand.inventory.callback(cog, inter)
+
+        fields = {field.name: field.value for field in sent[0].fields}
+        assert "× **2**" in fields["Objets en réserve"] and "× **3**" in fields["Objets en réserve"]
+        assert "Double ou rien" in fields["Objets en réserve"] and "/daily" not in fields["Objets en réserve"]
+        assert "×2" in fields["Boosts en cours"] and "XP" not in fields["Boosts en cours"]
+        assert "<@&5>" in fields["Personnalisation"] and "👑 Roi" in fields["Personnalisation"]
+        assert fields["Derniers gains (boutique, cadeaux, roue, coffres)"].startswith("🎡 **+100 🪙**")
+    asyncio.run(scenario())
+
+
+def test_gacha_uses_a_free_roll_during_the_cooldown():
+    from datetime import datetime, timezone
+
+    from cogs.gacha.cog import GachaCog
+
+    async def scenario():
+        wallets, log, drawn = Wallets(u1=0), [], []
+        wallets.tickets = 1
+
+        async def claim_gacha_roll(*_):
+            return datetime(2030, 1, 1, tzinfo=timezone.utc)  # délai pas fini
+
+        async def use_gacha_ticket(_guild, _user):
+            if not wallets.tickets:
+                return None
+            wallets.tickets -= 1
+            return wallets.tickets
+        wallets.claim_gacha_roll, wallets.use_gacha_ticket = claim_gacha_roll, use_gacha_ticket
+        bot = fake_bot(wallets)
+        cog = GachaCog.__new__(GachaCog)
+        cog.bot = bot
+
+        async def draw(_interaction, rarity, cooldown, member=None):
+            drawn.append(cooldown)
+            return True
+        cog.draw = draw
+
+        async def channel_ok(*_args):
+            return True
+
+        async def defer(**_):
+            log.append("defer")
+
+        async def send_message(*args, **kwargs):
+            log.append(("cooldown", kwargs.get("ephemeral")))
+
+        async def followup(*args, **kwargs):
+            log.append(("used", args[0]))
+        inter = SimpleNamespace(guild_id=1, user=SimpleNamespace(id=1), channel_id=5,
+                                response=SimpleNamespace(defer=defer, send_message=send_message),
+                                followup=SimpleNamespace(send=followup))
+        assert await cog._free_roll(inter, "fr") is True and drawn == [None]  # tiré, délai inchangé
+        assert log[0] == "defer" and "Il t'en reste : 0" in log[1][1]
+        assert await cog._free_roll(inter, "fr") is False  # plus de lancer gratuit
     asyncio.run(scenario())

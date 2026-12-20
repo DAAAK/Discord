@@ -3,16 +3,18 @@ from discord.ext import commands
 from .chest import WildChests
 from .daily import DailyCommand
 from .expiry import ShopRoleExpiry
+from .inventory import InventoryCommand
 from .pay import PayCommands
+from .reset import EconomyResetCommand
 from .shop import ShopCommand
 from .wallet import WalletCommands
 from .wheel import WheelCommand
 
 
-class EconomyCog(DailyCommand, WalletCommands, PayCommands, ShopCommand, WheelCommand, WildChests, ShopRoleExpiry,
+class EconomyCog(DailyCommand, WalletCommands, InventoryCommand, PayCommands, EconomyResetCommand, ShopCommand, WheelCommand, WildChests, ShopRoleExpiry,
                  commands.Cog):
-    """Monnaie du serveur : /daily, /balance, /richest, /pay, /shop (articles créés sur le site), /roue,
-    coffres sauvages, /add-coins et /remove-coins pour les admins. Les jeux et le gacha s'en servent aussi."""
+    """Monnaie du serveur : /daily, /balance, /richest, /pay, /shop (articles créés sur le site), /roue, /inventory,
+    coffres sauvages, /add-coins, /remove-coins et /reset-economy pour les admins. Les jeux et le gacha s'en servent aussi."""
 
     def __init__(self, bot: commands.Bot):
         self.bot = bot

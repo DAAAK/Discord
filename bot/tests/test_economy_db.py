@@ -244,3 +244,45 @@ def test_old_role_and_custom_items_are_removed():
         await db.prepare_schema(None)  # la migration retire les rôles et récompenses gérées par un admin
         assert await db.get_shop_items(G) == []
     run(scenario)
+
+
+def test_inventory_history_keeps_the_last_30_and_lists_boosts():
+    async def scenario(db):
+        for number in range(35):
+            await db.log_reward(G, 1, "wheel", f"lot {number}")
+        await db.log_reward(G, 2, "shop", "autre membre")
+        rewards = await db.get_rewards(G, 1, limit=50)
+        assert len(rewards) == 30 and rewards[0]["text"] == "lot 34" and rewards[0]["source"] == "wheel"
+        assert await db.get_boosts(G, 1) == {"xp": None, "coins": None}
+        await db.add_coin_boost(G, 1, 200, 1)
+        boosts = await db.get_boosts(G, 1)
+        assert boosts["xp"] is None and boosts["coins"][0] == 200
+    run(scenario)
+
+
+def test_gacha_tickets_and_economy_reset():
+    async def scenario(db):
+        assert await db.use_gacha_ticket(G, 1) is None
+        assert await db.add_gacha_tickets(G, 1, 2) == 2
+        assert await db.use_gacha_ticket(G, 1) == 1
+        assert (await db.get_wallet(G, 1))["gachatickets"] == 1
+
+        await db.add_coins(G, 1, 500)
+        await db.add_spins(G, 1, 3)
+        await db.add_coin_boost(G, 1, 200, 5)
+        await db.log_reward(G, 1, "wheel", "lot")
+        await db.set_crime(G, 1, "vol de cookies")
+        await db.add_coins(G, 2, 70)
+        await db.add_coins(G + 1, 1, 40)  # autre serveur : jamais touché
+
+        assert await db.reset_economy(G, 1) == 1
+        wallet = await db.get_wallet(G, 1)
+        assert (wallet["balance"], wallet["spins"], wallet["gachatickets"]) == (0, 0, 0)
+        assert await db.get_boosts(G, 1) == {"xp": None, "coins": None} and await db.get_rewards(G, 1) == []
+        assert (await db.get_perks(G, 1))["crime"] == "vol de cookies"  # la personnalisation reste
+        assert await db.get_balance(G, 2) == 70
+        assert await db.reset_economy(G, 1) == 0  # plus rien
+
+        assert await db.reset_economy(G) == 1  # tout le serveur : le membre 2
+        assert await db.get_balance(G, 2) == 0 and await db.get_balance(G + 1, 1) == 40
+    run(scenario)

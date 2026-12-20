@@ -294,6 +294,8 @@ export const EN: Record<string, string> = {
   'XP modifiée': 'XP changed',
   "XP d'un membre remise à zéro": "A member's XP was reset",
   'XP de tout le serveur remise à zéro': "The whole server's XP was reset",
+  "Économie d'un membre remise à zéro": "A member's economy was reset",
+  'Économie de tout le serveur remise à zéro': "The whole server's economy was reset",
   'Réglages du gacha modifiés': 'Gacha settings changed',
   'Récompense de niveau définie': 'Level reward set',
   'Récompense de niveau supprimée': 'Level reward removed',

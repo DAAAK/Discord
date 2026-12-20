@@ -79,4 +79,12 @@ DELETE FROM ShopItems WHERE Kind IN ('role', 'custom');
 ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS LastSpin TIMESTAMPTZ;
 ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS Spins INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS DoubleWins INTEGER NOT NULL DEFAULT 0;
+-- /inventory : historique de ce que le membre a reçu (boutique, cadeau, roue, coffre sauvage), 30 derniers gardés
+CREATE TABLE IF NOT EXISTS RewardLog (
+    Id BIGSERIAL PRIMARY KEY, GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, Source TEXT NOT NULL,
+    Text TEXT NOT NULL, CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS RewardLogMember ON RewardLog (GuildId, UserId, CreatedAt DESC);
+-- Lancers /gacha gratuits gagnés à la roue (utilisés par /gacha quand le délai n'est pas fini)
+ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS GachaTickets INTEGER NOT NULL DEFAULT 0;
 """

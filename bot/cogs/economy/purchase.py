@@ -49,6 +49,8 @@ async def buy_item(cog, interaction: discord.Interaction, item_id: int, value=No
             await _reply(interaction, t(language, error.key), True)
         return
 
+    gift = f"{item['name']} ({payer.mention})" if recipient else item["name"]
+    await bot.database.log_reward(guild.id, member.id, "gift" if recipient else "shop", gift)
     price = coins(item["price"], options)
     text = t(language, "economy.gifted", user=payer.mention, target=member.mention, item=item["name"], price=price) \
         if recipient else t(language, "economy.bought", user=payer.mention, item=item["name"], price=price)

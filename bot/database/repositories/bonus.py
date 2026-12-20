@@ -7,7 +7,7 @@ SPIN_HOURS = 20  # /roue : un tour gratuit toutes les 20 h, comme /daily
 
 
 class BonusRepository(DatabaseConnection):
-    """Tours de /roue (gratuit du jour et tours achetés) et charges « Double ou rien »."""
+    """Tours de /roue (gratuit du jour et tours achetés), charges « Double ou rien », lancers /gacha gratuits."""
 
     async def take_spin(self, guild_id: int, user_id: int) -> tuple[bool, int] | datetime:
         """Prend un tour : (gratuit ?, tours achetés restants), ou l'heure du prochain tour gratuit
@@ -46,11 +46,23 @@ class BonusRepository(DatabaseConnection):
         """Charges « Double ou rien » en réserve ; retourne le total."""
         return await self._add("DoubleWins", guild_id, user_id, count)
 
-    async def use_double_win(self, guild_id: int, user_id: int) -> bool:
-        """Utilise une charge « Double ou rien » ; False si le membre n'en a pas."""
-        query = """
-            UPDATE Wallets SET DoubleWins = DoubleWins - 1
-            WHERE GuildId = $1 AND UserId = $2 AND DoubleWins > 0 RETURNING DoubleWins
+    async def add_gacha_tickets(self, guild_id: int, user_id: int, count: int) -> int:
+        """Lancers /gacha gratuits en réserve ; retourne le total."""
+        return await self._add("GachaTickets", guild_id, user_id, count)
+
+    async def _use(self, column: str, guild_id: int, user_id: int) -> int | None:
+        """En utilise un ; retourne ce qui reste, ou None si le membre n'en avait pas."""
+        query = f"""
+            UPDATE Wallets SET {column} = {column} - 1
+            WHERE GuildId = $1 AND UserId = $2 AND {column} > 0 RETURNING {column}
         """
         async with self._get_pool().acquire() as connection:
-            return await connection.fetchval(query, guild_id, user_id) is not None
+            return await connection.fetchval(query, guild_id, user_id)
+
+    async def use_double_win(self, guild_id: int, user_id: int) -> bool:
+        """Utilise une charge « Double ou rien » ; False si le membre n'en a pas."""
+        return await self._use("DoubleWins", guild_id, user_id) is not None
+
+    async def use_gacha_ticket(self, guild_id: int, user_id: int) -> int | None:
+        """Utilise un lancer /gacha gratuit ; retourne ce qui reste, ou None s'il n'en avait pas."""
+        return await self._use("GachaTickets", guild_id, user_id)

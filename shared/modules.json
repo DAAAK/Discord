@@ -189,7 +189,7 @@
       "key": "economy",
       "label": "Économie",
       "emoji": "🪙",
-      "description": "Monnaie du serveur : /daily, /balance, /pay, /shop, /roue, coffres sauvages, mises sur les jeux",
+      "description": "Monnaie du serveur : /daily, /balance, /pay, /shop, /roue, /inventory, coffres sauvages, mises sur les jeux",
       "cogs": [
         "EconomyCog"
       ],
@@ -407,7 +407,7 @@
         },
         "economy": {
           "label": "Economy",
-          "description": "Server currency: /daily, /balance, /pay, /shop, /roue, wild chests, bets on games"
+          "description": "Server currency: /daily, /balance, /pay, /shop, /roue, /inventory, wild chests, bets on games"
         }
       },
       "options": {

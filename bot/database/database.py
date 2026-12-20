@@ -11,6 +11,7 @@ from database.repositories.gacha_fusion import GachaFusionRepository
 from database.repositories.gacha_trades import GachaTradeRepository
 from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
+from database.repositories.inventory import InventoryRepository
 from database.repositories.level_roles import LevelRolesRepository
 from database.repositories.options import GuildOptionsRepository
 from database.repositories.perks import PerksRepository
@@ -71,5 +72,6 @@ class Database(
     PerksMoreRepository,
     XPGamesRepository,
     BonusRepository,
+    InventoryRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""
