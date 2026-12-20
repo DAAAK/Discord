@@ -127,7 +127,7 @@ def test_shop_purchase_stock_funds_refund_and_expiry():
 
 def test_trade_with_coins_is_cancelled_without_enough_coins():
     async def scenario(db):
-        await db.add_gacha_card(G, 2, {"id": 7, "name": "Luffy", "anime": "OP", "image": None, "rarity": "rare",
+        await db.claim_gacha_card(G, 2, {"id": 7, "name": "Luffy", "anime": "OP", "image": None, "rarity": "rare",
                                        "rank": 1200})
         await db.add_coins(G, 1, 50)
         assert await db.trade_gacha_cards(G, 1, None, 2, 7, 80) is False  # pas assez : le perso reste

@@ -27,12 +27,10 @@ def collection_embed(member: discord.Member, cards: list[dict], language: str, p
     summary = " · ".join(f"{r.emoji} {r.name(language)} **{counts[r.key]}**" for r in RARITIES)
     lines = [
         f"{BY_KEY[card['rarity']].emoji} **{card['name']}** — {card['anime'] or '?'}"
-        + (f" ×{card['copies']}" if card["copies"] > 1 else "")
         for card in cards[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
     ]
     embed.description = summary + "\n\n" + "\n".join(lines)
-    embed.set_footer(text=t(language, "gacha.collection_footer", unique=len(cards),
-                            rolls=sum(card["copies"] for card in cards))
+    embed.set_footer(text=t(language, "gacha.collection_footer", unique=len(cards))
                      + f" • {page + 1}/{page_count(cards)}")
     return embed
 

@@ -9,6 +9,13 @@ import { GachaOverview, GachaRarity } from '../../../core/models';
 const RARITY_KEYS = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 type GachaOptions = { cooldownMinutes: number } & Record<string, number>;
 
+/** Gacha exclusif : claim et persos déjà pris */
+const CLAIM_FIELDS = [
+  { key: 'claimCooldownMinutes', label: 'Délai entre deux claims (minutes)', hint: 'Après avoir claim un perso, un membre attend ce délai avant d’en claim un autre. 0 = pas de délai.', max: 10080 },
+  { key: 'takenOwnerCoins', label: 'Pièces pour le propriétaire', hint: 'Quand /gacha tire un perso déjà pris, son propriétaire gagne ces pièces (économie active).', max: 1000000 },
+  { key: 'takenRollerCoins', label: 'Pièces de consolation', hint: 'Pour celui qui a tiré un perso déjà pris (économie active).', max: 1000000 },
+];
+
 /** xpCommon, xpRare… */
 function xpKey(rarity: string): string {
   return 'xp' + rarity[0].toUpperCase() + rarity.slice(1);
@@ -18,6 +25,7 @@ function xpKey(rarity: string): string {
 @Component({
   selector: 'app-server-gacha',
   imports: [FormsModule, TranslatePipe],
+  styles: ['.spaced { margin-top: 20px; }'],
   template: `
     @if (message(); as m) {
       <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
@@ -31,6 +39,15 @@ function xpKey(rarity: string): string {
           <input type="number" min="5" max="1440" [(ngModel)]="cooldown" />
           <small>{{ '60 = un tirage par heure, 120 = toutes les deux heures.' | t }}</small>
         </label>
+        <h2 class="spaced">{{ 'Gacha exclusif' | t }}</h2>
+        <p class="muted">{{ 'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le lanceur a 10 s de priorité pour cliquer sur Claim, puis n’importe qui peut le prendre (60 s en tout).' | t }}</p>
+        @for (f of claimFields; track f.key) {
+          <label class="field">
+            <span>{{ f.label | t }}</span>
+            <input type="number" min="0" [max]="f.max" [(ngModel)]="claim[f.key]" />
+            <small>{{ f.hint | t }}</small>
+          </label>
+        }
         <button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button>
       </section>
 
@@ -59,14 +76,13 @@ function xpKey(rarity: string): string {
       @if (overview(); as o) {
         @if (o.collectors.length) {
           <table class="list">
-            <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Persos différents' | t }}</th><th>{{ 'Tirages' | t }}</th><th>{{ 'Meilleur perso' | t }}</th></tr></thead>
+            <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Persos' | t }}</th><th>{{ 'Meilleur perso' | t }}</th></tr></thead>
             <tbody>
               @for (c of o.collectors; track c.userId; let i = $index) {
                 <tr>
                   <td>{{ i + 1 }}</td>
                   <td><a [href]="'/u/' + store.id() + '/' + c.userId" target="_blank" rel="noopener">{{ c.userName ?? c.userId }}</a></td>
                   <td>{{ c.unique }}</td>
-                  <td>{{ c.rolls }}</td>
                   <td>{{ rarityEmoji(c.bestRarity) }} {{ c.bestName }}</td>
                 </tr>
               }
@@ -90,6 +106,8 @@ export class GachaTab {
   protected cooldown = 60;
   /** XP par rareté (réglages xpCommon, xpRare… du module gacha) */
   protected xp: Record<string, number> = {};
+  protected readonly claimFields = CLAIM_FIELDS;
+  protected claim: Record<string, number> = {};
 
   constructor() {
     effect(() => {
@@ -114,12 +132,14 @@ export class GachaTab {
   private read(options: GachaOptions) {
     this.cooldown = options.cooldownMinutes;
     this.xp = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[xpKey(key)]]));
+    this.claim = Object.fromEntries(CLAIM_FIELDS.map((f) => [f.key, options[f.key]]));
   }
 
   async save() {
     try {
       const values: Record<string, number> = { cooldownMinutes: Number(this.cooldown) };
       for (const key of RARITY_KEYS) values[xpKey(key)] = Number(this.xp[key]);
+      for (const f of CLAIM_FIELDS) values[f.key] = Number(this.claim[f.key]);
       this.read(await this.api.saveOptions<GachaOptions>(this.store.id(), 'gacha', values));
       this.message.set({ ok: true, text: 'Réglages enregistrés : le bot les applique tout de suite.' });
     } catch (error) {

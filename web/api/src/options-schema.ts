@@ -38,6 +38,9 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
   },
   gacha: {
     cooldownMinutes: { type: "int", min: 5, max: 1440 },
+    claimCooldownMinutes: { type: "int", min: 0, max: 10080 },
+    takenOwnerCoins: { type: "int", min: 0, max: 1_000_000 },
+    takenRollerCoins: { type: "int", min: 0, max: 1_000_000 },
     xpCommon: { type: "int", min: 0, max: 100_000 },
     xpRare: { type: "int", min: 0, max: 100_000 },
     xpEpic: { type: "int", min: 0, max: 100_000 },

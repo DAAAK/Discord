@@ -37,7 +37,6 @@ export class MemberPage {
     }));
   });
 
-  protected readonly rolls = computed(() => (this.page()?.cards ?? []).reduce((total, card) => total + card.copies, 0));
   protected readonly shown = computed(() => {
     const cards = this.page()?.cards ?? [];
     const filter = this.filter();

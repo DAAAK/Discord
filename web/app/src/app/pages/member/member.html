@@ -40,8 +40,7 @@
       <div class="panel tile"><strong>{{ p.xp?.level ?? 0 }}</strong><span class="muted">{{ 'Niveau' | t }}</span></div>
       <div class="panel tile"><strong>{{ p.xp ? '#' + p.xp.rank : '—' }}</strong><span class="muted">{{ 'Classement' | t }}</span></div>
       <div class="panel tile"><strong>{{ (p.xp?.xp ?? 0).toLocaleString(i18n.locale()) }}</strong><span class="muted">XP</span></div>
-      <div class="panel tile"><strong>{{ p.cards.length }}</strong><span class="muted">{{ 'Persos différents' | t }}</span></div>
-      <div class="panel tile"><strong>{{ rolls() }}</strong><span class="muted">{{ 'Persos obtenus' | t }}</span></div>
+      <div class="panel tile"><strong>{{ p.cards.length }}</strong><span class="muted">{{ 'Persos' | t }}</span></div>
       <div class="panel tile"><strong>{{ p.quizWins }}</strong><span class="muted">{{ 'Quiz gagnés' | t }}</span></div>
       @if (p.economy; as e) {
         <div class="panel tile">

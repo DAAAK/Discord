@@ -40,7 +40,7 @@ class SkipCooldownView(discord.ui.View):
         await interaction.response.edit_message(view=None)
         await database.force_gacha_roll(guild_id, self.member.id)
 
-        if not await self.cog.draw(interaction, roll_rarity(), self.cooldown):  # AniList en panne : remboursé
+        if not await self.cog.roll_for_claim(interaction, roll_rarity(), self.cooldown):  # AniList : remboursé
             await database.add_coins(guild_id, self.member.id, self.price)
             await database.release_gacha_roll(guild_id, self.member.id)
 

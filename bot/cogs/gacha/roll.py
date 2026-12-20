@@ -9,8 +9,9 @@ from .paid import SkipCooldownView
 from .rarity import Rarity, roll_rarity
 
 
-def card_embed(character: Character, rarity: Rarity, rank: int, copies: int, xp: int, next_roll: int | None,
-               language: str) -> discord.Embed:
+def card_embed(character: Character, rarity: Rarity, rank: int, language: str, lines: list[str] | tuple = (),
+               next_roll: int | None = None) -> discord.Embed:
+    """Carte d'un perso tiré : rareté, popularité, puis `lines` (claim, propriétaire, XP…)."""
     embed = discord.Embed(
         title=f"{rarity.emoji} {character.name}",
         url=character.url,
@@ -19,24 +20,22 @@ def card_embed(character: Character, rarity: Rarity, rank: int, copies: int, xp:
     )
     embed.add_field(name=t(language, "gacha.rarity"), value=f"{rarity.star_text}\n**{rarity.name(language)}**")
     embed.add_field(name=t(language, "gacha.popularity"), value=t(language, "gacha.rank", rank=f"{rank:,}".replace(",", " ")))
-    embed.add_field(name="XP", value=f"+{xp}" if xp else "—")
-    embed.add_field(
-        name="\u200b",
-        value=t(language, "gacha.duplicate", copies=copies) if copies > 1 else t(language, "gacha.new"),
-        inline=False,
-    )
-    if next_roll is not None:  # pas pour une fusion : elle ne compte pas comme un tirage
+    if lines:
+        embed.add_field(name="\u200b", value="\n".join(lines), inline=False)
+    if next_roll is not None:  # seulement après un /gacha
         embed.add_field(name="\u200b", value=t(language, "gacha.next", when=f"<t:{next_roll}:R>"), inline=False)
-
     if character.image:
         embed.set_image(url=character.image)
-
     return embed
+
+
+def xp_line(xp: int) -> list[str]:
+    return [f"✨ +{xp} XP"] if xp else []
 
 
 class GachaRollCommand:
 
-    @app_commands.command(name="gacha", description="Tire un perso d'anime au hasard (une fois par heure).")
+    @app_commands.command(name="gacha", description="Tire un perso d'anime au hasard (une fois par heure) : claim-le avant les autres !")
     @channel_only("gacha")
     async def gacha(self, interaction: discord.Interaction) -> None:
         guild_id, member = interaction.guild_id, interaction.user
@@ -55,7 +54,7 @@ class GachaRollCommand:
             return
 
         await interaction.response.defer()
-        if not await self.draw(interaction, roll_rarity(), cooldown):
+        if not await self.roll_for_claim(interaction, roll_rarity(), cooldown):
             await self.bot.database.release_gacha_roll(guild_id, member.id)
 
     async def _free_roll(self, interaction: discord.Interaction, language: str) -> bool:
@@ -66,7 +65,7 @@ class GachaRollCommand:
         if left is None:
             return False
         await interaction.response.defer()
-        if await self.draw(interaction, roll_rarity(), None):
+        if await self.roll_for_claim(interaction, roll_rarity(), None):
             await interaction.followup.send(t(language, "gacha.ticket_used", count=left), ephemeral=True)
         else:  # AniList en panne : le lancer est rendu
             await self.bot.database.add_gacha_tickets(guild_id, member.id, 1)

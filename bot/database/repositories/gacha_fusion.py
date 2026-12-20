@@ -1,49 +1,42 @@
 from database.connection import DatabaseConnection
-from database.repositories.gacha import ADD_CARD
+from database.repositories.gacha import CLAIM_CARD
 
 
 class GachaFusionRepository(DatabaseConnection):
-    """Fusion : des doublons d'une rareté sont échangés contre un perso de la rareté au-dessus."""
+    """Fusion : 5 persos différents d'une rareté (ils redeviennent libres) contre un perso libre de la
+    rareté au-dessus."""
 
-    async def count_gacha_duplicates(self, guild_id: int, user_id: int, rarity: str) -> int:
-        """Exemplaires en trop (au-delà du premier de chaque perso) de cette rareté."""
+    async def gacha_fusion_cards(self, guild_id: int, user_id: int, rarity: str, count: int) -> list[dict]:
+        """Les `count` persos de cette rareté proposés à la fusion : les moins populaires d'abord."""
         query = """
-            SELECT COALESCE(SUM(Copies - 1), 0)::int FROM GachaCards
-            WHERE GuildId = $1 AND UserId = $2 AND Rarity = $3 AND Copies > 1
+            SELECT CharacterId, Name, Anime, PopularityRank FROM GachaCards
+            WHERE GuildId = $1 AND UserId = $2 AND Rarity = $3 ORDER BY PopularityRank DESC LIMIT $4
         """
-
         async with self._get_pool().acquire() as connection:
-            return await connection.fetchval(query, guild_id, user_id, rarity)
+            return [dict(row) for row in await connection.fetch(query, guild_id, user_id, rarity, count)]
 
-    async def fuse_gacha_duplicates(self, guild_id: int, user_id: int, rarity: str, count: int,
-                                    card: dict) -> int | None:
-        """Retire `count` doublons de `rarity` et ajoute `card`, tout ou rien. Les persos qui ont le plus
-        de doublons partent en premier ; chaque perso garde au moins un exemplaire. Retourne le nombre
-        d'exemplaires du nouveau perso, ou None s'il n'y a plus assez de doublons."""
+    async def fuse_gacha_cards(self, guild_id: int, user_id: int, rarity: str, character_ids: list[int],
+                               card: dict) -> bool:
+        """Retire ces persos et donne `card`, tout ou rien : False si l'un d'eux n'est plus au membre
+        (échangé entre-temps) ou si `card` vient d'être pris par quelqu'un."""
         async with self._get_pool().acquire() as connection:
-            async with connection.transaction():
-                rows = await connection.fetch(
-                    """SELECT CharacterId, Copies FROM GachaCards
-                       WHERE GuildId = $1 AND UserId = $2 AND Rarity = $3 AND Copies > 1
-                       ORDER BY Copies DESC, PopularityRank DESC FOR UPDATE""",
-                    guild_id, user_id, rarity,
-                )
-
-                if sum(row["copies"] - 1 for row in rows) < count:
-                    return None
-
-                remaining = count
-                for row in rows:
-                    taken = min(row["copies"] - 1, remaining)
-                    await connection.execute(
-                        "UPDATE GachaCards SET Copies = Copies - $4 WHERE GuildId = $1 AND UserId = $2 AND CharacterId = $3",
-                        guild_id, user_id, row["characterid"], taken,
+            try:
+                async with connection.transaction():  # une exception annule tout
+                    removed = await connection.fetch(
+                        "DELETE FROM GachaCards WHERE GuildId = $1 AND UserId = $2 AND Rarity = $3 "
+                        "AND CharacterId = ANY($4::int[]) RETURNING CharacterId",
+                        guild_id, user_id, rarity, character_ids,
                     )
-                    remaining -= taken
-                    if remaining == 0:
-                        break
+                    given = await connection.fetchval(
+                        CLAIM_CARD, guild_id, user_id, card["id"], card["name"], card["anime"], card["image"],
+                        card["rarity"], card["rank"],
+                    ) if len(removed) == len(set(character_ids)) else None
+                    if given is None:
+                        raise _Cancel()
+            except _Cancel:
+                return False
+        return True
 
-                return await connection.fetchval(
-                    ADD_CARD, guild_id, user_id, card["id"], card["name"], card["anime"], card["image"],
-                    card["rarity"], card["rank"],
-                )
+
+class _Cancel(Exception):
+    """Annule la fusion (la transaction est défaite)."""

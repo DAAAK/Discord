@@ -4,7 +4,7 @@ from discord import app_commands
 from services.economy import coins
 from services.i18n import t
 
-SOURCES = {"shop": "🛒", "gift": "🎁", "wheel": "🎡", "chest": "🗝️"}
+SOURCES = {"shop": "🛒", "gift": "🎁", "wheel": "🎡", "chest": "🗝️", "gacha": "🎴"}
 
 
 def _when(moment) -> str:

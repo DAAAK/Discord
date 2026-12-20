@@ -3,6 +3,16 @@
  * Un texte absent reste en français : `npm run check:i18n` liste ceux qui manquent.
  */
 export const EN: Record<string, string> = {
+  // Gacha exclusif
+  'Gacha exclusif': 'Exclusive gacha',
+  'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le lanceur a 10 s de priorité pour cliquer sur Claim, puis n’importe qui peut le prendre (60 s en tout).': 'Each character exists only once on the server. Under /gacha, the roller has 10 s of priority to click Claim, then anyone can take it (60 s in total).',
+  'Persos': 'Characters',
+  'Délai entre deux claims (minutes)': 'Time between two claims (minutes)',
+  'Après avoir claim un perso, un membre attend ce délai avant d’en claim un autre. 0 = pas de délai.': 'After claiming a character, a member waits this long before claiming another. 0 = no wait.',
+  'Pièces pour le propriétaire': 'Coins for the owner',
+  'Quand /gacha tire un perso déjà pris, son propriétaire gagne ces pièces (économie active).': 'When /gacha rolls a character already taken, its owner earns these coins (economy on).',
+  'Pièces de consolation': 'Consolation coins',
+  'Pour celui qui a tiré un perso déjà pris (économie active).': 'For whoever rolled a character already taken (economy on).',
   // Remises à zéro (propriétaire du serveur)
   '🧹 Remises à zéro': '🧹 Resets',
   'Réservé au propriétaire du serveur. C’est définitif : rien ne peut être récupéré. Chaque remise à zéro est notée dans l’historique.': 'Server owner only. This is final: nothing can be recovered. Every reset is logged in the history.',
@@ -124,8 +134,6 @@ export const EN: Record<string, string> = {
   'Popularité': 'Popularity',
   'n°{from} à {to}': '#{from} to #{to}',
   'Meilleurs collectionneurs': 'Top collectors',
-  'Persos différents': 'Different characters',
-  'Tirages': 'Rolls',
   'Meilleur perso': 'Best character',
   "Personne n'a encore tiré de perso : lancez /gacha sur Discord !": 'Nobody has rolled a character yet: try /gacha on Discord!',
   'Sondages': 'Polls',
@@ -406,7 +414,6 @@ export const EN: Record<string, string> = {
   "Page introuvable": "Page not found",
   "Ce membre n'est pas sur ce serveur, ou le serveur a désactivé les pages publiques.": "This member isn't on this server, or the server has turned off public pages.",
   "Carte de profil": "Profile card",
-  "Persos obtenus": "Characters obtained",
   "Quiz gagnés": "Quizzes won",
   "Collection gacha": "Gacha collection",
   "Aucun perso pour l'instant : /gacha sur Discord pour commencer !": "No characters yet: use /gacha on Discord to start!",

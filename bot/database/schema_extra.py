@@ -1,4 +1,5 @@
 """Tables ajoutées après coup (schema.py approche de la limite de 100 lignes)."""
+from database.schema_gacha import GACHA_SCHEMA
 
 EXTRA_SCHEMA = """
 -- Activité du serveur, heure par heure (des compteurs seulement, aucun contenu de message)
@@ -88,3 +89,4 @@ CREATE INDEX IF NOT EXISTS RewardLogMember ON RewardLog (GuildId, UserId, Create
 -- Lancers /gacha gratuits gagnés à la roue (utilisés par /gacha quand le délai n'est pas fini)
 ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS GachaTickets INTEGER NOT NULL DEFAULT 0;
 """
+EXTRA_SCHEMA += GACHA_SCHEMA  # gacha exclusif, après RewardLog (remboursements notés dans /inventory)

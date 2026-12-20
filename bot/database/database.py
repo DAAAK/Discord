@@ -7,6 +7,7 @@ from database.repositories.bot_runs import BotRunsRepository
 from database.repositories.economy import EconomyRepository
 from database.repositories.economy_games import EconomyGamesRepository
 from database.repositories.gacha import GachaRepository
+from database.repositories.gacha_claims import GachaClaimsRepository
 from database.repositories.gacha_fusion import GachaFusionRepository
 from database.repositories.gacha_trades import GachaTradeRepository
 from database.repositories.gifs import GifRepository
@@ -64,6 +65,7 @@ class Database(
     GachaRepository,
     GachaTradeRepository,
     GachaFusionRepository,
+    GachaClaimsRepository,
     ActivityRepository,
     EconomyRepository,
     EconomyGamesRepository,

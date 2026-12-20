@@ -178,7 +178,7 @@
       "key": "gacha",
       "label": "Gacha",
       "emoji": "🎴",
-      "description": "Tirage de persos d'anime (/gacha), raretés et XP, /collection, /card, /trade, /fusion",
+      "description": "Gacha exclusif de persos d'anime (/gacha, claim avant les autres), raretés et XP, /collection, /card, /trade, /fusion",
       "cogs": [
         "GachaCog"
       ],
@@ -303,6 +303,9 @@
     },
     "gacha": {
       "cooldownMinutes": 60,
+      "claimCooldownMinutes": 120,
+      "takenOwnerCoins": 20,
+      "takenRollerCoins": 10,
       "xpCommon": 10,
       "xpRare": 25,
       "xpEpic": 50,
@@ -403,7 +406,7 @@
         },
         "gacha": {
           "label": "Gacha",
-          "description": "Anime character rolls (/gacha), rarities and XP, /collection, /card, /trade, /fusion"
+          "description": "Exclusive anime character rolls (/gacha, claim before the others), rarities and XP, /collection, /card, /trade, /fusion"
         },
         "economy": {
           "label": "Economy",

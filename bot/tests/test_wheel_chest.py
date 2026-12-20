@@ -165,10 +165,10 @@ def test_gacha_uses_a_free_roll_during_the_cooldown():
         cog = GachaCog.__new__(GachaCog)
         cog.bot = bot
 
-        async def draw(_interaction, rarity, cooldown, member=None):
+        async def roll_for_claim(_interaction, rarity, cooldown):
             drawn.append(cooldown)
             return True
-        cog.draw = draw
+        cog.roll_for_claim = roll_for_claim
 
         async def channel_ok(*_args):
             return True

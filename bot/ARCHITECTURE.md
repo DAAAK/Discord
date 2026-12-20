@@ -145,7 +145,9 @@ and import it with `from database import Database`.
 | `repositories/options.py` | Module settings edited on the website (`GuildSettings.Options`, JSON). |
 | `repositories/level_roles.py` | `LevelRoles`: role given at a level. |
 | `repositories/warnings.py` | `Warnings`: `/warn` history. |
-| `repositories/gacha.py` | `GachaRolls` (last roll, claimed atomically: no double roll) and `GachaCards` (collection, copies for duplicates). |
+| `repositories/gacha.py` | `GachaRolls` (last roll, claimed atomically: no double roll) and `GachaCards` (collection). Exclusive: a unique index on (`GuildId`, `CharacterId`), so `claim_gacha_card` gives a character to one member only (the first click wins). |
+| `repositories/gacha_claims.py` | `gacha_owner`, `taken_gacha_ranks` (to draw a free character), `take_gacha_claim` / `release_gacha_claim` (time between two claims, `GachaClaims`). |
+| `repositories/gacha_fusion.py` | `gacha_fusion_cards` (the 5 least popular of a rarity) and `fuse_gacha_cards` (all or nothing). |
 | `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing, coins included). |
 | `repositories/economy.py` | Coins: balance, `add_coins`, `take_coins` (checks the balance in the same query: never negative, no double spending), `transfer_coins` (`/pay`), `claim_daily` (once every 20 h; the streak goes on if the last one is less than 48 h old, or less than 72 h with a streak shield). |
 | `repositories/perks_more.py` | Coin boost, doubled `/daily`, badges, golden poster. |
@@ -355,15 +357,18 @@ Every moderation action is also posted in the logs channel (module `logs`).
 
 ### `cogs/gacha/` – anime character gacha (module Gacha)
 
+Exclusive: each character belongs to one member per server (`database/schema_gacha.py` moved the old collections over: the first owner keeps it, the others and the duplicates were refunded in coins, noted in `/inventory`).
+
 | File | What it does |
 |---|---|
 | `cog.py` | `GachaCog` (all the commands below). |
-| `draw.py` | `draw` (one character, for the clicker or a gift receiver) and `draw_pack` (several at once, one summary card). |
-| `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range; adds it to the collection and gives the rarity's XP (if the XP module is on). If AniList fails, the roll is given back. On cooldown, a free roll won on the wheel is used first (the cooldown doesn't move; given back if AniList fails), otherwise a « Tirer maintenant » button (economy: `gachaSkipPrice`). `draw()` is shared with the paid rolls. |
+| `draw.py` | `_pick` (a character of a rarity; `free_only`: one nobody has), `draw` and `draw_pack`: purchases (premium, shop, packs) give a free character directly. |
+| `claim.py` + `claim_roll.py` | `/gacha` rolls: `roll_for_claim` shows the character with a « Claim » button (the roller has 10 s of priority, then anyone in the channel, 60 s in all; `claimCooldownMinutes` between two claims per member; XP to the claimer). A character already taken shows its owner instead, who earns `takenOwnerCoins`; the roller gets `takenRollerCoins` (economy on). Unclaimed: it stays free. |
+| `roll.py` | `/gacha`: one roll per member every `cooldownMinutes` (option, 60 by default, set on the website). Draws a rarity, then a character in that rarity's popularity range, to claim (`claim_roll.py`). If AniList fails, the roll is given back. On cooldown, a free roll won on the wheel is used first (the cooldown doesn't move; given back if AniList fails), otherwise a « Tirer maintenant » button (economy: `gachaSkipPrice`). The skip button and the free roll also go through the claim. |
 | `collection.py` + `pages.py` | `/collection [membre]`: count per rarity + characters, rarest first, 15 per page with ◀ ▶ buttons (only for the one who asked, 3 min). |
-| `card.py` | `/card perso [membre]`: one character of a collection, with its picture, copies and date obtained. |
+| `card.py` | `/card perso [membre]`: one character of a collection, with its picture and date obtained. |
 | `trade.py` + `trade_view.py` | `/trade membre [donne] [contre] [pieces]`: trade offer (empty `contre`: a gift; coins on top of a card or instead of it); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
-| `fusion.py` | `/fusion rarete`: 5 duplicates of a rarity → a guaranteed character of the rarity above (mythic cannot be fused). The characters with the most duplicates go first, each keeps one copy; done in one transaction (`gacha_fusion.py`). Not counted as a roll (no cooldown). |
+| `fusion.py` | `/fusion rarete`: 5 different characters of a rarity (the least popular, shown first in a private confirmation) → a free character of the rarity above (mythic cannot be fused); the 5 become free again. One transaction (`gacha_fusion.py`). Not counted as a roll. |
 | `paid.py` | Paid with coins (economy module): the skip-the-cooldown button, and `/gacha-premium` (Rare or better guaranteed, `gachaPremiumPrice`); refunded if AniList fails. |
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
 | `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |

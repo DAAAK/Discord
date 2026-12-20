@@ -2,19 +2,18 @@ from datetime import datetime
 
 from database.connection import DatabaseConnection
 
-# Ajoute un perso (ou un exemplaire de plus) ; retourne le nombre d'exemplaires
-ADD_CARD = """
+# Donne le perso s'il est encore libre sur ce serveur (gacha exclusif : un seul propriétaire)
+CLAIM_CARD = """
     INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Anime, Image, Rarity, PopularityRank)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-    ON CONFLICT (GuildId, UserId, CharacterId) DO UPDATE SET
-        Copies = GachaCards.Copies + 1, Name = EXCLUDED.Name, Anime = EXCLUDED.Anime,
-        Image = EXCLUDED.Image, Rarity = EXCLUDED.Rarity, PopularityRank = EXCLUDED.PopularityRank
-    RETURNING Copies
+    ON CONFLICT (GuildId, CharacterId) DO NOTHING
+    RETURNING CharacterId
 """
 
 
 class GachaRepository(DatabaseConnection):
-    """Gacha : délai entre deux tirages et collection de persos, par membre et par serveur."""
+    """Gacha : délai entre deux tirages et collection de persos, par membre et par serveur (un perso n'a
+    qu'un seul propriétaire par serveur)."""
 
     async def claim_gacha_roll(self, guild_id: int, user_id: int, cooldown_minutes: int) -> datetime | None:
         """Réserve le tirage (en une seule requête : pas de double tirage en cliquant vite).
@@ -50,14 +49,13 @@ class GachaRepository(DatabaseConnection):
                 "UPDATE GachaRolls SET LastRollAt = 'epoch' WHERE GuildId = $1 AND UserId = $2", guild_id, user_id
             )
 
-    async def add_gacha_card(self, guild_id: int, user_id: int, card: dict) -> int:
-        """Ajoute le perso à la collection ; retourne le nombre d'exemplaires (2 et plus : doublon)."""
-
+    async def claim_gacha_card(self, guild_id: int, user_id: int, card: dict) -> bool:
+        """Donne le perso au membre ; False s'il appartient déjà à quelqu'un (le premier qui clique gagne)."""
         async with self._get_pool().acquire() as connection:
             return await connection.fetchval(
-                ADD_CARD, guild_id, user_id, card["id"], card["name"], card["anime"], card["image"],
+                CLAIM_CARD, guild_id, user_id, card["id"], card["name"], card["anime"], card["image"],
                 card["rarity"], card["rank"],
-            )
+            ) is not None
 
     async def get_gacha_collection(self, guild_id: int, user_id: int) -> list[dict]:
         """Les persos d'un membre, du plus populaire (le plus rare) au moins populaire."""

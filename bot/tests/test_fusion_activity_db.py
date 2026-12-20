@@ -1,4 +1,4 @@
-"""Fusion des doublons, statistiques d'activité, victoires au quiz (base PostgreSQL JETABLE)."""
+"""Fusion de 5 persos, statistiques d'activité, victoires au quiz (base PostgreSQL JETABLE)."""
 import asyncio
 import os
 from datetime import datetime, timezone
@@ -25,26 +25,26 @@ def card(id_, rarity="common", rank=4000):
     return {"id": id_, "name": f"Perso {id_}", "anime": "A", "image": None, "rarity": rarity, "rank": rank}
 
 
-def test_fusion_takes_duplicates_and_keeps_one_of_each():
+def test_fusion_takes_five_different_cards_and_frees_them():
     async def scenario():
         db = await _fresh_database()
         try:
-            for _ in range(4):  # perso 1 : 4 exemplaires (3 doublons)
-                await db.add_gacha_card(G, 1, card(1))
-            for _ in range(3):  # perso 2 : 3 exemplaires (2 doublons)
-                await db.add_gacha_card(G, 1, card(2))
-            await db.add_gacha_card(G, 1, card(3, "rare", 2000))  # autre rareté : pas compté
+            for number in range(1, 7):  # 6 communs : les 5 moins populaires sont proposés
+                await db.claim_gacha_card(G, 1, card(number, rank=3000 + number))
+            await db.claim_gacha_card(G, 1, card(20, "rare", 2000))  # autre rareté : pas comptée
 
-            assert await db.count_gacha_duplicates(G, 1, "common") == 5
-            copies = await db.fuse_gacha_duplicates(G, 1, "common", 5, card(9, "rare", 1500))
-            assert copies == 1
+            offered = await db.gacha_fusion_cards(G, 1, "common", 5)
+            assert [c["characterid"] for c in offered] == [6, 5, 4, 3, 2]
+            assert await db.fuse_gacha_cards(G, 1, "common", [6, 5, 4, 3, 2], card(9, "rare", 1500))
+            assert sorted(c["characterid"] for c in await db.get_gacha_collection(G, 1)) == [1, 9, 20]
+            assert await db.gacha_owner(G, 6) is None  # redevenu libre
+            assert await db.claim_gacha_card(G, 2, card(6))
 
-            collection = {c["characterid"]: c["copies"] for c in await db.get_gacha_collection(G, 1)}
-            assert collection == {1: 1, 2: 1, 3: 1, 9: 1}  # chaque perso garde un exemplaire
-            assert await db.count_gacha_duplicates(G, 1, "common") == 0
-            # Plus assez de doublons : rien ne change
-            assert await db.fuse_gacha_duplicates(G, 1, "common", 5, card(10, "rare", 1400)) is None
-            assert 10 not in {c["characterid"] for c in await db.get_gacha_collection(G, 1)}
+            # Un perso échangé entre-temps, ou le nouveau déjà pris : rien ne bouge
+            assert not await db.fuse_gacha_cards(G, 1, "common", [1, 6], card(10, "rare", 1400))
+            await db.claim_gacha_card(G, 2, card(11, "rare", 1300))
+            assert not await db.fuse_gacha_cards(G, 1, "rare", [9, 20], card(11, "rare", 1300))
+            assert sorted(c["characterid"] for c in await db.get_gacha_collection(G, 1)) == [1, 9, 20]
         finally:
             await db.disconnect()
 

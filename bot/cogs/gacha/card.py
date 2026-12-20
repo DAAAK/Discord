@@ -18,7 +18,6 @@ def owned_card_embed(card: dict, owner: discord.Member, language: str) -> discor
     embed.add_field(name=t(language, "gacha.rarity"), value=f"{rarity.star_text}\n**{rarity.name(language)}**")
     embed.add_field(name=t(language, "gacha.popularity"),
                     value=t(language, "gacha.rank", rank=f"{card['popularityrank']:,}".replace(",", " ")))
-    embed.add_field(name=t(language, "gacha.copies"), value=f"×{card['copies']}")
     embed.add_field(name="\u200b", value=t(language, "gacha.obtained", when=f"<t:{int(card['firstat'].timestamp())}:D>"),
                     inline=False)
     embed.set_footer(text=t(language, "gacha.owner", name=owner.display_name), icon_url=owner.display_avatar.url)
