@@ -4,6 +4,7 @@ import discord
 from discord.ext import commands
 
 from services.economy import coins, reward_game
+from services.game_gain import game_gain_text
 from services.i18n import t
 from services.xp.games import reward_game_xp
 
@@ -64,11 +65,8 @@ class BlindtestGame(RoundMixin):
         return gains, options
 
     def _gain(self, user_id: int, gains: dict[int, int], options: dict | None) -> str:
-        if not options or options["blindtestPoint"] <= 0 or user_id not in gains:
-            return ""
-        if gains[user_id] == 0:
-            return " • " + self._t("economy.game_capped")
-        return " • " + self._t("economy.gained", amount=coins(gains[user_id], options))
+        text = game_gain_text(self.language, gains[user_id], options, "blindtestPoint") if user_id in gains else ""
+        return f" • {text}" if text else ""
 
     def scoreboard(self, gains: dict[int, int] | None = None, options: dict | None = None) -> discord.Embed:
         gains = gains or {}

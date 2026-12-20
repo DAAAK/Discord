@@ -1,7 +1,8 @@
 """Pièces d'un duel Pierre-Papier-Ciseaux : mise de chacun (le gagnant prend tout), ou gain de victoire."""
 import discord
 
-from services.economy import coins, gained_text, reward_game
+from services.economy import coins, reward_game
+from services.game_gain import game_gain_text
 from services.i18n import t
 from services.xp.games import reward_game_xp, xp_text
 
@@ -39,7 +40,7 @@ class RPSStakesMixin:
             won = t(language, "economy.duel_won", user=player.mention, amount=coins(self.bet * 2, self.options))
         else:
             gained, options = await reward_game(self.cog.bot, player, "rpsWin")
-            won = gained_text(language, gained, options)
+            won = game_gain_text(language, gained, options, "rpsWin")
         return " ".join(part for part in (won, xp) if part)
 
     async def refund_challenger(self) -> None:

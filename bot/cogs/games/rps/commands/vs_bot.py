@@ -3,7 +3,8 @@ import random
 import discord
 from discord import app_commands
 
-from services.economy import gained_text, place_bet, reward_game, settle_bet
+from services.economy import place_bet, reward_game, settle_bet
+from services.game_gain import game_gain_text
 from services.xp.games import reward_game_xp, xp_text
 
 from cogs.games.rps.views.replay import RPSReplayView
@@ -39,7 +40,8 @@ class RPSVsBot:
                                               OUTCOMES[winner], options, language)
         elif winner == "challenger":
             gained, economy = await reward_game(self.bot, interaction.user, "rpsWin")
-            result += ("\n" + gained_text(language, gained, economy)) if gained else ""
+            won = game_gain_text(language, gained, economy, "rpsWin")
+            result += ("\n" + won) if won else ""
 
         embed = discord.Embed(title="⚔️ Pierre • Papier • Ciseaux",
                               description=f"{interaction.user.mention} VS 🤖 **K.R.O.T.E**", color=color)
