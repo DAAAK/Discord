@@ -1,6 +1,7 @@
 from discord.ext import commands
 
 from .card import GachaCardCommand
+from .claim import ClaimButton
 from .claim_roll import GachaClaimMixin
 from .collection import GachaCollectionCommand
 from .draw import GachaDrawMixin
@@ -18,3 +19,9 @@ class GachaCog(GachaRollCommand, GachaCollectionCommand, GachaCardCommand, Gacha
 
     def __init__(self, bot: commands.Bot):
         self.bot = bot
+
+    async def cog_load(self) -> None:
+        self.bot.add_dynamic_items(ClaimButton)  # boutons Claim sans limite de temps, même après un redémarrage
+
+    async def cog_unload(self) -> None:
+        self.bot.remove_dynamic_items(ClaimButton)

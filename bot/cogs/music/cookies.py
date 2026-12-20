@@ -65,6 +65,9 @@ if shutil.which("deno") is None:  # yt-dlp ne passe plus les défis JavaScript d
     print("⚠️ Deno introuvable : YouTube risque de refuser les morceaux (voir bot/Dockerfile).")
 
 
+IMPORTANT_WARNINGS = ("cookie", "challenge", "po token", "formats may be missing", "javascript", "deno", "403")
+
+
 class _QuietLogger:
     """yt-dlp n'écrit rien lui-même : ses erreurs remontent en exception, et le bot les journalise
     une seule fois avec son propre message (évite les « ERROR: [youtube]… » en double)."""
@@ -72,8 +75,9 @@ class _QuietLogger:
     def debug(self, message: str) -> None: ...
     def info(self, message: str) -> None: ...
     def warning(self, message: str) -> None:
-        if "cookie" in message.lower():  # « cookies are no longer valid » : à savoir absolument
-            print(f"⚠️ yt-dlp : {message[:200]}")
+        # Cookies périmés, défi JavaScript non résolu, PO token manquant : ce qui fait refuser (403) un flux
+        if any(word in message.lower() for word in IMPORTANT_WARNINGS):
+            print(f"⚠️ yt-dlp : {message[:300]}")
 
     def error(self, message: str) -> None: ...
 

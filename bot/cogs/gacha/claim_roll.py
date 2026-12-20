@@ -5,7 +5,7 @@ import discord
 from services.economy import coins, economy_options
 from services.i18n import t
 
-from .claim import PRIORITY_SECONDS, ClaimView
+from .claim import PRIORITY_SECONDS, ClaimButton
 from .rarity import Rarity
 from .roll import card_embed
 
@@ -30,9 +30,9 @@ class GachaClaimMixin:
             await interaction.followup.send(embed=card_embed(character, rarity, rank, language, lines, next_roll))
             return True
 
-        view = ClaimView(self, roller, character, rarity, rank, next_roll, language)
         lines = [t(language, "gacha.claim_hint", user=roller.mention, seconds=PRIORITY_SECONDS)]
-        view.message = await interaction.followup.send(embed=view.embed(lines), view=view, wait=True)
+        view = ClaimButton.view(character.id, rarity, rank, roller.id, language)
+        await interaction.followup.send(embed=card_embed(character, rarity, rank, language, lines, next_roll), view=view)
         return True
 
     async def _taken_coins(self, roller: discord.Member, owner: int, language: str) -> list[str]:

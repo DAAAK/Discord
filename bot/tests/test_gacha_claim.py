@@ -5,10 +5,11 @@ from types import SimpleNamespace
 
 from cogs.gacha import claim, draw
 from cogs.gacha.anilist import Character
-from cogs.gacha.claim import ClaimView
+from cogs.gacha.claim import ClaimButton
 from cogs.gacha.claim_roll import GachaClaimMixin
 from cogs.gacha.draw import GachaDrawMixin
 from cogs.gacha.rarity import BY_KEY
+from cogs.gacha.roll import card_embed
 from test_economy import Wallets, fake_bot
 
 GOJO = Character(7, "Gojo", "JJK", None, None)
@@ -42,44 +43,89 @@ def member(user_id):
                            guild=SimpleNamespace(id=1))
 
 
-def click(user_id, log):
+def click(user_id, log, database, message):
     async def send_message(text, **kwargs):
         log.append(("refused", user_id, text))
 
     async def edit_message(**kwargs):
-        log.append(("claimed", user_id, kwargs["embed"].fields[-1].value))
+        message.embeds, message.view = [kwargs["embed"]], kwargs["view"]
+        log.append(("claimed", user_id, kwargs["embed"].fields[claim.LINES_FIELD].value))
 
     async def followup(text, **kwargs):
         log.append(("announce", user_id, text))
-    return SimpleNamespace(user=member(user_id), guild_id=1, channel=None, followup=SimpleNamespace(send=followup),
+
+    async def reward(*_):
+        return 50
+    client = fake_bot(database)
+    client.get_cog = lambda name: SimpleNamespace(_reward=reward) if name == "GachaCog" else None
+    return SimpleNamespace(user=member(user_id), guild_id=1, channel=None, client=client, message=message,
+                           followup=SimpleNamespace(send=followup),
                            response=SimpleNamespace(send_message=send_message, edit_message=edit_message))
 
 
-def cog_with(database):
-    async def reward(*_):
-        return 50
-    return SimpleNamespace(bot=fake_bot(database), _reward=reward)
+def card_message(character, rarity, rank, next_roll=None):
+    async def edit(**kwargs):
+        message.view = kwargs["view"]
+    embed = card_embed(character, rarity, rank, "fr", ["💖 Libre !"], next_roll)
+    message = SimpleNamespace(embeds=[embed], view="claim", edit=edit)
+    return message
 
 
 def test_roller_has_priority_then_first_click_wins(monkeypatch):
     async def scenario():
         database, log = Cards(), []
-        view = ClaimView(cog_with(database), member(1), GOJO, BY_KEY["mythic"], 3, None, "fr")
-        await view.claim(click(2, log))  # pendant la priorité du lanceur : refusé
+        message = card_message(GOJO, BY_KEY["mythic"], 3, next_roll=1_900_000_000)
+        button = ClaimButton.view(7, BY_KEY["mythic"], 3, 1, "fr").children[0]
+        await button.callback(click(2, log, database, message))  # pendant la priorité du lanceur : refusé
         assert log[-1][0] == "refused" and "Priorité à <@1>" in log[-1][2]
 
-        view.started -= claim.PRIORITY_SECONDS  # priorité finie
-        await view.claim(click(2, log))
-        await view.claim(click(3, log))
+        button.started -= claim.PRIORITY_SECONDS  # priorité finie
+        await button.callback(click(2, log, database, message))
+        await button.callback(click(3, log, database, message))
         assert [entry[:2] for entry in log[1:]] == [("claimed", 2), ("announce", 2), ("refused", 3)]
-        assert "+50 XP" in log[1][2] and database.owners == {7: 2}
+        assert "+50 XP" in log[1][2] and "**Gojo**" in log[2][2] and database.owners == {7: 2}
         assert database.claims == {2}  # 3 n'a pas utilisé son claim
+        assert message.view is None and len(message.embeds[0].fields) == 4  # le prochain tirage reste affiché
 
-        other = ClaimView(cog_with(database), member(2), Character(8, "Miku", None, None, None), BY_KEY["rare"],
-                          1200, None, "fr")
-        await other.claim(click(2, log))  # 2 a déjà claim : délai
+        miku = Character(8, "Miku", None, None, None)
+        other = ClaimButton.view(8, BY_KEY["rare"], 1200, 2, "fr").children[0]
+        await other.callback(click(2, log, database, card_message(miku, BY_KEY["rare"], 1200)))  # déjà claim : délai
         assert log[-1][0] == "refused" and "Prochain claim" in log[-1][2]
     asyncio.run(scenario())
+
+
+def test_the_button_never_expires_and_survives_a_restart():
+    async def scenario():
+        database, log = Cards(), []
+        button = ClaimButton.view(7, BY_KEY["mythic"], 3, 1, "fr").children[0]
+        assert button.item.custom_id.startswith("gacha:claim:7:mythic:3:1:")
+        # Après un redémarrage, discord.py recrée le bouton depuis son custom_id, des jours plus tard
+        match = ClaimButton.__discord_ui_compiled_template__.fullmatch("gacha:claim:7:mythic:3:1:1000")
+        revived = await ClaimButton.from_custom_id(None, button.item, match)
+        message = card_message(GOJO, BY_KEY["mythic"], 3)
+        await revived.callback(click(4, log, database, message))
+        assert log[0][0] == "claimed" and database.owners == {7: 4}
+    asyncio.run(scenario())
+
+
+def test_a_character_taken_elsewhere_removes_the_button():
+    async def scenario():
+        database, log = Cards(), []
+        database.owners[7] = 5  # même perso tiré deux fois, claim sur l'autre message
+        message = card_message(GOJO, BY_KEY["mythic"], 3)
+        button = ClaimButton.view(7, BY_KEY["mythic"], 3, 1, "fr").children[0]
+        await button.callback(click(1, log, database, message))
+        assert log[0][0] == "refused" and message.view is None and database.claims == set()
+    asyncio.run(scenario())
+
+
+def test_the_card_is_read_back_from_the_embed():
+    rarity = BY_KEY["epic"]
+    full = card_embed(Character(9, "Rem", "Re:Zero", "https://img/rem.png", "https://anilist/rem"), rarity, 40, "fr")
+    assert claim.character_from_embed(full, 9, rarity, "fr") == Character(
+        9, "Rem", "Re:Zero", "https://img/rem.png", "https://anilist/rem")
+    bare = card_embed(Character(10, "X", None, None, None), rarity, 41, "fr")
+    assert claim.character_from_embed(bare, 10, rarity, "fr") == Character(10, "X", None, None, None)
 
 
 def test_a_taken_character_shows_its_owner_and_pays_both(monkeypatch):

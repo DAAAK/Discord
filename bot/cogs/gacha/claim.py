@@ -1,6 +1,11 @@
 """Bouton « Claim » sous /gacha : le lanceur a quelques secondes de priorité, puis n'importe qui dans le salon
-peut prendre le perso. Chaque membre a un délai entre deux claims (réglé sur le site, onglet Gacha)."""
+peut prendre le perso. Chaque membre a un délai entre deux claims (réglé sur le site, onglet Gacha).
+
+Le bouton n'expire jamais : tout ce qu'il faut (perso, rareté, lanceur, heure du tirage) est dans son
+custom_id, et le reste de la carte (nom, anime, image) est relu dans l'embed du message. Il marche donc
+encore après un redémarrage du bot, jusqu'à ce que quelqu'un prenne le perso."""
 import math
+import re
 import time
 
 import discord
@@ -9,58 +14,77 @@ from services.i18n import t
 
 from .anilist import Character
 from .draw import card_data
-from .rarity import Rarity
-from .roll import card_embed, xp_line
+from .rarity import BY_KEY, Rarity
+from .roll import xp_line
 
-PRIORITY_SECONDS, CLAIM_SECONDS = 10, 60
+PRIORITY_SECONDS = 10
+LINES_FIELD = 2  # champs de la carte : rareté, popularité, lignes (claim, XP…), prochain tirage
+CUSTOM_ID = "gacha:claim:{character}:{rarity}:{rank}:{roller}:{started}"
 NO_PING = discord.AllowedMentions.none()
 
 
-class ClaimView(discord.ui.View):
-    def __init__(self, cog, roller: discord.Member, character: Character, rarity: Rarity, rank: int,
-                 next_roll: int | None, language: str):
-        super().__init__(timeout=CLAIM_SECONDS)
-        self.cog, self.roller, self.character, self.rarity, self.rank = cog, roller, character, rarity, rank
-        self.next_roll, self.language = next_roll, language
-        self.started, self.winner, self.message = time.monotonic(), None, None
-        button = discord.ui.Button(label=t(language, "gacha.claim_button"), emoji="💖", style=discord.ButtonStyle.success)
-        button.callback = self.claim
-        self.add_item(button)
+def character_from_embed(embed: discord.Embed, character_id: int, rarity: Rarity, language: str) -> Character:
+    """Le perso affiché sur la carte (voir roll.card_embed), sans redemander à AniList."""
+    name = (embed.title or "").removeprefix(f"{rarity.emoji} ")
+    anime = (embed.description or "").strip("*")
+    if anime == t(language, "gacha.unknown_anime"):
+        anime = None
+    return Character(character_id, name, anime or None, embed.image.url if embed.image else None, embed.url)
 
-    def embed(self, lines: list[str]) -> discord.Embed:
-        return card_embed(self.character, self.rarity, self.rank, self.language, lines, self.next_roll)
 
-    async def _refuse(self, interaction: discord.Interaction, key: str, **values) -> None:
-        await interaction.response.send_message(t(self.language, key, **values), ephemeral=True)
+class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
+                  template=r"gacha:claim:(?P<character>\d+):(?P<rarity>[a-z]+):(?P<rank>\d+):(?P<roller>\d+):(?P<started>\d+)"):
 
-    async def claim(self, interaction: discord.Interaction) -> None:
-        user, guild_id, database = interaction.user, interaction.guild_id, self.cog.bot.database
-        priority = PRIORITY_SECONDS - (time.monotonic() - self.started)
-        if self.winner is not None:
-            return await self._refuse(interaction, "gacha.claim_taken")
-        if user.id != self.roller.id and priority > 0:
-            return await self._refuse(interaction, "gacha.claim_priority", user=self.roller.mention,
-                                      seconds=math.ceil(priority))
+    def __init__(self, character_id: int, rarity: Rarity, rank: int, roller_id: int, started: int,
+                 label: str = "Claim"):
+        super().__init__(discord.ui.Button(
+            label=label, emoji="💖", style=discord.ButtonStyle.success,
+            custom_id=CUSTOM_ID.format(character=character_id, rarity=rarity.key, rank=rank, roller=roller_id,
+                                       started=started),
+        ))
+        self.character_id, self.rarity, self.rank = character_id, rarity, rank
+        self.roller_id, self.started = roller_id, started
 
-        cooldown = (await self.cog.bot.guild_settings.options(guild_id, "gacha"))["claimCooldownMinutes"]
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Button, match: re.Match[str], /):
+        return cls(int(match["character"]), BY_KEY[match["rarity"]], int(match["rank"]), int(match["roller"]),
+                   int(match["started"]), item.label or "Claim")
+
+    @staticmethod
+    def view(character_id: int, rarity: Rarity, rank: int, roller_id: int, language: str) -> discord.ui.View:
+        view = discord.ui.View(timeout=None)
+        view.add_item(ClaimButton(character_id, rarity, rank, roller_id, int(time.time()),
+                                  t(language, "gacha.claim_button")))
+        return view
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        client, user, guild_id = interaction.client, interaction.user, interaction.guild_id
+        database, language = client.database, await client.guild_settings.language(guild_id)
+
+        async def refuse(key: str, **values) -> None:
+            await interaction.response.send_message(t(language, key, **values), ephemeral=True)
+
+        priority = PRIORITY_SECONDS - (time.time() - self.started)
+        if user.id != self.roller_id and priority > 0:
+            return await refuse("gacha.claim_priority", user=f"<@{self.roller_id}>", seconds=math.ceil(priority))
+
+        cooldown = (await client.guild_settings.options(guild_id, "gacha"))["claimCooldownMinutes"]
         if (next_at := await database.take_gacha_claim(guild_id, user.id, cooldown)) is not None:
-            return await self._refuse(interaction, "gacha.claim_wait", when=f"<t:{int(next_at.timestamp())}:R>")
-        card = card_data(self.character, self.rarity, self.rank)
-        if self.winner is not None or not await database.claim_gacha_card(guild_id, user.id, card):
+            return await refuse("gacha.claim_wait", when=f"<t:{int(next_at.timestamp())}:R>")
+        embed = interaction.message.embeds[0].copy()
+        character = character_from_embed(embed, self.character_id, self.rarity, language)
+        if not await database.claim_gacha_card(guild_id, user.id, card_data(character, self.rarity, self.rank)):
             await database.release_gacha_claim(guild_id, user.id)  # pris juste avant : son claim lui est rendu
-            return await self._refuse(interaction, "gacha.claim_taken")
-
-        self.winner = user
-        self.stop()
-        xp = await self.cog._reward(user, self.rarity, interaction.channel)
-        lines = [t(self.language, "gacha.claimed", user=user.mention)] + xp_line(xp)
-        await interaction.response.edit_message(embed=self.embed(lines), view=None)
-        await interaction.followup.send(t(self.language, "gacha.claimed_announce", user=user.mention,
-                                          name=self.character.name, rarity=self.rarity.emoji), allowed_mentions=NO_PING)
-
-    async def on_timeout(self) -> None:
-        if self.message is not None and self.winner is None:
-            try:
-                await self.message.edit(embed=self.embed([t(self.language, "gacha.claim_expired")]), view=None)
+            await refuse("gacha.claim_taken")
+            try:  # pris ailleurs (même perso tiré deux fois) : le bouton n'a plus lieu d'être
+                await interaction.message.edit(view=None)
             except discord.HTTPException:
                 pass
+            return
+
+        xp = await client.get_cog("GachaCog")._reward(user, self.rarity, interaction.channel)
+        lines = [t(language, "gacha.claimed", user=user.mention)] + xp_line(xp)
+        embed.set_field_at(LINES_FIELD, name="\u200b", value="\n".join(lines), inline=False)
+        await interaction.response.edit_message(embed=embed, view=None)
+        await interaction.followup.send(t(language, "gacha.claimed_announce", user=user.mention,
+                                          name=character.name, rarity=self.rarity.emoji), allowed_mentions=NO_PING)

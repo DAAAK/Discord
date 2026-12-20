@@ -298,7 +298,6 @@
   "gacha.claim_wait": "⏳ You claimed a character recently. Next claim {when}.",
   "gacha.claimed": "💖 Claimed by {user}: it's theirs now.",
   "gacha.claimed_announce": "💖 {user} claimed {rarity} **{name}**!",
-  "gacha.claim_expired": "💨 Nobody claimed it: it stays free.",
   "gacha.owned_by": "🔒 Already owned by {user}. To get it: /trade.",
   "gacha.owner_coins": "🪙 {amount} for {user} (their character is popular)",
   "gacha.roller_coins": "🪙 {amount} for {user} as a consolation",
