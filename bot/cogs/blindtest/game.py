@@ -35,11 +35,14 @@ class BlindtestGame(RoundMixin):
                     await self.channel.send(self._t("blindtest.unplayable"))
                     break
                 await asyncio.sleep(PAUSE_SECONDS)
-        finally:  # fin normale ou /blindtest-stop : scores et départ du vocal
-            if self.voice.is_connected():
-                await self.voice.disconnect(force=True)
-            embed = self.scoreboard()
-            await self._pay_points(embed)
+        finally:  # fin normale ou /blindtest-stop : pièces, scores et départ du vocal
+            gains, options = await self._pay_points()  # avant tout le reste : une erreur ne doit pas l'empêcher
+            try:
+                if self.voice.is_connected():
+                    await self.voice.disconnect(force=True)
+            except Exception as error:
+                print(f"⚠️ Blind test : départ du vocal impossible : {error}")
+            embed = self.scoreboard(gains, options)
             message = await self.channel.send(embed=embed, view=self.replay)
             if self.replay is not None:
                 self.replay.message = message
@@ -47,22 +50,36 @@ class BlindtestGame(RoundMixin):
     async def _reward(self, member: discord.Member) -> None:
         await reward_game_xp(self.bot, member, "blindtestXp", self.channel)  # plafonnée par jour
 
-    async def _pay_points(self, embed: discord.Embed) -> None:
-        """Pièces de fin de partie : un montant par point marqué (si l'économie est activée)."""
-        options = None
+    async def _pay_points(self) -> tuple[dict[int, int], dict | None]:
+        """Pièces de fin de partie : un montant par point marqué (si l'économie est activée).
+        Retourne les pièces vraiment gagnées par joueur (0 : plafond du jour atteint) et les réglages."""
+        gains, options = {}, None
         for user_id, points in self.scores.items():
             member = self.channel.guild.get_member(user_id)
-            if member is not None:
-                _, options = await reward_game(self.bot, member, "blindtestPoint", points)
-        if options and options["blindtestPoint"] > 0:
-            embed.set_footer(text=self._t("economy.blindtest_footer", amount=coins(options["blindtestPoint"], options)))
+            try:
+                if member is not None:
+                    gains[user_id], options = await reward_game(self.bot, member, "blindtestPoint", points)
+            except Exception as error:
+                print(f"⚠️ Blind test : pièces non versées à {user_id} : {error}")
+        return gains, options
 
-    def scoreboard(self) -> discord.Embed:
+    def _gain(self, user_id: int, gains: dict[int, int], options: dict | None) -> str:
+        if not options or options["blindtestPoint"] <= 0 or user_id not in gains:
+            return ""
+        if gains[user_id] == 0:
+            return " • " + self._t("economy.game_capped")
+        return " • " + self._t("economy.gained", amount=coins(gains[user_id], options))
+
+    def scoreboard(self, gains: dict[int, int] | None = None, options: dict | None = None) -> discord.Embed:
+        gains = gains or {}
         ranking = sorted(self.scores.items(), key=lambda item: item[1], reverse=True)
         lines = [
             self._t("blindtest.score_line", medal=MEDALS[i] if i < 3 else f"`#{i + 1}`", user=f"<@{user_id}>", points=points)
+            + self._gain(user_id, gains, options)
             for i, (user_id, points) in enumerate(ranking)
         ]
         embed = discord.Embed(title=self._t("blindtest.end_title"), color=discord.Color.gold())
         embed.description = "\n".join(lines) or self._t("blindtest.no_winner")
+        if options and options["blindtestPoint"] > 0:
+            embed.set_footer(text=self._t("economy.blindtest_footer", amount=coins(options["blindtestPoint"], options)))
         return embed

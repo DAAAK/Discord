@@ -116,6 +116,7 @@
   "games.replay_used": "Someone already started this game again.",
   "games.rematch_players_only": "❌ Only the two players of the duel can start the rematch.",
   "economy.gained": "💰 +{amount}",
+  "economy.game_capped": "🔒 daily game earnings cap reached",
   "economy.disabled": "❌ The economy is not enabled on this server (Economy module in /setup or on the website).",
   "economy.bet_too_high": "❌ Bet too high: {max} maximum on this server.",
   "economy.not_enough": "❌ You don't have enough coins (balance: {balance}).",

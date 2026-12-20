@@ -116,6 +116,7 @@
   "games.replay_used": "Quelqu'un a déjà relancé cette partie.",
   "games.rematch_players_only": "❌ Seuls les deux joueurs du duel peuvent lancer la revanche.",
   "economy.gained": "💰 +{amount}",
+  "economy.game_capped": "🔒 plafond de gains du jour atteint",
   "economy.disabled": "❌ L'économie n'est pas activée sur ce serveur (module Économie dans /setup ou sur le site).",
   "economy.bet_too_high": "❌ Mise trop haute : {max} maximum sur ce serveur.",
   "economy.not_enough": "❌ Tu n'as pas assez de pièces (solde : {balance}).",
