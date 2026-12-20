@@ -107,3 +107,12 @@ def test_yt_dlp_downloads_the_already_extracted_stream(monkeypatch):
     assert command[command.index("--output") + 1] == "-" and command[command.index("--format") + 1] == "251"
     assert command[command.index("--cookies") + 1] == "/tmp/cookies.txt"
     assert "--source-address" in command  # IPv4, comme l'extraction : l'URL de YouTube est liée à l'IP
+
+
+def test_soundcloud_search_drops_video_mentions():
+    # « (Clip Officiel) » : aucun résultat sur SoundCloud tant qu'il reste dans la recherche
+    assert soundcloud.search_text("DADI - BAH OUAIS (Clip Officiel)") == "DADI - BAH OUAIS"
+    assert soundcloud.search_text("Ninho - Jefe [Official Video] | Prod. X") == "Ninho - Jefe"
+    assert soundcloud.search_text("Kaza - HRTBRK #2") == "Kaza - HRTBRK #2"
+    assert soundcloud.search_text("(Clip)") == "(Clip)"  # rien d'autre : on garde le titre
+    assert ytdl._reason(Exception("ERROR: [youtube] abc: Sign in to confirm")) == "Sign in to confirm"

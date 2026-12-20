@@ -25,6 +25,11 @@ def _extract(query: str) -> dict:
         return _first_entry(ydl.extract_info(query, download=False))
 
 
+def _reason(error: Exception) -> str:
+    """Le motif du refus, sans le préfixe « ERROR: [youtube] id: » : pour savoir quoi corriger."""
+    return str(error).split(": ", 2)[-1][:120]
+
+
 def _extract_with_fallback(query: str, search_text: str | None) -> dict:
     """YouTube d'abord ; en cas de refus, la même recherche sur SoundCloud."""
     try:
@@ -33,7 +38,7 @@ def _extract_with_fallback(query: str, search_text: str | None) -> dict:
         if not search_text:
             raise
 
-        print(f"⚠️ YouTube indisponible ({str(error)[:80]}…) : recherche sur SoundCloud.")
+        print(f"⚠️ YouTube indisponible ({_reason(error)}) : recherche sur SoundCloud.")
         return full_track(search_text, _extract)
 
 
@@ -44,12 +49,12 @@ def search_track(query: str, requester_id: int) -> MusicTrack:
 
     try:
         info = _extract_with_fallback(search_query, None if is_link else query)
-    except yt_dlp.utils.DownloadError:
+    except yt_dlp.utils.DownloadError as error:
         # Lien YouTube refusé (ex. une suggestion de /play) : on cherche son titre sur SoundCloud
         title = youtube_title(query) if is_link and YOUTUBE_LINK.search(query) else None
         if not title:
             raise
-        print(f"⚠️ YouTube refuse {query} : recherche de « {title} » sur SoundCloud.")
+        print(f"⚠️ YouTube refuse {query} ({_reason(error)}) : recherche de « {title} » sur SoundCloud.")
         info = full_track(title, _extract)
 
     webpage_url = info.get("webpage_url", info.get("original_url"))
