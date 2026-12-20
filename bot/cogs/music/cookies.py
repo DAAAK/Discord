@@ -14,6 +14,7 @@ def _cookies_text() -> str | None:
     value = os.getenv("YOUTUBE_COOKIES", "").strip()
 
     if not value:
+        print("⚠️ Pas de YOUTUBE_COOKIES : YouTube bloquera presque tout depuis Railway (voir le README).")
         return None
 
     if "\t" in value or value.startswith("#"):  # format Netscape en clair
