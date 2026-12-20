@@ -1,5 +1,6 @@
-"""Une manche « paroles à trous » : l'extrait chante les lignes affichées, chaque mot caché trouvé
-rapporte 1 point au premier qui l'écrit. Les morceaux sans paroles synchronisées sont passés."""
+"""Une manche « suite des paroles » : l'extrait chante les lignes affichées puis se coupe ; chaque mot
+de la ligne suivante rapporte 1 point au premier qui l'écrit. Les morceaux sans paroles synchronisées
+sont passés."""
 import asyncio
 
 import discord
@@ -7,11 +8,12 @@ import discord
 from cogs.music.lyrics.lrclib import find_lyrics
 from utils.collector import MessageCollector
 
+from .answers import BRACKETS
 from .clips import STARTUP_CHECK, play_next
 from .lyrics_puzzle import Puzzle, found_blanks, make_puzzle, render
 from .song import Song
 
-ANSWER_AFTER = 10  # on peut encore répondre 10 s après la fin de l'extrait
+ANSWER_AFTER = 25  # secondes pour trouver la suite, une fois la musique coupée
 
 
 async def prepare_lyrics(song: Song, info: dict) -> bool:
@@ -43,14 +45,22 @@ class LyricsRoundMixin:
         header = self._t("blindtest.lyrics_round", number=number, total=self.rounds, count=len(puzzle.blanks))
         board = await self.channel.send(f"{header}\n\n{render(puzzle)}")
 
+        until_cut = max(0.0, puzzle.seconds - STARTUP_CHECK)  # l'extrait joue déjà depuis STARTUP_CHECK s
+        cut = asyncio.create_task(self._announce_cut(until_cut))
         try:
-            await self._fill_blanks(puzzle, board, header, puzzle.seconds - STARTUP_CHECK + ANSWER_AFTER)
+            await self._fill_blanks(puzzle, board, header, until_cut + ANSWER_AFTER)
         finally:
+            cut.cancel()
             if self.voice.is_playing():
                 self.voice.stop()
 
-        await self.channel.send(self._t("blindtest.lyrics_reveal", title=song.title) + f"\n{render(puzzle, reveal=True)}")
+        title = " ".join(BRACKETS.sub(" ", song.title).split()) or song.title  # sans « (Paroles/Lyrics) »
+        await self.channel.send(self._t("blindtest.lyrics_reveal", title=title) + f"\n{render(puzzle, reveal=True)}")
         return True
+
+    async def _announce_cut(self, delay: float) -> None:
+        await asyncio.sleep(delay)
+        await self.channel.send(self._t("blindtest.lyrics_cut", seconds=ANSWER_AFTER))
 
     async def _fill_blanks(self, puzzle: Puzzle, board: discord.Message, header: str, seconds: float) -> None:
         deadline = asyncio.get_running_loop().time() + seconds

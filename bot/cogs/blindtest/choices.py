@@ -4,10 +4,10 @@ from discord import app_commands
 
 from .catalog import THEME_SUGGESTIONS
 
-# Modes de jeu (option « mode ») : trouver le titre, ou compléter les paroles chantées
+# Modes de jeu (option « mode ») : trouver le titre, ou la suite des paroles quand la musique se coupe
 MODES = [
     app_commands.Choice(name="Trouver le titre", value="title"),
-    app_commands.Choice(name="Paroles à trous", value="lyrics"),
+    app_commands.Choice(name="Trouver la suite des paroles", value="lyrics"),
 ]
 
 

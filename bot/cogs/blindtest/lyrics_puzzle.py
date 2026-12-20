@@ -1,9 +1,9 @@
-"""Mode « paroles à trous » : quelques lignes du morceau, un mot caché par ligne.
+"""Mode « suite des paroles » : la musique joue quelques lignes puis se coupe ; il faut trouver la
+ligne suivante (chaque mot caché = 1 point), comme dans « N'oubliez pas les paroles ».
 
-Les paroles synchronisées (LRCLIB) disent quand chaque ligne est chantée : l'extrait joué est
-exactement celui de ces lignes, et les joueurs écrivent les mots cachés qu'ils entendent.
+Les paroles synchronisées (LRCLIB) disent quand chaque ligne est chantée : l'extrait s'arrête juste
+avant la ligne à trouver.
 """
-import math
 import random
 import re
 from dataclasses import dataclass, field
@@ -13,16 +13,16 @@ from discord.utils import escape_markdown
 
 from .answers import SIMILARITY, normalize
 
-LINES = 4  # lignes affichées (et chantées pendant l'extrait)
-MIN_BLANKS = 2
+HEARD = 3  # lignes entendues (affichées en entier) avant la coupure
+LINES = HEARD + 1  # + la ligne à trouver
+MIN_BLANKS, MAX_BLANKS = 2, 8
 MIN_START = 15.0  # secondes : pas l'intro
-LEAD, TAIL = 2, 2  # secondes de musique avant la 1re ligne et après la dernière
+LEAD = 2  # secondes de musique avant la 1re ligne
+CUT_EARLY = 0.4  # la musique se coupe un peu avant la ligne à trouver (on n'en entend rien)
 MAX_CLIP = 30
-MIN_LETTERS = 4  # un mot caché a au moins 4 lettres
+MIN_LETTERS = 3  # « je », « tu », « a » restent affichés : ils aident sans tout donner
 TYPO_FROM = 5  # dès 5 lettres, une petite faute de frappe est acceptée
 WORD = re.compile(r"\w+")
-COMMON = {"dans", "pour", "avec", "mais", "tout", "plus", "comme", "elle", "nous", "vous", "suis", "fait", "quand",
-          "that", "with", "your", "this", "what", "when", "yeah", "have", "just", "like", "from", "they", "there"}
 
 
 @dataclass
@@ -39,39 +39,36 @@ class Blank:
 class Puzzle:
     lines: list[str]
     start: int  # début de l'extrait (secondes)
-    seconds: int  # durée de l'extrait
+    seconds: float  # durée de l'extrait : il se coupe juste avant la dernière ligne
     blanks: list[Blank] = field(default_factory=list)
 
     def missing(self) -> list[Blank]:
         return [blank for blank in self.blanks if blank.finder is None]
 
 
-def _blank(index: int, line: str, rng: random.Random) -> Blank | None:
-    words = [match for match in WORD.finditer(line)
-             if len(normalize(match[0])) >= MIN_LETTERS and normalize(match[0]) not in COMMON and not match[0].isdigit()]
-    if not words:
-        return None
-    match = rng.choice(sorted(words, key=lambda word: -len(word[0]))[:3])  # un des plus longs mots
-    return Blank(index, match.start(), match.end(), match[0], normalize(match[0]))
+def _blanks(index: int, line: str) -> list[Blank]:
+    """Les mots de la ligne à trouver (au plus MAX_BLANKS : les plus longs), dans l'ordre de la ligne."""
+    words = [match for match in WORD.finditer(line) if len(normalize(match[0])) >= MIN_LETTERS and not match[0].isdigit()]
+    kept = sorted(sorted(words, key=lambda word: -len(word[0]))[:MAX_BLANKS], key=lambda word: word.start())
+    return [Blank(index, match.start(), match.end(), match[0], normalize(match[0])) for match in kept]
 
 
 def make_puzzle(synced: list[tuple[float, str]], rng: random.Random | None = None) -> Puzzle | None:
-    """LINES lignes chantées à la suite (sans pause instrumentale), après l'intro, avec leurs trous."""
+    """HEARD lignes chantées à la suite (sans pause instrumentale, après l'intro), puis la ligne à trouver."""
     rng = rng or random.Random()
-    starts = []
-    for i in range(len(synced) - LINES + 1):
-        block = synced[i:i + LINES]
-        end = synced[i + LINES][0] if i + LINES < len(synced) else block[-1][0] + 4
-        if block[0][0] >= MIN_START and all(text.strip() for _, text in block) and end - block[0][0] <= MAX_CLIP - LEAD - TAIL:
-            starts.append((i, end))
+    starts = [
+        i for i in range(len(synced) - LINES + 1)
+        if synced[i][0] >= MIN_START and all(text.strip() for _, text in synced[i:i + LINES])
+        and synced[i + HEARD][0] - synced[i][0] + LEAD <= MAX_CLIP
+    ]
     rng.shuffle(starts)
 
-    for i, end in starts:
+    for i in starts:
         lines = [text.strip() for _, text in synced[i:i + LINES]]
-        blanks = [blank for index, line in enumerate(lines) if (blank := _blank(index, line, rng))]
+        blanks = _blanks(HEARD, lines[HEARD])
         if len(blanks) >= MIN_BLANKS:
             start = max(0, int(synced[i][0] - LEAD))
-            return Puzzle(lines, start, min(MAX_CLIP, math.ceil(end + TAIL - start)), blanks)
+            return Puzzle(lines, start, round(synced[i + HEARD][0] - CUT_EARLY - start, 1), blanks)
     return None
 
 

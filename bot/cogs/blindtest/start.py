@@ -34,7 +34,7 @@ class StartBlindtestCommand:
         playlist="Playlist du serveur à utiliser",
         theme="Thème des morceaux (ex. rap français, années 80)",
         artiste="Seulement les morceaux de cet artiste (ex. Tiakola)",
-        mode="Trouver le titre, ou compléter les paroles chantées (paroles à trous)",
+        mode="Trouver le titre, ou la suite des paroles quand la musique se coupe",
     )
     @app_commands.autocomplete(playlist=playlist_choices, theme=theme_choices)
     @app_commands.choices(mode=MODES)

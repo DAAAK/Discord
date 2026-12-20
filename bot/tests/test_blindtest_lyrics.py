@@ -16,12 +16,14 @@ SYNCED = [
 ]
 
 
-def test_puzzle_takes_four_sung_lines_after_the_intro_with_one_blank_each():
+def test_music_stops_right_before_the_line_to_find():
     puzzle = make_puzzle(SYNCED, random.Random(1))
     assert puzzle.lines[0] == "Je marche seul dans la ville endormie" and len(puzzle.lines) == 4
-    assert puzzle.start == 18 and puzzle.seconds == 22  # 2 s avant la 1re ligne → 2 s après la dernière
-    assert len(puzzle.blanks) == 4 and all(len(blank.answer) >= 4 for blank in puzzle.blanks)
-    assert {blank.line for blank in puzzle.blanks} == {0, 1, 2, 3}
+    # 2 s avant la 1re ligne (18 s) → coupé 0,4 s avant « Je chante encore… » (33 s)
+    assert puzzle.start == 18 and puzzle.seconds == 14.6
+    # Seule la dernière ligne est cachée : ses mots d'au moins 3 lettres (« je » reste affiché)
+    assert [blank.word for blank in puzzle.blanks] == ["chante", "encore", "jusqu", "matin"]
+    assert {blank.line for blank in puzzle.blanks} == {3}
 
 
 def test_no_puzzle_without_enough_sung_lines():
@@ -29,19 +31,20 @@ def test_no_puzzle_without_enough_sung_lines():
     assert make_puzzle([]) is None
 
 
-def test_blanks_are_hidden_then_found_even_with_typos_and_accents():
+def test_heard_lines_are_shown_and_the_next_one_is_hidden_word_by_word():
     puzzle = make_puzzle(SYNCED, random.Random(1))
-    board = render(puzzle)
-    for blank in puzzle.blanks:
-        assert f"`{'_' * len(blank.word)}`" in board and blank.word not in board.replace("**", "")
+    board = render(puzzle).splitlines()
+    assert board[:3] == ["> Je marche seul dans la ville endormie", "> Les lumières dansent sous la pluie",
+                         "> Personne ne connaît mon histoire"]
+    assert board[3] == "> Je `______` `______` `_____`'au `_____`"
 
-    first, second = puzzle.blanks[0], puzzle.blanks[1]
-    typo = first.word[:-1] + ("x" if first.word[-1] != "x" else "y") if len(first.answer) >= 5 else first.word
-    found = found_blanks(f"euh {typo.upper()} et {second.word}", puzzle)
-    assert found == [first, second]
-    first.finder = second.finder = 1
-    assert f"**{first.word}**" in render(puzzle) and found_blanks(first.word, puzzle) == []
-    assert all(f"**{blank.word}**" in render(puzzle, reveal=True) for blank in puzzle.blanks)
+    found = found_blanks("CHANTÉ encor", puzzle)  # accents, majuscules et petite faute acceptés
+    assert [blank.word for blank in found] == ["chante", "encore"]
+    for blank in found:
+        blank.finder = 1
+    assert render(puzzle).splitlines()[3] == "> Je **chante** **encore** `_____`'au `_____`"
+    assert found_blanks("chante", puzzle) == []  # déjà trouvé
+    assert render(puzzle, reveal=True).splitlines()[3] == "> Je **chante** **encore** **jusqu**'au **matin**"
 
 
 def test_lyrics_mode_skips_songs_without_lyrics_and_plays_the_lyrics_clip(monkeypatch):
@@ -51,7 +54,7 @@ def test_lyrics_mode_skips_songs_without_lyrics_and_plays_the_lyrics_clip(monkey
         return next(pool, None)
 
     async def prepare(song, _info):
-        song.clip = (18, 22) if song.url == "b" else None
+        song.clip = (18, 14.6) if song.url == "b" else None
         return song.url == "b"
 
     monkeypatch.setattr(clips, "next_song", next_song)
@@ -60,4 +63,4 @@ def test_lyrics_mode_skips_songs_without_lyrics_and_plays_the_lyrics_clip(monkey
     assert song.title == "Avec paroles" and info == {"url": "b"}
 
     monkeypatch.setattr(clips, "YtdlAudio", lambda info, before_options, options: (before_options, options))
-    assert clips.clip_source(info, song) == ("-ss 18", "-vn -t 22")
+    assert clips.clip_source(info, song) == ("-ss 18", "-vn -t 14.6")
