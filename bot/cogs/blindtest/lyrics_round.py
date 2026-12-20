@@ -1,6 +1,6 @@
-"""Une manche « suite des paroles » : l'extrait chante les lignes affichées puis se coupe ; chaque mot
-de la ligne suivante rapporte 1 point au premier qui l'écrit. Les morceaux sans paroles synchronisées
-sont passés."""
+"""Une manche « suite des paroles » : l'extrait chante les lignes affichées puis se coupe ; le premier
+qui écrit la ligne suivante exacte gagne 1 point par mot caché. Les morceaux sans paroles
+synchronisées sont passés."""
 import asyncio
 
 import discord
@@ -10,7 +10,7 @@ from utils.collector import MessageCollector
 
 from .answers import BRACKETS
 from .clips import STARTUP_CHECK, play_next
-from .lyrics_puzzle import Puzzle, found_blanks, make_puzzle, render
+from .lyrics_puzzle import Puzzle, is_exact, make_puzzle, render
 from .song import Song
 
 ANSWER_AFTER = 25  # secondes pour trouver la suite, une fois la musique coupée
@@ -63,24 +63,24 @@ class LyricsRoundMixin:
         await self.channel.send(self._t("blindtest.lyrics_cut", seconds=ANSWER_AFTER))
 
     async def _fill_blanks(self, puzzle: Puzzle, board: discord.Message, header: str, seconds: float) -> None:
+        """Attend la ligne exacte ; une réponse fausse ne coûte rien, on peut réessayer jusqu'à la fin."""
         deadline = asyncio.get_running_loop().time() + seconds
 
         async with MessageCollector(self.bot, self.channel.id) as messages:
-            while puzzle.missing() and (message := await messages.next(deadline)) is not None:
-                found = found_blanks(message.content, puzzle)
-                if not found:
+            while (message := await messages.next(deadline)) is not None:
+                if not is_exact(message.content, puzzle):
                     continue
 
-                for blank in found:
-                    blank.finder = message.author.id
-                    self.scores[message.author.id] = self.scores.get(message.author.id, 0) + 1
+                puzzle.finder = message.author.id
+                self.scores[message.author.id] = self.scores.get(message.author.id, 0) + puzzle.points
+                for _ in range(puzzle.points):  # XP par point, comme les autres manches (plafonnée par jour)
                     await self._reward(message.author)
 
                 await message.add_reaction("✅")
-                words = ", ".join(f"**{blank.word}**" for blank in found)
-                await self.channel.send(self._t("blindtest.word_found", user=message.author.mention, words=words,
-                                                points=len(found), xp=self.xp_per_point * len(found)))
+                await self.channel.send(self._t("blindtest.line_found", user=message.author.mention,
+                                                points=puzzle.points, xp=self.xp_per_point * puzzle.points))
                 try:
                     await board.edit(content=f"{header}\n\n{render(puzzle)}")
                 except discord.HTTPException:
                     pass
+                return

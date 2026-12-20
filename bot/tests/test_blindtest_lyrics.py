@@ -2,7 +2,7 @@ import asyncio
 import random
 
 from cogs.blindtest import clips
-from cogs.blindtest.lyrics_puzzle import found_blanks, make_puzzle, render
+from cogs.blindtest.lyrics_puzzle import is_exact, make_puzzle, render
 from cogs.blindtest.song import Song
 
 SYNCED = [
@@ -31,20 +31,30 @@ def test_no_puzzle_without_enough_sung_lines():
     assert make_puzzle([]) is None
 
 
-def test_heard_lines_are_shown_and_the_next_one_is_hidden_word_by_word():
+def test_heard_lines_are_shown_and_the_next_one_is_hidden():
     puzzle = make_puzzle(SYNCED, random.Random(1))
     board = render(puzzle).splitlines()
     assert board[:3] == ["> Je marche seul dans la ville endormie", "> Les lumières dansent sous la pluie",
                          "> Personne ne connaît mon histoire"]
     assert board[3] == "> Je `______` `______` `_____`'au `_____`"
+    puzzle.finder = 1
+    assert render(puzzle).splitlines()[3] == "> Je **chante** **encore** **jusqu**'au **matin**"
 
-    found = found_blanks("CHANTÉ encor", puzzle)  # accents, majuscules et petite faute acceptés
-    assert [blank.word for blank in found] == ["chante", "encore"]
-    for blank in found:
-        blank.finder = 1
-    assert render(puzzle).splitlines()[3] == "> Je **chante** **encore** `_____`'au `_____`"
-    assert found_blanks("chante", puzzle) == []  # déjà trouvé
-    assert render(puzzle, reveal=True).splitlines()[3] == "> Je **chante** **encore** **jusqu**'au **matin**"
+
+KHO = [(20.0, "Même blindé au max"), (23.0, "Oh no, tu lui paie sa cons'"), (26.0, "Tu souris jaune comme un smiley"),
+       (29.0, "Si t'es mon kho, j'suis ton kho (Sale!)"), (32.0, "Suite")]
+
+
+def test_only_the_exact_line_wins():
+    puzzle = make_puzzle(KHO, random.Random(1))
+    assert puzzle.points == 5  # mon, kho, suis, ton, kho : « Si », « es » restent affichés
+    assert render(puzzle).splitlines()[3] == "> Si t'es `___` `___`, j'`____` `___` `___` (Sale!)"
+
+    assert not is_exact("si t'es mon bro, j'suis ton bro", puzzle)  # « mon », « suis », « ton » ne suffisent plus
+    assert not is_exact("kho", puzzle) and not is_exact("si tes mon kho", puzzle)
+    assert is_exact("Si t’es mon kho, j'suis ton kho", puzzle)
+    assert is_exact("SI TES MON KHO JSUIS TON KHO", puzzle)  # majuscules, ponctuation, espaces ignorés
+    assert is_exact("si t'es mon khô j suis ton kho (sale)", puzzle)  # les chœurs ne comptent pas
 
 
 def test_lyrics_mode_skips_songs_without_lyrics_and_plays_the_lyrics_clip(monkeypatch):

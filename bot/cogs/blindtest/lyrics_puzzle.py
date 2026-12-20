@@ -1,17 +1,14 @@
-"""Mode « suite des paroles » : la musique joue quelques lignes puis se coupe ; il faut trouver la
-ligne suivante (chaque mot caché = 1 point), comme dans « N'oubliez pas les paroles ».
-
-Les paroles synchronisées (LRCLIB) disent quand chaque ligne est chantée : l'extrait s'arrête juste
-avant la ligne à trouver.
+"""Mode « suite des paroles » (comme « N'oubliez pas les paroles ») : la musique joue quelques lignes
+puis se coupe juste avant la suivante (horodatages LRCLIB) ; le premier qui écrit cette ligne EXACTE
+gagne 1 point par mot caché.
 """
 import random
 import re
 from dataclasses import dataclass, field
-from difflib import SequenceMatcher
 
 from discord.utils import escape_markdown
 
-from .answers import SIMILARITY, normalize
+from .answers import BRACKETS, normalize
 
 HEARD = 3  # lignes entendues (affichées en entier) avant la coupure
 LINES = HEARD + 1  # + la ligne à trouver
@@ -21,7 +18,6 @@ LEAD = 2  # secondes de musique avant la 1re ligne
 CUT_EARLY = 0.4  # la musique se coupe un peu avant la ligne à trouver (on n'en entend rien)
 MAX_CLIP = 30
 MIN_LETTERS = 3  # « je », « tu », « a » restent affichés : ils aident sans tout donner
-TYPO_FROM = 5  # dès 5 lettres, une petite faute de frappe est acceptée
 WORD = re.compile(r"\w+")
 
 
@@ -31,8 +27,6 @@ class Blank:
     start: int
     end: int
     word: str
-    answer: str  # normalisé : « Été » → « ete »
-    finder: int | None = None
 
 
 @dataclass
@@ -41,16 +35,28 @@ class Puzzle:
     start: int  # début de l'extrait (secondes)
     seconds: float  # durée de l'extrait : il se coupe juste avant la dernière ligne
     blanks: list[Blank] = field(default_factory=list)
+    answer: str = ""  # la ligne à trouver, en `compact` (sans les chœurs entre parenthèses)
+    finder: int | None = None  # qui a écrit la ligne exacte
 
-    def missing(self) -> list[Blank]:
-        return [blank for blank in self.blanks if blank.finder is None]
+    @property
+    def points(self) -> int:
+        return len(self.blanks)
+
+
+def compact(text: str) -> str:
+    """Ce qui compte pour « exact » : les lettres et chiffres, sans accents ni majuscules, ponctuation
+    ni espaces (« J'suis » = « jsuis » = « j suis »)."""
+    return normalize(text).replace(" ", "")
 
 
 def _blanks(index: int, line: str) -> list[Blank]:
-    """Les mots de la ligne à trouver (au plus MAX_BLANKS : les plus longs), dans l'ordre de la ligne."""
-    words = [match for match in WORD.finditer(line) if len(normalize(match[0])) >= MIN_LETTERS and not match[0].isdigit()]
+    """Les mots cachés de la ligne à trouver (au plus MAX_BLANKS : les plus longs), dans l'ordre. Les
+    chœurs entre parenthèses (« (Sale pute!) ») restent affichés : ils ne font pas partie de la réponse."""
+    backing = [range(match.start(), match.end()) for match in BRACKETS.finditer(line)]
+    words = [match for match in WORD.finditer(line) if len(normalize(match[0])) >= MIN_LETTERS
+             and not match[0].isdigit() and not any(match.start() in span for span in backing)]
     kept = sorted(sorted(words, key=lambda word: -len(word[0]))[:MAX_BLANKS], key=lambda word: word.start())
-    return [Blank(index, match.start(), match.end(), match[0], normalize(match[0])) for match in kept]
+    return [Blank(index, match.start(), match.end(), match[0]) for match in kept]
 
 
 def make_puzzle(synced: list[tuple[float, str]], rng: random.Random | None = None) -> Puzzle | None:
@@ -68,28 +74,24 @@ def make_puzzle(synced: list[tuple[float, str]], rng: random.Random | None = Non
         blanks = _blanks(HEARD, lines[HEARD])
         if len(blanks) >= MIN_BLANKS:
             start = max(0, int(synced[i][0] - LEAD))
-            return Puzzle(lines, start, round(synced[i + HEARD][0] - CUT_EARLY - start, 1), blanks)
+            answer = compact(BRACKETS.sub(" ", lines[HEARD]))
+            return Puzzle(lines, start, round(synced[i + HEARD][0] - CUT_EARLY - start, 1), blanks, answer)
     return None
 
 
 def render(puzzle: Puzzle, reveal: bool = False) -> str:
-    """Les lignes, mots cachés en `_____` (une barre par lettre), mots trouvés (ou révélés) en gras."""
+    """Les lignes, mots cachés en `_____` (une barre par lettre), en gras une fois trouvés (ou révélés)."""
     shown = []
     for index, line in enumerate(puzzle.lines):
         text, cursor = "", 0
         for blank in (blank for blank in puzzle.blanks if blank.line == index):
-            hidden = f"**{blank.word}**" if reveal or blank.finder else f"`{'_' * len(blank.word)}`"
+            hidden = f"**{blank.word}**" if reveal or puzzle.finder else f"`{'_' * len(blank.word)}`"
             text += escape_markdown(line[cursor:blank.start]) + hidden
             cursor = blank.end
         shown.append("> " + text + escape_markdown(line[cursor:]))
     return "\n".join(shown)
 
 
-def found_blanks(guess: str, puzzle: Puzzle) -> list[Blank]:
-    """Les trous encore vides que ce message remplit (plusieurs mots possibles dans un message)."""
-    words = normalize(guess).split()
-    return [blank for blank in puzzle.missing() if any(_same(word, blank.answer) for word in words)]
-
-
-def _same(word: str, answer: str) -> bool:
-    return word == answer or (len(answer) >= TYPO_FROM and SequenceMatcher(None, word, answer).ratio() >= SIMILARITY)
+def is_exact(guess: str, puzzle: Puzzle) -> bool:
+    """Le message est-il la ligne exacte ? (majuscules, accents, ponctuation et espaces ignorés)"""
+    return bool(puzzle.answer) and compact(BRACKETS.sub(" ", guess)) == puzzle.answer
