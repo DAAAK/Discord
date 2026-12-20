@@ -2,6 +2,7 @@ import yt_dlp
 
 from .constants import YTDL_OPTIONS
 from .models import MusicTrack
+from .youtube_title import YOUTUBE_LINK, youtube_title
 
 # Quand YouTube refuse (serveur pris pour un robot), on cherche le morceau sur SoundCloud.
 FALLBACK_SEARCH = "scsearch1"
@@ -40,8 +41,15 @@ def search_track(query: str, requester_id: int) -> MusicTrack:
     is_link = query.startswith(("http://", "https://"))
     search_query = query if is_link else f"ytsearch1:{query}"
 
-    # Un lien YouTube refusé ne peut pas être cherché ailleurs (on ne connaît pas son titre).
-    info = _extract_with_fallback(search_query, None if is_link else query)
+    try:
+        info = _extract_with_fallback(search_query, None if is_link else query)
+    except yt_dlp.utils.DownloadError:
+        # Lien YouTube refusé (ex. une suggestion de /play) : on cherche son titre sur SoundCloud
+        title = youtube_title(query) if is_link and YOUTUBE_LINK.search(query) else None
+        if not title:
+            raise
+        print(f"⚠️ YouTube refuse {query} : recherche de « {title} » sur SoundCloud.")
+        info = _extract(f"{FALLBACK_SEARCH}:{title}")
 
     webpage_url = info.get("webpage_url", info.get("original_url"))
 

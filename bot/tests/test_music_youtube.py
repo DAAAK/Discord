@@ -33,6 +33,7 @@ def _youtube_blocked(monkeypatch):
         return {"title": "Titre SC", "url": "https://sc/stream", "webpage_url": "https://soundcloud.com/x"}
 
     monkeypatch.setattr(ytdl, "_extract", fake_extract)
+    monkeypatch.setattr(ytdl, "youtube_title", lambda _url: None)  # pas de réseau dans les tests
     return calls
 
 
@@ -46,6 +47,15 @@ def test_search_falls_back_to_soundcloud(monkeypatch):
 def test_queued_youtube_track_plays_from_soundcloud(monkeypatch):
     _youtube_blocked(monkeypatch)
     assert ytdl.extract_stream_url("https://youtube.com/watch?v=1", "Daft Punk - One More Time") == "https://sc/stream"
+
+
+def test_refused_youtube_link_plays_its_title_from_soundcloud(monkeypatch):
+    # Une suggestion de /play envoie un lien : YouTube le refuse, son titre est cherché sur SoundCloud
+    calls = _youtube_blocked(monkeypatch)
+    monkeypatch.setattr(ytdl, "youtube_title", lambda _url: "Kaaris - Zoo")
+    track = ytdl.search_track("https://www.youtube.com/watch?v=xX4Pxiwti4E", requester_id=1)
+    assert calls == ["https://www.youtube.com/watch?v=xX4Pxiwti4E", "scsearch1:Kaaris - Zoo"]
+    assert track.query == "https://soundcloud.com/x"
 
 
 def test_youtube_link_without_title_reports_the_error(monkeypatch):

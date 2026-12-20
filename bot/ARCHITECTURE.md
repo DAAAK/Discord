@@ -457,6 +457,7 @@ songs when the queue is empty.
 | `ytdl.py` | Search on YouTube + extract the track to play (`extract_stream`: yt-dlp's info, handed to `source.YtdlAudio`). |
 | `source.py` | Voice audio source: yt-dlp downloads the stream (`--load-info-json`, no second extraction; cookies, IPv4, chunked) and FFmpeg only encodes it from a pipe. Handing the googlevideo URL to FFmpeg directly got 403s. |
 | `suggest.py` | `/play` autocomplete: YouTube results while typing (flat search, waits for a typing pause, cached 10 min). Picking one sends the video URL. |
+| `youtube_title.py` | Video title via YouTube oEmbed (no bot check): a refused YouTube link is searched on SoundCloud by title. |
 | `commands/play.py` | `/play`. |
 | `commands/voice.py` | Finds the user's voice channel and joins it. |
 | `commands/controls.py` | `/pause`, `/resume`, `/skip`. |
@@ -469,7 +470,8 @@ songs when the queue is empty.
 | `player/start.py` | Starts one track in the voice channel. |
 | `player/after.py` | Called by Discord when a track ends → plays the next one. |
 | `player/dj_queue.py` | Fills the queue with a DJ track when it's empty. |
-| `player/message.py` | Updates the player message. |
+| `player/message.py` | Updates the player message (in the music channel if one is set, else where /play was used). |
+| `player/home.py` | Permanent player: one embed always in the music channel (idle when nothing plays), found again after a restart by scanning recent messages for `music:` buttons, kept after /leave. |
 | `embeds/player.py` | The player embed (current track, queue, mode). |
 | `embeds/track.py` | The "track added" embed. |
 | `dj/search.py` | Searches YouTube for similar songs. |

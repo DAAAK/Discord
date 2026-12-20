@@ -12,16 +12,29 @@ class PlayerMessageMixin:
 
         state = self.get_state(guild.id)
 
-        if state.text_channel_id is None:
-            return
+        # Salon musique choisi : l'embed permanent y vit (voir home.py). Sinon : là où /play a été lancé.
+        home = await self.home_channel(guild)
+        channel = home
 
-        channel = guild.get_channel(state.text_channel_id)
+        if channel is None:
+            if state.text_channel_id is None:
+                return
+
+            channel = guild.get_channel(state.text_channel_id)
 
         if not isinstance(
             channel,
             discord.TextChannel,
         ):
             return
+
+        if state.player_message is not None and state.player_message.channel.id != channel.id:
+            await self.delete_player_message(state)
+
+        if state.player_message is None and home is not None:
+            # Embed du salon musique pas encore retrouvé (ex. juste après un redémarrage) : pas de doublon
+            found = await self.find_player_messages(home)
+            state.player_message = found[0] if found else None
 
         embed = self.create_player_embed(state)
 

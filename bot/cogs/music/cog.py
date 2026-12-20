@@ -14,6 +14,7 @@ from .embeds.track import TrackEmbedMixin
 from .formatting import format_duration
 from .player.after import AfterPlayingMixin
 from .player.dj_queue import DJQueueMixin
+from .player.home import PlayerHomeMixin
 from .player.message import PlayerMessageMixin
 from .player.playback import PlaybackMixin
 from .player.start import TrackStartMixin
@@ -41,6 +42,7 @@ class MusicCog(
     TrackStartMixin,
     AfterPlayingMixin,
     PlayerMessageMixin,
+    PlayerHomeMixin,
     PlayerEmbedMixin,
     TrackEmbedMixin,
     DJPrefetchMixin,

@@ -38,20 +38,8 @@ class LeaveCommand:
         if voice_client is not None:
             await voice_client.disconnect()
 
-        # Supprime le player principal
-        if state.player_message is not None:
-
-            try:
-                await state.player_message.delete()
-
-            except discord.NotFound:
-                pass
-
-            except discord.HTTPException as error:
-                print(f"❌ Suppression player : {error}")
-
-        state.player_message = None
-        state.text_channel_id = None
+        # Salon musique : l'embed reste, en « Aucune musique en cours ». Sinon il est supprimé.
+        await self.close_player(interaction.guild)
 
         # Aucun message de confirmation
         try:
