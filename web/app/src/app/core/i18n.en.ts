@@ -3,6 +3,29 @@
  * Un texte absent reste en français : `npm run check:i18n` liste ceux qui manquent.
  */
 export const EN: Record<string, string> = {
+  // Remises à zéro (propriétaire du serveur)
+  '🧹 Remises à zéro': '🧹 Resets',
+  'Réservé au propriétaire du serveur. C’est définitif : rien ne peut être récupéré. Chaque remise à zéro est notée dans l’historique.': 'Server owner only. This is final: nothing can be recovered. Every reset is logged in the history.',
+  'Pour qui ?': 'For whom?',
+  'Tout le serveur': 'The whole server',
+  'Chercher un membre…': 'Search a member…',
+  'Efface :': 'Erases:',
+  'Garde :': 'Keeps:',
+  'Remettre {name} à zéro': 'Reset {name}',
+  'Remettre TOUT le serveur à zéro': 'Reset the WHOLE server',
+  'Réservé au propriétaire du serveur': 'Server owner only',
+  '⭐ XP et niveaux': '⭐ XP and levels',
+  'Nom du serveur incorrect : rien n’a été modifié.': 'Wrong server name: nothing was changed.',
+  'XP et niveau ; les rôles de niveau sont retirés.': 'XP and level; level roles are removed.',
+  'Pièces, objets, collection gacha.': 'Coins, items, gacha collection.',
+  'Pièces, série /daily, objets en réserve (boucliers, tours de roue, Double ou rien, lancers /gacha…), boosts et historique des gains.': 'Coins, /daily streak, items in reserve (shields, wheel spins, Double or nothing, /gacha rolls…), boosts and reward history.',
+  'Couleur de pseudo, crime, badges, affiche dorée, collection gacha.': 'Name colour, crime, badges, golden poster, gacha collection.',
+  '{reset} : remettre à zéro {name} ? C’est définitif.': '{reset}: reset {name}? This is final.',
+  '{reset} pour TOUT le serveur, définitivement. Écris « {server} » pour confirmer :': '{reset} for the WHOLE server, permanently. Type "{server}" to confirm:',
+  '{reset} : remise à zéro faite ({count} membre(s) concerné(s)).': '{reset}: reset done ({count} member(s) affected).',
+  'Le bot ne répond pas : réessaie dans un instant': 'The bot is not answering: try again in a moment',
+  'Remise à zéro inconnue': 'Unknown reset',
+  'Membre invalide': 'Invalid member',
   // En-tête, connexion, liste des serveurs
   '🤖 Administration du bot': '🤖 Bot dashboard',
   '● Statut': '● Status',

@@ -41,6 +41,7 @@ export const routes: Routes = [
       { path: 'music', loadComponent: () => import('./pages/server/music/music').then((m) => m.MusicTab) },
       { path: 'content', loadComponent: () => import('./pages/server/content/content').then((m) => m.ContentTab) },
       { path: 'history', loadComponent: () => import('./pages/server/history/history').then((m) => m.HistoryTab) },
+      { path: 'resets', loadComponent: () => import('./pages/server/resets/resets').then((m) => m.ResetsTab) },
     ],
   },
   { path: '**', redirectTo: '' },

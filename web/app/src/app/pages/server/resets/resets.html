@@ -1,0 +1,50 @@
+@if (message(); as m) {
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
+}
+
+@if (store.details()?.isGuildOwner) {
+  <section class="panel">
+    <h2>{{ '🧹 Remises à zéro' | t }}</h2>
+    <p class="muted">{{ 'Réservé au propriétaire du serveur. C’est définitif : rien ne peut être récupéré. Chaque remise à zéro est notée dans l’historique.' | t }}</p>
+
+    <div class="field">
+      <span>{{ 'Pour qui ?' | t }}</span>
+      <div class="chips">
+        <button class="chip" [class.on]="everyone()" (click)="pick(null)">🌍 {{ 'Tout le serveur' | t }}</button>
+        @if (target(); as m) {
+          <button class="chip on">👤 {{ m.name }}</button>
+        }
+      </div>
+      <input type="search" [placeholder]="'Chercher un membre…' | t" [ngModel]="search()"
+             (ngModelChange)="search.set($event); find()" />
+      @if (found().length) {
+        <div class="chips">
+          @for (m of found(); track m.id) {
+            <button class="chip" (click)="pick(m)">{{ m.name }} <span class="muted">@{{ m.username }}</span></button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (target() || everyone()) {
+    <div class="columns spaced-panel">
+      @for (r of resets; track r.kind) {
+        <section class="panel">
+          <h2>{{ r.title | t }}</h2>
+          <p><strong>{{ 'Efface :' | t }}</strong> {{ r.erases | t }}</p>
+          <p class="muted"><strong>{{ 'Garde :' | t }}</strong> {{ r.keeps | t }}</p>
+          <button class="btn danger" [disabled]="busy()" (click)="reset(r.kind)">
+            @if (target(); as m) {
+              {{ 'Remettre {name} à zéro' | t: { name: m.name } }}
+            } @else {
+              {{ 'Remettre TOUT le serveur à zéro' | t }}
+            }
+          </button>
+        </section>
+      }
+    </div>
+  }
+} @else {
+  <p class="badge danger">{{ 'Réservé au propriétaire du serveur' | t }}</p>
+}

@@ -93,6 +93,8 @@ export interface GuildDetails {
   roles: RoleInfo[];
   permissions: PermissionLine[];
   fixPermissionsUrl: string;
+  /** La personne connectée est propriétaire du serveur : onglet Remises à zéro */
+  isGuildOwner: boolean;
 }
 
 export function guildIcon(guild: { id: string; icon: string | null }): string | null {

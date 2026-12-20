@@ -11,6 +11,8 @@ export async function botApi(
   path: string,
   query: Record<string, string | undefined> = {},
   timeoutMs = 15_000,
+  /** POST avec ce corps JSON (sinon GET) */
+  body?: unknown,
 ): Promise<Response> {
   if (!config.botApiUrl || !config.botApiToken) {
     throw new BotUnavailable("API du bot non configurée (BOT_API_URL / BOT_API_TOKEN)");
@@ -30,7 +32,12 @@ export async function botApi(
 
   try {
     return await fetch(url, {
-      headers: { Authorization: `Bearer ${config.botApiToken}` },
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Authorization: `Bearer ${config.botApiToken}`,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
@@ -45,4 +52,10 @@ export async function botJson<T>(path: string, query: Record<string, string | un
   const body = (await response.json().catch(() => ({}))) as T & { error?: string };
 
   return { status: response.status, body };
+}
+
+/** POST au bot (ex. remise à zéro) : réponse JSON, ses erreurs (400, 404) gardent leur code et leur message. */
+export async function botPost<T>(path: string, body: unknown, timeoutMs = 60_000) {
+  const response = await botApi(path, {}, timeoutMs, body);
+  return { status: response.status, body: (await response.json().catch(() => ({}))) as T & { error?: string } };
 }

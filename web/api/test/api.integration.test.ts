@@ -39,11 +39,16 @@ const role = (id: string, name: string, position: number, managed = false) => ({
 // Faux Discord : un serveur "1" que l'utilisateur gère, un serveur "5" où il n'est pas.
 // Faux bot : son API interne (statut, aperçus, musiques), avec le jeton partagé.
 const botQueries: URLSearchParams[] = [];
+const resets: [string, unknown][] = [];
 function fakeBot(url: URL, init: RequestInit) {
   if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t") return json({ error: "Jeton invalide" }, 401);
   botQueries.push(url.searchParams);
   if (url.pathname === "/health") return json({ online: true, latencyMs: 40, guilds: 2, members: 50, uptimeSeconds: 60 });
   if (url.pathname === "/preview/welcome" || url.pathname === "/preview/profile") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } });
+  if (url.pathname.startsWith("/reset/") && init.method === "POST") {
+    resets.push([url.pathname, JSON.parse(String(init.body))]);
+    return url.pathname === "/reset/xp" || url.pathname === "/reset/economy" ? json({ count: 2 }) : json({ error: "Remise à zéro inconnue" }, 400);
+  }
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
   if (url.pathname === "/music/playlist") {
     return json({ title: "Mix", tracks: [{ title: "A", url: "https://youtu.be/a" }, { title: "B", url: "https://youtu.be/b" }, { title: "Bad", url: "javascript:x" }] });
@@ -74,6 +79,8 @@ async function fakeDiscord(input: string | URL | Request, init: RequestInit = {}
       roles: [role("1", "@everyone", 0), role("204", "Bot", 5), role("201", "Membre", 1), role("202", "Admin", 10), role("203", "Booster", 2, true)],
     });
   }
+  // Serveur "5" : la personne connectée (42) en est la propriétaire (et propriétaire du bot, donc accès)
+  if (path === "/guilds/5?with_counts=true") return json({ id: "5", name: "Other", icon: null, owner_id: "42", roles: [] });
   if (path === "/guilds/1/channels") {
     return json([
       { id: "10", name: "general", type: 0, position: 1, parent_id: "c" },
@@ -446,3 +453,21 @@ test("économie : réglages, boutique (plus de rôle ni d'article géré par un 
   assert.equal(richest.body.members[0].coins, 900);
   assert.equal(richest.body.currency.name, "écus");
 });
+
+test("remises à zéro : seulement le propriétaire du serveur, faites par le bot, notées dans l'historique", { skip }, async () => {
+  assert.equal((await call(G)).body.isGuildOwner, false);
+  assert.equal((await call(`${G}/resets/xp`, "POST", {})).status, 403); // pas propriétaire de "1"
+  assert.equal(resets.length, 0);
+
+  const owned = "/api/guilds/5";
+  assert.equal((await call(`${owned}/resets/magie`, "POST", {})).status, 404);
+  assert.equal((await call(`${owned}/resets/xp`, "POST", { userId: "abc" })).status, 400);
+  assert.deepEqual((await call(`${owned}/resets/xp`, "POST", { userId: "100" })).body, { count: 2 });
+  assert.deepEqual((await call(`${owned}/resets/economy`, "POST", {})).body, { count: 2 });
+  assert.deepEqual(resets, [["/reset/xp", { guild: "5", user: "100" }], ["/reset/economy", { guild: "5", user: null }]]);
+
+  const { pool } = await import("../src/db/pool.js");
+  const { rows } = await pool.query("SELECT Action AS action FROM AuditLog WHERE GuildId = 5 ORDER BY Id");
+  assert.deepEqual(rows.map((r) => r.action), ["xp.reset", "economy.reset_all"]);
+});
+

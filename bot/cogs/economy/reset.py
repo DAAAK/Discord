@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 
 from services.i18n import t
+from services.resets import reset_economy
 from utils.audit import audit
 from utils.checks import requires_permissions
 
@@ -20,8 +21,8 @@ class ConfirmEconomyReset(discord.ui.View):
     async def confirm(self, interaction: discord.Interaction, _button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=t(self.language, "xp_reset.working"), view=None)
-        guild_id, member, language = interaction.guild_id, self.member, self.language
-        count = await self.cog.bot.database.reset_economy(guild_id, member.id if member else None)
+        member, language = self.member, self.language
+        count = await reset_economy(self.cog.bot, interaction.guild, member.id if member else None)
 
         if member is not None:
             text = t(language, "economy.reset_done_member" if count else "economy.reset_nothing", user=member.mention)

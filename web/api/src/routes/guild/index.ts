@@ -10,6 +10,7 @@ import { optionsRouter } from "./options.js";
 import { panelsRouter } from "./panels.js";
 import { playlistsRouter, searchMusic } from "./playlists.js";
 import { previewsRouter } from "./previews.js";
+import { resetsRouter } from "./resets.js";
 import { updateSettings } from "./settings.js";
 import { serverStats } from "./stats.js";
 import { xpRouter } from "./xp.js";
@@ -29,6 +30,7 @@ guildRouter.get("/music/search", searchMusic);
 guildRouter.use("/preview", previewsRouter);
 guildRouter.get("/gacha", gachaOverview);
 guildRouter.use("/economy", economyRouter);
+guildRouter.use("/resets", resetsRouter);
 guildRouter.get("/stats", serverStats);
 guildRouter.use("/", xpRouter);
 

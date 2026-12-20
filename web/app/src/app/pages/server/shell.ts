@@ -1,4 +1,4 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { GuildStore } from '../../core/guild-store';
@@ -20,7 +20,7 @@ export class ServerShell {
   /** :id de l'URL */
   readonly id = input.required<string>();
 
-  protected readonly tabs = [
+  private readonly allTabs = [
     { path: 'general', label: '⚙️ Général' },
     { path: 'xp', label: '⭐ XP' },
     { path: 'stats', label: '📊 Statistiques' },
@@ -33,6 +33,11 @@ export class ServerShell {
     { path: 'content', label: '🗂️ Contenu' },
     { path: 'history', label: '🕘 Historique' },
   ];
+
+  /** L'onglet Remises à zéro n'apparaît que pour le propriétaire du serveur */
+  protected readonly tabs = computed(() =>
+    this.store.details()?.isGuildOwner ? [...this.allTabs, { path: 'resets', label: '🧹 Remises à zéro' }] : this.allTabs,
+  );
 
   constructor() {
     effect(() => {

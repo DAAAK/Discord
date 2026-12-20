@@ -20,7 +20,7 @@
   </div>
 
   <nav class="tabs">
-    @for (tab of tabs; track tab.path) {
+    @for (tab of tabs(); track tab.path) {
       <a [routerLink]="tab.path" routerLinkActive="active">{{ tab.label | t }}</a>
     }
   </nav>

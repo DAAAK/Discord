@@ -2,7 +2,7 @@ import discord
 from discord import app_commands
 
 from services.i18n import t
-from services.xp.rewards import apply_level_roles
+from services.resets import reset_xp
 from utils.audit import audit
 from utils.checks import requires_permissions
 
@@ -45,20 +45,13 @@ class ResetXPCommandMixin:
 
     async def reset_xp_now(self, interaction: discord.Interaction, member: discord.Member | None, language: str) -> str:
         """Remise à zéro + retrait des rôles de niveau ; retourne le message de résultat."""
-        guild = interaction.guild
+        count = await reset_xp(self.bot, interaction.guild, member.id if member else None)
 
         if member is not None:
-            if not await self.database.reset_user_xp(guild.id, member.id):
+            if not count:
                 return t(language, "xp_reset.nothing_member", user=member.mention)
-            await apply_level_roles(member, 0, self.database, self.bot.guild_settings)
             await audit(interaction, "xp.reset", userId=str(member.id))
             return t(language, "xp_reset.done_member", user=member.mention)
 
-        user_ids = await self.database.reset_guild_xp(guild.id)
-
-        for user_id in user_ids:
-            if (target := guild.get_member(user_id)) is not None:
-                await apply_level_roles(target, 0, self.database, self.bot.guild_settings)
-
-        await audit(interaction, "xp.reset_all", members=len(user_ids))
-        return t(language, "xp_reset.done_all", count=len(user_ids))
+        await audit(interaction, "xp.reset_all", members=count)
+        return t(language, "xp_reset.done_all", count=count)

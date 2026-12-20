@@ -51,3 +51,32 @@ def test_preview_errors_are_clean(monkeypatch):
     assert asyncio.run(_call("/preview/welcome", "secret"))[0] == 400
     assert asyncio.run(_call("/preview/welcome?guild=1&user=2", "secret"))[0] == 404
     assert asyncio.run(_call("/music/search?q=", "secret"))[0] == 400
+
+
+def test_reset_route_checks_its_input_and_resets(monkeypatch):
+    monkeypatch.setattr(config, "BOT_API_TOKEN", "secret")
+    calls = []
+
+    async def reset_economy(guild_id, user_id):
+        calls.append((guild_id, user_id))
+        return 3
+
+    guild = SimpleNamespace(id=7)
+    bot = SimpleNamespace(**{**vars(_fake_bot()), "get_guild": lambda gid: guild if gid == 7 else None},
+                          database=SimpleNamespace(reset_economy=reset_economy))
+
+    async def post(path, body):
+        client = aiohttp_test.TestClient(aiohttp_test.TestServer(build_app(bot)))
+        await client.start_server()
+        try:
+            response = await client.post(path, json=body, headers={"Authorization": "Bearer secret"})
+            return response.status, await response.json()
+        finally:
+            await client.close()
+
+    assert asyncio.run(post("/reset/magie", {"guild": "7"}))[0] == 400
+    assert asyncio.run(post("/reset/economy", {}))[0] == 400
+    assert asyncio.run(post("/reset/economy", {"guild": "8"}))[0] == 404
+    assert asyncio.run(post("/reset/economy", {"guild": "7", "user": "42"})) == (200, {"count": 3})
+    assert asyncio.run(post("/reset/economy", {"guild": "7"})) == (200, {"count": 3})
+    assert calls == [(7, 42), (7, None)]

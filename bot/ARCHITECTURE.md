@@ -180,6 +180,7 @@ and import it with `from database import Database`.
 |---|---|
 | `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), calls `announce_level_up` on a level-up (with the economy's level-up coins, if on). |
 | `xp/announce.py` | `announce_level_up`: level roles, then the server's level-up message with the level-up card image, in the XP channel (or the current channel); if the card fails, the old embed (avatar thumbnail, roles field). |
+| `resets.py` | `reset_xp` (XP and level to 0, level roles removed) and `reset_economy`, for one member or the whole server; shared by `/reset-xp`, `/reset-economy` and the website (`bot_api/resets.py`). |
 | `economy.py` | The server currency, used by the economy cog, the games, the gacha and level-ups: `economy_options` (None if the module is off), `coins()` (« 1 250 🪙 »), `reward_game` (capped per day), `reward_level_up`, `place_bet` (takes the bet or the price, explains why not), `settle_bet` (bet doubled, refunded or lost), `pay_back` (casino). Each win first uses a « Double ou rien » charge if the member has one (`double.py` `double_gain`: game coins doubled outside the daily cap, or the profit of a won bet). |
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest) and removes the ones no longer reached (XP lowered or reset), if the `roles` module is on. |
 | `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
@@ -220,6 +221,7 @@ A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT
 | `health.py` | `GET /health`: online, latency, uptime, servers, members, voice connections, deployed commit. |
 | `previews.py` | `GET /preview/welcome`, `/preview/rank` and `/preview/profile`: the real cards, with the member's real avatar (website previews). |
 | `music.py` | `GET /music/search` (YouTube, else SoundCloud) and `/music/playlist` (tracks of a YouTube playlist) for the website's playlist tab. |
+| `resets.py` | `POST /reset/xp` and `/reset/economy` (`{guild, user?}`): the website's « Remises à zéro » tab (server owner only, checked by the website), same code as the commands (`services/resets.py`). |
 
 ### `events/` and `utils/`
 
@@ -315,7 +317,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | File | What it does |
 |---|---|
 | `slash/rank.py` | `/rank` – generates the rank card image. |
-| `slash/reset.py` | `/reset-xp [membre]` (Manage server): resets one member, or the whole server when empty; always asks for a button confirmation (1 min, private); level roles are removed; logged in the website history. |
+| `slash/reset.py` | `/reset-xp [membre]` (Manage server): resets one member, or the whole server when empty; always asks for a button confirmation (1 min, private); level roles are removed (`services/resets.py`); logged in the website history. Also on the website, server owner only. |
 | `slash/profile.py` | `/profile [member]` – western WANTED poster with the member's bounty, and a « See my page » button to their public page on the site (needs `SITE_URL`, can be turned off per server). |
 | `slash/leaderboard.py` | `/leaderboard`. |
 | `slash/admin.py` | `/add-xp`, `/update-xp` (admin; applies level rewards). |
@@ -377,7 +379,7 @@ Amounts and prices are set on the website (Économie tab, defaults in `shared/mo
 | `daily.py` | `/daily`: `dailyAmount` + `streakBonus` per streak day (up to `streakMax`). |
 | `wallet.py` | `/balance [membre]` (balance, rank, streak, shields, wheel spins, Double ou rien), `/richest` (top 10 still on the server). |
 | `inventory.py` | `/inventory [membre]`: balance, items in reserve (shields, doubled `/daily`, wheel spins, Double ou rien), active boosts, customisation (colour, crime, golden poster, badges) and the latest rewards (`RewardLog`, written by `purchase.py`, `wheel.py`, `chest.py`). The gacha collection stays separate. |
-| `reset.py` | `/reset-economy [membre]` (Manage server): like `/reset-xp`, button confirmation (1 min, private), logged in the website history. |
+| `reset.py` | `/reset-economy [membre]` (Manage server): like `/reset-xp`, button confirmation (1 min, private), logged in the website history. Also on the website, server owner only. |
 | `wheel.py` | `/roue`: one free spin every 20 h, then the bought spins (`wheel_spin` item). Shows a real wheel with every slot (`services/images/wheel_image.py`: GIF that spins about 3 s and stops on the prize, played once), then the stopped wheel (PNG) with the prize. |
 | `prizes.py` | Wheel slots (`WHEEL`: coins ½ / ×1 / ×2 of `wheelCoins`, ×2 coin boost for 1 h, free `/gacha` roll kept in reserve, streak shield, Double ou rien, `wheelJackpot`) and wild chest loot (`chestCoins` ×0.5 to ×2, plus an item with `chestItemChance` %). An item that can't be given (gacha module off) becomes coins. |
 | `chest.py` | Wild chests: notes the channels where members talk; every minute, a server whose `chestChannels` had a message in the last 30 min gets a chest about every `chestEveryMinutes` (0 = never, 5 min at least). First click wins; it vanishes after 10 min. |

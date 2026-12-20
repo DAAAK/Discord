@@ -4,7 +4,7 @@ from aiohttp import web
 from discord.ext import commands
 
 import config
-from bot_api import health, music, previews
+from bot_api import health, music, previews, resets
 from bot_api.keys import BOT
 
 
@@ -29,13 +29,13 @@ async def require_token(request: web.Request, handler):
 def build_app(bot: commands.Bot) -> web.Application:
     app = web.Application(middlewares=[require_token])
     app[BOT] = bot
-    app.add_routes([*health.routes, *previews.routes, *music.routes])
+    app.add_routes([*health.routes, *previews.routes, *music.routes, *resets.routes])
 
     return app
 
 
 async def start_api(bot: commands.Bot) -> web.AppRunner | None:
-    """Mini-API HTTP du bot, lue par le site (statut, aperçus, musiques). Réseau privé Railway."""
+    """Mini-API HTTP du bot, lue par le site (statut, aperçus, musiques, remises à zéro). Réseau privé Railway."""
     if not config.BOT_API_TOKEN:
         print("ℹ️ BOT_API_TOKEN absent : API interne désactivée (statut et aperçus indisponibles sur le site).")
         return None

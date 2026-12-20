@@ -91,6 +91,10 @@ export class ApiService {
   deleteShopItem = (id: string, itemId: number) =>
     this.send(this.http.delete<void>(`/api/guilds/${id}/economy/items/${itemId}`));
 
+  // Remises à zéro (propriétaire du serveur) : un membre, ou tout le serveur (userId null)
+  reset = (id: string, kind: 'xp' | 'economy', userId: string | null) =>
+    this.send(this.http.post<{ count: number }>(`/api/guilds/${id}/resets/${kind}`, { userId }));
+
   // Statistiques du serveur, dans le fuseau du navigateur
   stats = (id: string, days: number) =>
     this.get<ServerStats>(

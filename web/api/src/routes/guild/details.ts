@@ -59,5 +59,7 @@ export async function guildDetails(req: Request, res: Response): Promise<void> {
     roles: guildRoles(guild, member),
     permissions: permissionReport(granted, settings ? modules : catalog.modules.map((m) => m.key)),
     fixPermissionsUrl: inviteUrl(modules, guildId),
+    // Remises à zéro : réservées au propriétaire du serveur
+    isGuildOwner: guild.owner_id === req.session.user?.id,
   });
 }
