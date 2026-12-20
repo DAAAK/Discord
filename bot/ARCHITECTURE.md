@@ -156,6 +156,7 @@ and import it with `from database import Database`.
 | `repositories/economy_games.py` | `earn_game_coins` (game earnings capped per day), `get_wallet` (balance, rank, streak), `get_richest`. |
 | `repositories/shop.py` | Shop items, `buy_shop_item` (all or nothing: item still for sale, stock, balance), `refund_shop_purchase`, expired temporary roles (old purchases). |
 | `repositories/inventory.py` | `log_reward` (keeps the last 30 per member), `get_rewards`, `get_boosts` (active XP and coin boosts with their end), `reset_economy` (`/reset-economy`: deletes the wallet, boosts and history of a member or the whole server; customisation and gacha cards stay). |
+| `repositories/music_history.py` | `add_music_history` (keeps the last 200 per server), `get_music_history`. Table `MusicHistory` in `schema_music.py`. |
 | `repositories/bonus.py` | `take_spin` (`/roue`: free spin every 20 h first, then bought spins, else the next free time), `add_spins`, `add_double_wins`, `use_double_win`, `add_gacha_tickets`, `use_gacha_ticket`. |
 | `repositories/audit.py` | `AuditLog` (who changed what, from Discord or the website) + `CommandStats` (uses per command). |
 | `repositories/xp/members.py` | `ensure_members`: adds many members at once. |
@@ -472,10 +473,14 @@ songs when the queue is empty.
 | `player/dj_queue.py` | Fills the queue with a DJ track when it's empty. |
 | `player/message.py` | Updates the player message (in the music channel if one is set, else where /play was used). |
 | `player/home.py` | Permanent player: one embed always in the music channel (idle when nothing plays), found again after a restart by scanning recent messages for `music:` buttons, kept after /leave. |
+| `player/history.py` | `record_history`: notes each track that starts in voice (DJ picks included; a DB error never stops the music). Shown by the player's **Historique** button (`views/player/history.py`: private reply, 10 per page in `views/history.py`, last 100, open to everyone even outside voice). |
 | `embeds/player.py` | The player embed (current track, queue, mode). |
 | `embeds/track.py` | The "track added" embed. |
-| `dj/search.py` | Searches YouTube for similar songs. |
-| `dj/recommendation.py` | Chooses the next DJ song (avoids recently played ones). |
+| `dj/recommendation.py` | Next DJ song: `picker.py` (Deezer), or a YouTube search kept only where the artist is named if Deezer is down. The reference (`dj_seed`) is the last song *someone asked for*, never a DJ pick, so it can't drift. |
+| `dj/picker.py` | Strict choice: ~60 % the reference artist's top tracks (feats included), ~40 % a top track of one of his 6 closest artists. Unknown artist → nothing (no random guess). |
+| `dj/deezer.py` | Deezer public API (no key, cached 1 h): who sings a video (must be named before the dash or be the channel), top tracks, related artists. |
+| `dj/matching.py` | Title/artist normalization: `song_key` ("KAARIS - VAN HALEN (Clip Officiel)" → "kaaris van halen"), whole-word artist matching, channel cleanup (VEVO, - Topic). |
+| `dj/search.py` | YouTube search for the fallback above. |
 | `dj/prefetch.py` | Prepares the next DJ song in advance so there's no silence. |
 | `views/player/view.py` | `MusicPlayerView`: builds the button bar. |
 | `views/player/checks.py` | You must be in the voice channel to click. |

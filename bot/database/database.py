@@ -14,6 +14,7 @@ from database.repositories.gifs import GifRepository
 from database.repositories.guild_settings import GuildSettingsRepository
 from database.repositories.inventory import InventoryRepository
 from database.repositories.level_roles import LevelRolesRepository
+from database.repositories.music_history import MusicHistoryRepository
 from database.repositories.options import GuildOptionsRepository
 from database.repositories.perks import PerksRepository
 from database.repositories.perks_more import PerksMoreRepository
@@ -75,5 +76,6 @@ class Database(
     XPGamesRepository,
     BonusRepository,
     InventoryRepository,
+    MusicHistoryRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

@@ -35,14 +35,12 @@ class DJButton:
 
             # Le morceau actuellement joué devient
             # immédiatement la référence du DJ.
+            # (Un morceau choisi par le DJ ne remplace pas la référence : sinon il dérive.)
             if state.current is not None:
-                state.dj_seed = state.current
+                if not state.current.is_dj_track or state.dj_seed is None:
+                    state.dj_seed = state.current
 
-                if state.current.webpage_url:
-                    self.cog.add_to_dj_history(
-                        state,
-                        state.current.webpage_url,
-                    )
+                self.cog.add_to_dj_history(state, state.current.title)
 
             await interaction.response.defer()
 

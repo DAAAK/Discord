@@ -1,0 +1,61 @@
+"""Choix du DJ, strict : un titre de l'artiste de référence (ou un feat où il apparaît), sinon d'un
+artiste au style vraiment proche (« artistes similaires » de Deezer). Jamais n'importe quoi d'autre."""
+import random
+
+from ..models import MusicTrack
+from . import deezer
+from .matching import same_song, song_key
+
+SAME_ARTIST_SHARE = 0.6  # 60 % de l'artiste lui-même (et ses feats), 40 % d'artistes proches
+RELATED_ARTISTS = 6  # seulement les plus proches
+POPULAR = 25  # parmi ses titres les plus écoutés
+
+
+def track_key(track: dict) -> str:
+    return song_key(f"{track['artist']['name']} - {track['title']}")
+
+
+def usable(tracks: list[dict], avoid: list[str]) -> list[dict]:
+    """Ni déjà joué, ni en file, ni le morceau de référence ; un seul exemplaire de chaque titre."""
+    chosen, seen = [], []
+    for track in tracks:
+        key, title = track_key(track), song_key(track["title"])
+        if not title or any(same_song(title, other) or same_song(key, other) for other in avoid + seen):
+            continue
+        seen.append(key)
+        chosen.append(track)
+    return chosen
+
+
+def to_music_track(track: dict, seed: MusicTrack, requester_id: int) -> MusicTrack:
+    names = [artist["name"] for artist in track.get("contributors") or []] or [track["artist"]["name"]]
+    title = f"{track['artist']['name']} - {track['title']}"
+    album = track.get("album") or {}
+    return MusicTrack(query=f"ytsearch1:{title}", title=title, webpage_url=None, uploader=", ".join(names),
+                      thumbnail=album.get("cover_xl") or album.get("cover_big"), duration=track.get("duration"),
+                      requester_id=requester_id, is_dj_track=True, dj_seed_title=seed.title)
+
+
+async def pick_dj_track(seed: MusicTrack, avoid: list[str], requester_id: int,
+                        rng: random.Random = random) -> MusicTrack | None:
+    """None si l'artiste de référence est introuvable (le DJ ne devine pas au hasard).
+    `avoid` : clés (song_key) des morceaux déjà joués ou en file."""
+    artist = await deezer.find_artist(seed.title, seed.uploader)
+    if artist is None:
+        return None
+
+    avoid = avoid + [song_key(seed.title)]
+    sources = ["artist", "related"] if rng.random() < SAME_ARTIST_SHARE else ["related", "artist"]
+    for source in sources:
+        if source == "artist":
+            pool = usable(await deezer.top_tracks(artist["id"]), avoid)[:POPULAR]
+        else:
+            pool = []
+            related = (await deezer.related_artists(artist["id"]))[:RELATED_ARTISTS]
+            for other in rng.sample(related, len(related)):
+                pool = usable(await deezer.top_tracks(other["id"], POPULAR), avoid)
+                if pool:
+                    break
+        if pool:
+            return to_music_track(rng.choice(pool), seed, requester_id)
+    return None

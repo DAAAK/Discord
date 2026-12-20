@@ -17,6 +17,10 @@ class VoiceCheckMixin:
         if not isinstance(interaction.user, discord.Member):
             return False
 
+        # Historique : consultable par tout le monde, même hors du vocal
+        if (interaction.data or {}).get("custom_id") == "music:history":
+            return True
+
         voice_client = guild.voice_client
 
         # Bot is not connected to voice

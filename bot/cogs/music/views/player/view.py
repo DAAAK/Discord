@@ -4,6 +4,7 @@ import discord
 
 from .checks import VoiceCheckMixin
 from .dj import DJButton
+from .history import HistoryButton
 from .leave import LeaveButton
 from .playback import PlaybackButtons
 from .queue import QueueButton
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
 # les mixins sont donc listés du dernier bouton au premier.
 class MusicPlayerView(
     VoiceCheckMixin,
+    HistoryButton,
     DJButton,
     ShuffleButton,
     LeaveButton,

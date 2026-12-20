@@ -34,20 +34,20 @@ class TrackStartMixin:
 
             state.current = track
 
-            # Chaque morceau joué devient la nouvelle
-            # référence du DJ.
-            #
-            # Donc si quelqu'un ajoute manuellement
-            # Ninho après Himra, le DJ s'adaptera à Ninho.
-            state.dj_seed = track
+            # Chaque morceau demandé par quelqu'un devient la référence du DJ : si quelqu'un ajoute
+            # Ninho après Himra, le DJ passe à Ninho. Les morceaux du DJ, eux, ne la changent pas :
+            # sinon il dérive d'un son à l'autre (Kaaris → … → M. Pokora).
+            if not track.is_dj_track:
+                state.dj_seed = track
 
-            if track.webpage_url:
-                self.add_to_dj_history(state, track.webpage_url)
+            self.add_to_dj_history(state, track.title)
 
             # EXTRACTION AUDIO
             try:
                 info = await asyncio.to_thread(extract_stream, track.query, track.title)
                 source = YtdlAudio(info, options=FFMPEG_OPTIONS["options"])
+                # Morceau du DJ (choisi sur Deezer) : le lien YouTube n'est connu qu'ici
+                track.webpage_url = track.webpage_url or info.get("webpage_url")
 
             except Exception as error:
                 print("❌ Impossible de préparer " f"{track.title} : {error}")
@@ -63,15 +63,13 @@ class TrackStartMixin:
                 voice_client.play(source, after=after_playing)
 
                 await self.update_player_message(guild)
+                await self.record_history(guild, track)
 
                 # PREFETCH DU PROCHAIN MORCEAU DJ
                 if state.dj_mode:
-                    # Le morceau qui vient de commencer est
-                    # maintenant la référence musicale du DJ.
-                    state.dj_seed = track
-
-                    # L'ancien prefetch ne doit plus être utilisé.
-                    state.dj_prefetched_track = None
+                    # Nouvelle référence (morceau demandé) : l'ancien prefetch ne colle plus.
+                    if not track.is_dj_track:
+                        state.dj_prefetched_track = None
                     self.start_dj_prefetch(guild)
 
             except Exception as error:
