@@ -92,6 +92,7 @@ class ControlCommands:
 
         # stop() déclenche after_playing(),
         # qui lancera automatiquement le suivant.
+        self.get_state(interaction.guild.id).skip_requested = True
         voice_client.stop()
 
         await interaction.delete_original_response()

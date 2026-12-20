@@ -86,4 +86,5 @@ class PlaybackButtons:
 
         # Déclenche after_playing()
         # qui lancera automatiquement le suivant.
+        self.cog.get_state(guild.id).skip_requested = True
         voice_client.stop()

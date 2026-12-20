@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from cogs.music.lyrics import live, lrclib
 from cogs.music.lyrics.lrclib import Lyrics, best_match, parse_lrc, search_text
+from cogs.music.lyrics.page import LyricsPage
 from cogs.music.lyrics.render import current_index, lyrics_embed, seconds_to_next_line
 from cogs.music.models import MusicTrack
 
@@ -43,35 +44,127 @@ def test_embed_shows_past_current_and_next_lines():
     assert "non synchronisées" in lyrics_embed(track(), Lyrics([], "Couplet"), 3).description
 
 
-def test_live_page_follows_the_real_position_and_the_next_track(monkeypatch):
-    first, second = track(), track("Kaaris - Zoo", 327)
-    state = SimpleNamespace(current=first)
-    voice = SimpleNamespace(source=SimpleNamespace(track=first, position=60.0))
-    edits, sleeps = [], []
+class Page:
+    """Page de paroles sans Discord : enregistre les attentes au lieu d'attendre."""
+
+    def __init__(self, on_pause, offset=0.0):
+        self.offset, self.on_pause, self.stopped = offset, on_pause, False
+
+    async def pause(self, seconds):
+        self.on_pause(round(seconds, 2))
+
+    def stop(self):
+        self.stopped = True
+
+
+def run_live(monkeypatch, state, voice, on_pause, offset=0.0):
+    edits = []
 
     async def lyrics_for(title, *_):
-        return Lyrics(parse_lrc(LRC), "") if title == first.title else None
+        return Lyrics(parse_lrc(LRC), "") if title.startswith("PNL") else None
 
-    async def sleep(seconds):
-        sleeps.append(round(seconds, 2))
-        if len(sleeps) == 1:  # morceau suivant : son pas encore prêt (l'ancien est toujours là)
+    async def edit(content=None, embed=None, view=None):
+        edits.append(content or embed.description.splitlines()[0])
+    monkeypatch.setattr(live, "find_lyrics", lyrics_for)
+    monkeypatch.setattr(live, "IDLE_STOP", -1)
+    page = Page(on_pause, offset)
+    asyncio.run(live.follow_lyrics(SimpleNamespace(get_state=lambda _id: state), SimpleNamespace(id=1, voice_client=voice),
+                                   SimpleNamespace(edit_original_response=edit), page))
+    assert page.stopped
+    return edits
+
+
+def test_live_page_follows_the_heard_position_and_the_next_track(monkeypatch):
+    first, second = track(), track("Kaaris - Zoo", 327)
+    state = SimpleNamespace(current=first)
+    voice = SimpleNamespace(source=SimpleNamespace(track=first, position=61.2))
+    pauses = []
+
+    def on_pause(seconds):
+        pauses.append(seconds)
+        if len(pauses) == 1:  # morceau suivant : son pas encore prêt (l'ancien est toujours là)
             state.current = second
-        elif len(sleeps) == 2:
+        elif len(pauses) == 2:
             voice.source = SimpleNamespace(track=second, position=12.0)
-        elif len(sleeps) == 3:
+        elif len(pauses) == 3:
             state.current = None
 
-    async def edit(content=None, embed=None):
-        edits.append(content or embed.description.splitlines()[0])
-
-    monkeypatch.setattr(live, "find_lyrics", lyrics_for)
-    monkeypatch.setattr(live.asyncio, "sleep", sleep)
-    monkeypatch.setattr(live, "IDLE_STOP", -1)
-    guild = SimpleNamespace(id=1, voice_client=voice)
-    asyncio.run(live.follow_lyrics(SimpleNamespace(get_state=lambda _id: state), guild,
-                                   SimpleNamespace(edit_original_response=edit)))
-
-    assert edits[0] == "### Bats les couilles de l'Himalaya"  # 60 s (+0,3 d'avance) : 1re ligne chantée
-    assert sleeps[0] == 1.0  # ligne suivante dans 0,75 s : mais pas plus d'une modification par seconde
+    edits = run_live(monkeypatch, state, voice, on_pause)
+    # 61,2 s envoyées = 60,7 s entendues : la 2e ligne (61,05 s) n'est pas encore chantée
+    assert edits[0] == "### Bats les couilles de l'Himalaya" and live.AUDIO_DELAY == 0.5
+    assert pauses[0] == 1.0  # ligne suivante dans 0,35 s : mais pas plus d'une modification par seconde
     assert edits[1:3] == ["😶 Pas de paroles trouvées pour ce morceau."] * 2  # Zoo (chargement puis lecture)
-    assert sleeps[1:3] == [1.0, 5.0] and edits[-1] == "⏹️ Plus de musique en cours."
+    assert pauses[1:3] == [1.0, 5.0] and edits[-1] == "⏹️ Plus de musique en cours."
+
+
+def test_offset_moves_the_lyrics_and_is_remembered(monkeypatch):
+    state = SimpleNamespace(current=track())
+    voice = SimpleNamespace(source=SimpleNamespace(track=state.current, position=61.2))
+
+    def on_pause(_seconds):
+        state.current = None
+    edits = run_live(monkeypatch, state, voice, on_pause, offset=1.0)  # « paroles trop tard » x2
+    assert edits[0] == "-# Bats les couilles de l'Himalaya"  # 61,7 s : la 2e ligne est chantée
+
+    async def scenario():
+        clicks = SimpleNamespace(response=SimpleNamespace(defer=_noop))
+        page = LyricsPage(1, 2)
+        await page.delay.callback(clicks)
+        assert page.offset == -0.5 and page.nudge.is_set()
+        assert LyricsPage(1, 2).offset == -0.5 and LyricsPage(1, 3).offset == 0.0  # retenu par membre
+    asyncio.run(scenario())
+
+
+async def _noop(*_args, **_kwargs):
+    pass
+
+
+def test_quick_clicks_keep_the_open_page(monkeypatch):
+    from cogs.music.views.player import lyrics as button_module
+    from cogs.music.views.player import MusicPlayerView
+    from cogs.music.player.state import GuildMusicState
+
+    async def scenario():
+        started, replies = [], []
+
+        async def follow(*_args):
+            started.append(1)
+            await asyncio.sleep(3600)
+        monkeypatch.setattr(button_module, "follow_lyrics", follow)
+        state = GuildMusicState()
+        state.current = track()
+        view = MusicPlayerView(SimpleNamespace(get_state=lambda _id: state), 1)
+
+        async def send_message(text, **_):
+            replies.append(text)
+
+        def click():
+            return SimpleNamespace(guild=SimpleNamespace(id=1), user=SimpleNamespace(id=9),
+                                   response=SimpleNamespace(defer=_noop, send_message=send_message))
+        for _ in range(4):  # 4 clics d'affilée
+            await view.lyrics.callback(click())
+            await asyncio.sleep(0)
+        assert started == [1] and replies == ["🎤 Ta page de paroles est déjà ouverte."] * 3
+        button_module._pages[(1, 9)][1].cancel()
+    asyncio.run(scenario())
+
+
+def test_track_end_logs_say_skip_or_cut_stream(capsys):
+    from cogs.music.player.after import AfterPlayingMixin
+    from cogs.music.formatting import format_duration
+    from cogs.music.player.state import GuildMusicState
+
+    state = GuildMusicState()
+    state.current = track()
+    cog = AfterPlayingMixin()
+    cog.get_state, cog.format_duration = (lambda _id: state), format_duration
+    guild = SimpleNamespace(id=1, voice_client=SimpleNamespace(source=SimpleNamespace(position=83.0)))
+
+    cog.log_track_end(guild, None)
+    assert "coupé à 1:23 sur 4:51 sans skip" in capsys.readouterr().out
+    state.skip_requested = True
+    cog.log_track_end(guild, None)
+    assert "Skip de « PNL - Au DD [Clip Officiel] » à 1:23" in capsys.readouterr().out and not state.skip_requested
+    guild.voice_client.source.position = 288.0  # fin normale : rien à signaler
+    cog.log_track_end(guild, None)
+    assert capsys.readouterr().out == ""

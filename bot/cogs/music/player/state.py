@@ -20,6 +20,9 @@ class GuildMusicState:
         self.lock = asyncio.Lock()
 
         self.player_message: Optional[discord.Message] = None
+
+        # Skip demandé (bouton / commande) : distingue un skip d'un flux coupé dans les logs
+        self.skip_requested: bool = False
         self.text_channel_id: Optional[int] = None
 
         # Playlist

@@ -1,11 +1,15 @@
 import asyncio
+import time
 
 import discord
 
 from ...lyrics.live import follow_lyrics
+from ...lyrics.page import LyricsPage
+
+REOPEN_SECONDS = 3  # clics rapprochés : on garde la page déjà ouverte au lieu d'en relancer une
 
 # Une seule page de paroles en direct par membre : un nouveau clic remplace l'ancienne
-_pages: dict[tuple[int, int], asyncio.Task] = {}
+_pages: dict[tuple[int, int], tuple[float, asyncio.Task]] = {}
 
 
 class LyricsButton:
@@ -32,13 +36,20 @@ class LyricsButton:
             await interaction.response.send_message("📭 Aucune musique en cours.", ephemeral=True)
             return
 
+        key = (guild.id, interaction.user.id)
+        opened_at, previous = _pages.get(key, (0.0, None))
+
+        if previous is not None and not previous.done() and time.monotonic() - opened_at < REOPEN_SECONDS:
+            await interaction.response.send_message("🎤 Ta page de paroles est déjà ouverte.", ephemeral=True)
+            return
+
         # Page visible seulement par celui qui clique ; pas besoin d'être dans le vocal (voir checks.py)
         await interaction.response.defer(ephemeral=True, thinking=True)
 
-        key = (guild.id, interaction.user.id)
-        if (previous := _pages.get(key)) is not None:
+        if previous is not None:
             previous.cancel()
 
-        task = asyncio.create_task(follow_lyrics(self.cog, guild, interaction))
-        _pages[key] = task
-        task.add_done_callback(lambda done: _pages.get(key) is done and _pages.pop(key))
+        page = LyricsPage(guild.id, interaction.user.id)
+        task = asyncio.create_task(follow_lyrics(self.cog, guild, interaction, page))
+        _pages[key] = (time.monotonic(), task)
+        task.add_done_callback(lambda done: _pages.get(key, (0, None))[1] is done and _pages.pop(key))
