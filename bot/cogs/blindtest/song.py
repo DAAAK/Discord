@@ -18,6 +18,9 @@ class Song:
     title_aliases: tuple[str, ...] = field(default_factory=tuple)
     # Titres qu'une vidéo doit porter pour être la bonne (VF : le titre français seulement)
     match_titles: tuple[str, ...] = field(default_factory=tuple)
+    # Mode paroles : (début, durée) de l'extrait qui chante les lignes affichées, et ces lignes à trous
+    clip: tuple[int, int] | None = None
+    puzzle: object | None = None
 
 
 @dataclass

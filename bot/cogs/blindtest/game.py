@@ -8,6 +8,7 @@ from services.game_gain import game_gain_text
 from services.i18n import t
 from services.xp.games import reward_game_xp
 
+from .lyrics_round import LyricsRoundMixin
 from .round import RoundMixin
 from .song import Song
 
@@ -15,11 +16,12 @@ PAUSE_SECONDS = 4
 MEDALS = ["🥇", "🥈", "🥉"]
 
 
-class BlindtestGame(RoundMixin):
+class BlindtestGame(LyricsRoundMixin, RoundMixin):
     """Une partie : un extrait par manche ; chaque bonne réponse rapporte 1 point et de l'XP."""
 
     def __init__(self, bot: commands.Bot, channel, voice: discord.VoiceClient, songs: list[Song], rounds: int,
-                 language: str, replay: discord.ui.View | None = None, xp_per_point: int = 25):
+                 language: str, replay: discord.ui.View | None = None, xp_per_point: int = 25, lyrics: bool = False):
+        self.lyrics = lyrics  # mode « paroles à trous » (lyrics_round.py) au lieu de « trouve le titre »
         self.bot, self.channel, self.voice, self.replay = bot, channel, voice, replay
         self.xp_per_point = xp_per_point  # réglage blindtestXp (onglet XP du site), affiché à chaque point
         # Les morceaux en trop servent de remplaçants quand un extrait est illisible
@@ -32,8 +34,8 @@ class BlindtestGame(RoundMixin):
     async def run(self) -> None:
         try:
             for number in range(1, self.rounds + 1):
-                if not await self._round(number):
-                    await self.channel.send(self._t("blindtest.unplayable"))
+                if not await (self._lyrics_round(number) if self.lyrics else self._round(number)):
+                    await self.channel.send(self._t("blindtest.lyrics_unplayable" if self.lyrics else "blindtest.unplayable"))
                     break
                 await asyncio.sleep(PAUSE_SECONDS)
         finally:  # fin normale ou /blindtest-stop : pièces, scores et départ du vocal

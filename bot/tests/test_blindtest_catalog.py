@@ -90,7 +90,7 @@ def test_clip_that_does_not_start_gets_a_fresh_link(monkeypatch):
     songs = [Song("A", "a"), Song("B", "b")]
     plays, extracts = [], []
 
-    async def playable(pool):
+    async def playable(pool, _prepare=None):
         song = next(pool, None)
         return song and (song, f"{song.url}-1")
 
