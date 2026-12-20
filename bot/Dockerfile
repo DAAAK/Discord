@@ -11,6 +11,10 @@ RUN apt-get update \
 # des cookies, YouTube répond « Sign in to confirm you're not a bot ».
 COPY --from=denoland/deno:bin-2.9.9 /deno /usr/local/bin/deno
 
+# Serveur de « PO token » YouTube (plugin bgutil, voir services/pot_server.py) : repris de son image
+# officielle (variante Deno), lancé par le bot sur 127.0.0.1:4416. Même version que dans requirements.txt.
+COPY --from=brainicism/bgutil-ytdlp-pot-provider:2.0.2-deno /app /opt/bgutil
+
 WORKDIR /app
 COPY bot/requirements.txt bot/requirements.txt
 RUN pip install --no-cache-dir -r bot/requirements.txt

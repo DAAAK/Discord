@@ -2,10 +2,11 @@ import yt_dlp
 
 from .constants import YTDL_OPTIONS
 from .models import MusicTrack
+from .soundcloud import full_track, is_preview
 from .youtube_title import YOUTUBE_LINK, youtube_title
 
-# Quand YouTube refuse (serveur pris pour un robot), on cherche le morceau sur SoundCloud.
-FALLBACK_SEARCH = "scsearch1"
+# Quand YouTube refuse (serveur pris pour un robot), on cherche le morceau sur SoundCloud :
+# voir soundcloud.py (sans les aperçus de 30 s des morceaux Go+).
 
 
 def _first_entry(info: dict | None) -> dict:
@@ -33,7 +34,7 @@ def _extract_with_fallback(query: str, search_text: str | None) -> dict:
             raise
 
         print(f"⚠️ YouTube indisponible ({str(error)[:80]}…) : recherche sur SoundCloud.")
-        return _extract(f"{FALLBACK_SEARCH}:{search_text}")
+        return full_track(search_text, _extract)
 
 
 def search_track(query: str, requester_id: int) -> MusicTrack:
@@ -49,7 +50,7 @@ def search_track(query: str, requester_id: int) -> MusicTrack:
         if not title:
             raise
         print(f"⚠️ YouTube refuse {query} : recherche de « {title} » sur SoundCloud.")
-        info = _extract(f"{FALLBACK_SEARCH}:{title}")
+        info = full_track(title, _extract)
 
     webpage_url = info.get("webpage_url", info.get("original_url"))
 
@@ -72,6 +73,10 @@ def extract_stream(query: str, title: str | None = None) -> dict:
 
     if not info.get("url"):
         raise RuntimeError("Aucun flux audio trouvé.")
+    if is_preview(info):  # morceau SoundCloud Go+ : 30 s seulement. Une version complète ailleurs ?
+        if not title:
+            raise RuntimeError("Seul un aperçu de 30 s est disponible pour ce morceau.")
+        info = full_track(title, _extract)
 
     return info
 

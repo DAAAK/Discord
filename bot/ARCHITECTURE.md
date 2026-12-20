@@ -183,6 +183,7 @@ and import it with `from database import Database`.
 |---|---|
 | `xp/service.py` | `XPService`: gives XP per message with a cooldown, skips ignored channels/categories (all set on the website, defaults in `shared/modules.json`), calls `announce_level_up` on a level-up (with the economy's level-up coins, if on). |
 | `xp/announce.py` | `announce_level_up`: level roles, then the server's level-up message with the level-up card image, in the XP channel (or the current channel); if the card fails, the old embed (avatar thumbnail, roles field). |
+| `pot_server.py` | Started by `main.py`: the YouTube « PO token » server (bgutil, copied into the Docker image at `/opt/bgutil`, run with Deno on 127.0.0.1:4416 only). The yt-dlp plugin `bgutil-ytdlp-pot-provider` finds it on its own. Logs whether it answers; outside Docker it does nothing. |
 | `resets.py` | `reset_xp` (XP and level to 0, level roles removed) and `reset_economy`, for one member or the whole server; shared by `/reset-xp`, `/reset-economy` and the website (`bot_api/resets.py`). |
 | `economy.py` | The server currency, used by the economy cog, the games, the gacha and level-ups: `economy_options` (None if the module is off), `coins()` (« 1 250 🪙 »), `reward_game` (capped per day), `reward_level_up`, `place_bet` (takes the bet or the price, explains why not), `settle_bet` (bet doubled, refunded or lost), `pay_back` (casino). Each win first uses a « Double ou rien » charge if the member has one (`double.py` `double_gain`: game coins doubled outside the daily cap, or the profit of a won bet). |
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest) and removes the ones no longer reached (XP lowered or reset), if the `roles` module is on. |
@@ -455,7 +456,8 @@ songs when the queue is empty.
 | `constants.py` | yt-dlp and FFmpeg options. |
 | `models.py` | `MusicTrack`: title, url, duration, thumbnail, who asked. |
 | `formatting.py` | `format_duration` (e.g. `3:45`). |
-| `ytdl.py` | Search on YouTube + extract the track to play (`extract_stream`: yt-dlp's info, handed to `source.YtdlAudio`). |
+| `ytdl.py` | Search on YouTube + extract the track to play (`extract_stream`: yt-dlp's info, handed to `source.YtdlAudio`). A SoundCloud 30 s preview is replaced by a full version found by title, or refused (blind test: next song). |
+| `soundcloud.py` | SoundCloud fallback when YouTube refuses: searches 5 results and keeps the first one playable in full. Go+ tracks only give a 30 s preview (format id `…_preview`) and DRM tracks fail: both are skipped. |
 | `source.py` | Voice audio source: yt-dlp downloads the stream (`--load-info-json`, no second extraction; cookies, IPv4, chunked) and FFmpeg only encodes it from a pipe. Handing the googlevideo URL to FFmpeg directly got 403s. |
 | `suggest.py` | `/play` autocomplete: YouTube results while typing (flat search, waits for a typing pause, cached 10 min). Picking one sends the video URL. |
 | `youtube_title.py` | Video title via YouTube oEmbed (no bot check): a refused YouTube link is searched on SoundCloud by title. |

@@ -101,6 +101,9 @@ alors sur SoundCloud. Pour garder YouTube, donne-lui des cookies d'un compte You
 
 Au démarrage, les logs du bot disent si les cookies sont lus (« 🍪 Cookies YouTube chargés… compte connecté »).
 yt-dlp a aussi besoin de **Deno** (installé par `bot/Dockerfile`) : sans lui, YouTube bloque même avec des cookies.
+Le bot lance aussi un serveur de **PO token** (plugin `bgutil-ytdlp-pot-provider`, dans la même image) :
+une preuve « vrai navigateur » que YouTube demande de plus en plus. Les logs disent « 🔑 Serveur PO token
+YouTube prêt. ». Il complète les cookies, il ne les remplace pas.
 Le blind test, lui, n'utilise pas SoundCloud : la version SoundCloud serait souvent un autre morceau.
 
 ## Ajouter un module

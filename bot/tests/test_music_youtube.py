@@ -4,6 +4,7 @@ import pytest
 import yt_dlp
 
 import cogs.music.cookies as cookies
+import cogs.music.soundcloud as soundcloud
 import cogs.music.ytdl as ytdl
 
 NETSCAPE = "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tSID\tabc\n"
@@ -28,11 +29,16 @@ def _youtube_blocked(monkeypatch):
 
     def fake_extract(query):
         calls.append(query)
-        if not query.startswith("scsearch1:"):
+        if not query.startswith("https://soundcloud.com/"):
             raise yt_dlp.utils.DownloadError("Sign in to confirm you're not a bot")
         return {"title": "Titre SC", "url": "https://sc/stream", "webpage_url": "https://soundcloud.com/x"}
 
+    def fake_search(text):
+        calls.append(f"sc:{text}")
+        return ["https://soundcloud.com/x"]
+
     monkeypatch.setattr(ytdl, "_extract", fake_extract)
+    monkeypatch.setattr(soundcloud, "search_urls", fake_search)
     monkeypatch.setattr(ytdl, "youtube_title", lambda _url: None)  # pas de réseau dans les tests
     return calls
 
@@ -40,7 +46,7 @@ def _youtube_blocked(monkeypatch):
 def test_search_falls_back_to_soundcloud(monkeypatch):
     calls = _youtube_blocked(monkeypatch)
     track = ytdl.search_track("daft punk", requester_id=1)
-    assert calls == ["ytsearch1:daft punk", "scsearch1:daft punk"]
+    assert calls == ["ytsearch1:daft punk", "sc:daft punk", "https://soundcloud.com/x"]
     assert track.webpage_url == "https://soundcloud.com/x" and track.query == "https://soundcloud.com/x"
 
 
@@ -54,8 +60,35 @@ def test_refused_youtube_link_plays_its_title_from_soundcloud(monkeypatch):
     calls = _youtube_blocked(monkeypatch)
     monkeypatch.setattr(ytdl, "youtube_title", lambda _url: "Kaaris - Zoo")
     track = ytdl.search_track("https://www.youtube.com/watch?v=xX4Pxiwti4E", requester_id=1)
-    assert calls == ["https://www.youtube.com/watch?v=xX4Pxiwti4E", "scsearch1:Kaaris - Zoo"]
+    assert calls[:2] == ["https://www.youtube.com/watch?v=xX4Pxiwti4E", "sc:Kaaris - Zoo"]
     assert track.query == "https://soundcloud.com/x"
+
+
+def _preview(format_id="hls_opus_64_preview"):
+    return {"title": "Go+", "url": "https://sc/preview", "format_id": format_id}
+
+
+def test_soundcloud_skips_30_second_previews(monkeypatch):
+    # Morceau Go+ : seul l'aperçu de 30 s est lisible, on prend le résultat suivant
+    monkeypatch.setattr(soundcloud, "search_urls", lambda _text: ["https://sc/go", "https://sc/full"])
+    found = {"https://sc/go": _preview(), "https://sc/full": {"url": "https://sc/ok", "format_id": "hls_opus_64"}}
+    assert soundcloud.full_track("titre", found.__getitem__)["url"] == "https://sc/ok"
+
+    monkeypatch.setattr(soundcloud, "search_urls", lambda _text: ["https://sc/go"])
+    with pytest.raises(RuntimeError):
+        soundcloud.full_track("titre", found.__getitem__)
+
+    merged = {"format_id": "x", "requested_formats": [{"format_id": "http_mp3_128_preview"}]}
+    assert soundcloud.is_preview(merged) and not soundcloud.is_preview({"format_id": "251"})
+
+
+def test_queued_preview_is_replaced_or_refused(monkeypatch):
+    full = {"url": "https://sc/ok", "format_id": "hls_opus_64"}
+    monkeypatch.setattr(ytdl, "_extract", lambda query: _preview() if query == "https://sc/go" else full)
+    monkeypatch.setattr(soundcloud, "search_urls", lambda _text: ["https://sc/full"])
+    assert ytdl.extract_stream("https://sc/go", "Titre")["url"] == "https://sc/ok"
+    with pytest.raises(RuntimeError):  # blind test : pas de titre, morceau suivant
+        ytdl.extract_stream("https://sc/go")
 
 
 def test_youtube_link_without_title_reports_the_error(monkeypatch):

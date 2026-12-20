@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import config  # noqa: E402
 from core import DiscordBot  # noqa: E402
+from services.pot_server import start_pot_server  # noqa: E402
+
+start_pot_server()  # PO token YouTube (image Docker seulement)
 
 bot = DiscordBot()
 
