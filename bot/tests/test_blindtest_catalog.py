@@ -92,11 +92,11 @@ def test_clip_that_does_not_start_gets_a_fresh_link(monkeypatch):
 
     async def playable(pool):
         song = next(pool, None)
-        return song and (song, f"{song.url}-1", {})
+        return song and (song, f"{song.url}-1")
 
     def extract(url):
         extracts.append(url)
-        return f"{url}-2", {}, 200
+        return f"{url}-2"
 
     class Voice:  # le lien « a-1 » est refusé, « a-2 » marche ; « b » ne marche jamais
         playing = False
@@ -109,8 +109,8 @@ def test_clip_that_does_not_start_gets_a_fresh_link(monkeypatch):
             return self.playing
 
     monkeypatch.setattr(clips, "next_playable", playable)
-    monkeypatch.setattr(clips, "extract_stream_details", extract)
-    monkeypatch.setattr(clips, "clip_source", lambda stream, *_: stream)
+    monkeypatch.setattr(clips, "extract_stream", extract)
+    monkeypatch.setattr(clips, "clip_source", lambda info, *_: info)
     monkeypatch.setattr(clips, "STARTUP_CHECK", 0)
 
     assert asyncio.run(clips.play_next(Voice(), iter(songs))).title == "A"

@@ -18,9 +18,7 @@ YTDL_OPTIONS = with_cookies({
 # FFMPEG
 # =========================================================
 
+# FFmpeg lit ce que yt-dlp télécharge (voir source.py) : plus d'options HTTP côté entrée.
 FFMPEG_OPTIONS = {
-    "before_options": (
-        "-reconnect 1 " "-reconnect_streamed 1 " "-reconnect_delay_max 5"
-    ),
     "options": "-vn",
 }

@@ -454,8 +454,8 @@ songs when the queue is empty.
 | `constants.py` | yt-dlp and FFmpeg options. |
 | `models.py` | `MusicTrack`: title, url, duration, thumbnail, who asked. |
 | `formatting.py` | `format_duration` (e.g. `3:45`). |
-| `ytdl.py` | Search on YouTube + get the audio stream URL and the HTTP headers yt-dlp used (`extract_stream`). |
-| `ffmpeg_input.py` | FFmpeg input options for a YouTube stream: yt-dlp's headers, and `-request_size` (read in 1 MB pieces: some YouTube URLs answer 403 to a whole-file request). Detected at runtime, since FFmpeg older than 7.1 doesn't know it. |
+| `ytdl.py` | Search on YouTube + extract the track to play (`extract_stream`: yt-dlp's info, handed to `source.YtdlAudio`). |
+| `source.py` | Voice audio source: yt-dlp downloads the stream (`--load-info-json`, no second extraction; cookies, IPv4, chunked) and FFmpeg only encodes it from a pipe. Handing the googlevideo URL to FFmpeg directly got 403s. |
 | `commands/play.py` | `/play`. |
 | `commands/voice.py` | Finds the user's voice channel and joins it. |
 | `commands/controls.py` | `/pause`, `/resume`, `/skip`. |

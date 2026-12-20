@@ -52,3 +52,15 @@ def test_youtube_link_without_title_reports_the_error(monkeypatch):
     _youtube_blocked(monkeypatch)
     with pytest.raises(yt_dlp.utils.DownloadError):
         ytdl.search_track("https://youtube.com/watch?v=1", requester_id=1)
+
+
+def test_yt_dlp_downloads_the_already_extracted_stream(monkeypatch):
+    # FFmpeg ne touche plus à l'URL de YouTube (403) : yt-dlp reprend l'extraction et télécharge
+    from cogs.music import source
+    monkeypatch.setattr(source, "COOKIE_FILE", "/tmp/cookies.txt")
+    command = source.downloader_command("/tmp/x.info.json", "251")
+    assert command[1:3] == ["-m", "yt_dlp"]
+    assert command[command.index("--load-info-json") + 1] == "/tmp/x.info.json"
+    assert command[command.index("--output") + 1] == "-" and command[command.index("--format") + 1] == "251"
+    assert command[command.index("--cookies") + 1] == "/tmp/cookies.txt"
+    assert "--source-address" in command  # IPv4, comme l'extraction : l'URL de YouTube est liée à l'IP

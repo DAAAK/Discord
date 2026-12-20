@@ -2,10 +2,8 @@ import asyncio
 
 import discord
 
-import config
-
 from ..constants import FFMPEG_OPTIONS
-from ..ffmpeg_input import ffmpeg_input_options
+from ..source import YtdlAudio
 from ..ytdl import extract_stream
 from .state import GuildMusicState
 
@@ -48,14 +46,8 @@ class TrackStartMixin:
 
             # EXTRACTION AUDIO
             try:
-                stream_url, headers = await asyncio.to_thread(extract_stream, track.query, track.title)
-
-                source = discord.FFmpegOpusAudio(
-                    stream_url,
-                    executable=config.FFMPEG_PATH,
-                    before_options=f"{ffmpeg_input_options(headers)} {FFMPEG_OPTIONS['before_options']}",
-                    options=FFMPEG_OPTIONS["options"],
-                )
+                info = await asyncio.to_thread(extract_stream, track.query, track.title)
+                source = YtdlAudio(info, options=FFMPEG_OPTIONS["options"])
 
             except Exception as error:
                 print("❌ Impossible de préparer " f"{track.title} : {error}")
