@@ -474,6 +474,9 @@ songs when the queue is empty.
 | `player/message.py` | Updates the player message (in the music channel if one is set, else where /play was used). |
 | `player/home.py` | Permanent player: one embed always in the music channel (idle when nothing plays), found again after a restart by scanning recent messages for `music:` buttons, kept after /leave. |
 | `player/history.py` | `record_history`: notes each track that starts in voice (DJ picks included; a DB error never stops the music). Shown by the player's **Historique** button (`views/player/history.py`: private reply, 10 per page in `views/history.py`, last 100, open to everyone even outside voice). |
+| `lyrics/lrclib.py` | Lyrics from LRCLIB (free, no key, cached 1 h): synced (LRC) when possible, the right artist (named before the dash or the channel) and a duration within 15 s of the playing track. |
+| `lyrics/render.py` | Lyrics page: past lines small, the sung line big, the next ones, progress bar. |
+| `lyrics/live.py` | Live page behind the player's **Paroles** button (`views/player/lyrics.py`, private, one per member, open outside voice): edited when each line starts (max 1 edit/s), follows the next tracks, stops after 14 min (Discord's 15 min limit). Position = Opus packets actually sent (`source.py`, 20 ms each, nothing counted while paused). |
 | `embeds/player.py` | The player embed (current track, queue, mode). |
 | `embeds/track.py` | The "track added" embed. |
 | `dj/recommendation.py` | Next DJ song: `picker.py` (Deezer), or a YouTube search kept only where the artist is named if Deezer is down. The reference (`dj_seed`) is the last song *someone asked for*, never a DJ pick, so it can't drift. |

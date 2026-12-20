@@ -18,6 +18,8 @@ import config
 
 from .cookies import COOKIE_FILE
 
+PACKET_SECONDS = 0.02  # discord.py envoie l'Opus en paquets de 20 ms
+
 
 def downloader_command(info_file: str, format_id: str | None) -> list[str]:
     command = [sys.executable, "-m", "yt_dlp", "--load-info-json", info_file, "--output", "-",
@@ -46,6 +48,17 @@ class YtdlAudio(discord.FFmpegOpusAudio):
         except Exception:
             self._stop_downloader()
             raise
+
+    def read(self) -> bytes:
+        data = super().read()
+        if data:
+            self.packets = getattr(self, "packets", 0) + 1
+        return data
+
+    @property
+    def position(self) -> float:
+        """Secondes réellement jouées : un paquet Opus = 20 ms, rien n'est lu pendant une pause."""
+        return getattr(self, "packets", 0) * PACKET_SECONDS
 
     def _stop_downloader(self) -> None:
         downloader = getattr(self, "_downloader", None)

@@ -5,6 +5,7 @@ import discord
 from .checks import VoiceCheckMixin
 from .dj import DJButton
 from .history import HistoryButton
+from .lyrics import LyricsButton
 from .leave import LeaveButton
 from .playback import PlaybackButtons
 from .queue import QueueButton
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
 class MusicPlayerView(
     VoiceCheckMixin,
     HistoryButton,
+    LyricsButton,
     DJButton,
     ShuffleButton,
     LeaveButton,

@@ -46,6 +46,7 @@ class TrackStartMixin:
             try:
                 info = await asyncio.to_thread(extract_stream, track.query, track.title)
                 source = YtdlAudio(info, options=FFMPEG_OPTIONS["options"])
+                source.track = track  # paroles en direct : à quel morceau correspond la position
                 # Morceau du DJ (choisi sur Deezer) : le lien YouTube n'est connu qu'ici
                 track.webpage_url = track.webpage_url or info.get("webpage_url")
 
