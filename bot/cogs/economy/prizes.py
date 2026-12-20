@@ -28,6 +28,16 @@ def wheel_coins(prize: str, options: dict) -> int:
     return {"coins_small": base // 2, "coins": base, "coins_big": base * 2, "jackpot": options["wheelJackpot"]}.get(prize, 0)
 
 
+def wheel_labels(options: dict, language: str) -> list[list[str]]:
+    """Texte de chaque case dessinée sur la roue : le montant (et la monnaie) ou le nom de l'objet."""
+    labels = []
+    for _, prize, _ in WHEEL:
+        amount, named = wheel_coins(prize, options), prize not in ("coins_small", "coins", "coins_big")
+        name = t(language, f"economy.wheel_label_{prize}") if named else options["currencyName"][:10]
+        labels.append([f"{amount:,}".replace(",", " "), name] if amount else [name])
+    return labels
+
+
 def chest_coins(options: dict) -> int:
     """Pièces d'un coffre sauvage : de la moitié au double du montant réglé."""
     return options["chestCoins"] * random.randint(50, 200) // 100

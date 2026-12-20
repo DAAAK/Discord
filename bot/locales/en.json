@@ -251,7 +251,7 @@
   "economy.spins": "Wheel spins",
   "economy.double_wins": "Double or nothing",
   "economy.wheel_title": "🎡 Wheel of fortune",
-  "economy.wheel_spinning": "The wheel is spinning…\n\n{frame}",
+  "economy.wheel_spinning": "{user} spins the wheel… 🎡",
   "economy.wheel_won": "{user} wins: {prize}",
   "economy.wheel_jackpot": "💎 **JACKPOT!** {user} wins: {prize}",
   "economy.wheel_wait": "⏳ You already used your free spin. Next free spin {when}, or buy spins in /shop.",
@@ -268,5 +268,10 @@
   "economy.chest_open": "Open",
   "economy.chest_late": "😅 Too late, someone opened it just before you.",
   "economy.chest_opened": "🎉 {user} opened the chest and found:\n{prize}",
-  "economy.chest_gone": "💨 Nobody opened the chest: it vanished."
+  "economy.chest_gone": "💨 Nobody opened the chest: it vanished.",
+  "economy.wheel_label_boost": "BOOST ×2",
+  "economy.wheel_label_shield": "SHIELD",
+  "economy.wheel_label_gacha": "GACHA",
+  "economy.wheel_label_double": "DOUBLE",
+  "economy.wheel_label_jackpot": "JACKPOT"
 }

@@ -375,7 +375,7 @@ Amounts and prices are set on the website (Économie tab, defaults in `shared/mo
 | `cog.py` | `EconomyCog` (the commands below) + the wild chest and temporary roles loops. |
 | `daily.py` | `/daily`: `dailyAmount` + `streakBonus` per streak day (up to `streakMax`). |
 | `wallet.py` | `/balance [membre]` (balance, rank, streak, shields, wheel spins, Double ou rien), `/richest` (top 10 still on the server). |
-| `wheel.py` | `/roue`: one free spin every 20 h, then the bought spins (`wheel_spin` item). Animated in 5 frames, slowing down. |
+| `wheel.py` | `/roue`: one free spin every 20 h, then the bought spins (`wheel_spin` item). Shows a real wheel with every slot (`services/images/wheel_image.py`: GIF that spins about 3 s and stops on the prize, played once), then the stopped wheel (PNG) with the prize. |
 | `prizes.py` | Wheel slots (`WHEEL`: coins ½ / ×1 / ×2 of `wheelCoins`, ×2 coin boost for 1 h, gacha character, streak shield, Double ou rien, `wheelJackpot`) and wild chest loot (`chestCoins` ×0.5 to ×2, plus an item with `chestItemChance` %). An item that can't be given (no gacha, AniList down) becomes coins. |
 | `chest.py` | Wild chests: notes the channels where members talk; every minute, a server whose `chestChannels` had a message in the last 30 min gets a chest about every `chestEveryMinutes` (0 = never, 5 min at least). First click wins; it vanishes after 10 min. |
 | `pay.py` | `/pay membre montant` (all or nothing), `/add-coins`, `/remove-coins` (admin, never below 0), `/reset-crime` (admin: erases a custom crime). |

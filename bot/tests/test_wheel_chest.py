@@ -4,8 +4,8 @@ import random
 from types import SimpleNamespace
 
 from cogs.economy.chest import ChestView
-from cogs.economy.prizes import WHEEL, chest_coins, give_item, wheel_coins
-from cogs.economy.wheel import stops
+from cogs.economy.prizes import WHEEL, chest_coins, give_item, wheel_coins, wheel_labels
+from services.images.wheel_image import POINTER, final_turn, wheel_gif
 from services.economy import pay_back, reward_game, settle_bet
 from test_economy import OPTIONS, Wallets, fake_bot
 
@@ -14,9 +14,14 @@ MEMBER = SimpleNamespace(id=1, mention="<@1>", guild=SimpleNamespace(id=1))
 
 def test_wheel_animation_stops_on_the_prize():
     assert sum(chance for *_, chance in WHEEL) == 100
-    for start in range(len(WHEEL)):
-        for target in range(len(WHEEL)):
-            assert stops(start, target)[-1] == target
+    step = 360 / len(WHEEL)
+    for target in range(len(WHEEL)):  # la case sous la flèche est bien celle du lot
+        for _ in range(20):
+            assert int(((POINTER - final_turn(target, len(WHEEL))) % 360) // step) == target
+    labels = wheel_labels(OPTIONS, "fr")
+    assert labels[0] == ["50", "pièces"] and labels[7] == ["2 000", "JACKPOT"] and labels[3] == ["BOUCLIER"]
+    gif, still = wheel_gif(labels, 2)
+    assert gif.getvalue()[:3] == b"GIF" and still.getvalue()[:4] == b"\x89PNG"
     assert wheel_coins("coins_big", OPTIONS) == 2 * OPTIONS["wheelCoins"]
     assert wheel_coins("jackpot", OPTIONS) == OPTIONS["wheelJackpot"] and wheel_coins("shield", OPTIONS) == 0
 

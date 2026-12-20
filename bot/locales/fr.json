@@ -251,7 +251,7 @@
   "economy.spins": "Tours de roue",
   "economy.double_wins": "Double ou rien",
   "economy.wheel_title": "🎡 Roue de la fortune",
-  "economy.wheel_spinning": "La roue tourne…\n\n{frame}",
+  "economy.wheel_spinning": "{user} lance la roue… 🎡",
   "economy.wheel_won": "{user} gagne : {prize}",
   "economy.wheel_jackpot": "💎 **JACKPOT !** {user} gagne : {prize}",
   "economy.wheel_wait": "⏳ Tu as déjà fait ton tour gratuit. Prochain tour gratuit {when}, ou achète des tours dans /shop.",
@@ -268,5 +268,10 @@
   "economy.chest_open": "Ouvrir",
   "economy.chest_late": "😅 Trop tard, quelqu'un l'a ouvert juste avant toi.",
   "economy.chest_opened": "🎉 {user} a ouvert le coffre et trouve :\n{prize}",
-  "economy.chest_gone": "💨 Personne n'a ouvert le coffre : il a disparu."
+  "economy.chest_gone": "💨 Personne n'a ouvert le coffre : il a disparu.",
+  "economy.wheel_label_boost": "BOOST ×2",
+  "economy.wheel_label_shield": "BOUCLIER",
+  "economy.wheel_label_gacha": "GACHA",
+  "economy.wheel_label_double": "DOUBLE",
+  "economy.wheel_label_jackpot": "JACKPOT"
 }
