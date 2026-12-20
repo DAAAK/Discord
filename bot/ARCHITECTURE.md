@@ -456,6 +456,7 @@ songs when the queue is empty.
 | `formatting.py` | `format_duration` (e.g. `3:45`). |
 | `ytdl.py` | Search on YouTube + extract the track to play (`extract_stream`: yt-dlp's info, handed to `source.YtdlAudio`). |
 | `source.py` | Voice audio source: yt-dlp downloads the stream (`--load-info-json`, no second extraction; cookies, IPv4, chunked) and FFmpeg only encodes it from a pipe. Handing the googlevideo URL to FFmpeg directly got 403s. |
+| `suggest.py` | `/play` autocomplete: YouTube results while typing (flat search, waits for a typing pause, cached 10 min). Picking one sends the video URL. |
 | `commands/play.py` | `/play`. |
 | `commands/voice.py` | Finds the user's voice channel and joins it. |
 | `commands/controls.py` | `/pause`, `/resume`, `/skip`. |

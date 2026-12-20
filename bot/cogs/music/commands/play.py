@@ -6,6 +6,8 @@ from discord import app_commands
 
 from utils.checks import channel_only
 
+from ..suggest import play_suggestions
+
 
 class PlayCommand:
 
@@ -18,6 +20,7 @@ class PlayCommand:
         description=("Joue une musique ou l'ajoute " "à la file d'attente."),
     )
     @app_commands.describe(recherche="Nom de la musique ou URL YouTube")
+    @app_commands.autocomplete(recherche=play_suggestions)
     @channel_only("music")
     async def play(
         self,
