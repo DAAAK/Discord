@@ -12,7 +12,7 @@ class ShopError(Exception):
 
 
 class ShopRepository(DatabaseConnection):
-    """Boutique du serveur : articles (créés sur le site) et achats, dont les rôles temporaires."""
+    """Boutique du serveur : articles (créés sur le site) et achats (et les rôles temporaires vendus avant)."""
 
     async def get_shop_items(self, guild_id: int) -> list[dict]:
         """Articles en vente, du moins cher au plus cher."""
@@ -43,15 +43,13 @@ class ShopRepository(DatabaseConnection):
                 if item["stock"] is not None:
                     await connection.execute("UPDATE ShopItems SET Stock = Stock - 1 WHERE Id = $1", item_id)
                 purchase = await connection.fetchval(
-                    """INSERT INTO ShopPurchases (GuildId, UserId, ItemId, ItemName, Price, RoleId, ExpiresAt)
-                       VALUES ($1, $2, $3, $4, $5, $6, NOW() + make_interval(hours => $7)) RETURNING Id""",
-                    guild_id, user_id, item_id, item["name"], item["price"], item["roleid"],
-                    item["durationhours"] if item["kind"] == "role" else None,
+                    "INSERT INTO ShopPurchases (GuildId, UserId, ItemId, ItemName, Price) VALUES ($1, $2, $3, $4, $5) "
+                    "RETURNING Id", guild_id, user_id, item_id, item["name"], item["price"],
                 )
                 return dict(item), balance, purchase
 
     async def refund_shop_purchase(self, purchase_id: int) -> None:
-        """Rôle impossible à donner : pièces rendues, article remis en stock, achat annulé."""
+        """Article impossible à donner : pièces rendues, article remis en stock, achat annulé."""
         async with self._get_pool().acquire() as connection:
             async with connection.transaction():
                 row = await connection.fetchrow(
@@ -69,7 +67,7 @@ class ShopRepository(DatabaseConnection):
                 )
 
     async def expired_shop_roles(self) -> list[dict]:
-        """Rôles temporaires arrivés à échéance (tous serveurs), à retirer."""
+        """Rôles temporaires (vendus avant le retrait des rôles de la boutique) arrivés à échéance, à retirer."""
         query = """
             SELECT Id, GuildId, UserId, RoleId FROM ShopPurchases
             WHERE NOT Ended AND ExpiresAt IS NOT NULL AND ExpiresAt <= NOW() AND RoleId IS NOT NULL LIMIT 200

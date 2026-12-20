@@ -1,4 +1,5 @@
-"""Autres articles : coffre mystère, pack de tirages, boost de pièces, /daily doublé, badge, affiche dorée."""
+"""Autres articles : coffre mystère, pack de tirages, boost de pièces, /daily doublé, badge, affiche dorée,
+tours de /roue, « Double ou rien »."""
 import random
 
 from cogs.gacha.rarity import roll_rarity
@@ -72,7 +73,18 @@ async def give_gold_poster(p: Purchase) -> str:
     return t(p.language, "economy.gold_done")
 
 
+async def give_spins(p: Purchase) -> str:
+    total = await p.bot.database.add_spins(p.guild_id, p.member.id, p.item["amount"])
+    return t(p.language, "economy.spins_bought", count=total)
+
+
+async def give_double_wins(p: Purchase) -> str:
+    total = await p.bot.database.add_double_wins(p.guild_id, p.member.id, p.item["amount"])
+    return t(p.language, "economy.double_wins_bought", count=total)
+
+
 MORE = {
     "mystery_box": open_box, "gacha_pack": give_pack, "coin_boost": give_coin_boost,
     "daily_double": give_double_daily, "badge": give_badge, "golden_poster": give_gold_poster,
+    "wheel_spin": give_spins, "double_win": give_double_wins,
 }

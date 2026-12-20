@@ -1,6 +1,7 @@
 from database.repositories.activity import ActivityRepository
 from database.repositories.audit import AuditRepository
 from database.repositories.backup import BackupRepository
+from database.repositories.bonus import BonusRepository
 from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.bot_runs import BotRunsRepository
 from database.repositories.economy import EconomyRepository
@@ -69,5 +70,6 @@ class Database(
     PerksRepository,
     PerksMoreRepository,
     XPGamesRepository,
+    BonusRepository,
 ):
     """Point d'accès unique à PostgreSQL, composé des repositories par domaine."""

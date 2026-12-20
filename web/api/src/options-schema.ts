@@ -66,6 +66,12 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     higherLowerEdge: { type: "int", min: 0, max: 50 },
     gachaSkipPrice: { type: "int", min: 0, max: 1_000_000_000 },
     gachaPremiumPrice: { type: "int", min: 0, max: 1_000_000_000 },
+    wheelCoins: { type: "int", min: 0, max: 1_000_000 },
+    wheelJackpot: { type: "int", min: 0, max: 100_000_000 },
+    chestEveryMinutes: { type: "int", min: 0, max: 1440 },
+    chestChannels: { type: "ids", max: 25 },
+    chestCoins: { type: "int", min: 0, max: 1_000_000 },
+    chestItemChance: { type: "int", min: 0, max: 100 },
   },
 };
 

@@ -5,9 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
 import { I18n, TranslatePipe } from '../../../core/i18n';
-import { EconomyOptions, EconomyOverview, GachaRarity, ItemKind, ShopItem, roleColor } from '../../../core/models';
+import { EconomyOptions, EconomyOverview, GachaRarity, ItemKind, ShopItem } from '../../../core/models';
 
-type NumberKey = Exclude<keyof EconomyOptions, 'currencyName' | 'currencyEmoji'>;
+type NumberKey = Exclude<keyof EconomyOptions, 'currencyName' | 'currencyEmoji' | 'chestChannels'>;
 interface NumberField { key: NumberKey; label: string; hint: string; min: number; max?: number }
 
 const GAINS: NumberField[] = [
@@ -37,6 +37,15 @@ const CASINO: NumberField[] = [
   { key: 'higherLowerEdge', label: 'Avantage du bot au plus ou moins (%)', hint: '/higherlower : retenu à chaque bonne réponse. 0 = jeu équitable.', min: 0, max: 50 },
 ];
 
+/** /roue (un tour gratuit par jour) et coffres sauvages */
+const BONUS: NumberField[] = [
+  { key: 'wheelCoins', label: 'Pièces de la roue', hint: '/roue : cases 🪙 (la moitié), 💰 (ce montant) et 💵 (le double). Les autres cases donnent un objet.', min: 0 },
+  { key: 'wheelJackpot', label: 'Jackpot 💎 de la roue', hint: '2 % de chance à chaque tour.', min: 0 },
+  { key: 'chestEveryMinutes', label: 'Un coffre sauvage toutes les… (minutes)', hint: 'En moyenne, par serveur, seulement dans un salon où on a parlé depuis moins de 30 min. 0 = jamais (5 min au moins).', min: 0, max: 1440 },
+  { key: 'chestCoins', label: 'Pièces d’un coffre sauvage', hint: 'De la moitié au double de ce montant, au hasard.', min: 0 },
+  { key: 'chestItemChance', label: 'Chance d’un objet en plus (%)', hint: 'Bouclier de série, tour de roue, Double ou rien ou boost de pièces ×2 pendant 1 h.', min: 0, max: 100 },
+];
+
 const SPENDING: NumberField[] = [
   { key: 'maxBet', label: 'Mise maximale', hint: '/blackjack, /slots, /higherlower ; /coinflip, /dice, /rps avec l’option mise.', min: 1 },
   { key: 'gachaSkipPrice', label: 'Tirer sans attendre (gacha)', hint: 'Bouton sous « prochain tirage dans… ». 0 = désactivé.', min: 0 },
@@ -45,7 +54,6 @@ const SPENDING: NumberField[] = [
 
 /** Types d'articles : ce que le bot donne tout seul à l'achat */
 const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
-  { kind: 'role', label: '🏷️ Rôle', hint: 'Donné tout de suite, pour toujours ou pour quelques heures.' },
   { kind: 'xp_boost', label: "⚡ Boost d'XP", hint: "L'XP des messages est multipliée pendant la durée choisie. Un 2e achat prolonge le boost." },
   { kind: 'xp_pack', label: "⭐ Pack d'XP", hint: "De l'XP tout de suite (passage de niveau et rôles de niveau compris)." },
   { kind: 'gacha', label: '🎴 Tirage gacha garanti', hint: 'Un perso tiré tout de suite, de la rareté choisie ou mieux.' },
@@ -58,11 +66,12 @@ const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
   { kind: 'daily_double', label: '📅 /daily doublé', hint: 'Les prochains /daily rapportent le double.' },
   { kind: 'badge', label: '🏅 Badge de profil', hint: 'Affiché sur /profile, /balance et la page du membre. Une seule fois par membre.' },
   { kind: 'golden_poster', label: '✨ Affiche WANTED dorée', hint: 'La carte /profile en or, pour toujours.' },
-  { kind: 'custom', label: '🎁 Récompense gérée par un admin', hint: "Rien d'automatique : l'achat est annoncé dans le salon de la boutique." },
+  { kind: 'wheel_spin', label: '🎡 Tours de roue', hint: 'Des tours de /roue en plus du tour gratuit du jour, gardés en réserve.' },
+  { kind: 'double_win', label: '🎲 Double ou rien', hint: 'Les prochains gains dans un jeu sont doublés (jeux sans mise, ou bénéfice d’une mise gagnée).' },
 ];
 
 const EMPTY_ITEM: Omit<ShopItem, 'id'> = {
-  kind: 'role', name: '', description: '', price: 100, roleId: null, durationHours: null, amount: null, rarity: null,
+  kind: 'mystery_box', name: '', description: '', price: 100, roleId: null, durationHours: null, amount: null, rarity: null,
   emoji: null, stock: null, enabled: true,
 };
 
@@ -77,11 +86,11 @@ export class EconomyTab {
   private readonly api = inject(ApiService);
   protected readonly store = inject(GuildStore);
   protected readonly i18n = inject(I18n);
-  protected readonly roleColor = roleColor;
   protected readonly gains = GAINS;
   protected readonly spending = SPENDING;
   protected readonly games = GAMES;
   protected readonly casino = CASINO;
+  protected readonly bonus = BONUS;
   protected readonly kinds = KINDS;
   protected readonly boosts = [150, 200, 300];
   protected readonly rarities = signal<GachaRarity[]>([]);
@@ -92,7 +101,6 @@ export class EconomyTab {
   /** Article en cours d'écriture : nouveau (id null) ou modifié */
   protected readonly editing = signal<{ id: number | null; item: Omit<ShopItem, 'id'> } | null>(null);
 
-  protected readonly assignable = computed(() => this.store.details()?.roles.filter((r) => r.assignable) ?? []);
   protected readonly disabled = computed(() => {
     const settings = this.store.details()?.settings;
     return !!settings && !settings.modules.includes('economy');
@@ -113,10 +121,6 @@ export class EconomyTab {
     return `${value.toLocaleString(this.i18n.locale())} ${o?.currencyEmoji ?? '🪙'}`;
   }
 
-  protected roleName(id: string | null): string {
-    return this.store.details()?.roles.find((r) => r.id === id)?.name ?? '?';
-  }
-
   protected kindOf(kind: ItemKind) {
     return KINDS.find((k) => k.kind === kind)!;
   }
@@ -131,8 +135,6 @@ export class EconomyTab {
   protected effect(item: ShopItem): string {
     const t = (text: string, values: Record<string, string | number> = {}) => this.i18n.t(text, values);
     switch (item.kind) {
-      case 'role':
-        return this.roleName(item.roleId) + (item.durationHours ? ` · ${t('{hours} h', { hours: item.durationHours })}` : '');
       case 'xp_boost':
         return t('XP ×{x} pendant {hours} h', { x: (item.amount ?? 100) / 100, hours: item.durationHours ?? 0 });
       case 'coin_boost':
@@ -143,6 +145,10 @@ export class EconomyTab {
         return t('{count} tirages', { count: item.amount ?? 0 });
       case 'daily_double':
         return t('{count} /daily doublés', { count: item.amount ?? 0 });
+      case 'wheel_spin':
+        return t('{count} tours de roue', { count: item.amount ?? 0 });
+      case 'double_win':
+        return t('{count} gains doublés', { count: item.amount ?? 0 });
       case 'badge':
         return `${item.emoji} ${t('Badge')}`;
       case 'gacha':
@@ -158,8 +164,18 @@ export class EconomyTab {
     if (kind === 'xp_boost' || kind === 'coin_boost') Object.assign(item, { amount: 200, durationHours: item.durationHours ?? 24 });
     if (kind === 'gacha_pack') item.amount = 5;
     if (kind === 'daily_double') item.amount = 3;
+    if (kind === 'wheel_spin') item.amount = 3;
+    if (kind === 'double_win') item.amount = 1;
     if (kind === 'xp_pack') item.amount = 500;
     if (kind === 'gacha') item.rarity = item.rarity ?? 'epic';
+  }
+
+  /** Ajoute ou retire un salon des coffres sauvages */
+  protected toggleChestChannel(id: string): void {
+    const o = this.options();
+    if (!o) return;
+    const list = o.chestChannels;
+    this.options.set({ ...o, chestChannels: list.includes(id) ? list.filter((c) => c !== id) : [...list, id] });
   }
 
   protected edit(item?: ShopItem): void {
@@ -171,7 +187,7 @@ export class EconomyTab {
     if (!o) return;
     try {
       const values = { ...o } as Record<string, unknown>;
-      for (const field of [...GAINS, ...GAMES, ...SPENDING, ...CASINO]) values[field.key] = Number(values[field.key]);
+      for (const field of [...GAINS, ...GAMES, ...SPENDING, ...CASINO, ...BONUS]) values[field.key] = Number(values[field.key]);
       this.options.set(await this.api.saveOptions<EconomyOptions>(this.store.id(), 'economy', values));
       this.message.set({ ok: true, text: 'Réglages enregistrés : le bot les applique tout de suite.' });
     } catch (error) {
@@ -187,7 +203,7 @@ export class EconomyTab {
     const body = {
       ...item,
       price: Number(item.price),
-      roleId: item.kind === 'role' ? item.roleId || null : null,
+      roleId: null,
       durationHours: blank(item.durationHours) ? null : Number(item.durationHours),
       amount: blank(item.amount) ? null : Number(item.amount),
       stock: blank(item.stock) ? null : Number(item.stock),

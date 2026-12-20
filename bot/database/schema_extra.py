@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS ShopPurchases (
     Ended BOOLEAN NOT NULL DEFAULT FALSE, CreatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS ShopPurchasesExpiry ON ShopPurchases (ExpiresAt) WHERE NOT Ended AND ExpiresAt IS NOT NULL;
--- Types d'articles : role, custom (géré par un admin), xp_boost (Amount = multiplicateur en %, durée),
+-- Types d'articles : xp_boost (Amount = multiplicateur en %, durée),
 -- xp_pack (Amount = XP), gacha (Rarity = rareté minimum), streak_shield, color, crime
 ALTER TABLE ShopItems ADD COLUMN IF NOT EXISTS Kind TEXT NOT NULL DEFAULT 'role';
 ALTER TABLE ShopItems ADD COLUMN IF NOT EXISTS Amount INTEGER;
@@ -73,4 +73,10 @@ CREATE TABLE IF NOT EXISTS GameXp (
 UPDATE GuildSettings SET Options = jsonb_set(Options, '{economy}', (Options -> 'economy') - 'gameWin' || jsonb_build_object(
     'hangmanWin', Options -> 'economy' -> 'gameWin', 'rpsWin', Options -> 'economy' -> 'gameWin'))
 WHERE Options -> 'economy' ? 'gameWin';
+-- Rôle et récompense gérée par un admin retirés de la boutique (les rôles temporaires déjà vendus expirent quand même)
+DELETE FROM ShopItems WHERE Kind IN ('role', 'custom');
+-- /roue (un tour gratuit toutes les 20 h, tours achetés en réserve) et « Double ou rien » (prochains gains doublés)
+ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS LastSpin TIMESTAMPTZ;
+ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS Spins INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS DoubleWins INTEGER NOT NULL DEFAULT 0;
 """

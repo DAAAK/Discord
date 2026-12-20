@@ -26,6 +26,10 @@ class WalletCommands:
             embed.add_field(name=t(language, "economy.shields"), value=f"🛡️ × {wallet['shields']}")
         if wallet["doubledailies"]:
             embed.add_field(name=t(language, "economy.double_dailies"), value=f"📅 × {wallet['doubledailies']}")
+        if wallet["spins"]:
+            embed.add_field(name=t(language, "economy.spins"), value=f"🎡 × {wallet['spins']}")
+        if wallet["doublewins"]:
+            embed.add_field(name=t(language, "economy.double_wins"), value=f"🎲 × {wallet['doublewins']}")
         badges = await self.bot.database.get_badges(interaction.guild_id, member.id)
         if badges:
             embed.add_field(name=t(language, "economy.badges"), inline=False,

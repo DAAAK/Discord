@@ -242,8 +242,8 @@ export interface MemberList {
 
 /** Article de la boutique (acheté avec /shop sur Discord) */
 export type ItemKind =
-  | 'role' | 'custom' | 'xp_boost' | 'xp_pack' | 'gacha' | 'streak_shield' | 'color' | 'crime'
-  | 'mystery_box' | 'gacha_pack' | 'coin_boost' | 'daily_double' | 'badge' | 'golden_poster';
+  | 'xp_boost' | 'xp_pack' | 'gacha' | 'streak_shield' | 'color' | 'crime' | 'mystery_box' | 'gacha_pack'
+  | 'coin_boost' | 'daily_double' | 'badge' | 'golden_poster' | 'wheel_spin' | 'double_win';
 
 export interface ShopItem {
   id: number;
@@ -253,7 +253,7 @@ export interface ShopItem {
   price: number;
   roleId: string | null;
   durationHours: number | null;
-  /** xp_boost : multiplicateur en % (200 = ×2) ; xp_pack : XP donnée */
+  /** xp_boost : multiplicateur en % (200 = ×2) ; xp_pack : XP donnée ; wheel_spin, double_win : nombre */
   amount: number | null;
   /** gacha : rareté minimum */
   rarity: string | null;
@@ -285,6 +285,13 @@ export interface EconomyOptions {
   higherLowerEdge: number;
   gachaSkipPrice: number;
   gachaPremiumPrice: number;
+  wheelCoins: number;
+  wheelJackpot: number;
+  chestEveryMinutes: number;
+  /** Salons où les coffres sauvages peuvent apparaître (vide : aucun coffre) */
+  chestChannels: string[];
+  chestCoins: number;
+  chestItemChance: number;
 }
 
 export interface EconomyOverview {

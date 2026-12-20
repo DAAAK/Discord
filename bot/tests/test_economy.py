@@ -42,6 +42,13 @@ class Wallets:
         return self.boost
 
     xp: dict = {}
+    doubles = 0  # charges « Double ou rien »
+
+    async def use_double_win(self, _guild, _user):
+        if self.doubles <= 0:
+            return False
+        self.doubles -= 1
+        return True
 
     async def cap_game_xp(self, _guild, _user, amount, cap):
         return amount if cap <= 0 else min(amount, cap)
@@ -141,10 +148,10 @@ def test_color_and_crime_inputs_are_checked():
 def test_every_item_kind_is_described():
     base = {"roleid": 5, "durationhours": 24, "amount": 200, "rarity": "epic", "emoji": "👑"}
     texts = {kind: describe({**base, "kind": kind}, "fr") for kind in
-             ("role", "custom", "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime", "mystery_box",
-              "gacha_pack", "coin_boost", "daily_double", "badge", "golden_poster")}
+             ("xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime", "mystery_box", "gacha_pack",
+              "coin_boost", "daily_double", "badge", "golden_poster", "wheel_spin", "double_win")}
     assert texts["xp_boost"] == "⚡ XP ×2 pendant 24 h"
-    assert "Épique" in texts["gacha"] and "<@&5>" in texts["role"]
+    assert "Épique" in texts["gacha"] and "200" in texts["wheel_spin"]
     assert not any(text.startswith("economy.") for text in texts.values())
 
 
@@ -155,7 +162,7 @@ def test_purchase_gives_the_item_or_refunds_it():
         log, refunded, crimes = [], [], {}
         items = [{"id": 1, "kind": "crime", "name": "Crime", "price": 50, "roleid": None, "durationhours": None,
                   "amount": None, "rarity": None, "stock": None, "description": ""},
-                 {"id": 2, "kind": "role", "name": "VIP", "price": 80, "roleid": 9, "durationhours": None,
+                 {"id": 2, "kind": "color", "name": "Couleur", "price": 80, "roleid": None, "durationhours": None,
                   "amount": None, "rarity": None, "stock": None, "description": ""}]
 
         class Database(Wallets):
@@ -172,17 +179,20 @@ def test_purchase_gives_the_item_or_refunds_it():
             async def set_crime(self, _guild, user, crime):
                 crimes[user] = crime
 
+            async def get_perks(self, _guild, _user):
+                return {"colorroleid": None}
+
         async def channel_for(*_):
             return None
 
-        async def add_roles(*_args, **_kwargs):
+        async def create_role(*_args, **_kwargs):
             raise discord.Forbidden(SimpleNamespace(status=403, reason="no"), "no")
 
         bot = fake_bot(Database(u1=200))
         bot.guild_settings.channel_for = channel_for
         me = SimpleNamespace(guild_permissions=SimpleNamespace(manage_roles=True), top_role=99)
-        guild = SimpleNamespace(id=1, me=me, get_role=lambda _id: Role())
-        user = SimpleNamespace(id=1, mention="<@1>", roles=[], guild=guild, add_roles=add_roles)
+        guild = SimpleNamespace(id=1, me=me, get_role=lambda _id: None, create_role=create_role)
+        user = SimpleNamespace(id=1, mention="<@1>", roles=[], guild=guild, display_name="u1")
         inter = interaction(1, log)
         inter.user, inter.guild, inter.channel_id = user, guild, 10
         inter.response.is_done = lambda: bool(log)
@@ -195,14 +205,8 @@ def test_purchase_gives_the_item_or_refunds_it():
         assert crimes == {1: "vol de cookies"} and "vol de cookies" in log[0][0][0]
 
         log.clear()
-        await buy_item(SimpleNamespace(bot=bot), inter, 2)  # Discord refuse le rôle : remboursé
+        await buy_item(SimpleNamespace(bot=bot), inter, 2, 0xFF0000)  # Discord refuse le rôle de couleur : remboursé
         assert refunded == [2] and log[-1][1]["ephemeral"] is True
-
-    class Role:
-        managed, mention = False, "<@&9>"
-
-        def __ge__(self, _other):
-            return False
 
     import discord
     asyncio.run(scenario())

@@ -3,7 +3,7 @@ from discord.ext import tasks
 
 
 class ShopRoleExpiry:
-    """Retire les rôles temporaires achetés à la boutique quand leur durée est passée."""
+    """Retire les rôles temporaires achetés à la boutique (avant le retrait des rôles) quand leur durée est passée."""
 
     @tasks.loop(minutes=1)
     async def expire_shop_roles(self) -> None:

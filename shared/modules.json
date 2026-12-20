@@ -52,7 +52,7 @@
     },
     "manage_roles": {
       "label": "Gérer les rôles",
-      "reason": "Récompenses de niveau, rôles en libre-service, rôles de la boutique",
+      "reason": "Récompenses de niveau, rôles en libre-service, couleurs de pseudo de la boutique",
       "bit": "268435456"
     },
     "connect": {
@@ -189,7 +189,7 @@
       "key": "economy",
       "label": "Économie",
       "emoji": "🪙",
-      "description": "Monnaie du serveur : /daily, /balance, /pay, /shop, mises sur les jeux",
+      "description": "Monnaie du serveur : /daily, /balance, /pay, /shop, /roue, coffres sauvages, mises sur les jeux",
       "cogs": [
         "EconomyCog"
       ],
@@ -330,7 +330,13 @@
       "slotsPair": 150,
       "higherLowerEdge": 5,
       "gachaSkipPrice": 150,
-      "gachaPremiumPrice": 600
+      "gachaPremiumPrice": 600,
+      "wheelCoins": 100,
+      "wheelJackpot": 2000,
+      "chestEveryMinutes": 60,
+      "chestChannels": [],
+      "chestCoins": 100,
+      "chestItemChance": 30
     }
   },
   "placeholders": {
@@ -401,7 +407,7 @@
         },
         "economy": {
           "label": "Economy",
-          "description": "Server currency: /daily, /balance, /pay, /shop, bets on games"
+          "description": "Server currency: /daily, /balance, /pay, /shop, /roue, wild chests, bets on games"
         }
       },
       "options": {

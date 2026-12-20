@@ -2,8 +2,8 @@ import { pool } from "./pool.js";
 
 /** Article de la boutique (créé ici, acheté avec /shop sur Discord). */
 export const ITEM_KINDS = [
-  "role", "custom", "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime",
-  "mystery_box", "gacha_pack", "coin_boost", "daily_double", "badge", "golden_poster",
+  "xp_boost", "xp_pack", "gacha", "streak_shield", "color", "crime",
+  "mystery_box", "gacha_pack", "coin_boost", "daily_double", "badge", "golden_poster", "wheel_spin", "double_win",
 ] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
@@ -15,7 +15,7 @@ export interface ShopItem {
   price: number;
   roleId: string | null;
   durationHours: number | null;
-  /** xp_boost : multiplicateur en % (200 = ×2) ; xp_pack : XP donnée */
+  /** xp_boost : multiplicateur en % (200 = ×2) ; xp_pack : XP donnée ; wheel_spin, double_win : nombre */
   amount: number | null;
   /** gacha : rareté minimum */
   rarity: string | null;

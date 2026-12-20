@@ -63,9 +63,28 @@
       }
       <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
 
+      <h2 class="spaced">{{ 'Roue et coffres sauvages' | t }}</h2>
+      @for (f of bonus; track f.key) {
+        <label class="field">
+          <span>{{ f.label | t }}</span>
+          <input type="number" [min]="f.min" [max]="f.max ?? null" [(ngModel)]="$any(o)[f.key]" />
+          <small>{{ f.hint | t }}</small>
+        </label>
+      }
+      <div class="field">
+        <span>{{ 'Salons des coffres sauvages' | t }}</span>
+        <div class="chips">
+          @for (c of store.details()?.channels; track c.id) {
+            <button class="chip" [class.on]="o.chestChannels.includes(c.id)" (click)="toggleChestChannel(c.id)">#{{ c.name }}</button>
+          }
+        </div>
+        <small>{{ 'Aucun salon choisi = pas de coffre sauvage.' | t }}</small>
+      </div>
+      <button class="btn" (click)="saveOptions()">{{ 'Enregistrer' | t }}</button>
+
       <h2 class="spaced">{{ 'Sur Discord' | t }}</h2>
       <p class="muted">
-        <code>/daily</code> <code>/balance</code> <code>/richest</code> <code>/pay</code> <code>/shop</code>
+        <code>/daily</code> <code>/balance</code> <code>/richest</code> <code>/pay</code> <code>/shop</code> <code>/roue</code>
         <code>/gacha-premium</code> · {{ 'admins :' | t }} <code>/add-coins</code> <code>/remove-coins</code>
       </p>
     </section>
@@ -79,7 +98,7 @@
       <button class="btn small" [disabled]="ov.items.length >= ov.maxItems" (click)="edit()">{{ '+ Ajouter un article' | t }}</button>
     }
   </div>
-  <p class="muted">{{ "Les membres achètent avec /shop, pour eux ou pour offrir (/shop offrir_a). Le bot donne l'article tout seul (rôle, boost, XP, persos, coffre, badge…) et rembourse s'il n'y arrive pas ; une récompense gérée par un admin est annoncée dans le salon de la boutique." | t }}</p>
+  <p class="muted">{{ "Les membres achètent avec /shop, pour eux ou pour offrir (/shop offrir_a). Le bot donne l'article tout seul (boost, XP, persos, coffre, badge, tours de roue…) et rembourse s'il n'y arrive pas." | t }}</p>
 
   @if (editing(); as e) {
     <div class="editor">
@@ -123,29 +142,22 @@
         </div>
       }
       @switch (e.item.kind) {
-        @case ('role') {
-          <div class="pair">
-            <label class="field">
-              <span>{{ 'Rôle donné' | t }}</span>
-              <select [(ngModel)]="e.item.roleId">
-                <option [ngValue]="null" disabled>{{ 'Choisir…' | t }}</option>
-                @for (r of assignable(); track r.id) {
-                  <option [ngValue]="r.id">{{ r.name }}</option>
-                }
-              </select>
-              <small>{{ 'Seuls les rôles sous celui du bot sont proposés.' | t }}</small>
-            </label>
-            <label class="field">
-              <span>{{ 'Durée du rôle (heures)' | t }}</span>
-              <input type="number" min="1" max="8760" [(ngModel)]="e.item.durationHours" />
-              <small>{{ 'Vide = rôle gardé pour toujours.' | t }}</small>
-            </label>
-          </div>
-        }
         @case ('gacha_pack') {
           <label class="field">
             <span>{{ 'Nombre de tirages' | t }}</span>
             <input type="number" min="2" max="10" [(ngModel)]="e.item.amount" />
+          </label>
+        }
+        @case ('wheel_spin') {
+          <label class="field">
+            <span>{{ 'Nombre de tours' | t }}</span>
+            <input type="number" min="1" max="50" [(ngModel)]="e.item.amount" />
+          </label>
+        }
+        @case ('double_win') {
+          <label class="field">
+            <span>{{ 'Nombre de gains doublés' | t }}</span>
+            <input type="number" min="1" max="20" [(ngModel)]="e.item.amount" />
           </label>
         }
         @case ('daily_double') {

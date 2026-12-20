@@ -9,17 +9,13 @@ def _times(item: dict) -> str:
 
 def describe(item: dict, language: str) -> str:
     kind, hours, amount = item["kind"], item["durationhours"], item["amount"]
-    if kind == "role":
-        role = f"<@&{item['roleid']}>"
-        return t(language, "economy.item_role_hours", role=role, hours=hours) if hours \
-            else t(language, "economy.item_role", role=role)
     if kind == "xp_boost":
         return t(language, "economy.item_xp_boost", multiplier=_times(item), hours=hours)
     if kind == "coin_boost":
         return t(language, "economy.item_coin_boost", multiplier=_times(item), hours=hours)
     if kind == "xp_pack":
         return t(language, "economy.item_xp_pack", xp=amount)
-    if kind in ("gacha_pack", "daily_double"):
+    if kind in ("gacha_pack", "daily_double", "wheel_spin", "double_win"):
         return t(language, f"economy.item_{kind}", count=amount)
     if kind == "gacha":
         rarity = BY_KEY[item["rarity"]]

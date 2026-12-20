@@ -12,8 +12,6 @@ import {
   updateShopItem,
   type ShopItem,
 } from "../../db/economy.js";
-import { botMember, guild as fetchGuild } from "../../discord/bot.js";
-import { guildRoles } from "./details.js";
 import { GACHA } from "./gacha.js";
 import { guildIdOf } from "./params.js";
 
@@ -25,10 +23,10 @@ const isInt = (value: unknown, min: number, max: number) =>
 
 const BOOSTS = [150, 200, 300]; // ×1,5, ×2, ×3
 
-/** Article propre, ou le texte de la première erreur. Les champs inutiles pour le type sont mis à null. */
-async function readItem(req: Request): Promise<Omit<ShopItem, "id"> | string> {
-  const { name, description, price, roleId, durationHours, stock, enabled, amount, rarity, emoji } = req.body ?? {};
-  const kind = req.body?.kind ?? (roleId ? "role" : "custom");
+/** Article propre, ou le texte de la première erreur. Les champs inutiles pour le type sont mis à null.
+ *  Plus de rôle ni de récompense gérée par un admin : le bot donne tout lui-même. */
+function readItem(req: Request): Omit<ShopItem, "id"> | string {
+  const { kind, name, description, price, durationHours, stock, enabled, amount, rarity, emoji } = req.body ?? {};
 
   if (!ITEM_KINDS.includes(kind)) return "Type d'article inconnu";
   if (typeof name !== "string" || !name.trim() || name.length > 80) return "Nom obligatoire (80 caractères max)";
@@ -44,16 +42,7 @@ async function readItem(req: Request): Promise<Omit<ShopItem, "id"> | string> {
     enabled: enabled !== false,
   };
 
-  if (kind === "role") {
-    if (durationHours != null && !isInt(durationHours, 1, 8760)) return "Durée : entre 1 et 8 760 heures (un an)";
-    // Même règle que les récompenses de niveau : le bot doit pouvoir donner ce rôle
-    const guildId = guildIdOf(req);
-    const [guild, member] = await Promise.all([fetchGuild(guildId), botMember(guildId)]);
-    if (!guildRoles(guild, member).find((role) => role.id === String(roleId ?? ""))?.assignable) {
-      return "Rôle introuvable, ou au-dessus du rôle du bot";
-    }
-    Object.assign(item, { roleId: String(roleId), durationHours: durationHours ?? null });
-  } else if (kind === "xp_boost" || kind === "coin_boost") {
+  if (kind === "xp_boost" || kind === "coin_boost") {
     if (!BOOSTS.includes(amount)) return "Boost : ×1,5, ×2 ou ×3";
     if (!isInt(durationHours, 1, 720)) return "Durée du boost : entre 1 et 720 heures (30 jours)";
     Object.assign(item, { amount, durationHours });
@@ -65,6 +54,12 @@ async function readItem(req: Request): Promise<Omit<ShopItem, "id"> | string> {
     item.amount = amount;
   } else if (kind === "daily_double") {
     if (!isInt(amount, 1, 30)) return "/daily doublés : entre 1 et 30";
+    item.amount = amount;
+  } else if (kind === "wheel_spin") {
+    if (!isInt(amount, 1, 50)) return "Tours de roue : entre 1 et 50";
+    item.amount = amount;
+  } else if (kind === "double_win") {
+    if (!isInt(amount, 1, 20)) return "Double ou rien : entre 1 et 20 gains doublés";
     item.amount = amount;
   } else if (kind === "badge") {
     if (typeof emoji !== "string" || !emoji.trim() || emoji.trim().length > 64) return "Badge : un emoji obligatoire";
@@ -85,7 +80,7 @@ economyRouter.get("/", async (req, res) => {
 
 economyRouter.post("/items", async (req, res) => {
   const guildId = guildIdOf(req);
-  const item = await readItem(req);
+  const item = readItem(req);
 
   if (typeof item === "string") {
     res.status(400).json({ error: item });
@@ -104,7 +99,7 @@ economyRouter.post("/items", async (req, res) => {
 economyRouter.put("/items/:itemId", async (req, res) => {
   const guildId = guildIdOf(req);
   const id = Number(req.params.itemId);
-  const item = await readItem(req);
+  const item = readItem(req);
 
   if (typeof item === "string") {
     res.status(400).json({ error: item });

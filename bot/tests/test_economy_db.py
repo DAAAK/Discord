@@ -105,7 +105,7 @@ def test_shop_purchase_stock_funds_refund_and_expiry():
 
         await db.add_coins(G, 1, 250)
         item, balance, purchase = await db.buy_shop_item(G, 1, vip)
-        assert (item["roleid"], balance) == (55, 150)
+        assert (item["price"], balance) == (100, 150)
         with pytest.raises(ShopError) as error:
             await db.buy_shop_item(G, 1, vip)
         assert error.value.reason == "stock"
@@ -117,7 +117,8 @@ def test_shop_purchase_stock_funds_refund_and_expiry():
 
         assert await db.expired_shop_roles() == []
         async with db.pool.acquire() as connection:
-            await connection.execute("UPDATE ShopPurchases SET ExpiresAt = NOW() - INTERVAL '1 minute'")
+            # ancien rôle temporaire (vendu avant le retrait des rôles de la boutique) : toujours retiré
+            await connection.execute("UPDATE ShopPurchases SET RoleId = 55, ExpiresAt = NOW() - INTERVAL '1 minute'")
         assert [p["id"] for p in await db.expired_shop_roles()] == [purchase]
         await db.end_shop_purchase(purchase)
         assert await db.expired_shop_roles() == []
@@ -215,4 +216,31 @@ def test_game_xp_is_capped_per_day():
         async with db.pool.acquire() as connection:  # le lendemain : on repart de zéro
             await connection.execute("UPDATE GameXp SET Day = CURRENT_DATE - 1 WHERE UserId = 1")
         assert await db.cap_game_xp(G, 1, 300, 500) == 300
+    run(scenario)
+
+
+def test_wheel_spins_and_double_wins():
+    async def scenario(db):
+        assert await db.take_spin(G, 1) == (True, 0)  # tour gratuit du jour
+        assert isinstance(await db.take_spin(G, 1), datetime)  # plus de tour : heure du prochain
+        assert await db.add_spins(G, 1, 2) == 2
+        assert await db.take_spin(G, 1) == (False, 1)  # tour acheté
+        async with db.pool.acquire() as connection:
+            await connection.execute("UPDATE Wallets SET LastSpin = NOW() - INTERVAL '21 hours'")
+        assert await db.take_spin(G, 1) == (True, 1)  # le gratuit passe avant les achetés
+
+        assert await db.use_double_win(G, 1) is False
+        assert await db.add_double_wins(G, 1, 1) == 1
+        assert await db.use_double_win(G, 1) is True and await db.use_double_win(G, 1) is False
+        wallet = await db.get_wallet(G, 1)
+        assert (wallet["spins"], wallet["doublewins"]) == (1, 0)
+    run(scenario)
+
+
+def test_old_role_and_custom_items_are_removed():
+    async def scenario(db):
+        await _item(db, 100, role=55)
+        await _item(db, 200)
+        await db.prepare_schema(None)  # la migration retire les rôles et récompenses gérées par un admin
+        assert await db.get_shop_items(G) == []
     run(scenario)
