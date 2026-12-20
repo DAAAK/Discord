@@ -23,6 +23,7 @@ _cache: dict[str, tuple[float, "Lyrics | None"]] = {}
 class Lyrics:
     synced: list[tuple[float, str]]  # (seconde, ligne), vide si pas de version synchronisée
     plain: str
+    duration: float | None = None  # durée du morceau chez LRCLIB (les horodatages valent pour cette version)
 
 
 def parse_lrc(text: str) -> list[tuple[float, str]]:
@@ -71,7 +72,8 @@ async def find_lyrics(title: str, uploader: str | None, duration: int | None) ->
         return None  # pas mis en cache : LRCLIB peut répondre au prochain clic
 
     match = best_match(results if isinstance(results, list) else [], title, uploader, duration)
-    lyrics = Lyrics(parse_lrc(match.get("syncedLyrics") or ""), match.get("plainLyrics") or "") if match else None
+    lyrics = (Lyrics(parse_lrc(match.get("syncedLyrics") or ""), match.get("plainLyrics") or "", match.get("duration"))
+              if match else None)
     if len(_cache) >= 300:
         _cache.clear()
     _cache[key] = (time.monotonic(), lyrics)

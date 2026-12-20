@@ -11,7 +11,8 @@ from cogs.games.replay import ReplayView
 from .catalog import catalog_songs
 from .choices import MODES, playlist_choices, theme_choices
 from .game import BlindtestGame
-from .tracks import songs_from_playlist, songs_from_theme
+from .music_search import search_songs
+from .tracks import songs_from_playlist
 
 
 class StartBlindtestCommand:
@@ -48,7 +49,7 @@ class StartBlindtestCommand:
         replay = ReplayView(self, self.blindtest, language, manches=manches, playlist=playlist, theme=theme, artiste=artiste,
                             mode=mode)
         lyrics = mode is not None and mode.value == "lyrics"
-        # Mode paroles : des vidéos « paroles » (calées sur l'album, comme LRCLIB) plutôt que des clips
+        # Mode paroles : YouTube Music (version album, comme LRCLIB) ; à défaut des vidéos « paroles »
         suffix = t(language, "blindtest.lyrics_search_suffix" if lyrics else "blindtest.search_suffix")
         refusal = await self._refusal(interaction, language)
 
@@ -62,12 +63,12 @@ class StartBlindtestCommand:
             songs = await songs_from_playlist(self.bot.database, interaction.guild_id, playlist)
             source = t(language, "blindtest.source_playlist", name=playlist)
         elif artiste:
-            songs = await songs_from_theme(artiste, suffix, artist=True)
+            songs = await search_songs(artiste, suffix, lyrics, artist=True)
             source = t(language, "blindtest.source_artist", name=artiste)
         else:
             theme = theme or t(language, "blindtest.default_theme")
             # Disney / anime : catalogue (que des bons morceaux) ; sinon recherche YouTube libre
-            songs = catalog_songs(theme, language) or await songs_from_theme(theme, suffix)
+            songs = catalog_songs(theme, language) or await search_songs(theme, suffix, lyrics)
             source = t(language, "blindtest.source_theme", name=theme)
 
         if songs is None:

@@ -80,3 +80,14 @@ def is_correct(guess: str, answers: set[str]) -> bool:
             return True
 
     return False
+
+
+def compact(text: str) -> str:
+    """Ce qui compte pour « exact » : les lettres et chiffres, sans accents ni majuscules, ponctuation
+    ni espaces (« J'suis » = « jsuis » = « j suis »)."""
+    return normalize(text).replace(" ", "")
+
+
+def is_exact(guess: str, puzzle) -> bool:
+    """Le message est-il la ligne exacte ? (majuscules, accents, ponctuation et espaces ignorés)"""
+    return bool(puzzle.answer) and compact(BRACKETS.sub(" ", guess)) == puzzle.answer

@@ -8,12 +8,13 @@ import discord
 from cogs.music.lyrics.lrclib import find_lyrics
 from utils.collector import MessageCollector
 
-from .answers import BRACKETS
+from .answers import BRACKETS, is_exact
 from .clips import STARTUP_CHECK, play_next
-from .lyrics_puzzle import Puzzle, is_exact, make_puzzle, render
+from .lyrics_puzzle import Puzzle, make_puzzle, render
 from .song import Song
 
 ANSWER_AFTER = 25  # secondes pour trouver la suite, une fois la musique coupée
+SAME_AUDIO = 2  # secondes d'écart de durée tolérées : au-delà, pas le même enregistrement que LRCLIB
 
 
 async def prepare_lyrics(song: Song, info: dict) -> bool:
@@ -25,11 +26,16 @@ async def prepare_lyrics(song: Song, info: dict) -> bool:
     # chaînes de fans (« Paroles Musique »), dont le nom fausserait la recherche
     channel = None if " - " in title else info.get("uploader") or info.get("channel")
     lyrics = await find_lyrics(title, artist or channel, song.duration)
-    puzzle = make_puzzle(lyrics.synced) if lyrics else None
+    # Durées différentes (intro de clip, version radio…) : les horodatages ne collent pas à ce qu'on
+    # entend, la musique se couperait au mauvais moment. Morceau passé.
+    if lyrics is None or (lyrics.duration and song.duration and abs(lyrics.duration - song.duration) > SAME_AUDIO):
+        return False
+    puzzle = make_puzzle(lyrics.synced)
 
     if puzzle is None:
         return False
     song.clip, song.puzzle = (puzzle.start, puzzle.seconds), puzzle
+    song.title = title  # YouTube Music : « Van Halen » → « Kaaris - Van Halen » (affiché à la fin)
     return True
 
 

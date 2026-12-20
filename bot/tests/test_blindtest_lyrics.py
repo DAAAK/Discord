@@ -2,7 +2,8 @@ import asyncio
 import random
 
 from cogs.blindtest import clips
-from cogs.blindtest.lyrics_puzzle import is_exact, make_puzzle, render
+from cogs.blindtest.answers import is_exact
+from cogs.blindtest.lyrics_puzzle import make_puzzle, render
 from cogs.blindtest.song import Song
 
 SYNCED = [
@@ -24,6 +25,13 @@ def test_music_stops_right_before_the_line_to_find():
     # Seule la dernière ligne est cachée : ses mots d'au moins 3 lettres (« je » reste affiché)
     assert [blank.word for blank in puzzle.blanks] == ["chante", "encore", "jusqu", "matin"]
     assert {blank.line for blank in puzzle.blanks} == {3}
+
+
+def test_fast_rap_gets_more_lines_so_there_is_time_to_read():
+    fast = [(20.0 + 2 * n, f"Ligne rapide numero {n} avec plusieurs mots") for n in range(8)]
+    puzzle = make_puzzle(fast, random.Random(1))
+    assert len(puzzle.lines) == 5  # 4 lignes entendues (8 s de chant) avant la ligne à trouver
+    assert puzzle.seconds >= 8
 
 
 def test_no_puzzle_without_enough_sung_lines():
@@ -74,3 +82,19 @@ def test_lyrics_mode_skips_songs_without_lyrics_and_plays_the_lyrics_clip(monkey
 
     monkeypatch.setattr(clips, "YtdlAudio", lambda info, before_options, options: (before_options, options))
     assert clips.clip_source(info, song) == ("-ss 18", "-vn -t 14.6")
+
+
+def test_song_is_skipped_when_it_is_not_the_lyrics_recording(monkeypatch):
+    from cogs.blindtest import lyrics_round
+    from cogs.music.lyrics.lrclib import Lyrics
+
+    async def lyrics(*_args):
+        return Lyrics(SYNCED, "", 205)
+
+    monkeypatch.setattr(lyrics_round, "find_lyrics", lyrics)
+    clip = Song("Van Halen (Clip Officiel)", "a", 231)  # intro de clip : 26 s de plus que l'album
+    assert not asyncio.run(lyrics_round.prepare_lyrics(clip, {}))
+
+    album = Song("Van Halen", "b", 206)
+    assert asyncio.run(lyrics_round.prepare_lyrics(album, {"artist": "Kaaris", "track": "Van Halen"}))
+    assert album.title == "Kaaris - Van Halen" and album.clip == (album.puzzle.start, album.puzzle.seconds)

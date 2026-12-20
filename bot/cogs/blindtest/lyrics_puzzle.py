@@ -8,10 +8,10 @@ from dataclasses import dataclass, field
 
 from discord.utils import escape_markdown
 
-from .answers import BRACKETS, normalize
+from .answers import BRACKETS, compact, normalize
 
-HEARD = 3  # lignes entendues (affichées en entier) avant la coupure
-LINES = HEARD + 1  # + la ligne à trouver
+HEARD, MAX_HEARD = 3, 6  # lignes entendues (affichées en entier) avant la coupure
+MIN_HEARD = 8.0  # secondes de chant au moins avant la coupure (rap rapide : plus de lignes), le temps de lire
 MIN_BLANKS, MAX_BLANKS = 2, 8
 MIN_START = 15.0  # secondes : pas l'intro
 LEAD = 2  # secondes de musique avant la 1re ligne
@@ -43,12 +43,6 @@ class Puzzle:
         return len(self.blanks)
 
 
-def compact(text: str) -> str:
-    """Ce qui compte pour « exact » : les lettres et chiffres, sans accents ni majuscules, ponctuation
-    ni espaces (« J'suis » = « jsuis » = « j suis »)."""
-    return normalize(text).replace(" ", "")
-
-
 def _blanks(index: int, line: str) -> list[Blank]:
     """Les mots cachés de la ligne à trouver (au plus MAX_BLANKS : les plus longs), dans l'ordre. Les
     chœurs entre parenthèses (« (Sale pute!) ») restent affichés : ils ne font pas partie de la réponse."""
@@ -59,23 +53,33 @@ def _blanks(index: int, line: str) -> list[Blank]:
     return [Blank(index, match.start(), match.end(), match[0]) for match in kept]
 
 
-def make_puzzle(synced: list[tuple[float, str]], rng: random.Random | None = None) -> Puzzle | None:
-    """HEARD lignes chantées à la suite (sans pause instrumentale, après l'intro), puis la ligne à trouver."""
-    rng = rng or random.Random()
-    starts = [
-        i for i in range(len(synced) - LINES + 1)
-        if synced[i][0] >= MIN_START and all(text.strip() for _, text in synced[i:i + LINES])
-        and synced[i + HEARD][0] - synced[i][0] + LEAD <= MAX_CLIP
-    ]
-    rng.shuffle(starts)
+def _windows(synced: list[tuple[float, str]]) -> list[tuple[int, int]]:
+    """(première ligne entendue, ligne à trouver) : lignes chantées à la suite (sans pause instrumentale),
+    après l'intro, au moins MIN_HEARD s de chant avant la coupure, l'extrait tenant dans MAX_CLIP s."""
+    windows = []
+    for i in range(len(synced)):
+        for hidden in range(i + HEARD, min(i + MAX_HEARD, len(synced) - 1) + 1):
+            span = synced[hidden][0] - synced[i][0]
+            if synced[i][0] < MIN_START or not synced[hidden][1].strip() or span + LEAD > MAX_CLIP:
+                break
+            if span >= MIN_HEARD and all(text.strip() for _, text in synced[i:hidden]):
+                windows.append((i, hidden))
+                break
+    return windows
 
-    for i in starts:
-        lines = [text.strip() for _, text in synced[i:i + LINES]]
-        blanks = _blanks(HEARD, lines[HEARD])
+
+def make_puzzle(synced: list[tuple[float, str]], rng: random.Random | None = None) -> Puzzle | None:
+    rng = rng or random.Random()
+    windows = _windows(synced)
+    rng.shuffle(windows)
+
+    for i, hidden in windows:
+        lines = [text.strip() for _, text in synced[i:hidden + 1]]
+        blanks = _blanks(len(lines) - 1, lines[-1])
         if len(blanks) >= MIN_BLANKS:
             start = max(0, int(synced[i][0] - LEAD))
-            answer = compact(BRACKETS.sub(" ", lines[HEARD]))
-            return Puzzle(lines, start, round(synced[i + HEARD][0] - CUT_EARLY - start, 1), blanks, answer)
+            answer = compact(BRACKETS.sub(" ", lines[-1]))
+            return Puzzle(lines, start, round(synced[hidden][0] - CUT_EARLY - start, 1), blanks, answer)
     return None
 
 
@@ -90,8 +94,3 @@ def render(puzzle: Puzzle, reveal: bool = False) -> str:
             cursor = blank.end
         shown.append("> " + text + escape_markdown(line[cursor:]))
     return "\n".join(shown)
-
-
-def is_exact(guess: str, puzzle: Puzzle) -> bool:
-    """Le message est-il la ligne exacte ? (majuscules, accents, ponctuation et espaces ignorés)"""
-    return bool(puzzle.answer) and compact(BRACKETS.sub(" ", guess)) == puzzle.answer
