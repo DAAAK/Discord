@@ -8,9 +8,6 @@ from .lrclib import find_lyrics
 from .page import LIFETIME, LyricsPage
 from .render import lyrics_embed, seconds_to_next_line
 
-# Le son compté est celui ENVOYÉ : on l'entend ~0,8 s plus tard (réseau + tampon audio de Discord),
-# moins ~0,3 s pour que la page modifiée s'affiche. Le reste se règle avec ⏪ / ⏩.
-AUDIO_DELAY = 0.5
 MIN_WAIT, MAX_WAIT = 1.0, 5.0  # pas plus d'une modification par seconde ; la barre avance au moins toutes les 5 s
 IDLE_WAIT = 5.0  # paroles introuvables ou non synchronisées : la barre avance quand même
 IDLE_STOP = 20.0  # plus rien en cours depuis 20 s : la page s'arrête
@@ -43,12 +40,15 @@ async def follow_lyrics(cog, guild: discord.Guild, interaction: discord.Interact
             if current is not track:  # nouveau morceau : ses paroles à lui
                 track = current
                 lyrics = await find_lyrics(track.title, track.uploader, track.duration)
+                page.starts = [start for start, _ in lyrics.synced] if lyrics else []
+                page.sent_position = lambda followed=track: playing_position(guild, followed)
 
             position = playing_position(guild, track)
-            heard = max(0.0, (position or 0) - AUDIO_DELAY + page.offset)
+            heard = page.heard(position or 0)
             embed = lyrics_embed(track, lyrics, heard)
-            if page.offset:
-                embed.set_footer(text=f"Décalage : {page.offset:+.1f} s".replace(".", ","))
+            if page.starts:
+                offset = f" • décalage {page.offset:+.1f} s".replace(".", ",") if page.offset else ""
+                embed.set_footer(text=f"🎙️ Synchro : clique quand tu entends une ligne commencer{offset}")
             await interaction.edit_original_response(content=None, embed=embed, view=page)
 
             if position is None:

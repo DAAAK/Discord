@@ -3,6 +3,7 @@ import asyncio
 from types import SimpleNamespace
 
 from cogs.music.lyrics import live, lrclib
+from cogs.music.lyrics import page as page_module
 from cogs.music.lyrics.lrclib import Lyrics, best_match, parse_lrc, search_text
 from cogs.music.lyrics.page import LyricsPage
 from cogs.music.lyrics.render import current_index, lyrics_embed, seconds_to_next_line
@@ -49,6 +50,10 @@ class Page:
 
     def __init__(self, on_pause, offset=0.0):
         self.offset, self.on_pause, self.stopped = offset, on_pause, False
+        self.starts, self.sent_position = [], None
+
+    def heard(self, sent):
+        return LyricsPage.heard(self, sent)
 
     async def pause(self, seconds):
         self.on_pause(round(seconds, 2))
@@ -91,7 +96,7 @@ def test_live_page_follows_the_heard_position_and_the_next_track(monkeypatch):
 
     edits = run_live(monkeypatch, state, voice, on_pause)
     # 61,2 s envoyées = 60,7 s entendues : la 2e ligne (61,05 s) n'est pas encore chantée
-    assert edits[0] == "### Bats les couilles de l'Himalaya" and live.AUDIO_DELAY == 0.5
+    assert edits[0] == "### Bats les couilles de l'Himalaya" and page_module.AUDIO_DELAY == 0.5
     assert pauses[0] == 1.0  # ligne suivante dans 0,35 s : mais pas plus d'une modification par seconde
     assert edits[1:3] == ["😶 Pas de paroles trouvées pour ce morceau."] * 2  # Zoo (chargement puis lecture)
     assert pauses[1:3] == [1.0, 5.0] and edits[-1] == "⏹️ Plus de musique en cours."
@@ -168,3 +173,27 @@ def test_track_end_logs_say_skip_or_cut_stream(capsys):
     guild.voice_client.source.position = 288.0  # fin normale : rien à signaler
     cog.log_track_end(guild, None)
     assert capsys.readouterr().out == ""
+
+
+def test_sync_snaps_to_the_line_the_member_just_heard():
+    async def scenario():
+        page = LyricsPage(5, 6)
+        page.starts = [start for start, _ in parse_lrc(LRC)]  # 58,95 / 61,05 / 63,19
+        # Le membre entend « Bats les couilles, j'vise plus le sommet » (61,05 s) et clique : le bot a alors
+        # envoyé 62,6 s de son (1,2 s de délai chez lui + 0,35 s de réflexe)
+        page.sent_position = lambda: 62.6
+        await page.sync.callback(SimpleNamespace(response=SimpleNamespace(defer=_noop)))
+        assert page.offset == -0.7 and page.nudge.is_set()
+        assert round(page.heard(62.6 - page_module.REACTION), 2) == 61.05  # la ligne tombe pile
+        assert LyricsPage(5, 6).offset == -0.7  # retenu pour ses prochaines pages
+
+        replies = []
+
+        async def send_message(text, **_):
+            replies.append(text)
+        page.starts = []  # pas de paroles synchronisées : rien à caler
+        await page.sync.callback(SimpleNamespace(response=SimpleNamespace(send_message=send_message)))
+        page.starts, page.sent_position = [10.0, 40.0], lambda: 25.9  # clic au milieu d'un long blanc
+        await page.sync.callback(SimpleNamespace(response=SimpleNamespace(send_message=send_message)))
+        assert "Pas de paroles" in replies[0] and "pile" in replies[1] and page.offset == -0.7
+    asyncio.run(scenario())
