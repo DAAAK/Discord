@@ -18,7 +18,7 @@ from .rarity import BY_KEY, Rarity
 from .roll import xp_line
 
 PRIORITY_SECONDS = 10
-LINES_FIELD = 2  # champs de la carte : rareté, popularité, lignes (claim, XP…), prochain tirage
+LINES_FIELD = 2  # champs de la carte : rareté, popularité, lignes (claim, XP…), tirages restants
 CUSTOM_ID = "gacha:claim:{character}:{rarity}:{rank}:{roller}:{started}"
 NO_PING = discord.AllowedMentions.none()
 

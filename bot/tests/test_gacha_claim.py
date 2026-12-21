@@ -63,10 +63,10 @@ def click(user_id, log, database, message):
                            response=SimpleNamespace(send_message=send_message, edit_message=edit_message))
 
 
-def card_message(character, rarity, rank, next_roll=None):
+def card_message(character, rarity, rank, rolls_left=None):
     async def edit(**kwargs):
         message.view = kwargs["view"]
-    embed = card_embed(character, rarity, rank, "fr", ["🎴 Libre !"], next_roll)
+    embed = card_embed(character, rarity, rank, "fr", ["🎴 Libre !"], rolls_left)
     message = SimpleNamespace(embeds=[embed], view="claim", edit=edit)
     return message
 
@@ -74,7 +74,7 @@ def card_message(character, rarity, rank, next_roll=None):
 def test_roller_has_priority_then_first_click_wins(monkeypatch):
     async def scenario():
         database, log = Cards(), []
-        message = card_message(GOJO, BY_KEY["mythic"], 3, next_roll=1_900_000_000)
+        message = card_message(GOJO, BY_KEY["mythic"], 3, rolls_left="🎲 4/5")
         button = ClaimButton.view(7, BY_KEY["mythic"], 3, 1, "fr").children[0]
         await button.callback(click(2, log, database, message))  # pendant la priorité du lanceur : refusé
         assert log[-1][0] == "refused" and "Priorité à <@1>" in log[-1][2]
@@ -85,7 +85,7 @@ def test_roller_has_priority_then_first_click_wins(monkeypatch):
         assert [entry[:2] for entry in log[1:]] == [("claimed", 2), ("announce", 2), ("refused", 3)]
         assert "+50 XP" in log[1][2] and "**Gojo**" in log[2][2] and database.owners == {7: 2}
         assert database.claims == {2}  # 3 n'a pas utilisé son claim
-        assert message.view is None and len(message.embeds[0].fields) == 4  # le prochain tirage reste affiché
+        assert message.view is None and len(message.embeds[0].fields) == 4  # les tirages restants restent affichés
 
         miku = Character(8, "Miku", None, None, None)
         other = ClaimButton.view(8, BY_KEY["rare"], 1200, 2, "fr").children[0]
@@ -142,7 +142,7 @@ def test_a_taken_character_shows_its_owner_and_pays_both(monkeypatch):
         async def followup(*args, **kwargs):
             sent.append(kwargs)
         inter = SimpleNamespace(user=member(1), guild_id=1, followup=SimpleNamespace(send=followup))
-        assert await cog.roll_for_claim(inter, BY_KEY["mythic"], 60)
+        assert await cog.roll_for_claim(inter, BY_KEY["mythic"], "🎲 4/5")
         text = sent[0]["embed"].fields[2].value
         assert "Appartient déjà à <@5>" in text and "view" not in sent[0]
         assert database.balances[5] == 20 and database.balances[1] == 10  # réglages par défaut

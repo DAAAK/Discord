@@ -43,6 +43,7 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
   },
   gacha: {
     cooldownMinutes: { type: "int", min: 5, max: 1440 },
+    rollsPerCooldown: { type: "int", min: 1, max: 50 },
     claimCooldownMinutes: { type: "int", min: 0, max: 10080 },
     takenOwnerCoins: { type: "int", min: 0, max: 1_000_000 },
     takenRollerCoins: { type: "int", min: 0, max: 1_000_000 },

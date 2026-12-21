@@ -207,6 +207,8 @@ test("gacha : délai réglable, raretés et collectionneurs", { skip }, async ()
   assert.equal((await call(`${G}/options/gacha`)).body.cooldownMinutes, 60);
   assert.equal((await call(`${G}/options/gacha`, "PUT", { cooldownMinutes: 1 })).status, 400);
   assert.equal((await call(`${G}/options/gacha`, "PUT", { cooldownMinutes: 120 })).body.cooldownMinutes, 120);
+  assert.equal((await call(`${G}/options/gacha`)).body.rollsPerCooldown, 5);
+  assert.equal((await call(`${G}/options/gacha`, "PUT", { rollsPerCooldown: 0 })).status, 400);
 
   const { body } = await call(`${G}/gacha`);
   assert.equal(body.rarities.length, 5);

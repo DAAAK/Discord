@@ -9,6 +9,8 @@ REFUND = {"mythic": 1000, "legendary": 400, "epic": 150, "rare": 60, "common": 2
 _PRICE = "CASE Rarity " + " ".join(f"WHEN '{key}' THEN {coins}" for key, coins in REFUND.items()) + " ELSE 20 END"
 
 GACHA_SCHEMA = f"""
+-- Plusieurs tirages par période : LastRollAt = début de la période (1er tirage), Used = tirages déjà faits
+ALTER TABLE GachaRolls ADD COLUMN IF NOT EXISTS Used INTEGER NOT NULL DEFAULT 1;
 -- Délai entre deux claims de chaque membre (bouton « Claim » sous /gacha)
 CREATE TABLE IF NOT EXISTS GachaClaims (
     GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, LastClaimAt TIMESTAMPTZ NOT NULL,

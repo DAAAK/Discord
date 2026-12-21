@@ -24,12 +24,16 @@ def test_gacha_cooldown_exclusive_cards_and_collection():
     async def scenario():
         db = await _fresh_database()
         try:
-            assert await db.claim_gacha_roll(G, 1, 60) is None  # premier tirage : accepté
-            assert await db.claim_gacha_roll(G, 1, 60) is not None  # tout de suite après : refusé
-            assert await db.claim_gacha_roll(G, 2, 60) is None  # un autre membre n'est pas bloqué
+            async def roll(user):
+                return (await db.claim_gacha_roll(G, user, 60, 3))[0]
+            assert [await roll(1) for _ in range(5)] == [2, 1, 0, None, None]  # 3 tirages, puis refusé
+            assert await roll(2) == 2  # un autre membre n'est pas bloqué
 
-            await db.release_gacha_roll(G, 1)  # AniList en panne : tirage rendu
-            assert await db.claim_gacha_roll(G, 1, 60) is None
+            await db.release_gacha_roll(G, 1)  # AniList en panne : un seul tirage rendu
+            assert [await roll(1), await roll(1)] == [0, None]
+            async with db.pool.acquire() as connection:  # période finie : tous les tirages reviennent
+                await connection.execute("UPDATE GachaRolls SET LastRollAt = NOW() - INTERVAL '61 minutes'")
+            assert await roll(1) == 2
 
             card = {"id": 7, "name": "Gojo", "anime": "JJK", "image": None, "rarity": "mythic", "rank": 1}
             assert await db.claim_gacha_card(G, 1, card) is True

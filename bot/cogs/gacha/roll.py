@@ -11,7 +11,7 @@ from .trio import safe_check_trios
 
 
 def card_embed(character: Character, rarity: Rarity, rank: int, language: str, lines: list[str] | tuple = (),
-               next_roll: int | None = None) -> discord.Embed:
+               rolls_left: str | None = None) -> discord.Embed:
     """Carte d'un perso tiré : rareté, popularité, puis `lines` (claim, propriétaire, XP…)."""
     embed = discord.Embed(
         title=f"{rarity.emoji} {character.name}",
@@ -23,8 +23,8 @@ def card_embed(character: Character, rarity: Rarity, rank: int, language: str, l
     embed.add_field(name=t(language, "gacha.popularity"), value=t(language, "gacha.rank", rank=f"{rank:,}".replace(",", " ")))
     if lines:
         embed.add_field(name="\u200b", value="\n".join(lines), inline=False)
-    if next_roll is not None:  # seulement après un /gacha
-        embed.add_field(name="\u200b", value=t(language, "gacha.next", when=f"<t:{next_roll}:R>"), inline=False)
+    if rolls_left is not None:  # seulement après un /gacha : tirages restants et heure de recharge
+        embed.add_field(name="\u200b", value=rolls_left, inline=False)
     if character.image:
         embed.set_image(url=character.image)
     return embed
@@ -36,31 +36,32 @@ def xp_line(xp: int) -> list[str]:
 
 class GachaRollCommand:
 
-    @app_commands.command(name="gacha", description="Tire un perso d'anime au hasard (une fois par heure) : claim-le avant les autres !")
+    @app_commands.command(name="gacha", description="Tire un perso d'anime au hasard (plusieurs tirages par heure) : claim-le avant les autres !")
     @channel_only("gacha")
     async def gacha(self, interaction: discord.Interaction) -> None:
         guild_id, member = interaction.guild_id, interaction.user
         language = await self.bot.guild_settings.language(guild_id)
-        cooldown = (await self.bot.guild_settings.options(guild_id, "gacha"))["cooldownMinutes"]
+        options = await self.bot.guild_settings.options(guild_id, "gacha")
+        total = options["rollsPerCooldown"]
 
-        next_at = await self.bot.database.claim_gacha_roll(guild_id, member.id, cooldown)
+        left, reset_at = await self.bot.database.claim_gacha_roll(guild_id, member.id, options["cooldownMinutes"], total)
+        when = f"<t:{int(reset_at.timestamp())}:R>"
 
-        if next_at is not None and await self._free_roll(interaction, language):
+        if left is None and await self._free_roll(interaction, language):
             return
-        if next_at is not None:  # trop tôt : bouton pour tirer quand même en payant (module Économie)
-            when = f"<t:{int(next_at.timestamp())}:R>"
-            view = await SkipCooldownView.create(self, member, cooldown)
-            await interaction.response.send_message(t(language, "gacha.cooldown", when=when), ephemeral=True,
-                                                    **({"view": view} if view else {}))
+        if left is None:  # plus de tirage : bouton pour tirer quand même en payant (module Économie)
+            view = await SkipCooldownView.create(self, member)
+            await interaction.response.send_message(t(language, "gacha.cooldown", total=total, when=when),
+                                                    ephemeral=True, **({"view": view} if view else {}))
             return
 
         await interaction.response.defer()
-        if not await self.roll_for_claim(interaction, roll_rarity(), cooldown):
+        if not await self.roll_for_claim(interaction, roll_rarity(), t(language, "gacha.next", left=left, total=total, when=when)):
             await self.bot.database.release_gacha_roll(guild_id, member.id)
 
     async def _free_roll(self, interaction: discord.Interaction, language: str) -> bool:
-        """Délai pas fini mais un lancer gratuit (gagné à la roue) en réserve : il est utilisé, sans toucher
-        au délai. False si le membre n'en a pas."""
+        """Plus de tirage mais un lancer gratuit (gagné à la roue) en réserve : il est utilisé, sans toucher
+        à la recharge. False si le membre n'en a pas."""
         guild_id, member = interaction.guild_id, interaction.user
         left = await self.bot.database.use_gacha_ticket(guild_id, member.id)
         if left is None:

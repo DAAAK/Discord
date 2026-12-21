@@ -153,7 +153,7 @@ def test_gacha_uses_a_free_roll_during_the_cooldown():
         wallets.tickets = 1
 
         async def claim_gacha_roll(*_):
-            return datetime(2030, 1, 1, tzinfo=timezone.utc)  # délai pas fini
+            return None, datetime(2030, 1, 1, tzinfo=timezone.utc)  # plus de tirage
 
         async def use_gacha_ticket(_guild, _user):
             if not wallets.tickets:
@@ -165,8 +165,8 @@ def test_gacha_uses_a_free_roll_during_the_cooldown():
         cog = GachaCog.__new__(GachaCog)
         cog.bot = bot
 
-        async def roll_for_claim(_interaction, rarity, cooldown):
-            drawn.append(cooldown)
+        async def roll_for_claim(_interaction, rarity, rolls_left):
+            drawn.append(rolls_left)
             return True
         cog.roll_for_claim = roll_for_claim
 

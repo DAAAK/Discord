@@ -7,7 +7,7 @@ import { I18n, TranslatePipe } from '../../../core/i18n';
 import { GachaOverview, GachaRarity } from '../../../core/models';
 
 const RARITY_KEYS = ['common', 'rare', 'epic', 'legendary', 'mythic'];
-type GachaOptions = { cooldownMinutes: number } & Record<string, number>;
+type GachaOptions = { cooldownMinutes: number; rollsPerCooldown: number } & Record<string, number>;
 
 /** Gacha exclusif : claim et persos déjà pris */
 const CLAIM_FIELDS = [
@@ -22,7 +22,7 @@ function xpKey(rarity: string): string {
   return 'xp' + rarity[0].toUpperCase() + rarity.slice(1);
 }
 
-/** Onglet Gacha : délai entre deux tirages, raretés (chances et XP), meilleurs collectionneurs. */
+/** Onglet Gacha : tirages par période, raretés (chances et XP), meilleurs collectionneurs. */
 @Component({
   selector: 'app-server-gacha',
   imports: [FormsModule, TranslatePipe],
@@ -36,9 +36,14 @@ function xpKey(rarity: string): string {
         <h2>{{ 'Réglages' | t }}</h2>
         <p class="muted">{{ "Avec /gacha, chaque membre tire un perso d'anime au hasard parmi les {count} plus populaires d'AniList." | t: { count: (overview()?.pool ?? 5000).toLocaleString(i18n.locale()) } }}</p>
         <label class="field">
-          <span>{{ 'Délai entre deux tirages (minutes)' | t }}</span>
+          <span>{{ 'Tirages par période' | t }}</span>
+          <input type="number" min="1" max="50" [(ngModel)]="rolls" />
+          <small>{{ 'Nombre de /gacha par membre avant de devoir attendre la recharge.' | t }}</small>
+        </label>
+        <label class="field">
+          <span>{{ 'Durée de la période (minutes)' | t }}</span>
           <input type="number" min="5" max="1440" [(ngModel)]="cooldown" />
-          <small>{{ '60 = un tirage par heure, 120 = toutes les deux heures.' | t }}</small>
+          <small>{{ 'La période commence au premier tirage ; à la fin, tous les tirages reviennent. 5 tirages et 60 minutes = 5 tirages par heure.' | t }}</small>
         </label>
         <h2 class="spaced">{{ 'Gacha exclusif' | t }}</h2>
         <p class="muted">{{ 'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le lanceur a 10 s de priorité pour cliquer sur Claim, puis n’importe qui peut le prendre (60 s en tout).' | t }}</p>
@@ -153,6 +158,7 @@ export class GachaTab {
   protected readonly overview = signal<GachaOverview | null>(null);
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);
   protected cooldown = 60;
+  protected rolls = 5;
   /** XP par rareté (réglages xpCommon, xpRare… du module gacha) */
   protected xp: Record<string, number> = {};
   protected readonly claimFields = CLAIM_FIELDS;
@@ -185,13 +191,14 @@ export class GachaTab {
 
   private read(options: GachaOptions) {
     this.cooldown = options.cooldownMinutes;
+    this.rolls = options.rollsPerCooldown;
     this.xp = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[xpKey(key)]]));
     this.claim = Object.fromEntries(CLAIM_FIELDS.map((f) => [f.key, options[f.key]]));
   }
 
   async save() {
     try {
-      const values: Record<string, number> = { cooldownMinutes: Number(this.cooldown) };
+      const values: Record<string, number> = { cooldownMinutes: Number(this.cooldown), rollsPerCooldown: Number(this.rolls) };
       for (const key of RARITY_KEYS) values[xpKey(key)] = Number(this.xp[key]);
       for (const f of CLAIM_FIELDS) values[f.key] = Number(this.claim[f.key]);
       this.read(await this.api.saveOptions<GachaOptions>(this.store.id(), 'gacha', values));

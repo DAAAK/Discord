@@ -35,3 +35,42 @@ def test_anilist_character_is_parsed():
 
     assert (character.name, character.anime, character.image) == ("Satoru Gojou", "JUJUTSU KAISEN", "https://img/gojo.png")
     assert parse_character({"id": 1, "name": {"full": "X"}, "media": {"nodes": []}}).anime is None
+
+
+def test_gacha_command_shows_rolls_left_then_the_refill_time():
+    import asyncio
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from cogs.gacha.roll import GachaRollCommand
+
+    async def scenario():
+        rolls, shown, refused = iter([4, 0, None]), [], []
+
+        async def value(result):
+            return result
+
+        async def roll_for_claim(_interaction, _rarity, rolls_left):
+            shown.append(rolls_left)
+            return True
+
+        async def send_message(text, **_kw):
+            refused.append(text)
+
+        when = datetime(2030, 1, 1, tzinfo=timezone.utc)
+        settings = SimpleNamespace(
+            language=lambda *_: value("fr"), channel_for=lambda *_: value(None), is_enabled=lambda *_: value(False),
+            options=lambda *_: value({"cooldownMinutes": 60, "rollsPerCooldown": 5}))
+        database = SimpleNamespace(claim_gacha_roll=lambda *_: value((next(rolls), when)),
+                                   use_gacha_ticket=lambda *_: value(None))
+        cog = GachaRollCommand()
+        cog.bot, cog.roll_for_claim = SimpleNamespace(guild_settings=settings, database=database), roll_for_claim
+        guild = SimpleNamespace(id=1)
+        inter = SimpleNamespace(guild_id=1, guild=guild, user=SimpleNamespace(id=1, guild=guild), channel_id=5,
+                                client=cog.bot,
+                                response=SimpleNamespace(defer=lambda: value(None), send_message=send_message))
+        for _ in range(3):
+            await GachaRollCommand.gacha.callback(cog, inter)
+        assert "4/5" in shown[0] and "0/5" in shown[1] and len(shown) == 2
+        assert refused == [f"⏳ Tu as utilisé tes 5 tirage(s). Recharge <t:{int(when.timestamp())}:R>."]
+    asyncio.run(scenario())

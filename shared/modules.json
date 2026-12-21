@@ -316,6 +316,7 @@
     },
     "gacha": {
       "cooldownMinutes": 60,
+      "rollsPerCooldown": 5,
       "claimCooldownMinutes": 120,
       "takenOwnerCoins": 20,
       "takenRollerCoins": 10,

@@ -48,7 +48,7 @@ const BONUS: NumberField[] = [
 
 const SPENDING: NumberField[] = [
   { key: 'maxBet', label: 'Mise maximale', hint: '/blackjack, /slots, /higherlower ; /coinflip, /dice, /rps avec l’option mise.', min: 1 },
-  { key: 'gachaSkipPrice', label: 'Tirer sans attendre (gacha)', hint: 'Bouton sous « prochain tirage dans… ». 0 = désactivé.', min: 0 },
+  { key: 'gachaSkipPrice', label: 'Tirer sans attendre (gacha)', hint: 'Un tirage en plus quand un membre n’en a plus. 0 = désactivé.', min: 0 },
   { key: 'gachaPremiumPrice', label: 'Tirage premium (gacha)', hint: '/gacha-premium : Rare ou mieux garanti. 0 = désactivé.', min: 0 },
 ];
 

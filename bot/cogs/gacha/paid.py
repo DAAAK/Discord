@@ -1,4 +1,4 @@
-"""Gacha payé en pièces (module Économie) : tirer sans attendre la fin du délai, ou un tirage premium
+"""Gacha payé en pièces (module Économie) : tirer sans attendre la recharge, ou un tirage premium
 garanti Rare ou mieux. Prix réglables sur le site (onglet Économie)."""
 import discord
 from discord import app_commands
@@ -13,23 +13,23 @@ PREMIUM_FLOOR = "rare"
 
 
 class SkipCooldownView(discord.ui.View):
-    """Bouton sous « prochain tirage dans … » : payer pour tirer tout de suite."""
+    """Bouton sous « plus de tirage » : payer un tirage en plus (l'heure de recharge ne change pas)."""
 
-    def __init__(self, cog, member: discord.Member, cooldown: int, price: int, label: str):
+    def __init__(self, cog, member: discord.Member, price: int, label: str):
         super().__init__(timeout=120)
-        self.cog, self.member, self.cooldown, self.price = cog, member, cooldown, price
+        self.cog, self.member, self.price = cog, member, price
         button = discord.ui.Button(label=label, emoji="🪙", style=discord.ButtonStyle.success)
         button.callback = self._skip
         self.add_item(button)
 
     @classmethod
-    async def create(cls, cog, member: discord.Member, cooldown: int) -> "SkipCooldownView | None":
+    async def create(cls, cog, member: discord.Member) -> "SkipCooldownView | None":
         options = await economy_options(cog.bot, member.guild.id)
         if not options or options["gachaSkipPrice"] <= 0:
             return None
         language = await cog.bot.guild_settings.language(member.guild.id)
         label = t(language, "gacha.skip_button", price=coins(options["gachaSkipPrice"], options))
-        return cls(cog, member, cooldown, options["gachaSkipPrice"], label)
+        return cls(cog, member, options["gachaSkipPrice"], label)
 
     async def _skip(self, interaction: discord.Interaction) -> None:
         database, guild_id = self.cog.bot.database, interaction.guild_id
@@ -38,11 +38,9 @@ class SkipCooldownView(discord.ui.View):
 
         self.stop()
         await interaction.response.edit_message(view=None)
-        await database.force_gacha_roll(guild_id, self.member.id)
 
-        if not await self.cog.roll_for_claim(interaction, roll_rarity(), self.cooldown):  # AniList : remboursé
+        if not await self.cog.roll_for_claim(interaction, roll_rarity(), None):  # AniList : remboursé
             await database.add_coins(guild_id, self.member.id, self.price)
-            await database.release_gacha_roll(guild_id, self.member.id)
 
 
 class GachaPremiumCommand:

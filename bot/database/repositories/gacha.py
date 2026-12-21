@@ -12,41 +12,40 @@ CLAIM_CARD = """
 
 
 class GachaRepository(DatabaseConnection):
-    """Gacha : délai entre deux tirages et collection de persos, par membre et par serveur (un perso n'a
+    """Gacha : tirages par période et collection de persos, par membre et par serveur (un perso n'a
     qu'un seul propriétaire par serveur)."""
 
-    async def claim_gacha_roll(self, guild_id: int, user_id: int, cooldown_minutes: int) -> datetime | None:
-        """Réserve le tirage (en une seule requête : pas de double tirage en cliquant vite).
-        Retourne None si c'est bon, sinon l'heure à laquelle le prochain tirage sera possible."""
+    async def claim_gacha_roll(self, guild_id: int, user_id: int, cooldown_minutes: int,
+                               rolls: int = 1) -> tuple[int | None, datetime]:
+        """Réserve un des `rolls` tirages de la période (une seule requête : pas de tirage en trop en cliquant
+        vite). La période commence au 1er tirage ; à la fin, tous les tirages reviennent.
+        Retourne (tirages restants, heure de recharge) ; restants = None : plus de tirage, refusé."""
         query = """
-            INSERT INTO GachaRolls (GuildId, UserId, LastRollAt) VALUES ($1, $2, NOW())
-            ON CONFLICT (GuildId, UserId) DO UPDATE SET LastRollAt = NOW()
-            WHERE GachaRolls.LastRollAt <= NOW() - make_interval(mins => $3)
-            RETURNING LastRollAt
+            INSERT INTO GachaRolls AS r (GuildId, UserId, LastRollAt, Used) VALUES ($1, $2, NOW(), 1)
+            ON CONFLICT (GuildId, UserId) DO UPDATE SET
+                Used = CASE WHEN r.LastRollAt <= NOW() - make_interval(mins => $3) THEN 1 ELSE r.Used + 1 END,
+                LastRollAt = CASE WHEN r.LastRollAt <= NOW() - make_interval(mins => $3) THEN NOW()
+                                  ELSE r.LastRollAt END
+            WHERE r.LastRollAt <= NOW() - make_interval(mins => $3) OR r.Used < $4
+            RETURNING Used, LastRollAt + make_interval(mins => $3) AS ResetAt
         """
 
         async with self._get_pool().acquire() as connection:
-            if await connection.fetchval(query, guild_id, user_id, cooldown_minutes) is not None:
-                return None
+            row = await connection.fetchrow(query, guild_id, user_id, cooldown_minutes, rolls)
+            if row is not None:
+                return rolls - row["used"], row["resetat"]
 
-            return await connection.fetchval(
+            return None, await connection.fetchval(
                 "SELECT LastRollAt + make_interval(mins => $3) FROM GachaRolls WHERE GuildId = $1 AND UserId = $2",
                 guild_id, user_id, cooldown_minutes,
             )
 
-    async def force_gacha_roll(self, guild_id: int, user_id: int) -> None:
-        """Tirage payé en pièces : le délai repart de maintenant, même s'il n'était pas fini."""
-        async with self._get_pool().acquire() as connection:
-            await connection.execute(
-                "INSERT INTO GachaRolls (GuildId, UserId, LastRollAt) VALUES ($1, $2, NOW()) "
-                "ON CONFLICT (GuildId, UserId) DO UPDATE SET LastRollAt = NOW()", guild_id, user_id,
-            )
-
     async def release_gacha_roll(self, guild_id: int, user_id: int) -> None:
-        """Rend le tirage (AniList n'a pas répondu : le membre peut réessayer tout de suite)."""
+        """Rend un tirage (AniList n'a pas répondu : le membre peut réessayer tout de suite)."""
         async with self._get_pool().acquire() as connection:
             await connection.execute(
-                "UPDATE GachaRolls SET LastRollAt = 'epoch' WHERE GuildId = $1 AND UserId = $2", guild_id, user_id
+                "UPDATE GachaRolls SET Used = GREATEST(Used - 1, 0) WHERE GuildId = $1 AND UserId = $2",
+                guild_id, user_id,
             )
 
     async def claim_gacha_card(self, guild_id: int, user_id: int, card: dict) -> bool:
