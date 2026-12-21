@@ -2,7 +2,10 @@
 import asyncio
 import random
 
-from cogs.music.dj import deezer, radio
+# Importés ici (pas dans les tests) : un autre test charge puis décharge les extensions du bot, ce qui
+# retire cogs.music.* de sys.modules ; un import tardif donnerait une copie qui appelle le vrai Deezer.
+from cogs.music.dj import deezer, picker, radio
+from cogs.music.models import MusicTrack
 
 KAARIS, KAARIS_TRIBUTE = {"id": 1, "name": "Kaaris"}, {"id": 5, "name": "Kaaris Tribute"}
 
@@ -42,9 +45,6 @@ def test_artist_suggestions_list_deezer_names(monkeypatch):
 
 
 def test_locked_artist_only_plays_his_songs_and_replays_when_all_were_heard(monkeypatch):
-    from cogs.music.dj import picker
-    from cogs.music.models import MusicTrack
-
     zoo = {"title": "Zoo", "artist": KAARIS, "contributors": [KAARIS], "album": {}}
     feat = {"title": "Arrêt du cœur", "artist": {"id": 4, "name": "Kalash Criminel"},
             "contributors": [{"name": "Kalash Criminel"}, KAARIS], "album": {}}
