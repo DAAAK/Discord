@@ -33,7 +33,7 @@ class StartBlindtestCommand:
     @app_commands.describe(
         manches="Nombre de morceaux (1 à 15)",
         playlist="Playlist du serveur à utiliser",
-        theme="Thème des morceaux (ex. rap français, années 80)",
+        theme="Thème des morceaux (ex. rap français, cartoons)",
         artiste="Seulement les morceaux de cet artiste (ex. Tiakola)",
         mode="Trouver le titre, ou la suite des paroles quand la musique se coupe",
     )

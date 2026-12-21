@@ -20,10 +20,8 @@ ALL_TITLES = {clean(name) for entry in DISNEY for name in (entry["fr"], entry["e
     clean(name) for entry in CARTOONS for name in (entry["cartoon"], *entry["aliases"])}
 
 THEME_SUGGESTIONS = {
-    "fr": ["Disney (version française)", "Disney (version originale)", "Anime (openings)",
-           "Cartoons (génériques FR)", "rap français", "rap US", "années 80", "tubes français"],
-    "en": ["Disney (English)", "Disney (version française)", "Anime (openings)",
-           "Cartoons (French theme songs)", "US rap", "French rap", "80s hits", "top hits"],
+    "fr": ["Disney (version française)", "Anime (openings)", "Cartoons (génériques FR)", "rap français", "rap US"],
+    "en": ["Disney (version française)", "Anime (openings)", "Cartoons (French theme songs)", "US rap", "French rap"],
 }
 # Avant l'anime : « dessins animés » contient « animes »
 CARTOON_WORDS = {"cartoon", "cartoons", "dessin", "dessins", "generique", "generiques", "nickelodeon", "nick"}
