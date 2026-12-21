@@ -66,7 +66,7 @@ def click(user_id, log, database, message):
 def card_message(character, rarity, rank, next_roll=None):
     async def edit(**kwargs):
         message.view = kwargs["view"]
-    embed = card_embed(character, rarity, rank, "fr", ["💖 Libre !"], next_roll)
+    embed = card_embed(character, rarity, rank, "fr", ["🎴 Libre !"], next_roll)
     message = SimpleNamespace(embeds=[embed], view="claim", edit=edit)
     return message
 

@@ -17,8 +17,8 @@ class VoiceCheckMixin:
         if not isinstance(interaction.user, discord.Member):
             return False
 
-        # Historique, paroles et favoris : pour tout le monde, même hors du vocal
-        if (interaction.data or {}).get("custom_id") in ("music:history", "music:lyrics", "music:favorite"):
+        # Historique, paroles et playlist : pour tout le monde, même hors du vocal
+        if (interaction.data or {}).get("custom_id") in ("music:history", "music:lyrics", "music:playlist"):
             return True
 
         voice_client = guild.voice_client

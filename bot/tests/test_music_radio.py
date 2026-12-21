@@ -1,8 +1,7 @@
-"""/play radio: et /play favoris : l'artiste tapé, son premier son, la référence du DJ."""
+"""/play radio: et artiste: : l'artiste tapé, son premier son, la référence du DJ."""
 import asyncio
 import random
 
-from cogs.music.commands.favorites import is_favorites
 from cogs.music.dj import deezer, radio
 
 KAARIS, KAARIS_TRIBUTE = {"id": 1, "name": "Kaaris"}, {"id": 5, "name": "Kaaris Tribute"}
@@ -40,11 +39,6 @@ def test_artist_suggestions_list_deezer_names(monkeypatch):
     choices = asyncio.run(radio.artist_suggestions(None, "kaa"))
     assert [choice.value for choice in choices] == ["Kaaris", "Kaaris Tribute"]
     assert asyncio.run(radio.artist_suggestions(None, "k")) == []
-
-
-def test_play_favoris_means_the_server_favorites():
-    assert all(map(is_favorites, ["favoris", "  Favoris ", "❤️", "Favoris du serveur"]))
-    assert not is_favorites("favoris kaaris")
 
 
 def test_locked_artist_only_plays_his_songs_and_replays_when_all_were_heard(monkeypatch):

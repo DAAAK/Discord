@@ -21,7 +21,6 @@ from database.repositories.perks import PerksRepository
 from database.repositories.perks_more import PerksMoreRepository
 from database.repositories.shop import ShopRepository
 from database.repositories.playlists import (
-    FavoritesRepository,
     GuildPlaylistRepository,
     PlaylistBulkTrackRepository,
     PlaylistManageRepository,
@@ -59,7 +58,6 @@ class Database(
     PlaylistTrackRepository,
     PlaylistTrackRemoveRepository,
     PlaylistBulkTrackRepository,
-    FavoritesRepository,
     GuildSettingsRepository,
     GuildOptionsRepository,
     LevelRolesRepository,

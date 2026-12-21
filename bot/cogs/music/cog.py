@@ -2,7 +2,6 @@ from discord.ext import commands
 
 from .commands.controls import ControlCommands
 from .commands.errors import MusicErrorHandler
-from .commands.favorites import FavoritesPlayMixin
 from .commands.leave import LeaveCommand
 from .commands.play import PlayCommand
 from .commands.queue import QueueCommand
@@ -40,7 +39,6 @@ class MusicCog(
     ControlCommands,
     PlayCommand,
     RadioMixin,
-    FavoritesPlayMixin,
     PlayVoiceMixin,
     PlaybackMixin,
     DJQueueMixin,

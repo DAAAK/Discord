@@ -38,7 +38,7 @@ class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
     def __init__(self, character_id: int, rarity: Rarity, rank: int, roller_id: int, started: int,
                  label: str = "Claim"):
         super().__init__(discord.ui.Button(
-            label=label, emoji="💖", style=discord.ButtonStyle.success,
+            label=label, emoji="🎴", style=discord.ButtonStyle.success,
             custom_id=CUSTOM_ID.format(character=character_id, rarity=rarity.key, rank=rank, roller=roller_id,
                                        started=started),
         ))

@@ -8,7 +8,6 @@ from utils.checks import channel_only
 
 from ..dj.radio import artist_suggestions
 from ..suggest import play_suggestions
-from .favorites import is_favorites
 
 
 class PlayCommand:
@@ -18,7 +17,7 @@ class PlayCommand:
         description=("Joue une musique ou l'ajoute " "à la file d'attente."),
     )
     @app_commands.describe(
-        recherche="Nom de la musique ou URL YouTube (« favoris » : les favoris du serveur)",
+        recherche="Nom de la musique ou URL YouTube",
         radio="Ou un artiste : le DJ enchaîne ses sons, ses feats et des artistes au style proche",
         artiste="Ou un artiste : uniquement ses sons (feats compris), en continu",
     )
@@ -45,10 +44,6 @@ class PlayCommand:
 
         if artiste or radio:  # priorité : artiste, puis radio, puis recherche
             await self.start_radio(interaction, voice_client, artiste or radio, only_artist=bool(artiste))
-            return
-
-        if is_favorites(recherche):
-            await self.play_favorites(interaction)
             return
 
         try:

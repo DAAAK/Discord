@@ -176,7 +176,6 @@ and import it with `from database import Database`.
 | `repositories/playlists/tracks.py` | Read the tracks of a playlist + add one track. |
 | `repositories/playlists/remove.py` | Remove one track and shift the positions of the following ones. |
 | `repositories/playlists/bulk.py` | Add many tracks at once (used by `/playlist-import`). |
-| `repositories/playlists/favorites.py` | « Favoris du serveur »: `toggle_favorite` (❤️ button: adds the song, or removes it if already there; creates the playlist on the first ❤️, owned by the bot), `get_favorites`. A normal server playlist, so `/playlist-show` and `/playlist-play` work on it too. |
 
 ### `services/` – non-Discord helpers
 
@@ -478,10 +477,9 @@ songs when the queue is empty.
 | `ytdl.py` | Search on YouTube + extract the track to play (`extract_stream`: yt-dlp's info, handed to `source.YtdlAudio`). A SoundCloud 30 s preview is replaced by a full version found by title, or refused (blind test: next song). |
 | `soundcloud.py` | SoundCloud fallback when YouTube refuses: searches 5 results and keeps the first one playable in full. Go+ tracks only give a 30 s preview (format id `…_preview`) and DRM tracks fail: both are skipped. |
 | `source.py` | Voice audio source: yt-dlp downloads the stream (`--load-info-json`, no second extraction; cookies, IPv4, chunked) and FFmpeg only encodes it from a pipe. Handing the googlevideo URL to FFmpeg directly got 403s. |
-| `suggest.py` | `/play` autocomplete: YouTube results while typing (flat search, waits for a typing pause, cached 10 min). Picking one sends the video URL. Typing « fa », « fav »… suggests « ❤️ Favoris du serveur ». |
+| `suggest.py` | `/play` autocomplete: YouTube results while typing (flat search, waits for a typing pause, cached 10 min). Picking one sends the video URL. |
 | `youtube_title.py` | Video title via YouTube oEmbed (no bot check): a refused YouTube link is searched on SoundCloud by title. |
-| `commands/play.py` | `/play recherche`, `/play radio:` or `/play artiste:` (artist autocomplete from Deezer); `/play favoris`: the server favorites, see `favorites.py`. |
-| `commands/favorites.py` | `play_favorites`: all the favorites into the queue, shuffled (playlist mode, Random on). |
+| `commands/play.py` | `/play recherche`, `/play radio:` or `/play artiste:` (artist autocomplete from Deezer). |
 | `commands/radio.py` | `start_radio`: DJ mode on from an artist; his first song goes to the front of the queue and plays when the current one ends (never cut: ⏭ is there for that). `/play radio:` then follows the usual DJ rules (artist + close artists); `/play artiste:` locks the artist (`state.dj_artist`): only his songs and feats, until the DJ is turned off. The DJ button then shows « DJ : <artist> ». |
 | `commands/voice.py` | Finds the user's voice channel and joins it. |
 | `commands/controls.py` | `/pause`, `/resume`, `/skip`. |
@@ -511,12 +509,12 @@ songs when the queue is empty.
 | `dj/search.py` | YouTube search for the fallback above. |
 | `dj/prefetch.py` | Prepares the next DJ song in advance so there's no silence. |
 | `views/player/view.py` | `MusicPlayerView`: builds the button bar. |
-| `views/player/checks.py` | You must be in the voice channel to click (except history, lyrics, favorite). |
+| `views/player/checks.py` | You must be in the voice channel to click (except history, lyrics, playlist). |
 | `views/player/playback.py` | ⏯ pause/resume and ⏭ skip buttons. |
 | `views/player/stop.py` · `queue.py` · `leave.py` | Stop, show queue, leave buttons. |
 | `views/player/shuffle.py` | Shuffle button (only in playlist mode). |
 | `views/player/dj.py` | DJ mode on/off button. |
-| `views/player/favorite.py` | ❤️ Favori: adds the current song to the server favorites (or removes it), private answer; works outside the voice channel. |
+| `views/player/playlist.py` | ➕ Playlist: private menu (`views/playlist_pick.py`) to put the current song in one of your playlists, or « Nouvelle playlist… » (a window asks the name, then the song is added). No duplicate in a playlist. Works outside the voice channel. |
 
 ### `cogs/playlist/` – saved playlists (uses the music cog to play)
 | File | What it does |
