@@ -168,12 +168,46 @@ export interface GachaRarity {
   ranks: [number, number];
   chance: number;
   xp: number;
+  /** Valeur d'un perso de cette rareté (classement « valeur de collection ») */
+  points: number;
 }
 
 export interface GachaOverview {
   pool: number;
   rarities: GachaRarity[];
   collectors: { userId: string; userName: string | null; unique: number; rolls: number; bestName: string; bestRarity: string }[];
+  /** Classement par points de rareté */
+  value: { userId: string; userName: string | null; value: number; cards: number }[];
+  /** Classement des trios légendaires réunis */
+  trios: { userId: string; userName: string | null; trios: number; animes: string[] }[];
+}
+
+/** Une vente du marché gacha */
+export interface MarketSale {
+  characterId: number;
+  sellerId: string;
+  sellerName: string | null;
+  price: number;
+  listedAt: string;
+  name: string;
+  anime: string | null;
+  image: string | null;
+  rarity: string;
+  /** C'est ma vente (bouton Retirer au lieu d'Acheter) */
+  mine: boolean;
+}
+
+/** Marché gacha d'un serveur (/market/:guildId) */
+export interface Market {
+  guild: { id: string; name: string; icon: string | null };
+  rarities: GachaRarity[];
+  enabled: boolean;
+  /** null : module Économie désactivé, pas de marché */
+  currency: Currency | null;
+  balance: number;
+  sales: MarketSale[];
+  /** Mes persos pas encore en vente */
+  cards: { characterId: number; name: string; anime: string | null; rarity: string }[];
 }
 
 /** Activité du serveur (onglet Statistiques), dans le fuseau du navigateur. */

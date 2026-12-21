@@ -24,6 +24,7 @@ class Rarity:
     last_rank: int
     chance: float
     xp: int
+    points: int  # valeur d'un perso de cette rareté (classement « valeur de collection »)
 
     def name(self, language: str) -> str:
         return self.label_en if language == "en" else self.label
@@ -38,7 +39,7 @@ def _load() -> list[Rarity]:
 
     return [
         Rarity(r["key"], r["label"], r["labelEn"], r["emoji"], r["stars"], int(r["color"].lstrip("#"), 16),
-               r["ranks"][0], r["ranks"][1], r["chance"], r["xp"])
+               r["ranks"][0], r["ranks"][1], r["chance"], r["xp"], r.get("points", 1))
         for r in raw
     ]
 

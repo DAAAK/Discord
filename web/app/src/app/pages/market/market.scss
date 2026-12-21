@@ -1,0 +1,17 @@
+.back { display: inline-block; margin-bottom: 16px; text-decoration: none; }
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.head h1 { margin: 0; }
+.balance { margin-left: auto; }
+.sell { margin-bottom: 20px; }
+.sell-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.sell-form select { flex: 1 1 260px; min-width: 0; }
+.sell-form input { width: 140px; }
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.tools h2 { margin: 0; }
+.search { max-width: 320px; flex: 1 1 200px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.sale { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border: 2px solid transparent; }
+.sale img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; margin-bottom: 4px; }
+.sale .btn { margin-top: 6px; width: 100%; }
+.small { font-size: 0.85em; }
+.price { font-weight: 700; font-size: 1.1em; }

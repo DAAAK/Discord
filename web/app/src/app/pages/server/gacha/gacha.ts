@@ -96,6 +96,54 @@ function xpKey(rarity: string): string {
         <p class="muted">{{ 'Chargement…' | t }}</p>
       }
     </section>
+
+    @if (overview(); as o) {
+      <div class="columns spaced">
+        <section class="panel">
+          <h2>💎 {{ 'Valeur de collection' | t }}</h2>
+          <p class="muted">{{ 'Chaque perso rapporte des points selon sa rareté : {points}. Aussi sur Discord avec /top-gacha.' | t: { points: pointsText() } }}</p>
+          @if (o.value.length) {
+            <table class="list">
+              <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Points' | t }}</th><th>{{ 'Persos' | t }}</th></tr></thead>
+              <tbody>
+                @for (v of o.value; track v.userId; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td><a [href]="'/u/' + store.id() + '/' + v.userId" target="_blank" rel="noopener">{{ v.userName ?? v.userId }}</a></td>
+                    <td><strong>{{ v.value.toLocaleString(i18n.locale()) }}</strong></td>
+                    <td>{{ v.cards }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ "Personne n'est encore classé." | t }}</p>
+          }
+        </section>
+
+        <section class="panel">
+          <h2>👑 {{ 'Trios légendaires réunis' | t }}</h2>
+          <p class="muted">{{ 'Les 3 persos les plus populaires d’un même anime. Un trio compte une fois, même si un perso est échangé ensuite.' | t }}</p>
+          @if (o.trios.length) {
+            <table class="list">
+              <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Trios' | t }}</th><th>{{ 'Animes' | t }}</th></tr></thead>
+              <tbody>
+                @for (r of o.trios; track r.userId; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td><a [href]="'/u/' + store.id() + '/' + r.userId" target="_blank" rel="noopener">{{ r.userName ?? r.userId }}</a></td>
+                    <td><strong>{{ r.trios }}</strong></td>
+                    <td class="muted">{{ r.animes.join(', ') }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ "Personne n'a encore réuni de trio." | t }}</p>
+          }
+        </section>
+      </div>
+    }
   `,
 })
 export class GachaTab {
@@ -124,6 +172,11 @@ export class GachaTab {
 
   protected label(rarity: GachaRarity): string {
     return this.i18n.language() === 'en' ? rarity.labelEn : rarity.label;
+  }
+
+  /** « ⚪ 1 · 🔵 3 · … » : points de chaque rareté */
+  protected pointsText(): string {
+    return (this.overview()?.rarities ?? []).map((r) => `${r.emoji} ${r.points ?? 1}`).join(' · ');
   }
 
   protected rarityEmoji(key: string): string {

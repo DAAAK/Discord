@@ -2,6 +2,7 @@
 from database.schema_clips import CLIPS_SCHEMA
 from database.schema_gacha import GACHA_SCHEMA
 from database.schema_gacha_animes import GACHA_ANIME_SCHEMA
+from database.schema_gacha_market import GACHA_MARKET_SCHEMA
 from database.schema_music import MUSIC_SCHEMA
 
 EXTRA_SCHEMA = """
@@ -96,3 +97,4 @@ EXTRA_SCHEMA += GACHA_SCHEMA  # gacha exclusif, après RewardLog (remboursements
 EXTRA_SCHEMA += MUSIC_SCHEMA  # /history
 EXTRA_SCHEMA += CLIPS_SCHEMA  # clips Medal postés (limite par jour)
 EXTRA_SCHEMA += GACHA_ANIME_SCHEMA  # collections par anime, trio légendaire
+EXTRA_SCHEMA += GACHA_MARKET_SCHEMA  # marché des persos (/vendre, /marche, le site)

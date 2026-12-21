@@ -449,14 +449,18 @@
  },
  {
   "anime": "Inazuma Eleven",
-  "aliases": [],
+  "aliases": [
+    "Inazuma"
+],
   "song": "Maji de Kansha!",
   "songAliases": [],
   "artist": "T-Pistonz+KMC"
  },
  {
   "anime": "Inazuma Eleven",
-  "aliases": [],
+  "aliases": [
+    "Inazuma"
+    ],
   "song": "Tachiagariyo",
   "songAliases": [],
   "artist": "T-Pistonz+KMC"

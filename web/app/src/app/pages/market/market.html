@@ -1,0 +1,75 @@
+<a routerLink="/me" class="back muted">{{ '← Mes serveurs' | t }}</a>
+@if (error(); as e) {
+  <p class="badge danger">{{ e | t }}</p>
+} @else if (market(); as m) {
+  <div class="head">
+    @if (m.guild.icon) {
+      <img class="guild-icon" [src]="m.guild.icon" alt="" />
+    }
+    <div>
+      <h1>🏪 {{ 'Marché des persos' | t }}</h1>
+      <span class="muted">{{ m.guild.name }}</span>
+    </div>
+    @if (m.currency; as c) {
+      <span class="balance">{{ 'Ton solde' | t }} : <strong>{{ price(m.balance) }}</strong></span>
+    }
+  </div>
+
+  @if (!m.enabled || !m.currency) {
+    <p class="badge danger">{{ 'Le marché a besoin des modules Gacha et Économie sur ce serveur.' | t }}</p>
+  } @else {
+    @if (message(); as msg) {
+      <p class="badge" [class.ok]="msg.ok" [class.danger]="!msg.ok">{{ msg.text | t }}</p>
+    }
+
+    <section class="panel sell">
+      <h2>{{ 'Vendre un perso' | t }}</h2>
+      @if (m.cards.length) {
+        <div class="sell-form">
+          <select [(ngModel)]="sellCharacter">
+            <option [ngValue]="null" disabled>{{ 'Choisis un perso de ta collection' | t }}</option>
+            @for (c of m.cards; track c.characterId) {
+              <option [ngValue]="c.characterId">{{ rarity(c.rarity)?.emoji }} {{ c.name }}{{ c.anime ? ' — ' + c.anime : '' }}</option>
+            }
+          </select>
+          <input type="number" min="1" [placeholder]="'Prix' | t" [(ngModel)]="sellPrice" />
+          <button class="btn" [disabled]="busy() || !sellCharacter || !sellPrice" (click)="sell()">{{ 'Mettre en vente' | t }}</button>
+        </div>
+        <small class="muted">{{ "Le prix est fixe : le premier qui achète l'emporte. Tu peux retirer ta vente tant qu'elle n'est pas achetée." | t }}</small>
+      } @else {
+        <p class="muted">{{ "Tous tes persos sont déjà en vente, ou tu n'en as pas encore : lance /gacha sur Discord !" | t }}</p>
+      }
+    </section>
+
+    <div class="tools">
+      <h2>{{ 'En vente ({count})' | t: { count: m.sales.length } }}</h2>
+      <input class="search" type="search" [placeholder]="'Rechercher un perso ou un anime…' | t" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </div>
+
+    @if (sales().length) {
+      <div class="grid">
+        @for (s of sales(); track s.characterId) {
+          <div class="panel sale" [style.border-color]="rarity(s.rarity)?.color">
+            @if (s.image) {
+              <img [src]="s.image" alt="" loading="lazy" />
+            }
+            <strong>{{ s.name }}</strong>
+            <span class="muted small">{{ s.anime ?? '?' }}</span>
+            <span class="small" [style.color]="rarity(s.rarity)?.color">{{ rarity(s.rarity)?.emoji }} {{ rarityLabel(s.rarity) }}</span>
+            <span class="price">{{ price(s.price) }}</span>
+            <a class="muted small" [routerLink]="['/u', m.guild.id, s.sellerId]">{{ s.sellerName ?? s.sellerId }}</a>
+            @if (s.mine) {
+              <button class="btn small secondary" [disabled]="busy()" (click)="cancel(s)">{{ 'Retirer' | t }}</button>
+            } @else {
+              <button class="btn small" [disabled]="busy() || m.balance < s.price" (click)="buy(s)">🛒 {{ 'Acheter' | t }}</button>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="muted">{{ 'Rien en vente pour l’instant.' | t }}</p>
+    }
+  }
+} @else {
+  <p class="muted">{{ 'Chargement…' | t }}</p>
+}

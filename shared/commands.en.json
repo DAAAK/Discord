@@ -194,5 +194,16 @@
   "Lien de partage du clip Medal (https://medal.tv/…)": "Medal clip share link (https://medal.tv/…)",
   "Début du passage à garder (ex. 0:12)": "Start of the part to keep (e.g. 0:12)",
   "Fin du passage à garder (ex. 0:27)": "End of the part to keep (e.g. 0:27)",
-  "Titre affiché avec le clip (sinon celui de Medal)": "Title shown with the clip (otherwise Medal's)"
+  "Titre affiché avec le clip (sinon celui de Medal)": "Title shown with the clip (otherwise Medal's)",
+  "Met un de tes persos en vente au marché, à prix fixe.": "Put one of your characters up for sale on the market, at a fixed price.",
+  "Le perso de ta collection à vendre": "The character from your collection to sell",
+  "Son prix (le même perso remis en vente : nouveau prix)": "Its price (listing the same character again: new price)",
+  "Retire un de tes persos du marché.": "Remove one of your characters from the market.",
+  "Le perso que tu ne veux plus vendre": "The character you no longer want to sell",
+  "Les persos en vente sur le serveur : achète en un clic.": "Characters for sale on the server: buy in one click.",
+  "Un nom de perso ou d'anime (vide : toutes les ventes)": "A character or anime name (empty: all sales)",
+  "Classement des collections : valeur (rareté) ou trios légendaires.": "Collection rankings: value (rarity) or legendary trios.",
+  "Valeur de collection (points de rareté) ou trios légendaires réunis": "Collection value (rarity points) or legendary trios gathered",
+  "Valeur de collection": "Collection value",
+  "Trios légendaires": "Legendary trios"
 }

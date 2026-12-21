@@ -149,6 +149,7 @@ and import it with `from database import Database`.
 | `repositories/gacha_claims.py` | `gacha_owner`, `taken_gacha_ranks` (to draw a free character), `take_gacha_claim` / `release_gacha_claim` (time between two claims, `GachaClaims`). |
 | `repositories/gacha_fusion.py` | `gacha_fusion_cards` (the 5 least popular of a rarity) and `fuse_gacha_cards` (all or nothing). |
 | `repositories/gacha_animes.py` | `GachaAnimes` (cover and trio of each anime, AniList cache, read by the website too) and `GachaTrios` (trio bonuses already paid): `gacha_anime_counts`, `gacha_anime_cards` (every card of an anime on the server, with its owner), `missing_gacha_animes`, `record_gacha_trio` (true only the first time). Tables in `schema_gacha_animes.py`. |
+| `repositories/gacha_market.py` | `GachaMarket` (one sale per character, table in `schema_gacha_market.py`): `sell_gacha_card`, `cancel_gacha_sale`, `gacha_market` (drops stale sales first), `buy_gacha_card` (status ok / gone / price / own / poor), `gacha_value_ranking`, `gacha_trio_ranking`. |
 | `repositories/gacha_trades.py` | One card, search (autocomplete) and `trade_gacha_cards` (all or nothing, coins included). |
 | `repositories/economy.py` | Coins: balance, `add_coins`, `take_coins` (checks the balance in the same query: never negative, no double spending), `transfer_coins` (`/pay`), `claim_daily` (once every 20 h; the streak goes on if the last one is less than 48 h old, or less than 72 h with a streak shield). |
 | `repositories/perks_more.py` | Coin boost, doubled `/daily`, badges, golden poster. |
@@ -229,6 +230,7 @@ A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT
 | `music.py` | `GET /music/search` (YouTube, else SoundCloud) and `/music/playlist` (tracks of a YouTube playlist) for the website's playlist tab. |
 | `resets.py` | `POST /reset/xp` and `/reset/economy` (`{guild, user?}`): the website's « Remises à zéro » tab (server owner only, checked by the website), same code as the commands (`services/resets.py`). |
 | `clips.py` | `POST /clips/upload?guild=&user=&seconds=&title=&game=` (body: the mp4): a clip sent by the PC program `tools/medal-watcher`, through the website, which checked the upload key (`CLIP_UPLOAD_KEYS`) and chose guild and member from it. The video is streamed to a temp file (100 MB max), posted by `services/clips/upload.py`, then deleted. Refusals come back as 400 with the translated message. |
+| `gacha.py` | Website market: `POST /gacha/sell`, `/gacha/cancel`, `/gacha/buy` `{guild, user, character, price}` (the website checked the login and the membership). Sales and purchases are announced in the gacha channel; refusals come back as 400 with the translated message. |
 
 ### `events/` and `utils/`
 
@@ -387,9 +389,11 @@ Exclusive: each character belongs to one member per server (`database/schema_gac
 | `card.py` | `/card perso [membre]`: one character of a collection, with its picture and date obtained. |
 | `trade.py` + `trade_view.py` | `/trade membre [donne] [contre] [pieces]`: trade offer (empty `contre`: a gift; coins on top of a card or instead of it); the other member accepts or declines (5 min), the author can cancel. Done in one database transaction: if a character is gone in the meantime, nothing moves. |
 | `fusion.py` | `/fusion rarete`: 5 different characters of a rarity (the least popular, shown first in a private confirmation) → a free character of the rarity above (mythic cannot be fused); the 5 become free again. One transaction (`gacha_fusion.py`). Not counted as a roll. |
+| `market.py` + `market_core.py` + `market_view.py` | Market (economy on): `/vendre perso prix` puts a character up for sale at a fixed price (again: new price) and posts the sale with a « Acheter » button (`BuyButton`, a persistent `DynamicItem` `gacha:buy:<character>:<price>`: never expires; refused if the price changed); `/annuler-vente`; `/marche [recherche]` lists the sales (10 per page, a menu to buy with a confirmation). `market_core.buy` is shared by the button, `/marche` and the website: coins to the seller, card to the buyer (all or nothing), announce, trio check. A sale whose card left the seller (trade, fusion) is dropped. |
+| `top.py` | `/top-gacha [classement]`: collection value (rarity points from `shared/gacha.json`: common 1, rare 3, epic 10, legendary 30, mythic 100) or legendary trios gathered. Same rankings on the website's Gacha tab. |
 | `paid.py` | Paid with coins (economy module): the skip-the-cooldown button, and `/gacha-premium` (Rare or better guaranteed, `gachaPremiumPrice`); refunded if AniList fails. |
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
-| `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, colour. |
+| `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, ranking points, colour. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |
 
 ### `cogs/economy/` – server currency (module Économie)

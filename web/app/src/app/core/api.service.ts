@@ -13,6 +13,7 @@ import {
   GuildSettings,
   GuildSummary,
   LeaderboardMember,
+  Market,
   Me,
   OwnerStats,
   BotStatus,
@@ -106,6 +107,10 @@ export class ApiService {
 
   // Espace membre : mes serveurs, et la liste des membres de chacun
   myServers = () => this.get<MemberServer[]>('/api/members');
+  // Marché gacha : ventes, vendre, retirer, acheter (le bot fait l'échange et l'annonce sur Discord)
+  market = (guildId: string) => this.get<Market>(`/api/market/${guildId}`);
+  marketAction = (guildId: string, action: 'sell' | 'cancel' | 'buy', character: number, price = 0) =>
+    this.send(this.http.post<{ ok: boolean }>(`/api/market/${guildId}/${action}`, { character, price }));
   members = (guildId: string, search: string, offset: number, sort: 'xp' | 'coins' = 'xp') =>
     this.get<MemberList>(`/api/members/${guildId}?search=${encodeURIComponent(search)}&offset=${offset}&sort=${sort}`);
 

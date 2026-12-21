@@ -41,6 +41,7 @@ const role = (id: string, name: string, position: number, managed = false) => ({
 const botQueries: URLSearchParams[] = [];
 const resets: [string, unknown][] = [];
 const clipPosts: unknown[] = [];
+const marketPosts: [string, unknown][] = [];
 const UPLOAD_KEY = "k".repeat(32);
 function fakeBot(url: URL, init: RequestInit) {
   if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t") return json({ error: "Jeton invalide" }, 401);
@@ -54,6 +55,11 @@ function fakeBot(url: URL, init: RequestInit) {
   if (url.pathname === "/clips/upload" && init.method === "POST") {
     clipPosts.push({ query: Object.fromEntries(url.searchParams), bytes: (init.body as Uint8Array).length });
     return json({ url: "https://discord.com/channels/1/10/5", channel: "clips" });
+  }
+  if (url.pathname.startsWith("/gacha/") && init.method === "POST") {
+    const body = JSON.parse(String(init.body));
+    marketPosts.push([url.pathname, body]);
+    return body.price === 1 ? json({ error: "❌ Le prix a changé entre-temps" }, 400) : json({ ok: true });
   }
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
   if (url.pathname === "/music/playlist") {
@@ -139,7 +145,7 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases", "MemberBadges", "GachaAnimes", "GachaTrios"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases", "MemberBadges", "GachaAnimes", "GachaTrios", "GachaMarket"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -206,6 +212,9 @@ test("gacha : délai réglable, raretés et collectionneurs", { skip }, async ()
   assert.equal(body.rarities.length, 5);
   assert.deepEqual(body.collectors[0], { userId: "100", userName: "alice", unique: 2, rolls: 3, bestName: "Gojo", bestRarity: "mythic" });
   assert.equal(body.collectors[1].userName, "bob");
+  // Valeur de collection : mythique 100 + commun 1 ; légendaire 30
+  assert.deepEqual(body.value.map((v: any) => [v.userId, v.value, v.cards]), [["100", 101, 2], ["101", 30, 1]]);
+  assert.ok(Array.isArray(body.trios));
 });
 
 test("récompenses de niveau", { skip }, async () => {
@@ -505,4 +514,37 @@ test("clips Medal : envoi automatique avec la clé, posté au nom du membre lié
   assert.deepEqual(await posted.json(), { url: "https://discord.com/channels/1/10/5", channel: "clips" });
   // Serveur et membre viennent de la clé, jamais de la requête
   assert.deepEqual(clipPosts, [{ query: { guild: "1", user: "42", seconds: "20", title: "1v4", game: "Valorant" }, bytes: 8 }]);
+});
+
+test("marché gacha : ventes avec vendeur, mes persos à vendre, actions transmises au bot", { skip }, async () => {
+  const { pool } = await import("../src/db/pool.js");
+  await pool.query(
+    `INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Rarity, PopularityRank, Copies) VALUES
+     (1, 42, 50, 'Zoro', 'legendary', 60, 1), (1, 42, 51, 'Nami', 'rare', 900, 1), (1, 100, 52, 'Luffy', 'mythic', 2, 1)
+     ON CONFLICT DO NOTHING`,
+  );
+  await pool.query(
+    `INSERT INTO GachaMarket (GuildId, CharacterId, SellerId, Price) VALUES
+     (1, 52, 100, 5000), (1, 50, 42, 800), (1, 999, 100, 10)`, // 999 : plus chez le vendeur, ignorée
+  );
+
+  const { body } = await call("/api/market/1");
+  assert.equal(body.guild.name, "Mine");
+  assert.equal(body.rarities.length, 5);
+  assert.deepEqual(
+    body.sales.map((s: any) => [s.characterId, s.price, s.sellerName, s.mine]).sort(),
+    [[50, 800, null, true], [52, 5000, "Alice", false]],
+  );
+  assert.deepEqual(body.cards.map((c: any) => c.name), ["Nami"]); // Zoro est déjà en vente
+
+  assert.deepEqual((await call("/api/market/1/buy", "POST", { character: 52, price: 5000 })).body, { ok: true });
+  assert.equal((await call("/api/market/1/buy", "POST", { character: 52, price: 1 })).status, 400);
+  assert.equal((await call("/api/market/1/sell", "POST", { character: "abc", price: 10 })).status, 400);
+  assert.equal((await call("/api/market/1/sell", "POST", { character: 51, price: -5 })).status, 400);
+  assert.deepEqual((await call("/api/market/1/cancel", "POST", { character: 50 })).body, { ok: true });
+  assert.deepEqual(marketPosts.map(([path, b]: [string, any]) => [path, b.guild, b.user, b.character]), [
+    ["/gacha/buy", "1", "42", 52], ["/gacha/buy", "1", "42", 52], ["/gacha/cancel", "1", "42", 50],
+  ]);
+  assert.equal((await call("/api/market/abc")).status, 403);
+  assert.equal((await realFetch(`${base}/api/market/1`)).status, 401); // pas connecté
 });
