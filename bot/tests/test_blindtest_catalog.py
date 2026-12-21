@@ -143,3 +143,13 @@ def test_cartoons_theme_only_asks_for_the_cartoon():
     assert is_french_theme("Phinéas et Ferb - Générique") and is_french_theme("Hey Arnold Intro (French, V1)")
     assert not is_french_theme("Dexter's Laboratory Intro") and not is_french_theme("Le laboratoire de Dexter - générique fin")
     assert not is_french_theme("American Dragon - Jake Long - samedi 7 avril 17H35 - Français")
+
+
+def test_every_cartoon_plays_its_hand_picked_french_video():
+    from cogs.blindtest.catalog import CARTOONS
+    from cogs.blindtest.verify import SEARCH
+
+    for entry in CARTOONS:
+        assert entry["url"].startswith("https://www.youtube.com/watch?v="), entry["cartoon"]
+    songs = catalog_songs("cartoon", "fr")
+    assert not any(SEARCH.match(song.url) for song in songs)  # jouées telles quelles, sans recherche

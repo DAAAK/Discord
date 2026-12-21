@@ -1,34 +1,41 @@
 [
 	{
 		"cartoon": "Phinéas et Ferb",
-		"aliases": ["Phineas and Ferb", "Phineas et Ferb"]
+		"aliases": ["Phineas and Ferb", "Phineas et Ferb"],
+		"url": "https://www.youtube.com/watch?v=feujSToaWcQ"
 	},
 	{
 		"cartoon": "Bob l'éponge",
-		"aliases": ["SpongeBob", "Bob l'éponge carrée", "SpongeBob SquarePants"]
+		"aliases": ["SpongeBob", "Bob l'éponge carrée", "SpongeBob SquarePants"],
+		"url": "https://www.youtube.com/watch?v=0wGq5gpkBC0"
 	},
 	{
 		"cartoon": "Les Razmoket",
-		"aliases": ["Rugrats", "Razmoket"]
+		"aliases": ["Rugrats", "Razmoket"],
+		"url": "https://www.youtube.com/watch?v=3Hbi9ajKOy8"
 	},
 	{
 		"cartoon": "Hé Arnold !",
-		"aliases": ["Hey Arnold", "Hé Arnold"]
+		"aliases": ["Hey Arnold", "Hé Arnold"],
+		"url": "https://www.youtube.com/watch?v=DAeZyI76Bos"
 	},
 	{
 		"cartoon": "Jimmy Neutron",
 		"aliases": [
 			"Les Aventures de Jimmy Neutron",
 			"Jimmy Neutron un garçon génial"
-		]
+		],
+		"url": "https://www.youtube.com/watch?v=6tQUn6svcmA"
 	},
 	{
 		"cartoon": "Mes parrains sont magiques",
-		"aliases": ["The Fairly OddParents", "Fairly OddParents"]
+		"aliases": ["The Fairly OddParents", "Fairly OddParents"],
+		"url": "https://www.youtube.com/watch?v=jsJcQAhV83o"
 	},
 	{
 		"cartoon": "Danny Fantôme",
-		"aliases": ["Danny Phantom"]
+		"aliases": ["Danny Phantom"],
+		"url": "https://www.youtube.com/watch?v=vV-NKUJlosU"
 	},
 	{
 		"cartoon": "Avatar, le dernier maître de l'air",
@@ -36,35 +43,43 @@
 			"Avatar",
 			"Avatar the Last Airbender",
 			"Le dernier maître de l'air"
-		]
+		],
+		"url": "https://www.youtube.com/watch?v=SRw0f2S8JcE"
 	},
 	{
 		"cartoon": "La Famille Delajungle",
-		"aliases": ["The Wild Thornberrys", "Delajungle"]
+		"aliases": ["The Wild Thornberrys", "Delajungle"],
+		"url": "https://www.youtube.com/watch?v=w7qFtAcczF4"
 	},
 	{
 		"cartoon": "CatDog",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=K20yCFrKFNY"
 	},
 	{
 		"cartoon": "Rocket Power",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=j11PATD7N3c"
 	},
 	{
 		"cartoon": "Kim Possible",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=kxSFqiA_Pgg"
 	},
 	{
 		"cartoon": "La Cour de récré",
-		"aliases": ["Recess", "Cour de récré"]
+		"aliases": ["Recess", "Cour de récré"],
+		"url": "https://www.youtube.com/watch?v=turBRnFN9-w"
 	},
 	{
 		"cartoon": "American Dragon : Jake Long",
-		"aliases": ["American Dragon", "Jake Long", "Dragon Jake Long"]
+		"aliases": ["American Dragon", "Jake Long", "Dragon Jake Long"],
+		"url": "https://www.youtube.com/watch?v=lHo8mtU8gbQ"
 	},
 	{
 		"cartoon": "La Bande à Picsou",
-		"aliases": ["DuckTales", "Picsou"]
+		"aliases": ["DuckTales", "Picsou"],
+		"url": "https://www.youtube.com/watch?v=qW1xwD-dfPI"
 	},
 	{
 		"cartoon": "Tic et Tac, les rangers du risque",
@@ -72,126 +87,161 @@
 			"Tic et Tac",
 			"Chip 'n Dale Rescue Rangers",
 			"Les rangers du risque"
-		]
+		],
+		"url": "https://www.youtube.com/watch?v=at8iXPfG2lA"
 	},
 	{
 		"cartoon": "Les Supers Nanas",
-		"aliases": ["The Powerpuff Girls", "Powerpuff Girls", "Supers Nanas"]
+		"aliases": ["The Powerpuff Girls", "Powerpuff Girls", "Supers Nanas"],
+		"url": "https://www.youtube.com/watch?v=ggPtT2By51o"
 	},
 	{
 		"cartoon": "Le Laboratoire de Dexter",
-		"aliases": ["Dexter's Laboratory", "Dexter"]
+		"aliases": ["Dexter's Laboratory", "Dexter"],
+		"url": "https://www.youtube.com/watch?v=4ZUa5eXQ1X4"
 	},
 	{
 		"cartoon": "Johnny Bravo",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=MmfeL0R5rbY"
 	},
 	{
 		"cartoon": "Courage, le chien froussard",
-		"aliases": ["Courage the Cowardly Dog", "Courage"]
+		"aliases": ["Courage the Cowardly Dog", "Courage"],
+		"url": "https://www.youtube.com/watch?v=CS94Dhv8Eoo"
 	},
 	{
 		"cartoon": "Ed, Edd & Eddy",
-		"aliases": ["Ed Edd n Eddy", "Ed Edd et Eddy"]
+		"aliases": ["Ed Edd n Eddy", "Ed Edd et Eddy"],
+		"url": "https://www.youtube.com/watch?v=DmM1W58A4uw"
 	},
 	{
 		"cartoon": "Foster, la maison des amis imaginaires",
-		"aliases": ["Foster's Home for Imaginary Friends", "Foster"]
+		"aliases": ["Foster's Home for Imaginary Friends", "Foster"],
+		"url": "https://www.youtube.com/watch?v=23_jnHPTB1g"
 	},
 	{
 		"cartoon": "Ben 10",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=Wd7vFAyFLZk"
 	},
 	{
 		"cartoon": "Teen Titans",
-		"aliases": ["Teen Titans les jeunes titans"]
+		"aliases": ["Teen Titans les jeunes titans"],
+		"url": "https://www.youtube.com/watch?v=Oo9YSDGZ2CE"
 	},
 	{
 		"cartoon": "Code Lyoko",
-		"aliases": ["Lyoko"]
+		"aliases": ["Lyoko"],
+		"url": "https://www.youtube.com/watch?v=oZiFuKia0L0"
 	},
 	{
 		"cartoon": "Totally Spies",
-		"aliases": ["Totally Spies!"]
+		"aliases": ["Totally Spies!"],
+		"url": "https://www.youtube.com/watch?v=U6lvy7ZFZ5M"
 	},
 	{
 		"cartoon": "Martin Mystère",
-		"aliases": ["Martin Mystery"]
+		"aliases": ["Martin Mystery"],
+		"url": "https://www.youtube.com/watch?v=EUuiwzfJt2k"
 	},
 	{
 		"cartoon": "Atomic Betty",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=cMLHQHKN8vY"
 	},
 	{
 		"cartoon": "Les Zinzins de l'espace",
-		"aliases": ["Space Goofs", "Zinzins de l'espace"]
+		"aliases": ["Space Goofs", "Zinzins de l'espace"],
+		"url": "https://www.youtube.com/watch?v=mbd2linSia4"
 	},
 	{
 		"cartoon": "Oggy et les Cafards",
-		"aliases": ["Oggy and the Cockroaches", "Oggy"]
+		"aliases": ["Oggy and the Cockroaches", "Oggy"],
+		"url": "https://www.youtube.com/watch?v=ybI6UecpU8w"
 	},
 	{
 		"cartoon": "Titeuf",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=3dfr0DW-Qkc"
 	},
 	{
 		"cartoon": "Kid Paddle",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=gUzx4rMiJf4"
 	},
 	{
 		"cartoon": "Galactik Football",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=0u0bm_0fDpY"
 	},
 	{
 		"cartoon": "Inspecteur Gadget",
-		"aliases": ["Inspector Gadget"]
+		"aliases": ["Inspector Gadget"],
+		"url": "https://www.youtube.com/watch?v=VHneKZ9AmwM"
 	},
 	{
 		"cartoon": "Il était une fois... la vie",
-		"aliases": ["Il était une fois la vie"]
+		"aliases": ["Il était une fois la vie"],
+		"url": "https://www.youtube.com/watch?v=YNUt3CoBJSE"
 	},
 	{
 		"cartoon": "Les Mystérieuses Cités d'or",
-		"aliases": ["Les Cités d'or", "The Mysterious Cities of Gold"]
+		"aliases": ["Les Cités d'or", "The Mysterious Cities of Gold"],
+		"url": "https://www.youtube.com/watch?v=9w_zn3uRwPU"
 	},
 	{
 		"cartoon": "Lucky Luke",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=z2VTM90ByUc"
 	},
 	{
 		"cartoon": "Winx Club",
-		"aliases": ["Winx"]
+		"aliases": ["Winx"],
+		"url": "https://www.youtube.com/watch?v=GGe_rSpkoYU"
 	},
 	{
 		"cartoon": "W.I.T.C.H.",
-		"aliases": ["Witch"]
+		"aliases": ["Witch"],
+		"url": "https://www.youtube.com/watch?v=Pj9U0wm9LgU"
 	},
 	{
 		"cartoon": "Les Tortues Ninja",
-		"aliases": ["Teenage Mutant Ninja Turtles", "Tortues Ninja", "TMNT"]
+		"aliases": ["Teenage Mutant Ninja Turtles", "Tortues Ninja", "TMNT"],
+		"url": "https://www.youtube.com/watch?v=MJ9rbA3S7IY"
 	},
 	{
 		"cartoon": "Scooby-Doo",
-		"aliases": ["Scooby Doo", "Quoi d'neuf Scooby-Doo", "What's New Scooby-Doo"]
+		"aliases": [
+			"Scooby Doo",
+			"Quoi d'neuf Scooby-Doo",
+			"What's New Scooby-Doo"
+		],
+		"url": "https://www.youtube.com/watch?v=po-_HmnOW_4"
 	},
 	{
 		"cartoon": "Samouraï Jack",
-		"aliases": ["Samurai Jack"]
+		"aliases": ["Samurai Jack"],
+		"url": "https://www.youtube.com/watch?v=UWefCgX0irQ"
 	},
 	{
 		"cartoon": "Kid vs Kat",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=2UFTPxPKhD8"
 	},
 	{
 		"cartoon": "Le Monde incroyable de Gumball",
-		"aliases": ["The Amazing World of Gumball", "Gumball"]
+		"aliases": ["The Amazing World of Gumball", "Gumball"],
+		"url": "https://www.youtube.com/watch?v=mwl1reVfFzI"
 	},
 	{
 		"cartoon": "Adventure Time",
-		"aliases": ["Adventure Time avec Finn et Jake"]
+		"aliases": ["Adventure Time avec Finn et Jake"],
+		"url": "https://www.youtube.com/watch?v=VsEBQybsnaI"
 	},
 	{
 		"cartoon": "Doug",
-		"aliases": []
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=MkV2vdAodFk"
 	}
 ]

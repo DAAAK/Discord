@@ -77,7 +77,9 @@ def _anime(entry: dict) -> Song:
 
 
 def _cartoon(entry: dict) -> Song:
-    """Générique français d'un cartoon : seul le nom du cartoon est à trouver."""
+    """Générique français d'un cartoon : seul le nom du cartoon est à trouver. `url` : la vidéo VF choisie à
+    la main (jouée telle quelle) ; sans elle, recherche YouTube vérifiée (titre « générique » / « VF »)."""
     names = (entry["cartoon"], *entry["aliases"])
-    return Song(title="Générique", url=f"ytsearch1:{entry.get('search') or entry['cartoon']} générique français",
+    search = f"ytsearch1:{entry.get('search') or entry['cartoon']} générique français"
+    return Song(title="Générique", url=entry.get("url") or search,
                 kind="cartoon", work=entry["cartoon"], work_aliases=tuple(entry["aliases"]), match_titles=names)
