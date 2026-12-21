@@ -59,7 +59,7 @@ Deux services dans le même projet que la base PostgreSQL, tous deux construits 
 | Service | Dockerfile | Variables |
 |---|---|---|
 | Bot | `bot/Dockerfile` | `DISCORD_TOKEN`, `DATABASE_URL`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BOT_API_TOKEN` ; optionnels `YOUTUBE_COOKIES` (voir ci-dessous), `BACKUP_CHANNEL_ID`, `SITE_URL` (adresse du site : bouton « Voir ma page » sous `/profile`) |
-| Site | `web/Dockerfile` | les mêmes `DISCORD_TOKEN`, `DATABASE_URL` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `PUBLIC_URL`, `DISCORD_REDIRECT_URI` (`https://<domaine>/api/auth/callback`), `NODE_ENV=production`, `BOT_API_URL`, `BOT_API_TOKEN` |
+| Site | `web/Dockerfile` | les mêmes `DISCORD_TOKEN`, `DATABASE_URL` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `PUBLIC_URL`, `DISCORD_REDIRECT_URI` (`https://<domaine>/api/auth/callback`), `NODE_ENV=production`, `BOT_API_URL`, `BOT_API_TOKEN` ; optionnelle `CLIP_UPLOAD_KEYS` (envoi automatique des clips Medal : voir `tools/medal-watcher/README.md`) |
 
 Dans Railway : *Settings → Build → Dockerfile Path*. Pour le site, génère un domaine public et ajoute
 son URL de redirection dans le Developer Portal. Un seul bot doit tourner à la fois avec le même token

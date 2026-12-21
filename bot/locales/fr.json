@@ -135,6 +135,7 @@
   "clip.too_big": "❌ Même compressé, ce passage dépasse la limite d'envoi de Discord ({size} Mo) : raccourcis-le.",
   "clip.failed": "❌ La découpe du clip a échoué. Réessaie dans un moment.",
   "clip.posted": "🎬 **{title}** • clip de {user} ({seconds} s)\n🔗 Clip complet : <{url}>",
+  "clip.auto_posted": "🎬 **{title}** • clip de {user} ({seconds} s)",
   "clip.done": "✅ Clip posté dans {channel} : {link}",
   "economy.gained": "💰 +{amount}",
   "economy.game_capped": "🔒 plafond de gains du jour atteint",

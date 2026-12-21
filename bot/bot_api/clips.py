@@ -1,59 +1,72 @@
-"""Clips Medal pour la page « Clips » du site (le site a déjà vérifié que c'est un membre du serveur).
+"""Clips Medal envoyés automatiquement (tools/medal-watcher, via le site qui a vérifié la clé d'envoi).
 
-GET  /clips/resolve?url=…  → {title, duration, video, uploader} : le lecteur affiche la vidéo
-POST /clips/post {guild, user, url, start, end, title?} → {url, channel} : coupé et posté
-Les refus (lien, durée, limite du jour…) reviennent en 400 avec le message à afficher.
+POST /clips/upload?guild=&user=&seconds=&title=&game=  (corps : la vidéo mp4) → {url, channel}
+Les refus (module coupé, pas de salon…) reviennent en 400 avec le message à afficher.
 """
-import asyncio
+import os
+import tempfile
 
 import discord
 from aiohttp import web
 
 from bot_api.keys import BOT
 from services.clips.errors import ClipError
-from services.clips.medal import resolve
-from services.clips.post import post_clip
+from services.clips.upload import post_upload
 from services.i18n import t
 
 routes = web.RouteTableDef()
+MAX_BYTES = 100 * 1024 * 1024  # la plus grande limite d'envoi de Discord
+CHUNK = 1024 * 1024
 
 
-def _refusal(error: ClipError, language: str) -> web.Response:
-    return web.json_response({"error": t(language, error.key, **error.values)}, status=400)
-
-
-@routes.get("/clips/resolve")
-async def resolve_clip(request: web.Request) -> web.Response:
-    language = request.query.get("lang", "fr")
+async def _member(bot, query) -> tuple[discord.Guild, discord.Member]:
     try:
-        clip = await asyncio.to_thread(resolve, request.query.get("url", ""))
-    except ClipError as error:
-        return _refusal(error, language)
-    return web.json_response({"title": clip.title, "duration": clip.duration, "video": clip.video,
-                              "uploader": clip.uploader})
-
-
-@routes.post("/clips/post")
-async def post(request: web.Request) -> web.Response:
-    bot = request.app[BOT]
-    body = await request.json() if request.can_read_body else {}
-    try:
-        guild_id, user_id = int(body["guild"]), int(body["user"])
-    except (KeyError, TypeError, ValueError):
+        guild_id, user_id = int(query["guild"]), int(query["user"])
+    except (KeyError, ValueError):
         raise ValueError("Paramètres guild et user attendus") from None
-
     guild = bot.get_guild(guild_id)
     if guild is None:
         raise LookupError("Le bot n'est pas sur ce serveur")
     try:
-        member = guild.get_member(user_id) or await guild.fetch_member(user_id)
+        return guild, guild.get_member(user_id) or await guild.fetch_member(user_id)
     except discord.HTTPException:
         raise LookupError("Membre introuvable sur ce serveur") from None
 
-    language = await bot.guild_settings.language(guild_id)
+
+async def _save(request: web.Request) -> tuple[str, int]:
+    """La vidéo reçue, écrite morceau par morceau dans un fichier temporaire."""
+    descriptor, path = tempfile.mkstemp(prefix="upload_", suffix=".mp4")
+    size = 0
+    with os.fdopen(descriptor, "wb") as file:
+        async for chunk in request.content.iter_chunked(CHUNK):
+            size += len(chunk)
+            if size > MAX_BYTES:
+                file.close()
+                os.remove(path)
+                raise ValueError("Vidéo trop lourde (100 Mo maximum)")
+            file.write(chunk)
+    if size == 0:
+        os.remove(path)
+        raise ValueError("Vidéo vide")
+    return path, size
+
+
+@routes.post("/clips/upload")
+async def upload(request: web.Request) -> web.Response:
+    bot = request.app[BOT]
     try:
-        message = await post_clip(bot, guild, member, str(body.get("url", "")), body.get("start", ""),
-                                  body.get("end", ""), body.get("title") or None)
+        seconds = float(request.query.get("seconds", ""))
+    except ValueError:
+        raise ValueError("Durée (seconds) attendue") from None
+    guild, member = await _member(bot, request.query)
+
+    path, size = await _save(request)
+    try:
+        message = await post_upload(bot, guild, member, path, size, seconds,
+                                    request.query.get("title", ""), request.query.get("game", ""))
     except ClipError as error:
-        return _refusal(error, language)
+        language = await bot.guild_settings.language(guild.id)
+        return web.json_response({"error": t(language, error.key, **error.values)}, status=400)
+    finally:
+        os.remove(path)
     return web.json_response({"url": message.jump_url, "channel": message.channel.name})

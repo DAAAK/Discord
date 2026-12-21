@@ -1,0 +1,7 @@
+{
+  "site_url": "https://ton-site.up.railway.app",
+  "key": "colle ici la clé d'envoi (la même que dans CLIP_UPLOAD_KEYS sur Railway)",
+  "seconds": 20,
+  "max_mb": 10,
+  "clips_folder": ""
+}

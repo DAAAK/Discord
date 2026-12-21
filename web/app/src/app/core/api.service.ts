@@ -19,8 +19,6 @@ import {
   Playlist,
   MemberList,
   MemberServer,
-  ClipInfo,
-  ClipSource,
   PublicMember,
   ServerStats,
   ShopItem,
@@ -108,11 +106,6 @@ export class ApiService {
 
   // Espace membre : mes serveurs, et la liste des membres de chacun
   myServers = () => this.get<MemberServer[]>('/api/members');
-  clipInfo = (guildId: string) => this.get<ClipInfo>(`/api/clips/${guildId}`);
-  resolveClip = (guildId: string, url: string) =>
-    this.get<ClipSource>(`/api/clips/${guildId}/resolve?url=${encodeURIComponent(url)}`);
-  postClip = (guildId: string, clip: { url: string; start: number; end: number; title: string | null }) =>
-    this.send(this.http.post<{ url: string; channel: string }>(`/api/clips/${guildId}`, clip));
   members = (guildId: string, search: string, offset: number, sort: 'xp' | 'coins' = 'xp') =>
     this.get<MemberList>(`/api/members/${guildId}?search=${encodeURIComponent(search)}&offset=${offset}&sort=${sort}`);
 

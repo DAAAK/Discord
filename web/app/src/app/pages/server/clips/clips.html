@@ -1,7 +1,0 @@
-@if (store.details(); as d) {
-  @if (enabled()) {
-    <app-clips-page [guild]="d.guild.id" [embedded]="true" />
-  } @else {
-    <p class="panel notice">{{ 'Active le module Clips dans l\'onglet Général pour poster des clips Medal.' | t }}</p>
-  }
-}

@@ -13,11 +13,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/members/members').then((m) => m.MembersPage),
   },
-  {
-    path: 'clips/:guildId',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/clips/clips').then((m) => m.ClipsPage),
-  },
   { path: 'u/:guildId/:userId', loadComponent: () => import('./pages/member/member').then((m) => m.MemberPage) },
   {
     path: 'servers',
@@ -43,7 +38,6 @@ export const routes: Routes = [
       { path: 'stats', loadComponent: () => import('./pages/server/stats/stats').then((m) => m.StatsTab) },
       { path: 'gacha', loadComponent: () => import('./pages/server/gacha/gacha').then((m) => m.GachaTab) },
       { path: 'economy', loadComponent: () => import('./pages/server/economy/economy').then((m) => m.EconomyTab) },
-      { path: 'clips', loadComponent: () => import('./pages/server/clips/clips').then((m) => m.ClipsTab) },
       { path: 'music', loadComponent: () => import('./pages/server/music/music').then((m) => m.MusicTab) },
       { path: 'content', loadComponent: () => import('./pages/server/content/content').then((m) => m.ContentTab) },
       { path: 'history', loadComponent: () => import('./pages/server/history/history').then((m) => m.HistoryTab) },

@@ -41,6 +41,7 @@ const role = (id: string, name: string, position: number, managed = false) => ({
 const botQueries: URLSearchParams[] = [];
 const resets: [string, unknown][] = [];
 const clipPosts: unknown[] = [];
+const UPLOAD_KEY = "k".repeat(32);
 function fakeBot(url: URL, init: RequestInit) {
   if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t") return json({ error: "Jeton invalide" }, 401);
   botQueries.push(url.searchParams);
@@ -50,13 +51,8 @@ function fakeBot(url: URL, init: RequestInit) {
     resets.push([url.pathname, JSON.parse(String(init.body))]);
     return url.pathname === "/reset/xp" || url.pathname === "/reset/economy" ? json({ count: 2 }) : json({ error: "Remise à zéro inconnue" }, 400);
   }
-  if (url.pathname === "/clips/resolve") {
-    return url.searchParams.get("url")?.startsWith("https://medal.tv/")
-      ? json({ title: "Clutch", duration: 13, video: "https://cdn.medal.tv/x.mp4", uploader: "dak" })
-      : json({ error: "❌ Ce n'est pas un lien de clip Medal" }, 400);
-  }
-  if (url.pathname === "/clips/post" && init.method === "POST") {
-    clipPosts.push(JSON.parse(String(init.body)));
+  if (url.pathname === "/clips/upload" && init.method === "POST") {
+    clipPosts.push({ query: Object.fromEntries(url.searchParams), bytes: (init.body as Uint8Array).length });
     return json({ url: "https://discord.com/channels/1/10/5", channel: "clips" });
   }
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
@@ -138,6 +134,7 @@ before(async () => {
     DATABASE_URL: TEST_URL, DISCORD_TOKEN: "bot", DISCORD_CLIENT_ID: "123", DISCORD_CLIENT_SECRET: "x",
     DISCORD_REDIRECT_URI: "http://localhost/api/auth/callback", SESSION_SECRET: "s", OWNER_IDS: "42",
     BOT_API_URL: "http://bot.internal", BOT_API_TOKEN: "t",
+    CLIP_UPLOAD_KEYS: `${UPLOAD_KEY}:1:42`,
   });
   globalThis.fetch = fakeDiscord as typeof fetch;
 
@@ -482,23 +479,18 @@ test("remises à zéro : seulement le propriétaire du serveur, faites par le bo
 });
 
 
-test("clips Medal : réservés aux membres, lien lu et passage posté par le bot", { skip }, async () => {
-  const page = await call("/api/clips/1");
-  assert.equal(page.status, 200);
-  assert.equal(page.body.guildName, "Mine");
-  assert.equal(page.body.maxSeconds, 60);
-  assert.equal(page.body.dailyLimit, 5);
+test("clips Medal : envoi automatique avec la clé, posté au nom du membre lié à la clé", { skip }, async () => {
+  const upload = (key: string, query: string, body = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112])) =>
+    realFetch(`${base}/api/clips/upload?${query}`, {
+      method: "POST", body, headers: { Authorization: `Bearer ${key}`, "Content-Type": "video/mp4" },
+    });
 
-  const clip = await call("/api/clips/1/resolve?url=" + encodeURIComponent("https://medal.tv/games/v/clips/a"));
-  assert.deepEqual(clip.body, { title: "Clutch", duration: 13, video: "https://cdn.medal.tv/x.mp4", uploader: "dak" });
-  assert.equal((await call("/api/clips/1/resolve?url=https://exemple.com")).status, 400);
+  assert.equal((await upload("mauvaise", "seconds=20")).status, 401);
+  assert.equal((await upload(UPLOAD_KEY, "seconds=abc")).status, 400);
+  assert.equal((await upload(UPLOAD_KEY, "seconds=20", new Uint8Array())).status, 400);
 
-  assert.equal((await call("/api/clips/1", "POST", { url: "https://medal.tv/games/v/clips/a", start: "0" })).status, 400);
-  const posted = await call("/api/clips/1", "POST", { url: "https://medal.tv/games/v/clips/a", start: 2, end: 10, title: "1v4" });
-  assert.deepEqual(posted.body, { url: "https://discord.com/channels/1/10/5", channel: "clips" });
-  // Le membre qui poste est celui de la session, jamais un ID envoyé par le navigateur
-  assert.deepEqual(clipPosts, [{ guild: "1", user: "42", url: "https://medal.tv/games/v/clips/a", start: 2, end: 10, title: "1v4" }]);
-
-  assert.notEqual((await call("/api/clips/7")).status, 200); // propriétaire du bot : accès, mais serveur inconnu
-  assert.equal((await realFetch(`${base}/api/clips/1`)).status, 401); // pas connecté
+  const posted = await upload(UPLOAD_KEY, "seconds=20&title=1v4&game=Valorant&guild=5&user=7");
+  assert.deepEqual(await posted.json(), { url: "https://discord.com/channels/1/10/5", channel: "clips" });
+  // Serveur et membre viennent de la clé, jamais de la requête
+  assert.deepEqual(clipPosts, [{ query: { guild: "1", user: "42", seconds: "20", title: "1v4", game: "Valorant" }, bytes: 8 }]);
 });

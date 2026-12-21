@@ -26,5 +26,9 @@ export const config = {
   // API interne du bot (statut, aperçus des cartes, recherche de musiques). Optionnelle.
   botApiUrl: (process.env.BOT_API_URL ?? "").replace(/\/$/, ""),
   botApiToken: process.env.BOT_API_TOKEN ?? "",
+  // Envoi automatique des clips Medal (tools/medal-watcher) : « clé:serveur:membre », séparés par des virgules.
+  clipUploadKeys: (process.env.CLIP_UPLOAD_KEYS ?? "").split(",").map((entry) => entry.trim().split(":"))
+    .filter((parts) => parts.length === 3 && parts[0].length >= 24 && parts.every(Boolean))
+    .map(([key, guild, user]) => ({ key, guild, user })),
   extraOwnerIds: (process.env.OWNER_IDS ?? "").split(",").map((id) => id.trim()).filter(Boolean),
 };

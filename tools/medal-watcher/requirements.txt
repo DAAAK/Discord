@@ -1,0 +1,1 @@
+imageio-ffmpeg>=0.5  # FFmpeg fourni, rien d'autre à installer

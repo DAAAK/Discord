@@ -1,0 +1,4 @@
+config.json
+seen.json
+watcher.log
+__pycache__/

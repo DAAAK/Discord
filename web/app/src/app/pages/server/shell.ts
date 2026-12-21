@@ -30,7 +30,6 @@ export class ServerShell {
     { path: 'gacha', label: '🎴 Gacha' },
     { path: 'economy', label: '🪙 Économie' },
     { path: 'music', label: '🎵 Playlists' },
-    { path: 'clips', label: '🎬 Clips' },
     { path: 'content', label: '🗂️ Contenu' },
     { path: 'history', label: '🕘 Historique' },
   ];

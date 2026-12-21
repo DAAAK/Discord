@@ -135,6 +135,7 @@
   "clip.too_big": "❌ Even compressed, this part is over Discord's upload limit ({size} MB): make it shorter.",
   "clip.failed": "❌ Cutting the clip failed. Try again in a moment.",
   "clip.posted": "🎬 **{title}** • clip by {user} ({seconds} s)\n🔗 Full clip: <{url}>",
+  "clip.auto_posted": "🎬 **{title}** • clip by {user} ({seconds} s)",
   "clip.done": "✅ Clip posted in {channel}: {link}",
   "economy.gained": "💰 +{amount}",
   "economy.game_capped": "🔒 daily game earnings cap reached",

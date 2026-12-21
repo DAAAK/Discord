@@ -1,90 +1,62 @@
-import { Router, type Request, type Response } from "express";
+import { timingSafeEqual } from "node:crypto";
 
-import { isMemberOf, requireLogin } from "../access.js";
-import { BotUnavailable, botJson, botPost } from "../bot-api.js";
-import { getModuleOptions } from "../db/options.js";
-import { getGuildSettings } from "../db/settings.js";
-import { guild as fetchGuild, guildChannels } from "../discord/bot.js";
+import express, { Router } from "express";
+
+import { BotUnavailable, botUpload } from "../bot-api.js";
+import { config } from "../config.js";
 
 /**
- * Clips Medal (page « Clips » de l'espace membre) : n'importe quel membre du serveur choisit le passage
- * dans le lecteur, le bot le coupe et le poste dans le salon des clips. Les règles (durée max,
- * clips par jour, taille) sont vérifiées par le bot, comme pour /clip.
+ * Envoi automatique des clips Medal : le programme du PC (tools/medal-watcher) coupe le clip et
+ * l'envoie ici avec sa clé (CLIP_UPLOAD_KEYS). Le bot le poste dans le salon des clips du serveur,
+ * au nom du membre lié à la clé : ni session, ni serveur ou membre choisis par le programme.
+ *
+ * POST /api/clips/upload?title=&game=&seconds=  (Authorization: Bearer <clé>, corps : la vidéo mp4)
  */
 export const clipsRouter = Router();
 
-clipsRouter.use(requireLogin);
+const MAX_BYTES = "100mb"; // la plus grande limite d'envoi de Discord (serveur niveau 3)
+const POST_TIMEOUT = 6 * 60_000; // le bot peut devoir recompresser, un clip à la fois
 
-const POST_TIMEOUT = 6 * 60_000; // découpe + envoi : le bot traite un clip à la fois
-
-async function memberGuild(req: Request, res: Response): Promise<string | null> {
-  const guildId = String(req.params.guildId);
-  if (!/^\d{1,20}$/.test(guildId) || !(await isMemberOf(req, guildId))) {
-    res.status(403).json({ error: "Réservé aux membres de ce serveur" });
-    return null;
-  }
-  return guildId;
+function same(given: string, expected: string): boolean {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function botDown(error: unknown, res: Response): void {
-  if (!(error instanceof BotUnavailable)) throw error;
-  res.status(503).json({ error: "Le bot ne répond pas : réessaie dans un instant" });
+/** Le serveur et le membre liés à cette clé, sinon null. */
+export function uploader(header: string | undefined) {
+  const given = (header ?? "").replace(/^Bearer /, "");
+  return config.clipUploadKeys.find((entry) => same(given, entry.key)) ?? null;
 }
 
-/** GET /api/clips/:guildId : le module est-il activé, dans quel salon, avec quelles limites. */
-clipsRouter.get("/:guildId", async (req, res) => {
-  const guildId = await memberGuild(req, res);
-  if (!guildId) return;
-
-  const [settings, options, server, channels] = await Promise.all([
-    getGuildSettings(guildId),
-    getModuleOptions(guildId, "clips"),
-    fetchGuild(guildId),
-    guildChannels(guildId),
-  ]);
-  const channelId = settings?.channels.clips;
-  res.json({
-    guildName: server.name,
-    enabled: settings === null || settings.modules.includes("clips"),
-    channel: channels.find((channel) => channel.id === channelId)?.name ?? null,
-    maxSeconds: options.maxSeconds,
-    dailyLimit: options.dailyLimit,
-  });
-});
-
-/** GET /api/clips/:guildId/resolve?url= : titre, durée et lien de la vidéo pour le lecteur. */
-clipsRouter.get("/:guildId/resolve", async (req, res) => {
-  const guildId = await memberGuild(req, res);
-  if (!guildId) return;
-
-  const url = String(req.query.url ?? "").trim().slice(0, 500);
-  const language = String((await getModuleOptions(guildId, "general")).language ?? "fr");
-  try {
-    const { status, body } = await botJson("/clips/resolve", { url, lang: language }, 30_000);
-    res.status(status).json(body);
-  } catch (error) {
-    botDown(error, res);
+clipsRouter.post("/upload", express.raw({ type: () => true, limit: MAX_BYTES }), async (req, res) => {
+  const owner = uploader(req.headers.authorization);
+  if (!owner) {
+    res.status(401).json({ error: "Clé d'envoi invalide" });
+    return;
   }
-});
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    res.status(400).json({ error: "Vidéo attendue dans le corps de la requête" });
+    return;
+  }
 
-/** POST /api/clips/:guildId {url, start, end, title?} : coupé et posté par le bot → {url, channel}. */
-clipsRouter.post("/:guildId", async (req, res) => {
-  const guildId = await memberGuild(req, res);
-  if (!guildId) return;
-
-  const { url, start, end, title } = req.body ?? {};
-  if (typeof url !== "string" || typeof start !== "number" || typeof end !== "number"
-    || (title !== undefined && title !== null && typeof title !== "string")) {
-    res.status(400).json({ error: "Lien, début et fin attendus" });
+  const seconds = Number(req.query.seconds);
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 600) {
+    res.status(400).json({ error: "Durée (seconds) attendue" });
     return;
   }
 
   try {
-    const { status, body } = await botPost<{ url: string; channel: string }>("/clips/post", {
-      guild: guildId, user: req.session.user!.id, url: url.slice(0, 500), start, end, title: title?.slice(0, 100) || null,
-    }, POST_TIMEOUT);
+    const { status, body } = await botUpload<{ url: string; channel: string }>("/clips/upload", {
+      guild: owner.guild,
+      user: owner.user,
+      seconds: String(seconds),
+      title: String(req.query.title ?? "").slice(0, 100),
+      game: String(req.query.game ?? "").slice(0, 100),
+    }, req.body, POST_TIMEOUT);
     res.status(status).json(body);
   } catch (error) {
-    botDown(error, res);
+    if (!(error instanceof BotUnavailable)) throw error;
+    res.status(503).json({ error: "Le bot ne répond pas : réessaie dans un instant" });
   }
 });
