@@ -4,6 +4,7 @@ from database.repositories.backup import BackupRepository
 from database.repositories.bonus import BonusRepository
 from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.bot_runs import BotRunsRepository
+from database.repositories.clips import ClipsRepository
 from database.repositories.economy import EconomyRepository
 from database.repositories.economy_games import EconomyGamesRepository
 from database.repositories.gacha import GachaRepository
@@ -41,6 +42,7 @@ from database.repositories.xp import (
 
 
 class Database(
+    ClipsRepository,
     WebtoonRepository,
     GifRepository,
     XPQueryRepository,

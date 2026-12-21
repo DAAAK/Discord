@@ -245,6 +245,19 @@
       "channel": null
     },
     {
+      "key": "clips",
+      "label": "Clips",
+      "emoji": "🎬",
+      "description": "Couper un passage d'un clip Medal et le poster (/clip et le site)",
+      "cogs": [
+        "ClipsCog"
+      ],
+      "permissions": [
+        "attach_files"
+      ],
+      "channel": "Salon des clips"
+    },
+    {
       "key": "roles",
       "label": "Rôles",
       "emoji": "🏷️",
@@ -340,6 +353,10 @@
       "chestChannels": [],
       "chestCoins": 100,
       "chestItemChance": 30
+    },
+    "clips": {
+      "maxSeconds": 60,
+      "dailyLimit": 5
     }
   },
   "placeholders": {
@@ -411,6 +428,10 @@
         "economy": {
           "label": "Economy",
           "description": "Server currency: /daily, /balance, /pay, /shop, /roue, /inventory, wild chests, bets on games"
+        },
+        "clips": {
+          "label": "Clips",
+          "description": "Cut part of a Medal clip and post it (/clip and the website)"
         }
       },
       "options": {

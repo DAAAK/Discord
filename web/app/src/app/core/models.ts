@@ -213,6 +213,23 @@ export interface Currency {
   emoji: string;
 }
 
+/** Page « Clips » : le module, son salon et ses limites (réglées sur le site). */
+export interface ClipInfo {
+  guildName: string;
+  enabled: boolean;
+  channel: string | null;
+  maxSeconds: number;
+  dailyLimit: number;
+}
+
+/** Clip Medal lu par le bot : `video` est le lien direct (temporaire) pour le lecteur. */
+export interface ClipSource {
+  title: string;
+  duration: number;
+  video: string;
+  uploader: string | null;
+}
+
 export interface MemberServer {
   id: string;
   name: string;

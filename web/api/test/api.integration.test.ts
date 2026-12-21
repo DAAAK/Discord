@@ -40,6 +40,7 @@ const role = (id: string, name: string, position: number, managed = false) => ({
 // Faux bot : son API interne (statut, aperçus, musiques), avec le jeton partagé.
 const botQueries: URLSearchParams[] = [];
 const resets: [string, unknown][] = [];
+const clipPosts: unknown[] = [];
 function fakeBot(url: URL, init: RequestInit) {
   if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t") return json({ error: "Jeton invalide" }, 401);
   botQueries.push(url.searchParams);
@@ -48,6 +49,15 @@ function fakeBot(url: URL, init: RequestInit) {
   if (url.pathname.startsWith("/reset/") && init.method === "POST") {
     resets.push([url.pathname, JSON.parse(String(init.body))]);
     return url.pathname === "/reset/xp" || url.pathname === "/reset/economy" ? json({ count: 2 }) : json({ error: "Remise à zéro inconnue" }, 400);
+  }
+  if (url.pathname === "/clips/resolve") {
+    return url.searchParams.get("url")?.startsWith("https://medal.tv/")
+      ? json({ title: "Clutch", duration: 13, video: "https://cdn.medal.tv/x.mp4", uploader: "dak" })
+      : json({ error: "❌ Ce n'est pas un lien de clip Medal" }, 400);
+  }
+  if (url.pathname === "/clips/post" && init.method === "POST") {
+    clipPosts.push(JSON.parse(String(init.body)));
+    return json({ url: "https://discord.com/channels/1/10/5", channel: "clips" });
   }
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
   if (url.pathname === "/music/playlist") {
@@ -471,3 +481,24 @@ test("remises à zéro : seulement le propriétaire du serveur, faites par le bo
   assert.deepEqual(rows.map((r) => r.action), ["xp.reset", "economy.reset_all"]);
 });
 
+
+test("clips Medal : réservés aux membres, lien lu et passage posté par le bot", { skip }, async () => {
+  const page = await call("/api/clips/1");
+  assert.equal(page.status, 200);
+  assert.equal(page.body.guildName, "Mine");
+  assert.equal(page.body.maxSeconds, 60);
+  assert.equal(page.body.dailyLimit, 5);
+
+  const clip = await call("/api/clips/1/resolve?url=" + encodeURIComponent("https://medal.tv/games/v/clips/a"));
+  assert.deepEqual(clip.body, { title: "Clutch", duration: 13, video: "https://cdn.medal.tv/x.mp4", uploader: "dak" });
+  assert.equal((await call("/api/clips/1/resolve?url=https://exemple.com")).status, 400);
+
+  assert.equal((await call("/api/clips/1", "POST", { url: "https://medal.tv/games/v/clips/a", start: "0" })).status, 400);
+  const posted = await call("/api/clips/1", "POST", { url: "https://medal.tv/games/v/clips/a", start: 2, end: 10, title: "1v4" });
+  assert.deepEqual(posted.body, { url: "https://discord.com/channels/1/10/5", channel: "clips" });
+  // Le membre qui poste est celui de la session, jamais un ID envoyé par le navigateur
+  assert.deepEqual(clipPosts, [{ guild: "1", user: "42", url: "https://medal.tv/games/v/clips/a", start: 2, end: 10, title: "1v4" }]);
+
+  assert.notEqual((await call("/api/clips/7")).status, 200); // propriétaire du bot : accès, mais serveur inconnu
+  assert.equal((await realFetch(`${base}/api/clips/1`)).status, 401); // pas connecté
+});

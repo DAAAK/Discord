@@ -227,6 +227,7 @@ A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT
 | `previews.py` | `GET /preview/welcome`, `/preview/rank` and `/preview/profile`: the real cards, with the member's real avatar (website previews). |
 | `music.py` | `GET /music/search` (YouTube, else SoundCloud) and `/music/playlist` (tracks of a YouTube playlist) for the website's playlist tab. |
 | `resets.py` | `POST /reset/xp` and `/reset/economy` (`{guild, user?}`): the website's « Remises à zéro » tab (server owner only, checked by the website), same code as the commands (`services/resets.py`). |
+| `clips.py` | `GET /clips/resolve?url=` (title, length and direct video link of a Medal clip, for the website's player) and `POST /clips/post` (`{guild, user, url, start, end, title?}`): the website's « Clips » page (members only, checked by the website; the user is the logged-in one), same code as `/clip` (`services/clips/`). Refusals come back as 400 with the translated message. |
 
 ### `events/` and `utils/`
 
@@ -284,6 +285,17 @@ Nothing to add by hand: a new command appears in `/help` and on the website as s
 | `slash/send.py` | `/gif` – sends a saved GIF. |
 | `slash/add.py` | `/add-gif`. |
 | `slash/edit.py` | `/update-gif`, `/delete-gif`. |
+
+### `cogs/clips/` – Medal clips (module Clips)
+Cut the interesting part of a Medal clip and post it in the clips channel. Two ways, same rules (`services/clips/`):
+`/clip lien debut fin [titre]`, or the website's « Clips » page (member area, `/clips/:guildId`: video player, start/end sliders, « Début ici / Fin ici », preview, publish).
+
+| File | What it does |
+|---|---|
+| `cog.py` | `/clip`: answers privately (the cutting takes up to a minute), then gives the link of the posted clip. Without a clips channel set on the website, posts in the channel of the command. |
+| `services/clips/medal.py` | `resolve`: the Medal share link → title, length, direct mp4 link (yt-dlp, MedalTV extractor); only `medal.tv` links. `parse_time` (« 12 », « 0:12 », « 1:05:30 »), `clock`. |
+| `services/clips/encode.py` | `cut`: FFmpeg cuts the part and re-encodes it (H.264 + AAC) at a bitrate computed from its length and the server's upload limit (`guild.filesize_limit`: 10 MB, 50 MB at boost level 2, 100 MB at level 3), with 15 % margin; lower resolution when the bitrate is low; once more with less bitrate if still too big; refused when it would be unreadable. |
+| `services/clips/post.py` | `post_clip`: module on, clips channel (and the right to send files there), part length (`maxSeconds` option, 60 s), clips per member per day (`dailyLimit`, 5, 0 = no limit; table `ClipPosts`), then cut and post (« 🎬 title • clip by @member », link to the full clip, nobody pinged). One clip at a time (lock): encoding uses the whole CPU. |
 
 ### `cogs/moderation/`
 | File | What it does |

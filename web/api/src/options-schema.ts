@@ -36,6 +36,11 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     cardJoinMessages: { type: "texts", max: 30, length: 120 },
     cardLeaveMessages: { type: "texts", max: 30, length: 120 },
   },
+  // Clips Medal : durée max d'un passage (60 s par défaut) et clips par membre et par jour (0 : sans limite)
+  clips: {
+    maxSeconds: { type: "int", min: 5, max: 300 },
+    dailyLimit: { type: "int", min: 0, max: 100 },
+  },
   gacha: {
     cooldownMinutes: { type: "int", min: 5, max: 1440 },
     claimCooldownMinutes: { type: "int", min: 0, max: 10080 },

@@ -19,6 +19,7 @@ EXTENSIONS = [
     "cogs.twitch",
     "cogs.music",
     "cogs.playlist",
+    "cogs.clips",
 ]
 
 

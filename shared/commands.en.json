@@ -186,5 +186,10 @@
   "Remets dans l'ordre les lettres du nom d'un perso d'anime.": "Unscramble the letters of an anime character's name.",
   "Pixelisée (gros carrés) ou floue. Plus tu trouves tôt, plus tu gagnes.": "Pixelated (big squares) or blurred. The sooner you find it, the more you win.",
   "Pixelisée": "Pixelated",
-  "Floue": "Blurred"
+  "Floue": "Blurred",
+  "Coupe un passage d'un clip Medal et le poste dans le salon des clips.": "Cut part of a Medal clip and post it in the clips channel.",
+  "Lien de partage du clip Medal (https://medal.tv/…)": "Medal clip share link (https://medal.tv/…)",
+  "Début du passage à garder (ex. 0:12)": "Start of the part to keep (e.g. 0:12)",
+  "Fin du passage à garder (ex. 0:27)": "End of the part to keep (e.g. 0:27)",
+  "Titre affiché avec le clip (sinon celui de Medal)": "Title shown with the clip (otherwise Medal's)"
 }

@@ -1,0 +1,19 @@
+.back { display: inline-block; margin-bottom: 8px; }
+.panel { margin-bottom: 16px; }
+.link { display: flex; gap: 10px; }
+.link input { flex: 1; }
+.hint { margin: 8px 0 0; font-size: 0.9em; }
+.editor { display: flex; flex-direction: column; gap: 14px; }
+video { width: 100%; max-height: 60vh; border-radius: 8px; background: #000; }
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.range label { display: flex; flex-direction: column; gap: 6px; }
+.range input { width: 100%; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.length { margin-left: auto; }
+.too-long { color: var(--danger, #e5484d); font-weight: 600; }
+.title { display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 640px) {
+  .range { grid-template-columns: 1fr; }
+  .link { flex-direction: column; }
+}

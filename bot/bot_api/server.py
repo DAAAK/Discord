@@ -4,7 +4,7 @@ from aiohttp import web
 from discord.ext import commands
 
 import config
-from bot_api import health, music, previews, resets
+from bot_api import clips, health, music, previews, resets
 from bot_api.keys import BOT
 
 
@@ -29,7 +29,7 @@ async def require_token(request: web.Request, handler):
 def build_app(bot: commands.Bot) -> web.Application:
     app = web.Application(middlewares=[require_token])
     app[BOT] = bot
-    app.add_routes([*health.routes, *previews.routes, *music.routes, *resets.routes])
+    app.add_routes([*health.routes, *previews.routes, *music.routes, *resets.routes, *clips.routes])
 
     return app
 
