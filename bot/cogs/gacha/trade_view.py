@@ -4,6 +4,7 @@ import discord
 from services.i18n import t
 
 from .rarity import BY_KEY
+from .trio import safe_check_trios
 
 
 def card_line(card: dict | None, language: str) -> str:
@@ -54,6 +55,8 @@ class TradeView(discord.ui.View):
         )
         if done:
             await self._close(interaction, t(self.language, "gacha.trade_done"), 0x2ECC71)
+            for member in (self.proposer, self.target):  # l'échange peut compléter un trio
+                await safe_check_trios(self.bot, member, interaction.channel)
         else:
             await self._close(interaction, t(self.language, "gacha.trade_failed"), 0xE74C3C)
 

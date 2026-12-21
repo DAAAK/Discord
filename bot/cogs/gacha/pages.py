@@ -1,4 +1,5 @@
-"""Collection d'un membre en pages (boutons ◀ ▶), les persos les plus rares d'abord."""
+"""Collection d'un membre en pages (boutons ◀ ▶) : un résumé par anime, puis ses persos, les plus rares
+d'abord."""
 import discord
 
 from services.i18n import t
@@ -38,16 +39,18 @@ def collection_embed(member: discord.Member, cards: list[dict], language: str, p
 class CollectionView(discord.ui.View):
     """Boutons de pages, utilisables seulement par celui qui a lancé la commande (3 minutes)."""
 
-    def __init__(self, viewer_id: int, member: discord.Member, cards: list[dict], language: str):
+    def __init__(self, viewer_id: int, member: discord.Member, cards: list[dict], language: str,
+                 summary: discord.Embed | None = None):
         super().__init__(timeout=180)
         self.viewer_id, self.member, self.cards, self.language = viewer_id, member, cards, language
+        self.summary = summary  # page 0 s'il y en a un
         self.page = 0
         self.message: discord.Message | None = None
         self._refresh()
 
     def _refresh(self) -> None:
         self.previous.disabled = self.page == 0
-        self.next.disabled = self.page >= page_count(self.cards) - 1
+        self.next.disabled = self.page >= page_count(self.cards) - (0 if self.summary else 1)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return interaction.user.id == self.viewer_id
@@ -55,7 +58,10 @@ class CollectionView(discord.ui.View):
     async def _show(self, interaction: discord.Interaction, step: int) -> None:
         self.page += step
         self._refresh()
-        embed = collection_embed(self.member, self.cards, self.language, self.page)
+        if self.summary is not None and self.page == 0:
+            embed = self.summary
+        else:
+            embed = collection_embed(self.member, self.cards, self.language, self.page - (1 if self.summary else 0))
         await interaction.response.edit_message(embed=embed, view=self)
 
     @discord.ui.button(emoji="◀️", style=discord.ButtonStyle.secondary)

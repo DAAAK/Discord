@@ -39,3 +39,33 @@
   background: var(--panel-2); border: 1px solid var(--border); font-size: 14px;
   img { width: 18px; height: 18px; }
 }
+
+.collection-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.collection-head h2 { margin: 0; }
+.views { margin-left: auto; display: flex; gap: 6px; }
+.views .chip { border-color: var(--border); }
+
+.animes { display: flex; flex-direction: column; gap: 12px; }
+.anime {
+  display: flex; gap: 14px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--panel-2);
+  &.done { border-color: #f1c40f; }
+}
+.cover { width: 90px; flex-shrink: 0; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; background: var(--panel); }
+.anime-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.anime-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.trio-progress { display: flex; align-items: center; gap: 10px; }
+.bar { flex: 1; max-width: 240px; height: 8px; border-radius: 999px; background: var(--panel); overflow: hidden; }
+.bar span { display: block; height: 100%; background: #f1c40f; }
+
+.trio { display: flex; gap: 10px; flex-wrap: wrap; }
+.trio-char {
+  width: 96px; display: flex; flex-direction: column; gap: 2px;
+  img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; }
+  strong { font-size: 12px; line-height: 1.2; }
+  small { font-size: 11px; }
+  &.missing img { filter: grayscale(1) brightness(.55); }
+  &.missing strong { opacity: .6; }
+}

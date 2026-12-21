@@ -1,6 +1,7 @@
 """Tables ajoutées après coup (schema.py approche de la limite de 100 lignes)."""
 from database.schema_clips import CLIPS_SCHEMA
 from database.schema_gacha import GACHA_SCHEMA
+from database.schema_gacha_animes import GACHA_ANIME_SCHEMA
 from database.schema_music import MUSIC_SCHEMA
 
 EXTRA_SCHEMA = """
@@ -94,3 +95,4 @@ ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS GachaTickets INTEGER NOT NULL DEFAU
 EXTRA_SCHEMA += GACHA_SCHEMA  # gacha exclusif, après RewardLog (remboursements notés dans /inventory)
 EXTRA_SCHEMA += MUSIC_SCHEMA  # /history
 EXTRA_SCHEMA += CLIPS_SCHEMA  # clips Medal postés (limite par jour)
+EXTRA_SCHEMA += GACHA_ANIME_SCHEMA  # collections par anime, trio légendaire

@@ -139,7 +139,7 @@ before(async () => {
   globalThis.fetch = fakeDiscord as typeof fetch;
 
   const { pool } = await import("../src/db/pool.js");
-  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases", "MemberBadges"]) {
+  for (const table of ["Playlists", "UserXP", "LevelRoles", "Gifs", "Webtoons", "Streamers", "BotCommands", "AuditLog", "CommandStats", "GuildSettings", "GachaCards", "ServerActivity", "QuizWins", "Wallets", "ShopItems", "ShopPurchases", "MemberBadges", "GachaAnimes", "GachaTrios"]) {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
@@ -318,7 +318,13 @@ test("page publique d'un membre : XP, rang, collection, quiz ; désactivable par
   const { pool } = await import("../src/db/pool.js");
   await pool.query(
     `INSERT INTO GachaCards (GuildId, UserId, CharacterId, Name, Anime, Rarity, PopularityRank, Copies)
-     VALUES (1, 100, 7, 'Luffy', 'One Piece', 'mythic', 2, 2), (1, 100, 8, 'Kenma', 'Haikyu', 'epic', 500, 1)`,
+     VALUES (1, 100, 7, 'Luffy', 'One Piece', 'mythic', 2, 2), (1, 100, 8, 'Kenma', 'Haikyu', 'epic', 500, 1),
+            (1, 101, 9, 'Zoro', 'One Piece', 'legendary', 5, 1)`,
+  );
+  // Trio de One Piece (cache AniList du bot) : Luffy à lui, Zoro chez bob, Sanji libre
+  await pool.query(
+    `INSERT INTO GachaAnimes (Anime, Cover, Trio) VALUES ('One Piece', 'https://img/op.jpg',
+       '[{"id": 7, "name": "Luffy", "image": null}, {"id": 9, "name": "Zoro", "image": null}, {"id": 10, "name": "Sanji", "image": null}]')`,
   );
   await pool.query("INSERT INTO QuizWins (GuildId, UserId, Wins) VALUES (1, 100, 3)");
 
@@ -334,6 +340,12 @@ test("page publique d'un membre : XP, rang, collection, quiz ; désactivable par
   assert.ok(["Luffy", "Kenma"].every((name) => body.cards.some((c: { name: string }) => c.name === name)));
   assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b)); // les plus rares d'abord
   assert.equal(body.quizWins, 3);
+  assert.deepEqual(body.animes.map((a: { anime: string; count: number }) => [a.anime, a.count]), [["Haikyu", 1], ["One Piece", 1]]);
+  const onePiece = body.animes.find((a: { anime: string }) => a.anime === "One Piece");
+  assert.equal(onePiece.cover, "https://img/op.jpg");
+  assert.equal(onePiece.trioDone, false);
+  assert.deepEqual(onePiece.trio.map((c: { name: string; mine: boolean; owner: string | null }) => [c.name, c.mine, c.owner]),
+    [["Luffy", true, null], ["Zoro", false, "bob"], ["Sanji", false, null]]);
 
   const card = await realFetch(`${base}/api/public/members/1/100/card.png`);
   assert.equal(card.status, 200);

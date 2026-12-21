@@ -7,6 +7,7 @@ from utils.checks import channel_only
 from .anilist import Character
 from .paid import SkipCooldownView
 from .rarity import Rarity, roll_rarity
+from .trio import safe_check_trios
 
 
 def card_embed(character: Character, rarity: Rarity, rank: int, language: str, lines: list[str] | tuple = (),
@@ -74,7 +75,9 @@ class GachaRollCommand:
     async def _reward(self, member: discord.Member, rarity, channel) -> int:
         """XP du perso tiré : réglée par rareté sur le site (onglet Gacha), sinon celle de shared/gacha.json."""
         options = await self.bot.guild_settings.options(member.guild.id, "gacha")
-        return await give_xp(self.bot, member, options.get(f"xp{rarity.key.capitalize()}", rarity.xp), channel)
+        xp = await give_xp(self.bot, member, options.get(f"xp{rarity.key.capitalize()}", rarity.xp), channel)
+        await safe_check_trios(self.bot, member, channel)  # un nouveau perso peut compléter un trio
+        return xp
 
 
 async def give_xp(bot, member: discord.Member, xp: int, channel) -> int:

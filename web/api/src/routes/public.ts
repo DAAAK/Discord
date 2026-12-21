@@ -4,6 +4,7 @@ import { BotUnavailable, botApi } from "../bot-api.js";
 import { economyCurrency, getBadges, getWallet } from "../db/economy.js";
 import { getModuleOptions } from "../db/options.js";
 import { getGuildSettings } from "../db/settings.js";
+import { getPublicAnimes } from "../db/gacha-animes.js";
 import { getPublicProfile } from "../db/public-profile.js";
 import { guild } from "../discord/bot.js";
 import { isMemberOf } from "../access.js";
@@ -46,13 +47,14 @@ publicRouter.get("/members/:guildId/:userId", async (req, res) => {
     return;
   }
 
-  const [server, profile, settings, economy, wallet, badges] = await Promise.all([
+  const [server, profile, settings, economy, wallet, badges, animes] = await Promise.all([
     guild(guildId),
     getPublicProfile(guildId, userId),
     getGuildSettings(guildId),
     getModuleOptions(guildId, "economy"),
     getWallet(guildId, userId),
     getBadges(guildId, userId),
+    getPublicAnimes(guildId, userId),
   ]);
   const currency = economyCurrency(settings?.modules ?? null, economy);
   res.set("Cache-Control", "private, max-age=60").json({
@@ -70,6 +72,7 @@ publicRouter.get("/members/:guildId/:userId", async (req, res) => {
     // Pièces : seulement si le module Économie est activé
     economy: currency ? { ...currency, ...wallet } : null,
     badges,
+    animes,
     rarities: GACHA.rarities,
   });
 });

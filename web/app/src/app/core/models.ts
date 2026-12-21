@@ -205,6 +205,19 @@ export interface PublicMember {
   /** Badges achetés à la boutique */
   badges: { emoji: string; name: string }[];
   rarities: GachaRarity[];
+  /** Sa collection par anime, les plus fournis d'abord */
+  animes: PublicAnime[];
+}
+
+/** Un anime de la collection d'un membre : affiche et trio légendaire (cache AniList du bot). */
+export interface PublicAnime {
+  anime: string;
+  count: number;
+  cover: string | null;
+  /** Bonus du trio déjà gagné */
+  trioDone: boolean;
+  /** Les 3 persos les plus populaires : à lui (mine), à un autre (owner : son nom) ou libres */
+  trio: { id: number; name: string; image: string | null; mine: boolean; owner: string | null }[];
 }
 
 /** Monnaie du serveur (module Économie) */

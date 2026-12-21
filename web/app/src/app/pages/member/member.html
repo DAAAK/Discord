@@ -52,8 +52,60 @@
   </div>
 
   <section class="panel">
-    <h2>{{ 'Collection gacha' | t }}</h2>
-    @if (p.cards.length) {
+    <div class="collection-head">
+      <h2>{{ 'Collection gacha' | t }}</h2>
+      @if (p.cards.length) {
+        <div class="views">
+          <button class="chip" [class.on]="view() === 'all'" (click)="view.set('all')">{{ 'Tous les persos' | t }}</button>
+          <button class="chip" [class.on]="view() === 'anime'" (click)="view.set('anime')">{{ 'Par anime' | t }}</button>
+        </div>
+      }
+    </div>
+    @if (p.cards.length && view() === 'anime') {
+      <div class="animes">
+        @for (a of p.animes; track a.anime) {
+          <div class="anime" [class.done]="a.trioDone">
+            @if (a.cover) {
+              <img class="cover" [src]="a.cover" alt="" loading="lazy" />
+            } @else {
+              <div class="cover"></div>
+            }
+            <div class="anime-body">
+              <div class="anime-head">
+                <strong>{{ a.anime }}</strong>
+                <span class="muted">{{ '{count} perso(s)' | t: { count: a.count } }}</span>
+                @if (a.trioDone) {
+                  <span class="badge ok">🏆 {{ 'Trio légendaire' | t }}</span>
+                }
+              </div>
+              <small class="muted names">{{ namesOf(a.anime) }}</small>
+
+              @if (a.trio.length === 3) {
+                <div class="trio-progress">
+                  <div class="bar"><span [style.width.%]="trioOwned(a) * 100 / 3"></span></div>
+                  <small class="muted">{{ 'Trio légendaire : {count}/3' | t: { count: trioOwned(a) } }}</small>
+                </div>
+                <div class="trio">
+                  @for (c of a.trio; track c.id) {
+                    <div class="trio-char" [class.missing]="!c.mine">
+                      @if (c.image) {
+                        <img [src]="c.image" alt="" loading="lazy" />
+                      }
+                      <strong>{{ c.name }}</strong>
+                      <small class="muted">
+                        {{ c.mine ? ('Obtenu' | t) : c.owner ? ('Chez {name}' | t: { name: c.owner }) : ('Libre' | t) }}
+                      </small>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <small class="muted">{{ 'Trio légendaire : bientôt disponible' | t }}</small>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (p.cards.length) {
       <div class="chips">
         @for (c of counts(); track c.rarity.key) {
           <button class="chip" [class.on]="filter() === c.rarity.key" [style.border-color]="c.rarity.color" (click)="toggleFilter(c.rarity.key)">

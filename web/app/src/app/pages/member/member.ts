@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { I18n, TranslatePipe } from '../../core/i18n';
-import { GachaRarity, PublicMember, customEmojiUrl } from '../../core/models';
+import { GachaRarity, PublicAnime, PublicMember, customEmojiUrl } from '../../core/models';
 
 /** Page publique d'un membre : sa carte /profile, ses stats et sa collection gacha (sans connexion). */
 @Component({
@@ -25,6 +25,8 @@ export class MemberPage {
   protected readonly cardFailed = signal(false);
   protected readonly copied = signal(false);
   protected readonly filter = signal<string | null>(null);
+  /** Tous les persos, ou rangés par anime (affiche, trio légendaire) */
+  protected readonly view = signal<'all' | 'anime'>('all');
 
   protected readonly cardUrl = computed(() => `/api/public/members/${this.guildId()}/${this.userId()}/card.png`);
   protected readonly rarities = computed(() => new Map((this.page()?.rarities ?? []).map((r) => [r.key, r])));
@@ -59,6 +61,16 @@ export class MemberPage {
   protected label(rarity: GachaRarity | undefined): string {
     if (!rarity) return '';
     return this.i18n.language() === 'en' ? rarity.labelEn : rarity.label;
+  }
+
+  /** Persos du trio légendaire que ce membre possède (0 à 3) */
+  protected trioOwned(anime: PublicAnime): number {
+    return anime.trio.filter((character) => character.mine).length;
+  }
+
+  /** « Luffy, Zoro, Robin » : ses persos de cet anime */
+  protected namesOf(anime: string): string {
+    return (this.page()?.cards ?? []).filter((card) => card.anime === anime).map((card) => card.name).join(', ');
   }
 
   protected toggleFilter(key: string): void {
