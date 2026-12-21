@@ -32,6 +32,9 @@ export class GeneralTab {
   protected readonly languageSaved = signal(false);
   protected readonly publicProfiles = signal(true);
   protected readonly publicSaved = signal(false);
+  // Limites des clips Medal (enregistrées tout de suite, comme la langue)
+  protected readonly clipLimits = signal({ maxSeconds: 60, dailyLimit: 5 });
+  protected readonly clipLimitsSaved = signal(false);
   protected readonly languages = computed(() => Object.entries(this.store.catalog()?.languages ?? { fr: 'Français' }));
 
   protected readonly missing = computed(
@@ -57,7 +60,21 @@ export class GeneralTab {
         this.language.set(o.language);
         this.publicProfiles.set(o.publicProfiles !== false);
       });
+      void this.api.options<{ maxSeconds: number; dailyLimit: number }>(id, 'clips').then((o) => this.clipLimits.set(o));
     });
+  }
+
+  async saveClipLimit(field: 'maxSeconds' | 'dailyLimit', value: number): Promise<void> {
+    this.error.set(null);
+    this.clipLimitsSaved.set(false);
+
+    try {
+      const limits = { ...this.clipLimits(), [field]: value };
+      this.clipLimits.set(await this.api.saveOptions(this.store.id(), 'clips', limits));
+      this.clipLimitsSaved.set(true);
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    }
   }
 
   async saveLanguage(language: string): Promise<void> {

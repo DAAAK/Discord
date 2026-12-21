@@ -1,50 +1,7 @@
 @if (store.details(); as d) {
-  <section class="panel settings">
-    <h2>{{ '⚙️ Réglages des clips' | t }}</h2>
-
-    <label class="check">
-      <input type="checkbox" [checked]="enabled()" (change)="setEnabled($any($event.target).checked)" />
-      <span>{{ 'Activer les clips Medal (/clip sur Discord et la page 🎬 Clips du site)' | t }}</span>
-    </label>
-
-    @if (enabled()) {
-      <div class="fields">
-        <label>
-          <span class="muted">{{ 'Salon des clips' | t }}</span>
-          <select (change)="setChannel($any($event.target).value)">
-            <option value="" [selected]="!channel()">{{ '— Choisir un salon —' | t }}</option>
-            @for (c of d.channels; track c.id) {
-              <option [value]="c.id" [selected]="channel() === c.id">
-                #{{ c.name }}{{ c.category ? ' — ' + c.category : '' }}
-              </option>
-            }
-          </select>
-        </label>
-        <label>
-          <span class="muted">{{ 'Durée max d\'un passage (s)' | t }}</span>
-          <input type="number" min="5" max="300" [value]="limits().maxSeconds"
-                 (change)="saveLimit('maxSeconds', +$any($event.target).value)" />
-        </label>
-        <label>
-          <span class="muted">{{ 'Clips par membre et par jour (0 : sans limite)' | t }}</span>
-          <input type="number" min="0" max="100" [value]="limits().dailyLimit"
-                 (change)="saveLimit('dailyLimit', +$any($event.target).value)" />
-        </label>
-      </div>
-      @if (!channel()) {
-        <p class="badge warn">{{ 'Choisis un salon : sans lui, /clip poste dans le salon où la commande est tapée et le site ne peut pas publier.' | t }}</p>
-      }
-    }
-
-    @if (saved()) {
-      <span class="badge ok">{{ 'Enregistré : le bot est à jour' | t }}</span>
-    }
-    @if (error(); as e) {
-      <p class="badge danger">{{ e | t }}</p>
-    }
-  </section>
-
   @if (enabled()) {
-    <app-clips-page [guild]="d.guild.id" [embedded]="true" [refresh]="refresh()" />
+    <app-clips-page [guild]="d.guild.id" [embedded]="true" />
+  } @else {
+    <p class="panel notice">{{ 'Active le module Clips dans l\'onglet Général pour poster des clips Medal.' | t }}</p>
   }
 }

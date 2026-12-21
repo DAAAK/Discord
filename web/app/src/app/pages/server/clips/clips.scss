@@ -1,8 +1,1 @@
-.settings { margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-h2 { margin: 0; font-size: 17px; }
-.check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.check input { accent-color: var(--accent); width: 16px; height: 16px; }
-.fields { display: flex; flex-wrap: wrap; gap: 16px; }
-.fields label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.fields input { width: 100px; }
-.fields select { min-width: 220px; }
+.notice { border-color: var(--warn); }

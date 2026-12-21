@@ -632,9 +632,6 @@ export const EN: Record<string, string> = {
   "Passage trop long.": "Part too long.",
   "Salon des clips": "Clips channel",
   "Couper un passage d'un clip Medal et le poster (/clip et le site)": "Cut part of a Medal clip and post it (/clip and the website)",
-  "⚙️ Réglages des clips": "⚙️ Clip settings",
-  "Activer les clips Medal (/clip sur Discord et la page 🎬 Clips du site)": "Enable Medal clips (/clip on Discord and the 🎬 Clips page on the website)",
-  "— Choisir un salon —": "— Choose a channel —",
   "Choisis un salon : sans lui, /clip poste dans le salon où la commande est tapée et le site ne peut pas publier.": "Choose a channel: without one, /clip posts in the channel where it is typed and the website cannot post.",
-  "Limites et envoi des clips : onglet 🎬 Clips.": "Limits and posting clips: 🎬 Clips tab.",
+  "Active le module Clips dans l'onglet Général pour poster des clips Medal.": "Enable the Clips module in the General tab to post Medal clips.",
 };
