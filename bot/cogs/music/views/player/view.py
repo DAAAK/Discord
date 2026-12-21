@@ -4,6 +4,7 @@ import discord
 
 from .checks import VoiceCheckMixin
 from .dj import DJButton
+from .favorite import FavoriteButton
 from .history import HistoryButton
 from .lyrics import LyricsButton
 from .leave import LeaveButton
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
 class MusicPlayerView(
     VoiceCheckMixin,
     HistoryButton,
+    FavoriteButton,
     LyricsButton,
     DJButton,
     ShuffleButton,
@@ -64,7 +66,7 @@ class MusicPlayerView(
 
         if state.dj_mode:
             self.dj.style = discord.ButtonStyle.success
-            self.dj.label = "DJ ON"
+            self.dj.label = f"DJ : {state.dj_artist['name']}"[:80] if state.dj_artist else "DJ ON"
         else:
             self.dj.style = discord.ButtonStyle.secondary
             self.dj.label = "DJ"

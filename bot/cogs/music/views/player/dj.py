@@ -68,8 +68,9 @@ class DJButton:
 
             return
 
-        # DJ OFF
+        # DJ OFF (l'artiste verrouillé par « /play artiste: » est libéré)
         state.dj_generating = False
+        state.dj_artist = None
 
         state.dj_prefetched_track = None
 

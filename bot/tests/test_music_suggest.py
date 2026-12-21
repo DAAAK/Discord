@@ -38,3 +38,8 @@ def test_fast_typing_searches_once_then_uses_the_cache(monkeypatch):
         assert await suggest.play_suggestions(typing, "k") == []  # trop court
         assert await suggest.play_suggestions(typing, "https://youtu.be/x") == []  # déjà un lien
     asyncio.run(scenario())
+
+
+def test_typing_fav_suggests_the_server_favorites():
+    choices = asyncio.run(suggest.play_suggestions(SimpleNamespace(user=SimpleNamespace(id=1)), "fav"))
+    assert [(choice.name, choice.value) for choice in choices] == [("❤️ Favoris du serveur", "favoris")]

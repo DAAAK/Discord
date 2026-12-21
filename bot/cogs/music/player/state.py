@@ -38,6 +38,9 @@ class GuildMusicState:
         # Dernier morceau servant de référence au DJ.
         self.dj_seed: Optional[MusicTrack] = None
 
+        # « /play artiste: » : artiste Deezer verrouillé, le DJ ne joue que lui (feats compris).
+        self.dj_artist: Optional[dict] = None
+
         # URLs récemment jouées.
         self.dj_history: list[str] = []
 
@@ -63,6 +66,7 @@ def reset_state(state: GuildMusicState) -> None:
 
     state.dj_mode = False
     state.dj_seed = None
+    state.dj_artist = None
     state.dj_history.clear()
     state.dj_generating = False
 

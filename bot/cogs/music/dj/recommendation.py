@@ -52,7 +52,7 @@ class DJRecommendationMixin:
         avoid = state.dj_history + [song_key(queued.title) for queued in state.queue]
 
         try:
-            return await pick_dj_track(seed, avoid, requester_id)
+            return await pick_dj_track(seed, avoid, requester_id, artist=state.dj_artist)
         except DeezerUnavailable as error:
             print(f"⚠️ DJ | Deezer indisponible ({str(error)[:80]}) : recherche YouTube filtrée.")
 

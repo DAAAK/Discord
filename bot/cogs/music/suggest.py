@@ -71,6 +71,8 @@ async def play_suggestions(interaction: discord.Interaction, current: str) -> li
         return []
 
     key = query.lower()
+    if "favoris".startswith(key):  # « fa », « fav »… : les favoris du serveur (bouton ❤️ du lecteur)
+        return [app_commands.Choice(name="❤️ Favoris du serveur", value="favoris")]
     results = _cached(key)
     if results is None:
         user_id = interaction.user.id
