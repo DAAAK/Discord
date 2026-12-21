@@ -21,10 +21,7 @@
 	},
 	{
 		"cartoon": "Jimmy Neutron",
-		"aliases": [
-			"Les Aventures de Jimmy Neutron",
-			"Jimmy Neutron un garçon génial"
-		],
+		"aliases": ["Les Aventures de Jimmy Neutron", "Jimmy Neutron un garçon génial"],
 		"url": "https://www.youtube.com/watch?v=6tQUn6svcmA"
 	},
 	{
@@ -39,11 +36,7 @@
 	},
 	{
 		"cartoon": "Avatar, le dernier maître de l'air",
-		"aliases": [
-			"Avatar",
-			"Avatar the Last Airbender",
-			"Le dernier maître de l'air"
-		],
+		"aliases": ["Avatar", "Avatar the Last Airbender", "Le dernier maître de l'air"],
 		"url": "https://www.youtube.com/watch?v=SRw0f2S8JcE"
 	},
 	{
@@ -83,11 +76,7 @@
 	},
 	{
 		"cartoon": "Tic et Tac, les rangers du risque",
-		"aliases": [
-			"Tic et Tac",
-			"Chip 'n Dale Rescue Rangers",
-			"Les rangers du risque"
-		],
+		"aliases": ["Tic et Tac", "Chip 'n Dale Rescue Rangers", "Les rangers du risque"],
 		"url": "https://www.youtube.com/watch?v=at8iXPfG2lA"
 	},
 	{
@@ -121,14 +110,19 @@
 		"url": "https://www.youtube.com/watch?v=23_jnHPTB1g"
 	},
 	{
+		"cartoon": "Teen Titans",
+		"aliases": ["Teen Titans les jeunes titans", "Les Jeunes Titans"],
+		"url": "https://www.youtube.com/watch?v=Oo9YSDGZ2CE"
+	},
+	{
+		"cartoon": "Teen Titans Go",
+		"aliases": ["Teen Titans Go!"],
+		"url": "https://www.youtube.com/watch?v=fxOHoFDNf8Y"
+	},
+	{
 		"cartoon": "Ben 10",
 		"aliases": [],
 		"url": "https://www.youtube.com/watch?v=Wd7vFAyFLZk"
-	},
-	{
-		"cartoon": "Teen Titans",
-		"aliases": ["Teen Titans les jeunes titans"],
-		"url": "https://www.youtube.com/watch?v=Oo9YSDGZ2CE"
 	},
 	{
 		"cartoon": "Code Lyoko",
@@ -159,6 +153,11 @@
 		"cartoon": "Oggy et les Cafards",
 		"aliases": ["Oggy and the Cockroaches", "Oggy"],
 		"url": "https://www.youtube.com/watch?v=ybI6UecpU8w"
+	},
+	{
+		"cartoon": "Martin Matin",
+		"aliases": ["Martin Morning"],
+		"url": "https://www.youtube.com/watch?v=uaVlKgaZ_8Q"
 	},
 	{
 		"cartoon": "Titeuf",
@@ -212,11 +211,7 @@
 	},
 	{
 		"cartoon": "Scooby-Doo",
-		"aliases": [
-			"Scooby Doo",
-			"Quoi d'neuf Scooby-Doo",
-			"What's New Scooby-Doo"
-		],
+		"aliases": ["Scooby Doo", "Quoi d'neuf Scooby-Doo", "What's New Scooby-Doo"],
 		"url": "https://www.youtube.com/watch?v=po-_HmnOW_4"
 	},
 	{

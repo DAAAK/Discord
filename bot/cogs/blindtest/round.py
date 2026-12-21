@@ -8,6 +8,7 @@ from utils.collector import MessageCollector
 
 from .clips import CLIP_SECONDS, play_next
 from .guess import found_parts
+from .recent import remember
 from .song import Part, Song, song_parts
 
 ANSWER_SECONDS = 25  # on peut encore répondre 10 s après la fin de l'extrait
@@ -22,6 +23,7 @@ class RoundMixin:
         if song is None:
             return False
 
+        remember(self.channel.guild.id, song)  # la prochaine partie jouera d'abord les autres
         parts = song_parts(song)
         await self.channel.send(
             self._t("blindtest.round", number=number, total=self.rounds, seconds=CLIP_SECONDS) + "\n" + self._goal(parts)

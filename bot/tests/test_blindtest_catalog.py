@@ -68,7 +68,7 @@ def test_round_gives_one_point_per_part_to_whoever_finds_it(monkeypatch):
         sent.append(text)
 
     voice = SimpleNamespace(play=lambda _source: None, is_playing=lambda: False)
-    game = BlindtestGame(SimpleNamespace(add_listener=add_listener, remove_listener=remove_listener), SimpleNamespace(id=1, send=send), voice, [song], 1, "fr")
+    game = BlindtestGame(SimpleNamespace(add_listener=add_listener, remove_listener=remove_listener), SimpleNamespace(id=1, send=send, guild=SimpleNamespace(id=1)), voice, [song], 1, "fr")
 
     async def reward(member):
         rewarded.append(member.id)
@@ -153,3 +153,32 @@ def test_every_cartoon_plays_its_hand_picked_french_video():
         assert entry["url"].startswith("https://www.youtube.com/watch?v="), entry["cartoon"]
     songs = catalog_songs("cartoon", "fr")
     assert not any(SEARCH.match(song.url) for song in songs)  # jouées telles quelles, sans recherche
+
+
+def test_cartoon_answer_is_word_for_word_with_small_typos():
+    from cogs.blindtest.guess import found_parts
+    from cogs.blindtest.song import Song
+
+    titans = song_parts(Song("Générique", "x", kind="cartoon", work="Teen Titans Go", work_aliases=("Teen Titans Go!",)))
+    phineas = song_parts(Song("Générique", "x", kind="cartoon", work="Phinéas et Ferb",
+                              work_aliases=("Phineas and Ferb",)))
+    assert found_parts("teen titans go", titans) and found_parts("Teen Titanns Go !", titans)  # faute de frappe
+    assert not found_parts("teen titans", titans)  # un autre cartoon
+    assert not found_parts("teen titans ga", titans)  # mot court : exact
+    assert found_parts("phinas et ferb", phineas) and found_parts("phineas and ferb", phineas)
+    assert not found_parts("phineas", phineas) and not found_parts("ferb", phineas)
+    assert not found_parts("c'est phineas et ferb", phineas)  # pas une phrase autour
+
+
+def test_catalog_songs_already_heard_come_last():
+    from cogs.blindtest import recent
+
+    songs = catalog_songs("cartoon", "fr")
+    recent.remember(42, songs[0])
+    recent.remember(42, songs[1])
+    recent.remember(42, songs[0])  # rejoué : maintenant le plus récent
+    order = recent.fresh_first(42, songs)
+    assert order[-2:] == [songs[1], songs[0]] and order[:-2] == songs[2:]
+    assert recent.fresh_first(7, songs) == songs  # autre serveur : rien d'entendu
+    recent.remember(42, Song("Meuda", "x"))  # recherche YouTube libre : pas retenue
+    assert len(recent._heard[42]) == 2

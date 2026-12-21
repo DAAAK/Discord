@@ -12,6 +12,7 @@ from .catalog import catalog_songs
 from .choices import MODES, playlist_choices, theme_choices
 from .game import BlindtestGame
 from .music_search import search_songs
+from .recent import fresh_first
 from .tracks import songs_from_playlist
 
 
@@ -68,7 +69,8 @@ class StartBlindtestCommand:
         else:
             theme = theme or t(language, "blindtest.default_theme")
             # Disney / anime / cartoons : catalogue (que des bons morceaux) ; sinon recherche YouTube libre
-            songs = catalog_songs(theme, language) or await search_songs(theme, suffix, lyrics)
+            songs = (fresh_first(interaction.guild_id, catalog_songs(theme, language) or [])
+                     or await search_songs(theme, suffix, lyrics))
             source = t(language, "blindtest.source_theme", name=theme)
 
         if songs is None:

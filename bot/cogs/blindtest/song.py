@@ -29,6 +29,8 @@ class Part:
     label_key: str  # clé de traduction : « le titre », « l'anime », « le film »
     shown: str  # la bonne réponse, affichée quand elle est trouvée
     answers: set[str]
+    # Cartoons : mot pour mot (une faute de frappe par mot tolérée) : « teen titans » n'est pas « teen titans go »
+    strict: bool = False
 
 
 def song_parts(song: Song) -> list[Part]:
@@ -39,7 +41,7 @@ def song_parts(song: Song) -> list[Part]:
     work = {clean(name) for name in (song.work, *song.work_aliases)}
     work |= {clean(name.split(":")[0]) for name in work if ":" in name}  # « Fullmetal Alchemist: Brotherhood »
     if song.kind == "cartoon":  # générique : le nom du cartoon seulement
-        return [Part(WORK_LABELS[song.kind], song.work, {answer for answer in work if answer})]
+        return [Part(WORK_LABELS[song.kind], song.work, {answer for answer in work if answer}, strict=True)]
     title = {clean(name) for name in (song.title, *song.title_aliases)}
 
     return [
