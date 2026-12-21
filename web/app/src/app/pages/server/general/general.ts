@@ -32,9 +32,6 @@ export class GeneralTab {
   protected readonly languageSaved = signal(false);
   protected readonly publicProfiles = signal(true);
   protected readonly publicSaved = signal(false);
-  // Clips Medal : durée max d'un passage et clips par membre et par jour (0 : sans limite)
-  protected readonly clips = signal({ maxSeconds: 60, dailyLimit: 5 });
-  protected readonly clipsSaved = signal(false);
   protected readonly languages = computed(() => Object.entries(this.store.catalog()?.languages ?? { fr: 'Français' }));
 
   protected readonly missing = computed(
@@ -60,7 +57,6 @@ export class GeneralTab {
         this.language.set(o.language);
         this.publicProfiles.set(o.publicProfiles !== false);
       });
-      void this.api.options<{ maxSeconds: number; dailyLimit: number }>(id, 'clips').then((o) => this.clips.set(o));
     });
   }
 
@@ -86,18 +82,6 @@ export class GeneralTab {
       const saved = await this.api.saveOptions<{ publicProfiles: boolean }>(this.store.id(), 'general', { publicProfiles });
       this.publicProfiles.set(saved.publicProfiles);
       this.publicSaved.set(true);
-    } catch (error) {
-      this.error.set(errorMessage(error));
-    }
-  }
-
-  async saveClips(field: 'maxSeconds' | 'dailyLimit', value: number): Promise<void> {
-    this.error.set(null);
-    this.clipsSaved.set(false);
-
-    try {
-      this.clips.set(await this.api.saveOptions(this.store.id(), 'clips', { ...this.clips(), [field]: value }));
-      this.clipsSaved.set(true);
     } catch (error) {
       this.error.set(errorMessage(error));
     }

@@ -70,21 +70,7 @@
             </div>
           }
           @if (module.key === 'clips' && modules().has('clips')) {
-            <div class="channel clips">
-              <label>
-                <span class="muted">{{ 'Durée max d\'un passage (s)' | t }}</span>
-                <input type="number" min="5" max="300" [value]="clips().maxSeconds"
-                       (change)="saveClips('maxSeconds', +$any($event.target).value)" />
-              </label>
-              <label>
-                <span class="muted">{{ 'Clips par membre et par jour (0 : sans limite)' | t }}</span>
-                <input type="number" min="0" max="100" [value]="clips().dailyLimit"
-                       (change)="saveClips('dailyLimit', +$any($event.target).value)" />
-              </label>
-              @if (clipsSaved()) {
-                <span class="badge ok">{{ 'Enregistré' | t }}</span>
-              }
-            </div>
+            <small class="muted clips-hint">{{ 'Limites et envoi des clips : onglet 🎬 Clips.' | t }}</small>
           }
         </div>
       }

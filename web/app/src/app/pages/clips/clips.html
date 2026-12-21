@@ -1,5 +1,9 @@
-<a routerLink="/me" class="back muted">{{ '← Mes serveurs' | t }}</a>
-<h1>{{ '🎬 Poster un clip Medal' | t }}</h1>
+@if (embedded()) {
+  <h2>{{ '🎬 Poster un clip Medal' | t }}</h2>
+} @else {
+  <a routerLink="/me" class="back muted">{{ '← Mes serveurs' | t }}</a>
+  <h1>{{ '🎬 Poster un clip Medal' | t }}</h1>
+}
 
 @if (info(); as i) {
   <p class="muted">

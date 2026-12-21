@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -16,6 +16,7 @@ function clock(seconds: number): string {
 /**
  * « Clips » (espace membre) : colle un lien Medal, choisis le passage dans le lecteur, le bot le coupe
  * et le poste dans le salon des clips du serveur. Mêmes règles que la commande /clip.
+ * Sert aussi dans l'onglet 🎬 Clips d'un serveur (embedded, guild et refresh donnés par l'onglet).
  */
 @Component({
   selector: 'app-clips-page',
@@ -26,7 +27,14 @@ function clock(seconds: number): string {
 export class ClipsPage {
   private readonly api = inject(ApiService);
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('player');
-  protected readonly guildId = inject(ActivatedRoute).snapshot.paramMap.get('guildId') ?? '';
+  private readonly routeGuild = inject(ActivatedRoute).snapshot.paramMap.get('guildId') ?? '';
+
+  /** Dans l'onglet du serveur : l'id du serveur, sans le lien retour ni le grand titre. */
+  readonly guild = input<string>();
+  readonly embedded = input(false);
+  /** L'onglet l'augmente quand les réglages changent, pour relire salon et limites. */
+  readonly refresh = input(0);
+  protected readonly guildId = computed(() => this.guild() || this.routeGuild);
   protected readonly clock = clock;
 
   protected readonly info = signal<ClipInfo | null>(null);
@@ -53,10 +61,15 @@ export class ClipsPage {
   });
 
   constructor() {
-    this.api.clipInfo(this.guildId).then(
-      (info) => this.info.set(info),
-      (error) => this.error.set(errorMessage(error)),
-    );
+    effect(() => {
+      const id = this.guildId();
+      this.refresh();
+      if (!id) return;
+      this.api.clipInfo(id).then(
+        (info) => this.info.set(info),
+        (error) => this.error.set(errorMessage(error)),
+      );
+    });
   }
 
   async load(): Promise<void> {
@@ -64,7 +77,7 @@ export class ClipsPage {
     this.error.set(null);
     this.posted.set(null);
     try {
-      const clip = await this.api.resolveClip(this.guildId, this.link().trim());
+      const clip = await this.api.resolveClip(this.guildId(), this.link().trim());
       const max = this.info()?.maxSeconds || clip.duration;
       this.clip.set(clip);
       this.title.set(clip.title);
@@ -122,7 +135,7 @@ export class ClipsPage {
     this.error.set(null);
     try {
       const title = this.title().trim().slice(0, 100) || null;
-      this.posted.set(await this.api.postClip(this.guildId, { url: this.link().trim(), start: this.start(), end: this.end(), title }));
+      this.posted.set(await this.api.postClip(this.guildId(), { url: this.link().trim(), start: this.start(), end: this.end(), title }));
     } catch (error) {
       this.error.set(errorMessage(error));
     } finally {
