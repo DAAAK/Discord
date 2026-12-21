@@ -2,3 +2,4 @@ config.json
 seen.json
 watcher.log
 __pycache__/
+watcher.lock

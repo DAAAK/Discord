@@ -288,7 +288,7 @@ Nothing to add by hand: a new command appears in `/help` and on the website as s
 
 ### `cogs/clips/` – Medal clips (module Clips)
 Post Medal clips in the clips channel (module and channel chosen in the website's General tab). Two ways:
-`/clip lien debut fin [titre]` (a part of a shared Medal clip), or automatically: `tools/medal-watcher` on the member's PC watches Medal's clips folder, cuts each new recording (last 20 s, moved back if the loudest moment is earlier) and sends it to the website (`POST /api/clips/upload` with a personal key).
+`/clip lien debut fin [titre]` (a part of a shared Medal clip), or automatically: `tools/medal-watcher` on the member's PC watches Medal's clips folder, cuts each new recording (its last 30 s: a Medal clip ends when the key is pressed, right after the action) and sends it to the website (`POST /api/clips/upload` with a personal key).
 
 | File | What it does |
 |---|---|

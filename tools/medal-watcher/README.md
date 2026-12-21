@@ -7,9 +7,7 @@ le compresse et le fait poster par le bot dans le salon des clips (module 🎬 C
 
 Un clip Medal, ce sont les dernières secondes **avant** l'appui sur la touche : l'action est donc à la fin.
 
-- Par défaut, le programme garde les `seconds` dernières secondes (20 s).
-- Il écoute aussi le son : si le moment le plus fort du clip (tirs, kill, cris) arrive trop tôt pour
-  entrer dans ces 20 s, il recule le passage pour le garder, avec 5 s après lui.
+- Le programme garde toujours les `seconds` dernières secondes du clip (30 s par défaut).
 - Les découpes que tu fais toi-même dans l'éditeur de Medal (`D:\Edits`, `…-trim-…`) ne sont pas postées.
 - Les clips déjà présents au premier lancement non plus : seulement les nouveaux.
 
@@ -31,14 +29,15 @@ Un clip Medal, ce sont les dernières secondes **avant** l'appui sur la touche :
 
 - Pour essayer : `python medal_watcher.py` (le journal s'affiche, Ctrl+C pour arrêter).
 - Tester le passage choisi sur un clip, sans rien poster : `python medal_watcher.py --test "D:\Clips\Jeu\clip.mp4"`.
-- Sans fenêtre : double-clic sur `lancer.bat` (journal dans `watcher.log`).
+- Sans fenêtre : double-clic sur `lancer.bat` (journal dans `watcher.log`). Un seul programme tourne
+  à la fois : relancer `lancer.bat` ne crée pas de doublon.
 - Au démarrage de Windows : `Win + R`, tape `shell:startup`, et mets-y un raccourci vers `lancer.bat`.
 
 ## Réglages (`config.json`)
 
 | Clé | Par défaut | Rôle |
 |---|---|---|
-| `seconds` | 20 | durée du passage posté |
+| `seconds` | 30 | durée de la fin du clip postée (60 : tout le clip de 60 s) |
 | `max_mb` | 10 | taille max du fichier (10 Mo passe partout ; 50 si le serveur est boosté niveau 2) |
 | `clips_folder` | celui de Medal | dossier `Clips` de Medal, si la détection automatique se trompe |
 | `poll_seconds` | 3 | fréquence de vérification du dossier |

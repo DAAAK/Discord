@@ -23,7 +23,7 @@ import cutting
 HERE = Path(__file__).resolve().parent
 SEEN_FILE = HERE / "seen.json"
 MEDAL_SETTINGS = Path(os.path.expandvars(r"%APPDATA%\Medal\store\settings.json"))
-DEFAULTS = {"seconds": 20, "max_mb": 10, "poll_seconds": 3, "clips_folder": ""}
+DEFAULTS = {"seconds": 30, "max_mb": 10, "poll_seconds": 3, "clips_folder": ""}
 STABLE_SECONDS = 4  # le fichier ne grossit plus depuis ce temps : Medal a fini de l'écrire
 GIVE_UP_AFTER = 300  # s : clip toujours pas prêt, on l'oublie
 RECORDING = re.compile(r"^MedalTV.+\d{17}\.mp4$", re.IGNORECASE)  # sans suffixe : pas une découpe
@@ -105,7 +105,7 @@ def send(config: dict, video: str, seconds: float, title: str, game: str) -> Non
 
 def prepare(config: dict, path: str, known_duration: float | None = None) -> tuple[str, float]:
     total = known_duration or cutting.duration(path)
-    start, seconds = cutting.find_passage(path, total, float(config["seconds"]))
+    start, seconds = cutting.last_seconds(total, float(config["seconds"]))
     log(f"✂️ Passage {start:.1f} s → {start + seconds:.1f} s (clip de {total:.0f} s)")
     return cutting.encode(path, start, seconds, int(float(config["max_mb"]) * 1_000_000)), seconds
 
@@ -123,7 +123,23 @@ def handle(config: dict, path: str) -> None:
         os.remove(video)
 
 
+def single_instance() -> bool:
+    """Un seul programme à la fois (sinon chaque clip serait posté plusieurs fois) : verrou sur
+    watcher.lock, gardé ouvert tant que le programme tourne et libéré par Windows à sa fin."""
+    import msvcrt
+    global _LOCK
+    _LOCK = open(HERE / "watcher.lock", "w")
+    try:
+        msvcrt.locking(_LOCK.fileno(), msvcrt.LK_NBLCK, 1)
+        return True
+    except OSError:
+        return False
+
+
 def watch(config: dict) -> None:
+    if not single_instance():
+        log("ℹ️ Déjà lancé : cette copie s'arrête.")
+        return
     folder = clips_folder(config)
     if not folder.is_dir():
         raise SystemExit(f"Dossier des clips introuvable : {folder} (règle clips_folder dans config.json)")

@@ -1,25 +1,15 @@
-"""Choisir le bon passage d'un clip Medal et le compresser pour Discord (FFmpeg).
+"""Couper la fin d'un clip Medal et la compresser pour Discord (FFmpeg).
 
-Un clip Medal, ce sont les N dernières secondes AVANT l'appui sur la touche : l'action est donc
-presque toujours à la fin. On garde par défaut les `keep` dernières secondes, puis on regarde le
-son : si le moment le plus fort (tirs, kill, cris) tombe trop tôt pour être dans ce passage, on
-recule le passage pour le garder, avec quelques secondes après lui.
+Un clip Medal, ce sont les N dernières secondes AVANT l'appui sur la touche : l'action est juste
+avant la fin. On garde donc toujours les `keep` dernières secondes. (Chercher le moment le plus
+fort au son se trompait : dans beaucoup de jeux, le bruit n'est pas l'action.)
 """
-import array
-import math
 import os
 import re
 import shutil
-import statistics
 import subprocess
 import tempfile
 
-RATE = 8000  # Hz : assez pour mesurer le volume
-STEP = 0.25  # s : une mesure de volume par quart de seconde
-SMOOTH = 4  # mesures moyennées (1 s) : un bruit isolé ne compte pas
-LOOK_BACK = 45  # s analysées à la fin du clip
-AFTER_PEAK = 5  # s gardées après le moment le plus fort
-CLEAR_PEAK = 2.0  # le pic doit être 2× plus fort que le volume habituel pour déplacer le passage
 AUDIO_KBPS = 128
 SAFETY = 0.85
 HEIGHTS = [(6000, 1080), (2500, 720), (900, 480), (0, 360)]  # (débit vidéo minimal, hauteur max)
@@ -47,39 +37,10 @@ def duration(video: str) -> float:
     return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
-def loudness(video: str, start: float) -> list[float]:
-    """Volume (RMS) de chaque quart de seconde, à partir de `start`."""
-    command = [ffmpeg(), "-hide_banner", "-loglevel", "error", "-ss", f"{start:.2f}", "-i", video,
-               "-vn", "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"]
-    raw = subprocess.run(command, capture_output=True, creationflags=NO_WINDOW).stdout
-    samples = array.array("h", raw[: len(raw) // 2 * 2])
-    size = int(RATE * STEP)
-    return [math.sqrt(sum(s * s for s in samples[i:i + size]) / size) for i in range(0, len(samples) - size + 1, size)]
-
-
-def peak_time(levels: list[float]) -> float | None:
-    """Le moment (s, depuis le début des mesures) le plus fort, s'il ressort nettement ; sinon None."""
-    if len(levels) < SMOOTH * 2:
-        return None
-    smooth = [sum(levels[i:i + SMOOTH]) / SMOOTH for i in range(len(levels) - SMOOTH + 1)]
-    best = max(range(len(smooth)), key=smooth.__getitem__)
-    usual = statistics.median(smooth) or 1.0
-    return (best + SMOOTH / 2) * STEP if smooth[best] >= usual * CLEAR_PEAK else None
-
-
-def choose(total: float, keep: float, peak: float | None) -> tuple[float, float]:
-    """(début, durée) du passage : les `keep` dernières secondes, reculées si le pic est avant."""
+def last_seconds(total: float, keep: float) -> tuple[float, float]:
+    """(début, durée) : les `keep` dernières secondes du clip (tout le clip s'il est plus court)."""
     keep = min(keep, total)
-    end = total
-    if peak is not None and peak < total - keep + 2:  # pic au tout début du passage, ou avant
-        end = min(total, max(peak + AFTER_PEAK, keep))
-    return end - keep, keep
-
-
-def find_passage(video: str, total: float, keep: float) -> tuple[float, float]:
-    origin = max(0.0, total - LOOK_BACK)
-    peak = peak_time(loudness(video, origin))
-    return choose(total, keep, None if peak is None else origin + peak)
+    return total - keep, keep
 
 
 def encode(video: str, start: float, seconds: float, max_bytes: int) -> str:
