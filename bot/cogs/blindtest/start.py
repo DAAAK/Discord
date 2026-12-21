@@ -67,7 +67,7 @@ class StartBlindtestCommand:
             source = t(language, "blindtest.source_artist", name=artiste)
         else:
             theme = theme or t(language, "blindtest.default_theme")
-            # Disney / anime : catalogue (que des bons morceaux) ; sinon recherche YouTube libre
+            # Disney / anime / cartoons : catalogue (que des bons morceaux) ; sinon recherche YouTube libre
             songs = catalog_songs(theme, language) or await search_songs(theme, suffix, lyrics)
             source = t(language, "blindtest.source_theme", name=theme)
 

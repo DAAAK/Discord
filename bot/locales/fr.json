@@ -119,6 +119,8 @@
   "blindtest.part_title": "le titre",
   "blindtest.part_anime": "l'anime",
   "blindtest.part_film": "le film",
+  "blindtest.part_cartoon": "le dessin animé",
+  "blindtest.goal_one": "🎯 Trouvez **{work}** (+1 pt)",
   "gacha.fusion_missing": "❌ Il te faut **{cost} persos** {rarity} pour une fusion : tu en as {count}.",
   "gacha.fusion_unavailable": "⚠️ Fusion impossible pour le moment (AniList ne répond pas, ou tes persos ont changé). Rien n'a été retiré : réessaie.",
   "gacha.fusion_done": "🔥 **Fusion !** {user} a fondu {cost} persos {source} en un perso {target} :",

@@ -16,6 +16,10 @@ from .tracks import MAX_SECONDS, NOT_A_SONG, SEARCH_OPTIONS
 
 RESULTS = 8
 MIN_SECONDS = 60  # les chansons Disney / openings sont parfois courtes (1 min 30)
+MIN_SECONDS_CARTOON = 25  # un générique de dessin animé dure souvent moins d'une minute
+FRENCH_THEME = re.compile(r"\b(generique|vf|french|francais|fr)\b")
+# Générique de fin, pub, annonce télé, extrait d'épisode : pas le générique de début
+NOT_THEME = re.compile(r"\b(fin|ending|end|credits|inter|promo|pub|annonce|samedi|dimanche|mercredi|episode|extrait)\b")
 SEARCH = re.compile(r"^ytsearch\d*:")
 # Pas l'enregistrement original : autre voix, autre musique, ou pas une chanson du tout
 NOT_ORIGINAL = re.compile(
@@ -42,14 +46,24 @@ def video_matches(video_title: str, song: Song, other_titles: set[str], exact: b
     return not any(f" {title} " in text for title in others)
 
 
+def is_french_theme(video_title: str) -> bool:
+    """Cartoons : le générique de début en français."""
+    text = normalize(video_title)
+    return bool(FRENCH_THEME.search(text)) and not NOT_THEME.search(text)
+
+
 def pin_video(song: Song, other_titles: set[str]) -> bool:
     """Remplace la recherche par le lien de la bonne vidéo ; False si aucune ne correspond.
     Titre exact d'abord ; à défaut (anime), un titre très proche (autre romanisation du japonais)."""
     with yt_dlp.YoutubeDL(SEARCH_OPTIONS) as ydl:
         info = ydl.extract_info(f"ytsearch{RESULTS}:{SEARCH.sub('', song.url)}", download=False)
 
+    shortest = MIN_SECONDS_CARTOON if song.kind == "cartoon" else MIN_SECONDS
     entries = [entry for entry in (info or {}).get("entries") or []
-               if entry and entry.get("duration") and MIN_SECONDS <= entry["duration"] <= MAX_SECONDS]
+               if entry and entry.get("duration") and shortest <= entry["duration"] <= MAX_SECONDS]
+
+    if song.kind == "cartoon":  # seulement les vidéos qui se disent générique / VF (pas l'intro anglaise)
+        entries = [entry for entry in entries if is_french_theme(entry.get("title") or "")]
 
     # Disney : titre exact seulement (« Brillante », la version espagnole, n'est pas « Brillant »)
     for exact in (True,) if song.kind == "disney" else (True, False):
@@ -58,7 +72,7 @@ def pin_video(song: Song, other_titles: set[str]) -> bool:
                 song.url, song.duration = f"https://www.youtube.com/watch?v={entry['id']}", int(entry["duration"])
                 return True
 
-    print(f"⚠️ Blind test : aucune vidéo sûre pour « {song.title} », morceau suivant.")
+    print(f"⚠️ Blind test : aucune vidéo sûre pour « {song.title} » ({song.work}), morceau suivant.")
     return False
 
 

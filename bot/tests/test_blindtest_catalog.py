@@ -119,3 +119,27 @@ def test_clip_that_does_not_start_gets_a_fresh_link(monkeypatch):
     plays.clear()
     assert asyncio.run(clips.play_next(Voice(), iter(songs[1:]))) is None  # B ne démarre pas, plus de morceaux
     assert plays == ["b-1", "b-2"]
+
+
+def test_cartoons_theme_only_asks_for_the_cartoon():
+    from cogs.blindtest.catalog import CARTOONS
+    from cogs.blindtest.verify import video_matches
+    from cogs.blindtest.catalog import ALL_TITLES
+
+    for theme in ("Cartoons (génériques FR)", "dessins animés", "nickelodeon"):
+        assert {s.kind for s in catalog_songs(theme, "fr")} == {"cartoon"}
+    assert len(catalog_songs("cartoon", "en")) == len(CARTOONS)
+    assert all(entry["cartoon"] for entry in CARTOONS)
+
+    phineas = next(s for s in catalog_songs("cartoon", "fr") if s.work == "Phinéas et Ferb")
+    parts = song_parts(phineas)
+    assert len(parts) == 1 and is_correct("phineas and ferb", parts[0].answers)
+    assert is_correct("phineas et ferb", parts[0].answers)
+    assert video_matches("Phinéas et Ferb - Générique (VF)", phineas, ALL_TITLES)
+    assert not video_matches("Générique Kim Possible", phineas, ALL_TITLES)
+    assert not video_matches("Génériques Disney Channel : Phinéas et Ferb, Kim Possible", phineas, ALL_TITLES)
+
+    from cogs.blindtest.verify import is_french_theme
+    assert is_french_theme("Phinéas et Ferb - Générique") and is_french_theme("Hey Arnold Intro (French, V1)")
+    assert not is_french_theme("Dexter's Laboratory Intro") and not is_french_theme("Le laboratoire de Dexter - générique fin")
+    assert not is_french_theme("American Dragon - Jake Long - samedi 7 avril 17H35 - Français")

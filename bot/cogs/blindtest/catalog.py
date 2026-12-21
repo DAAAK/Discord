@@ -1,4 +1,4 @@
-"""Thèmes « sûrs » : Disney et anime, depuis des listes écrites à la main (catalogs/*.json).
+"""Thèmes « sûrs » : Disney, anime et génériques de cartoons, depuis des listes écrites à la main (catalogs/*.json).
 
 Une recherche YouTube libre (« disney français ») ramène aussi des covers, des compilations ou
 d'autres langues ; ici chaque morceau est connu : son œuvre, son titre, la recherche exacte.
@@ -13,16 +13,20 @@ from .song import Song
 CATALOGS = Path(__file__).resolve().parent / "catalogs"
 DISNEY = json.loads((CATALOGS / "disney.json").read_text(encoding="utf-8"))
 ANIME = json.loads((CATALOGS / "anime.json").read_text(encoding="utf-8"))
+CARTOONS = json.loads((CATALOGS / "cartoons.json").read_text(encoding="utf-8"))
 # Tous les titres connus : une vidéo qui en contient un autre que celui attendu n'est pas la bonne
 ALL_TITLES = {clean(name) for entry in DISNEY for name in (entry["fr"], entry["en"], *entry["titleAliases"])} | {
-    clean(name) for entry in ANIME for name in (entry["song"], *entry["songAliases"])}
+    clean(name) for entry in ANIME for name in (entry["song"], *entry["songAliases"])} | {
+    clean(name) for entry in CARTOONS for name in (entry["cartoon"], *entry["aliases"])}
 
 THEME_SUGGESTIONS = {
     "fr": ["Disney (version française)", "Disney (version originale)", "Anime (openings)",
-           "rap français", "rap US", "années 80", "tubes français"],
+           "Cartoons (génériques FR)", "rap français", "rap US", "années 80", "tubes français"],
     "en": ["Disney (English)", "Disney (version française)", "Anime (openings)",
-           "US rap", "French rap", "80s hits", "top hits"],
+           "Cartoons (French theme songs)", "US rap", "French rap", "80s hits", "top hits"],
 }
+# Avant l'anime : « dessins animés » contient « animes »
+CARTOON_WORDS = {"cartoon", "cartoons", "dessin", "dessins", "generique", "generiques", "nickelodeon", "nick"}
 ANIME_WORDS = {"anime", "animes", "manga", "mangas", "opening", "openings", "otaku", "japanimation"}
 FRENCH_WORDS = {"francais", "francaise", "fr", "vf", "french", "france"}
 ENGLISH_WORDS = {"anglais", "anglaise", "en", "vo", "english", "original", "originale", "us", "uk"}
@@ -35,6 +39,8 @@ def catalog_songs(theme: str, server_language: str) -> list[Song] | None:
     if "disney" in words:
         english = bool(words & ENGLISH_WORDS) or (server_language == "en" and not words & FRENCH_WORDS)
         songs = [_disney(entry, english) for entry in DISNEY]
+    elif words & CARTOON_WORDS:
+        songs = [_cartoon(entry) for entry in CARTOONS]
     elif words & ANIME_WORDS:
         songs = [_anime(entry) for entry in ANIME]
     else:
@@ -70,3 +76,10 @@ def _anime(entry: dict) -> Song:
         kind="anime", work=entry["anime"], work_aliases=tuple(entry["aliases"]),
         title_aliases=tuple(entry["songAliases"]),
     )
+
+
+def _cartoon(entry: dict) -> Song:
+    """Générique français d'un cartoon : seul le nom du cartoon est à trouver."""
+    names = (entry["cartoon"], *entry["aliases"])
+    return Song(title="Générique", url=f"ytsearch1:{entry.get('search') or entry['cartoon']} générique français",
+                kind="cartoon", work=entry["cartoon"], work_aliases=tuple(entry["aliases"]), match_titles=names)

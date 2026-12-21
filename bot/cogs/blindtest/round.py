@@ -39,6 +39,8 @@ class RoundMixin:
 
     def _goal(self, parts: list[Part]) -> str:
         if len(parts) == 1:
+            if parts[0].label_key != "blindtest.part_title":  # générique : le cartoon seulement
+                return self._t("blindtest.goal_one", work=self._t(parts[0].label_key))
             return self._t("blindtest.goal_title")
         return self._t("blindtest.goal_work", work=self._t(parts[0].label_key))
 

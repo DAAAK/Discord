@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 
 from .answers import clean, expected_answers
 
-WORK_LABELS = {"anime": "blindtest.part_anime", "disney": "blindtest.part_film"}
+WORK_LABELS = {"anime": "blindtest.part_anime", "disney": "blindtest.part_film", "cartoon": "blindtest.part_cartoon"}
 
 
 @dataclass
@@ -32,12 +32,14 @@ class Part:
 
 
 def song_parts(song: Song) -> list[Part]:
-    """Morceau d'un catalogue : l'œuvre + le titre. Sinon : le titre seul (artiste accepté avec)."""
+    """Morceau d'un catalogue : l'œuvre + le titre (générique de cartoon : l'œuvre seule). Sinon : le titre seul (artiste accepté avec)."""
     if song.kind is None or not song.work:
         return [Part("blindtest.part_title", song.title, expected_answers(song.title))]
 
     work = {clean(name) for name in (song.work, *song.work_aliases)}
     work |= {clean(name.split(":")[0]) for name in work if ":" in name}  # « Fullmetal Alchemist: Brotherhood »
+    if song.kind == "cartoon":  # générique : le nom du cartoon seulement
+        return [Part(WORK_LABELS[song.kind], song.work, {answer for answer in work if answer})]
     title = {clean(name) for name in (song.title, *song.title_aliases)}
 
     return [
