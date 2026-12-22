@@ -35,8 +35,7 @@ def catalog_songs(theme: str, server_language: str) -> list[Song] | None:
     words = set(normalize(theme).split())
 
     if "disney" in words:
-        english = bool(words & ENGLISH_WORDS) or (server_language == "en" and not words & FRENCH_WORDS)
-        songs = [_disney(entry, english) for entry in DISNEY]
+        songs = [_disney(entry, _english(words, server_language)) for entry in DISNEY]
     elif words & CARTOON_WORDS:
         songs = [_cartoon(entry) for entry in CARTOONS]
     elif words & ANIME_WORDS:
@@ -45,6 +44,16 @@ def catalog_songs(theme: str, server_language: str) -> list[Song] | None:
         return None
 
     return random.sample(songs, len(songs))
+
+
+def _english(words: set[str], server_language: str) -> bool:
+    return bool(words & ENGLISH_WORDS) or (server_language == "en" and not words & FRENCH_WORDS)
+
+
+def title_only(theme: str | None, server_language: str) -> bool:
+    """Cartoons et Disney en français : pas de mode paroles, on trouve seulement le titre / le cartoon."""
+    words = set(normalize(theme or "").split())
+    return bool(words & CARTOON_WORDS) or ("disney" in words and not _english(words, server_language))
 
 
 def _disney(entry: dict, english: bool) -> Song:

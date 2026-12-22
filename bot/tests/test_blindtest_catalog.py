@@ -182,3 +182,21 @@ def test_catalog_songs_already_heard_come_last():
     assert recent.fresh_first(7, songs) == songs  # autre serveur : rien d'entendu
     recent.remember(42, Song("Meuda", "x"))  # recherche YouTube libre : pas retenue
     assert len(recent._heard[42]) == 2
+
+
+def test_no_lyrics_mode_for_cartoons_and_french_disney():
+    from cogs.blindtest.catalog import title_only
+    from cogs.blindtest.choices import mode_choices
+
+    assert title_only("Cartoons (génériques FR)", "fr") and title_only("Disney (version française)", "en")
+    assert title_only("disney", "fr") and not title_only("disney anglais", "fr") and not title_only("disney", "en")
+    assert not title_only("rap français", "fr") and not title_only(None, "fr")
+
+    async def language(_guild):
+        return "fr"
+
+    def typing(theme):
+        return SimpleNamespace(guild_id=1, namespace=SimpleNamespace(theme=theme), client=SimpleNamespace(
+            guild_settings=SimpleNamespace(language=language)))
+    assert asyncio.run(mode_choices(typing("Cartoons (génériques FR)"), "")) == []  # rien à choisir
+    assert [choice.value for choice in asyncio.run(mode_choices(typing("rap US"), ""))] == ["title", "lyrics"]

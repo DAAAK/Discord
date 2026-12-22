@@ -8,8 +8,8 @@ from utils.checks import channel_only
 
 from cogs.games.replay import ReplayView
 
-from .catalog import catalog_songs
-from .choices import MODES, playlist_choices, theme_choices
+from .catalog import catalog_songs, title_only
+from .choices import mode_choices, playlist_choices, theme_choices
 from .game import BlindtestGame
 from .music_search import search_songs
 from .recent import fresh_first
@@ -36,20 +36,20 @@ class StartBlindtestCommand:
         playlist="Playlist du serveur à utiliser",
         theme="Thème des morceaux (ex. rap français, cartoons)",
         artiste="Seulement les morceaux de cet artiste (ex. Tiakola)",
-        mode="Trouver le titre, ou la suite des paroles quand la musique se coupe",
+        mode="Trouver le titre, ou la suite des paroles (pas pour les cartoons ni Disney en français)",
     )
-    @app_commands.autocomplete(playlist=playlist_choices, theme=theme_choices)
-    @app_commands.choices(mode=MODES)
+    @app_commands.autocomplete(playlist=playlist_choices, theme=theme_choices, mode=mode_choices)
     @channel_only("games")
     async def blindtest(
         self, interaction: discord.Interaction, manches: app_commands.Range[int, 1, 15] = 5,
         playlist: str | None = None, theme: str | None = None, artiste: str | None = None,
-        mode: app_commands.Choice[str] | None = None,
+        mode: str | None = None,
     ) -> None:
         language = await self.bot.guild_settings.language(interaction.guild_id)
         replay = ReplayView(self, self.blindtest, language, manches=manches, playlist=playlist, theme=theme, artiste=artiste,
                             mode=mode)
-        lyrics = mode is not None and mode.value == "lyrics"
+        # Cartoons / Disney en français : seulement le titre, même si « paroles » a été tapé à la main
+        lyrics = mode == "lyrics" and not (theme and not playlist and not artiste and title_only(theme, language))
         # Mode paroles : YouTube Music (version album, comme LRCLIB) ; à défaut des vidéos « paroles »
         suffix = t(language, "blindtest.lyrics_search_suffix" if lyrics else "blindtest.search_suffix")
         refusal = await self._refusal(interaction, language)
