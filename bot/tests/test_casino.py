@@ -135,12 +135,19 @@ def test_guessing_games_want_the_exact_answer():
     assert is_right("Yui Hirasawa", yui) and not is_right("hirasawa yui", yui) and not is_right("yui", yui)
     luffy = full_name_answers("Monkey D. Luffy")
     assert is_right("monkey d luffy", luffy) and is_right("Monkey Luffy", luffy) and not is_right("luffy", luffy)
-    assert len({title for _, title, _ in ANIMES}) == len(ANIMES)
+    assert len({anime.title for anime in ANIMES}) == len(ANIMES)
 
-    emojis, title, answers = pick_anime()
+    class History:  # faux historique du /quiz-emoji
+        async def emoji_quiz_history(self, _guild):
+            return []
+
+        async def record_emoji_quiz(self, *_args):
+            pass
+
+    emojis, title, answers = asyncio.run(pick_anime(History(), 1))
     assert emojis and is_right(title, answers) and is_right(title.upper() + " !", answers)
     assert not is_right(title[:-1], answers)  # une lettre en moins : faux, comme au quiz perso
-    _, _, titans = next(a for a in ANIMES if a[1] == "L'Attaque des Titans")
+    titans = next(a.answers for a in ANIMES if a.title == "L'Attaque des Titans")
     answers = {normalize(answer) for answer in ("L'Attaque des Titans", *titans)}
     assert is_right("snk", answers) and is_right("l'attaque des titans", answers) and not is_right("titans", answers)
 

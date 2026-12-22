@@ -1,8 +1,6 @@
-"""/quiz-emoji : trois emojis, un anime à deviner. Le premier qui écrit le titre exact gagne ;
+"""/quiz-emoji : trois emojis, un anime à deviner (jamais la même suite pour un anime, animes variés). Le premier qui écrit le titre exact gagne ;
 un indice (première lettre de chaque mot) arrive à la moitié du temps."""
 import asyncio
-import random
-from collections import deque
 
 import discord
 from discord import app_commands
@@ -13,17 +11,17 @@ from utils.checks import channel_only
 
 from cogs.games.replay import ReplayView
 
-from .emoji_list import ANIMES
+from .emoji_list import choose
 from .rounds import hint, reward_winner, wait_answer
 
 SECONDS = 40
-RECENT = deque(maxlen=25)  # titres déjà sortis récemment : pas deux fois le même de suite
 
 
-def pick_anime() -> tuple[str, str, set[str]]:
-    emojis, title, others = random.choice([anime for anime in ANIMES if anime[1] not in RECENT])
-    RECENT.append(title)
-    return emojis, title, {normalize(answer) for answer in (title, *others)}
+async def pick_anime(database, guild_id: int) -> tuple[str, str, set[str]]:
+    """Un anime pas sorti récemment sur ce serveur, avec une suite d'emojis différente des fois d'avant."""
+    anime, emojis = choose(await database.emoji_quiz_history(guild_id))
+    await database.record_emoji_quiz(guild_id, anime.title, emojis)
+    return emojis, anime.title, {normalize(answer) for answer in (anime.title, *anime.answers)}
 
 
 async def _send_hint(channel, title: str, language: str) -> None:
@@ -45,7 +43,7 @@ class EmojiQuizCommand:
 
         self.quiz_channels.add(channel.id)
         try:
-            emojis, title, answers = pick_anime()
+            emojis, title, answers = await pick_anime(self.bot.database, interaction.guild_id)
             await interaction.response.send_message(t(language, "words.emoji_question", emojis=emojis,
                                                       seconds=SECONDS))
             winner, _ = await wait_answer(self.bot, channel.id, answers, SECONDS, _send_hint(channel, title, language))

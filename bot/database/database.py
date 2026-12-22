@@ -6,6 +6,7 @@ from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.bot_runs import BotRunsRepository
 from database.repositories.clips import ClipsRepository
 from database.repositories.economy import EconomyRepository
+from database.repositories.emoji_quiz import EmojiQuizRepository
 from database.repositories.economy_games import EconomyGamesRepository
 from database.repositories.gacha import GachaRepository
 from database.repositories.gacha_animes import GachaAnimesRepository
@@ -45,6 +46,7 @@ from database.repositories.xp import (
 
 class Database(
     ClipsRepository,
+    EmojiQuizRepository,
     WebtoonRepository,
     GifRepository,
     XPQueryRepository,

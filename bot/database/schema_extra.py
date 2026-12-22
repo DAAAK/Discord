@@ -95,6 +95,6 @@ ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS GachaTickets INTEGER NOT NULL DEFAU
 """
 EXTRA_SCHEMA += GACHA_SCHEMA  # gacha exclusif, après RewardLog (remboursements notés dans /inventory)
 EXTRA_SCHEMA += MUSIC_SCHEMA  # /history
-EXTRA_SCHEMA += CLIPS_SCHEMA  # clips Medal postés (limite par jour)
+EXTRA_SCHEMA += CLIPS_SCHEMA  # clips Medal postés (limite par jour), historique du /quiz-emoji
 EXTRA_SCHEMA += GACHA_ANIME_SCHEMA  # collections par anime, trio légendaire
 EXTRA_SCHEMA += GACHA_MARKET_SCHEMA  # marché des persos (/vendre, /marche, le site)

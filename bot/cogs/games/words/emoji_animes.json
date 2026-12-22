@@ -1,0 +1,512 @@
+[
+	{
+		"title": "Naruto",
+		"answers": ["naruto shippuden"],
+		"emojis": ["🍥🦊🍜", "🥷🍃🐸", "🦊🌀👊", "🍜👓📜"]
+	},
+	{
+		"title": "One Piece",
+		"answers": [],
+		"emojis": ["🏴‍☠️👒🍖", "👒🌊💎", "⚓🍖🗺️", "🤠🦈🍊"]
+	},
+	{
+		"title": "Dragon Ball",
+		"answers": ["dragon ball z", "dbz", "dragon ball super"],
+		"emojis": ["🐉🟠⭐", "🐒☁️👊", "💥👱‍♂️⚡", "🐉🔮7️⃣"]
+	},
+	{
+		"title": "L'Attaque des Titans",
+		"answers": [
+			"attaque des titans",
+			"attack on titan",
+			"shingeki no kyojin",
+			"snk"
+		],
+		"emojis": ["🧱👹🗡️", "🧱🧍‍♂️😱", "🪽🗡️🧱", "🧍‍♂️🍖🏰"]
+	},
+	{
+		"title": "Death Note",
+		"answers": [],
+		"emojis": ["📓✍️💀", "🍎💀📓", "🕵️🍰📓", "📓⚖️😈"]
+	},
+	{
+		"title": "Demon Slayer",
+		"answers": ["kimetsu no yaiba"],
+		"emojis": ["👹🗡️🌊", "🎋👧📦", "🗡️🔥🐗", "👹☀️⚔️"]
+	},
+	{
+		"title": "My Hero Academia",
+		"answers": ["boku no hero academia", "mha"],
+		"emojis": ["🦸‍♂️🏫💥", "🥦💪🦸", "🦸👊🇺🇸", "🎓💥🔥"]
+	},
+	{
+		"title": "Pokémon",
+		"answers": [],
+		"emojis": ["⚡🐭🔴", "🔴⚪🧢", "🐢🦎🌱", "⚡🧢🏅"]
+	},
+	{
+		"title": "Jujutsu Kaisen",
+		"answers": ["jjk"],
+		"emojis": ["🤞👻🏫", "👆😈🍬", "🕶️♾️👁️", "👹🫵🏫"]
+	},
+	{
+		"title": "Fullmetal Alchemist",
+		"answers": ["fma", "fullmetal alchemist brotherhood"],
+		"emojis": ["⚗️🦾🧒", "🦾🛡️👬", "⚗️🔴💎", "👬🧪⭕"]
+	},
+	{
+		"title": "Hunter x Hunter",
+		"answers": ["hunter hunter", "hxh"],
+		"emojis": ["🎣🃏⚡", "🎣👦🟩", "⚡🛹🤡", "📝🕷️🃏"]
+	},
+	{
+		"title": "Sailor Moon",
+		"answers": [],
+		"emojis": ["🌙👧✨", "🌙🐈‍⬛💫", "👧🌙🪄", "🎀🌙🌟"]
+	},
+	{
+		"title": "One Punch Man",
+		"answers": ["one punch"],
+		"emojis": ["👊🦲💥", "🦲🧣🥱", "🦲1️⃣👊", "🦲🛒🥬"]
+	},
+	{
+		"title": "Tokyo Ghoul",
+		"answers": [],
+		"emojis": ["🗼🧟☕", "😷👁️🩸", "☕👹🍖", "🦑🩸😷"]
+	},
+	{
+		"title": "Spy x Family",
+		"answers": ["spy family"],
+		"emojis": ["🕵️👧🥜", "🔫🥜🐕", "🕶️👨‍👩‍👧🔪", "🥜👧🔮"]
+	},
+	{
+		"title": "Chainsaw Man",
+		"answers": [],
+		"emojis": ["🪚😈🐶", "🪚🧑🩸", "🐶🪚💥", "😈🪚🍞"]
+	},
+	{
+		"title": "Your Name",
+		"answers": ["kimi no na wa"],
+		"emojis": ["🌠🔁👫", "☄️🗾💫", "👦🔄👧", "☄️🪢⛩️"]
+	},
+	{
+		"title": "Le Voyage de Chihiro",
+		"answers": ["voyage de chihiro", "spirited away", "chihiro"],
+		"emojis": ["🛁🐉👧", "👻🎭🍙", "🐷👨‍👩🍜", "🐉🛁🏮"]
+	},
+	{
+		"title": "Mon voisin Totoro",
+		"answers": ["totoro", "my neighbor totoro"],
+		"emojis": ["🌳🐱🚌", "🌂🚏🌳", "🐱🚌🌙", "👧🌰🌳"]
+	},
+	{
+		"title": "Bleach",
+		"answers": [],
+		"emojis": ["🍓⚔️💀", "⚔️👘💀", "🟠🗡️👻", "💀🎭🗡️"]
+	},
+	{
+		"title": "Haikyu",
+		"answers": ["haikyuu"],
+		"emojis": ["🏐🐦‍⬛🏫", "🏐🧡🦘", "🐦‍⬛🏐🏆", "🏐👑🧡"]
+	},
+	{
+		"title": "Kuroko's Basket",
+		"answers": ["kuroko no basket", "kuroko"],
+		"emojis": ["🏀👻🏫", "🏀🫥👟", "🏀🌈🏆", "🏀🥤👻"]
+	},
+	{
+		"title": "Blue Lock",
+		"answers": [],
+		"emojis": ["⚽🔒🔵", "🔵⚽🥇", "🔒⚽🧠", "⚽😈🔵"]
+	},
+	{
+		"title": "Olive et Tom",
+		"answers": ["captain tsubasa"],
+		"emojis": ["⚽👦🏆", "⚽🌀🥅", "⚽🏟️🧒", "⚽🇯🇵🌟"]
+	},
+	{
+		"title": "Sword Art Online",
+		"answers": ["sao"],
+		"emojis": ["🎮⚔️🔒", "🕶️⚔️⚔️", "🖤⚔️🎮", "🏰🎮💀"]
+	},
+	{
+		"title": "Fairy Tail",
+		"answers": [],
+		"emojis": ["🧚🐉🔥", "🧚🔑🐱", "🔥🐉🧣", "🐱🪽🧚"]
+	},
+	{
+		"title": "Black Clover",
+		"answers": [],
+		"emojis": ["🍀📖⚔️", "🍀😈🗡️", "📖🐂🧙", "🍀👑📖"]
+	},
+	{
+		"title": "JoJo's Bizarre Adventure",
+		"answers": ["jojo", "jojo no kimyou na bouken"],
+		"emojis": ["🕺👊⭐", "🧛🏻👊🗿", "⏱️🛣️🧛", "🕺⭐🧢"]
+	},
+	{
+		"title": "Neon Genesis Evangelion",
+		"answers": ["evangelion"],
+		"emojis": ["🤖👼✝️", "🤖🟣🧒", "👼🩸🌊", "🤖🎧🧒"]
+	},
+	{
+		"title": "Cowboy Bebop",
+		"answers": [],
+		"emojis": ["🤠🚀🎷", "🎷🚬🚀", "🐕🚀💰", "🤠🌌🔫"]
+	},
+	{
+		"title": "Saint Seiya",
+		"answers": ["les chevaliers du zodiaque", "chevaliers du zodiaque"],
+		"emojis": ["🛡️♈⭐", "🐴🌌🛡️", "♉♊♋", "🛡️✨🏛️"]
+	},
+	{
+		"title": "Doraemon",
+		"answers": [],
+		"emojis": ["🐱🔵🚪", "🔵🐱🥞", "🚪🪄🎒", "🐱🔵🚁"]
+	},
+	{
+		"title": "Dr. Stone",
+		"answers": [],
+		"emojis": ["🧪🗿🧑‍🔬", "🗿🔬💡", "🧪🗿🌋", "🗿⚗️🔭"]
+	},
+	{
+		"title": "Mob Psycho 100",
+		"answers": ["mob psycho"],
+		"emojis": ["🧒💯🌀", "💯😶🔮", "👻💯🥦", "🧒🌀💥"]
+	},
+	{
+		"title": "Vinland Saga",
+		"answers": [],
+		"emojis": ["🪓🛶❄️", "⚔️🛶🌊", "🪓👦🔥", "🛶🌾🏝️"]
+	},
+	{
+		"title": "Tokyo Revengers",
+		"answers": [],
+		"emojis": ["🏍️⏳👊", "⏪🏍️🐉", "🏍️👊🌆", "⏳👦🩸"]
+	},
+	{
+		"title": "Code Geass",
+		"answers": [],
+		"emojis": ["👁️♟️👑", "♟️🎭🤖", "👁️🔴🎭", "♟️👑🍕"]
+	},
+	{
+		"title": "Steins;Gate",
+		"answers": ["steinsgate"],
+		"emojis": ["⏰📱🔬", "📱⏳🧪", "🍌⏰📡", "🥼📱⌛"]
+	},
+	{
+		"title": "Made in Abyss",
+		"answers": [],
+		"emojis": ["🕳️🧒🤖", "🕳️🐰⬇️", "🕳️🧭👧", "⬇️🤖🧒"]
+	},
+	{
+		"title": "Re:Zero",
+		"answers": ["rezero", "re zero kara hajimeru isekai seikatsu"],
+		"emojis": ["🔁💀👧", "💙💗🔁", "💀🔁⏳", "👧💙🧹"]
+	},
+	{
+		"title": "Card Captor Sakura",
+		"answers": ["cardcaptor sakura", "sakura chasseuse de cartes"],
+		"emojis": ["🃏🌸🪄", "🌸🃏🐻", "🪄🌸🛼", "🃏🌸⭐"]
+	},
+	{
+		"title": "Beastars",
+		"answers": [],
+		"emojis": ["🐺🐰🎭", "🐺🐰🏫", "🦌🎭🐺", "🐺🥩🐰"]
+	},
+	{
+		"title": "Violet Evergarden",
+		"answers": [],
+		"emojis": ["✉️🦾💜", "💜✍️📮", "🦾✉️🎀", "📝💜🪖"]
+	},
+	{
+		"title": "Frieren",
+		"answers": ["sousou no frieren"],
+		"emojis": ["🧝‍♀️⏳🪄", "🧝‍♀️🌸⚰️", "🪄📚🧝‍♀️", "🧝‍♀️🌌🚶"]
+	},
+	{
+		"title": "Solo Leveling",
+		"answers": [],
+		"emojis": ["🗡️📈👤", "🌑👤⬆️", "🚪🗡️📊", "👤🐜⚔️"]
+	},
+	{
+		"title": "Oshi no Ko",
+		"answers": [],
+		"emojis": ["⭐👁️🎤", "🎤⭐🔪", "👶⭐📺", "🎤👯⭐"]
+	},
+	{
+		"title": "Dandadan",
+		"answers": [],
+		"emojis": ["👽👻👵", "👽👻🥚", "👵📡👻", "🛸👻🧢"]
+	},
+	{
+		"title": "The Promised Neverland",
+		"answers": ["yakusoku no neverland"],
+		"emojis": ["🏠🔢👹", "🔢👧🌲", "🏠👩‍🍼👹", "🔢🧒🚪"]
+	},
+	{
+		"title": "Assassination Classroom",
+		"answers": ["ansatsu kyoushitsu"],
+		"emojis": ["🐙🏫🔫", "🐙🌕👨‍🏫", "🔫🐙🎓", "🐙😊🔪"]
+	},
+	{
+		"title": "Inuyasha",
+		"answers": [],
+		"emojis": ["🐶🗡️🔮", "🐶👂⚔️", "🔮🏹👧", "🐶📿🗡️"]
+	},
+	{
+		"title": "Akira",
+		"answers": [],
+		"emojis": ["🏍️🔴💥", "🏍️🌃🧠", "💊🏍️💥", "🔴🏍️🌆"]
+	},
+	{
+		"title": "Ghost in the Shell",
+		"answers": [],
+		"emojis": ["🤖🧠🌃", "🦾👩🌐", "🧠💻🔫", "🌃🦾👻"]
+	},
+	{
+		"title": "Détective Conan",
+		"answers": ["conan", "case closed"],
+		"emojis": ["🕵️👓🧒", "👓⌚💤", "🧒🔍💀", "👓🎀⚽"]
+	},
+	{
+		"title": "Slam Dunk",
+		"answers": [],
+		"emojis": ["🏀🔴🦍", "🏀🦰🏫", "🏀💥🦍", "🏀🔴💪"]
+	},
+	{
+		"title": "Berserk",
+		"answers": [],
+		"emojis": ["🗡️🦅🌑", "⚔️🦅🩸", "🗡️🐺🌑", "🦾🗡️🔥"]
+	},
+	{
+		"title": "Hellsing",
+		"answers": [],
+		"emojis": ["🧛🔫✝️", "🧛🎩🔫", "🩸✝️🇬🇧", "🔫🧛🌕"]
+	},
+	{
+		"title": "Food Wars",
+		"answers": ["shokugeki no soma"],
+		"emojis": ["🍳🔥🏫", "🍳🆚🔥", "🔪🍲🏆", "🍳😋👕"]
+	},
+	{
+		"title": "Your Lie in April",
+		"answers": ["shigatsu wa kimi no uso"],
+		"emojis": ["🎹🎻🌸", "🎻🌸😢", "🎹🎼🌸", "🌸🎻🥀"]
+	},
+	{
+		"title": "A Silent Voice",
+		"answers": ["koe no katachi"],
+		"emojis": ["🦻✏️🌉", "🤟🦻🌉", "📓🦻😔", "🌉🐟🤟"]
+	},
+	{
+		"title": "Princesse Mononoké",
+		"answers": ["mononoke hime", "princess mononoke"],
+		"emojis": ["🐺👸🌲", "🦌🌲🏹", "🐺🎭🩸", "🌲🐗👸"]
+	},
+	{
+		"title": "Le Château ambulant",
+		"answers": ["chateau ambulant", "howl s moving castle"],
+		"emojis": ["🏰🚶🔥", "🔥🏰👵", "🧙‍♂️🏰🦿", "👵🏰💫"]
+	},
+	{
+		"title": "Konosuba",
+		"answers": [],
+		"emojis": ["💥🧙‍♀️🙏", "💥🐸🧙‍♀️", "💧🙏😭", "🛡️💥😳"]
+	},
+	{
+		"title": "Mushoku Tensei",
+		"answers": [],
+		"emojis": ["👶🪄🔁", "🧑‍💻🚚👶", "🪄👶🗡️", "🔁🪄🌍"]
+	},
+	{
+		"title": "Fire Force",
+		"answers": ["enen no shouboutai"],
+		"emojis": ["🔥🚒😈", "🚒🔥👟", "😈🔥🧑‍🚒", "🔥🚒💀"]
+	},
+	{
+		"title": "Delicious in Dungeon",
+		"answers": ["dungeon meshi"],
+		"emojis": ["🐉👨‍🍳🍲", "🍄🍲🗡️", "🧝‍♀️🍲🐉", "🦂🍳🏰"]
+	},
+	{
+		"title": "Gintama",
+		"answers": [],
+		"emojis": ["🗡️🍬🧑‍🦳", "🍓🥛🗡️", "🧑‍🦳🛵🗡️", "👽🗡️😂"]
+	},
+	{
+		"title": "Fruits Basket",
+		"answers": [],
+		"emojis": ["🍙🐱🐭", "🐀🐉🐍", "🍙🧺👧", "🐱🍙🌸"]
+	},
+	{
+		"title": "Toradora",
+		"answers": [],
+		"emojis": ["🐯🐉🏫", "🐯🍱💢", "🐉🐯💕", "🐯👧😡"]
+	},
+	{
+		"title": "Clannad",
+		"answers": [],
+		"emojis": ["🍡👧🏫", "🍡🍡🍡", "🌸🏫🍡", "👨‍👧🍡😢"]
+	},
+	{
+		"title": "Nana",
+		"answers": [],
+		"emojis": ["🎸👧👧", "🎤🍓🎸", "👧🍓👧", "🚆🎤🎸"]
+	},
+	{
+		"title": "Psycho-Pass",
+		"answers": ["psycho pass"],
+		"emojis": ["🔫🧠📊", "🔫👁️⚖️", "🧠📉🚔", "🔫🐕🌃"]
+	},
+	{
+		"title": "Parasyte",
+		"answers": ["kiseijuu"],
+		"emojis": ["👋👁️🧬", "🖐️👁️👦", "🧬🩸👦", "👁️✋😱"]
+	},
+	{
+		"title": "Erased",
+		"answers": ["boku dake ga inai machi"],
+		"emojis": ["⏪👦❄️", "❄️👧🔁", "⏪🕵️🧒", "🖍️❄️⏪"]
+	},
+	{
+		"title": "Noragami",
+		"answers": [],
+		"emojis": ["⛩️🧣🗡️", "🙏🧣5️⃣", "⛩️👻🗡️", "🧣⛩️💴"]
+	},
+	{
+		"title": "Overlord",
+		"answers": [],
+		"emojis": ["💀👑🎮", "💀🏰🪄", "👑💀⚔️", "🎮💀🦴"]
+	},
+	{
+		"title": "Moi, quand je me réincarne en Slime",
+		"answers": ["tensura", "that time i got reincarnated as a slime", "slime"],
+		"emojis": ["🫧🐉🔁", "🫧👑🌳", "🔁🫧⚔️", "🫧🍽️🐺"]
+	},
+	{
+		"title": "No Game No Life",
+		"answers": ["ngnl"],
+		"emojis": ["🎮♟️🎲", "👫🎮🌍", "♟️🃏👑", "🎲🌈🎮"]
+	},
+	{
+		"title": "Cyberpunk: Edgerunners",
+		"answers": ["cyberpunk edgerunners", "edgerunners"],
+		"emojis": ["🌃🦾🌙", "🦾🔫💊", "🌙🚀🦾", "🌃💿🩸"]
+	},
+	{
+		"title": "Kaguya-sama: Love is War",
+		"answers": ["kaguya sama", "love is war"],
+		"emojis": ["💘⚔️🏫", "🧠💕🎀", "💘🎓🧠", "🍙⚔️💕"]
+	},
+	{
+		"title": "Horimiya",
+		"answers": [],
+		"emojis": ["👧👦💕", "🏫💕🖤", "👦🍳🏠", "💕👓🏫"]
+	},
+	{
+		"title": "Nagatoro",
+		"answers": [],
+		"emojis": ["😏🎨👦", "😏🏫🍑", "🎨🥵😏", "👧😝📚"]
+	},
+	{
+		"title": "Dr Slump",
+		"answers": ["arale"],
+		"emojis": ["🤖👓💩", "👓🤖😆", "💩🔬👧", "🤖👧🏡"]
+	},
+	{
+		"title": "Ranma ½",
+		"answers": ["ranma", "ranma 1 2"],
+		"emojis": ["💧👦👧", "🐼💧👊", "🧔🐼💧", "🔄👦👧"]
+	},
+	{
+		"title": "City Hunter",
+		"answers": ["nicky larson"],
+		"emojis": ["🔫🌆😏", "🔨💥😏", "🔫👔🌃", "💯🔨🔫"]
+	},
+	{
+		"title": "Captain Harlock",
+		"answers": ["albator"],
+		"emojis": ["🏴‍☠️🚀💀", "🚀🧑‍✈️☠️", "🌌🏴‍☠️⚔️", "💀🚀🌌"]
+	},
+	{
+		"title": "Goldorak",
+		"answers": ["grendizer"],
+		"emojis": ["🤖🛸👊", "🛸🤖⚔️", "🤖🌌🚀", "🛸🐴🤖"]
+	},
+	{
+		"title": "Mobile Suit Gundam",
+		"answers": ["gundam"],
+		"emojis": ["🤖🚀⚔️", "🤖🌍🌌", "🤖🛰️🔫", "🤖🧑‍🚀💥"]
+	},
+	{
+		"title": "Great Teacher Onizuka",
+		"answers": ["gto", "onizuka"],
+		"emojis": ["👨‍🏫🏍️😎", "🏍️🏫👊", "👨‍🏫🚬😎", "🏫🔨👨‍🏫"]
+	},
+	{
+		"title": "Initial D",
+		"answers": [],
+		"emojis": ["🚗🏔️💨", "🚗🥤🏔️", "🍢🚗💨", "🏁🚗🌙"]
+	},
+	{
+		"title": "Hajime no Ippo",
+		"answers": ["ippo"],
+		"emojis": ["🥊👦🐟", "🥊🔄💥", "🥊🏆🎣", "🥊🩸🏟️"]
+	},
+	{
+		"title": "Baki",
+		"answers": ["baki the grappler"],
+		"emojis": ["👊💪👹", "💪🧔👦", "👊🩸🏟️", "💪👹👊"]
+	},
+	{
+		"title": "Kingdom",
+		"answers": [],
+		"emojis": ["⚔️👑🐎", "🐎⚔️🏯", "👑🇨🇳⚔️", "🗡️🐎🏹"]
+	},
+	{
+		"title": "Shaman King",
+		"answers": [],
+		"emojis": ["👻🗡️🎧", "🎧👻👑", "🗡️🍊🎧", "👻⛩️👑"]
+	},
+	{
+		"title": "Yu-Gi-Oh!",
+		"answers": ["yu gi oh", "yugioh"],
+		"emojis": ["🃏🔺🐉", "🃏⏳👁️", "🐉🃏🔵", "🔺👁️🃏"]
+	},
+	{
+		"title": "Beyblade",
+		"answers": [],
+		"emojis": ["🌀🐉🏟️", "🌀🔵💥", "🏟️🌀🐦‍🔥", "🌀3️⃣2️⃣"]
+	},
+	{
+		"title": "Digimon",
+		"answers": [],
+		"emojis": ["🦖📟🌍", "📟🧒🦖", "🦖🦋📟", "📟🌐👾"]
+	},
+	{
+		"title": "Bungo Stray Dogs",
+		"answers": ["bsd"],
+		"emojis": ["🐕📚🕵️", "🐯📖🌉", "🕵️🐕‍🦺📚", "📖🐯🌙"]
+	},
+	{
+		"title": "Hell's Paradise",
+		"answers": ["jigokuraku"],
+		"emojis": ["🏝️🌸🗡️", "🌸🥷🏝️", "🗡️🌺👹", "🥷🌸💀"]
+	},
+	{
+		"title": "Kaiju No. 8",
+		"answers": ["kaiju no 8", "kaiju 8"],
+		"emojis": ["👾8️⃣🧹", "🦖8️⃣💥", "🧹👾🎖️", "8️⃣🔫👾"]
+	},
+	{
+		"title": "Sakamoto Days",
+		"answers": ["sakamoto"],
+		"emojis": ["🏪🔫👓", "🍬👓💥", "🏪👨‍👩‍👧🔫", "👓🏪🥋"]
+	},
+	{
+		"title": "Wind Breaker",
+		"answers": [],
+		"emojis": ["🌬️👊🏫", "👊🌸🏫", "🌬️🏙️👊", "🏫🤝👊"]
+	}
+]
