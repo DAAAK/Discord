@@ -33,6 +33,12 @@ def character_from_embed(embed: discord.Embed, character_id: int, rarity: Rarity
     return Character(character_id, name, anime or None, embed.image.url if embed.image else None, embed.url)
 
 
+async def claim_cooldown(bot, guild_id: int, user_id: int) -> int:
+    """Minutes entre deux claims pour ce membre (réglage du site, moins le bonus d'Osamodas avec /dieu)."""
+    cooldown = (await bot.guild_settings.options(guild_id, "gacha"))["claimCooldownMinutes"]
+    return cooldown - cooldown * await god_bonus(bot, guild_id, user_id, "claim") // 100
+
+
 class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
                   template=r"gacha:claim:(?P<character>\d+):(?P<rarity>[a-z]+):(?P<rank>\d+):(?P<roller>\d+):(?P<started>\d+)"):
 
@@ -69,8 +75,7 @@ class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
         if user.id != self.roller_id and priority > 0:
             return await refuse("gacha.claim_priority", user=f"<@{self.roller_id}>", seconds=math.ceil(priority))
 
-        cooldown = (await client.guild_settings.options(guild_id, "gacha"))["claimCooldownMinutes"]
-        cooldown -= cooldown * await god_bonus(client, guild_id, user.id, "claim") // 100  # Osamodas (/dieu)
+        cooldown = await claim_cooldown(client, guild_id, user.id)
         if (next_at := await database.take_gacha_claim(guild_id, user.id, cooldown)) is not None:
             return await refuse("gacha.claim_wait", when=f"<t:{int(next_at.timestamp())}:R>")
         embed = interaction.message.embeds[0].copy()

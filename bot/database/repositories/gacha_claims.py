@@ -40,3 +40,19 @@ class GachaClaimsRepository(DatabaseConnection):
             await connection.execute(
                 "UPDATE GachaClaims SET LastClaimAt = 'epoch' WHERE GuildId = $1 AND UserId = $2", guild_id, user_id
             )
+
+    async def next_gacha_claim(self, guild_id: int, user_id: int, cooldown_minutes: int) -> datetime | None:
+        """Quand le membre pourra claim de nouveau (sans rien réserver), ou None s'il peut déjà."""
+        query = """
+            SELECT LastClaimAt + make_interval(mins => $3) FROM GachaClaims
+            WHERE GuildId = $1 AND UserId = $2 AND LastClaimAt + make_interval(mins => $3) > NOW()
+        """
+        async with self._get_pool().acquire() as connection:
+            return await connection.fetchval(query, guild_id, user_id, cooldown_minutes)
+
+    async def gacha_owners(self, guild_id: int, character_ids: list[int]) -> dict[int, int]:
+        """{perso: propriétaire} pour ceux de la liste déjà pris sur ce serveur."""
+        query = "SELECT CharacterId, UserId FROM GachaCards WHERE GuildId = $1 AND CharacterId = ANY($2::bigint[])"
+        async with self._get_pool().acquire() as connection:
+            return {row["characterid"]: row["userid"] for row in await connection.fetch(query, guild_id, character_ids)}
+

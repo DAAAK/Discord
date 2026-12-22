@@ -28,6 +28,9 @@ class Cards(Wallets):
             return datetime(2030, 1, 1, tzinfo=timezone.utc)
         self.claims.add(user)
 
+    async def next_gacha_claim(self, _guild, user, _cooldown):
+        return datetime(2030, 1, 1, tzinfo=timezone.utc) if user in self.claims else None
+
     async def release_gacha_claim(self, _guild, user):
         self.claims.discard(user)
 
@@ -162,4 +165,26 @@ def test_purchases_only_give_free_characters(monkeypatch):
         cog.bot = fake_bot(database)
         character, _ = await cog._pick(1, BY_KEY["rare"], free_only=True)
         assert character.name == "Miku"  # Gojo est déjà pris : un autre est tiré
+    asyncio.run(scenario())
+
+
+def test_a_free_character_shows_when_the_roller_can_claim_again(monkeypatch):
+    async def scenario():
+        database, sent = Cards(), []
+
+        async def pick(*_args, **_kwargs):
+            return GOJO, 3
+        monkeypatch.setattr(GachaClaimMixin, "_pick", pick, raising=False)
+        cog = GachaClaimMixin()
+        cog.bot = fake_bot(database)
+
+        async def followup(*args, **kwargs):
+            sent.append(kwargs)
+        inter = SimpleNamespace(user=member(1), guild_id=1, followup=SimpleNamespace(send=followup))
+        await cog.roll_for_claim(inter, BY_KEY["mythic"], None)
+        database.claims.add(1)  # il vient de claim un perso
+        await cog.roll_for_claim(inter, BY_KEY["mythic"], None)
+        first, second = (" ".join(f.value for f in s["embed"].fields) for s in sent)
+        assert "<@1> peut claim maintenant" in first
+        assert "Prochain claim de <@1> : <t:1893456000:R>" in second
     asyncio.run(scenario())

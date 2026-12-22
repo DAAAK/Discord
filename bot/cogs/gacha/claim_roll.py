@@ -6,7 +6,7 @@ from services.economy import coins, economy_options
 from services.gods import with_bonus
 from services.i18n import t
 
-from .claim import PRIORITY_SECONDS, ClaimButton
+from .claim import PRIORITY_SECONDS, ClaimButton, claim_cooldown
 from .rarity import Rarity
 from .roll import card_embed
 
@@ -31,6 +31,10 @@ class GachaClaimMixin:
             return True
 
         lines = [t(language, "gacha.claim_hint", user=roller.mention, seconds=PRIORITY_SECONDS)]
+        if cooldown := await claim_cooldown(self.bot, guild_id, roller.id):  # le délai avant son prochain claim
+            next_at = await self.bot.database.next_gacha_claim(guild_id, roller.id, cooldown)
+            lines.append(t(language, "gacha.claim_next", user=roller.mention, when=f"<t:{int(next_at.timestamp())}:R>")
+                         if next_at else t(language, "gacha.claim_ready", user=roller.mention))
         view = ClaimButton.view(character.id, rarity, rank, roller.id, language)
         await interaction.followup.send(embed=card_embed(character, rarity, rank, language, lines, rolls_left), view=view)
         return True

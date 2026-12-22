@@ -401,5 +401,11 @@
   "spells.unavailable": "😕 Impossible de charger l'icône du sort pour le moment. Réessaie dans un instant.",
   "quiz.question_krosmoz": "🕵️ **Qui est ce perso du Krosmoz (Wakfu, Dofus) ?**\nÉcrivez son nom dans ce salon. L'image devient plus nette toutes les {seconds} s.",
   "quiz.unavailable_krosmoz": "⚠️ Aucune image de perso du Krosmoz n'est installée dans le bot (dossier cogs/games/quiz/krosmoz_images).",
-  "gods.power_wheel": "+{percent} % de pièces à la roue (/roue)"
+  "gods.power_wheel": "+{percent} % de pièces à la roue (/roue)",
+  "gacha.claim_next": "⏳ Prochain claim de {user} : {when}.",
+  "gacha.claim_ready": "✅ {user} peut claim maintenant.",
+  "gacha.best_title": "🏆 Les meilleures cartes du gacha",
+  "gacha.best_owner": "👤 {user}",
+  "gacha.best_free": "🟢 libre",
+  "gacha.best_footer": "Rangs {first} à {last} sur {total} • {rarity} • classement AniList (favoris)"
 }
