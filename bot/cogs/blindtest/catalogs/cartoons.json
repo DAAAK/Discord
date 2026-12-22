@@ -238,5 +238,60 @@
 		"cartoon": "Doug",
 		"aliases": [],
 		"url": "https://www.youtube.com/watch?v=MkV2vdAodFk"
+	},
+	{
+		"cartoon": "South Park",
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=XHcvZZ65ZwA"
+	},
+	{
+		"cartoon": "Les Simpson",
+		"aliases": ["The Simpsons", "Simpson", "Les Simpsons"],
+		"url": "https://www.youtube.com/watch?v=Y6fRUdgidk0"
+	},
+	{
+		"cartoon": "Futurama",
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=HxyZwONFy-s"
+	},
+	{
+		"cartoon": "American Dad",
+		"aliases": ["American Dad!"],
+		"url": "https://www.youtube.com/watch?v=jcGFeUtB20g"
+	},
+	{
+		"cartoon": "Les Griffin",
+		"aliases": ["Family Guy", "Griffin", "Les Griffins"],
+		"url": "https://www.youtube.com/watch?v=zy1UGW529zc"
+	},
+	{
+		"cartoon": "Les Rois du Texas",
+		"aliases": ["King of the Hill"],
+		"url": "https://www.youtube.com/watch?v=g8cyawgCOpI"
+	},
+	{
+		"cartoon": "Rick et Morty",
+		"aliases": ["Rick and Morty", "Rick & Morty"],
+		"url": "https://www.youtube.com/watch?v=W5CEa1gG82c"
+	},
+	{
+		"cartoon": "Bob's Burgers",
+		"aliases": ["Bobs Burgers"],
+		"url": "https://www.youtube.com/watch?v=nbwTBunV1aY"
+	},
+	{
+		"cartoon": "The Cleveland Show",
+		"aliases": ["Cleveland Show"],
+		"url": "https://www.youtube.com/watch?v=LNDXrKBOKrw"
+	},
+	{
+		"cartoon": "BoJack Horseman",
+		"aliases": ["Bojack"],
+		"url": "https://www.youtube.com/watch?v=rQvIR1oL1vE"
+	},
+	{
+		"cartoon": "Daria",
+		"aliases": [],
+		"url": "https://www.youtube.com/watch?v=CjiMQ3sW0c4"
 	}
 ]

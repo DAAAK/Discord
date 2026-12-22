@@ -69,12 +69,13 @@ class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
         database, language = client.database, await client.guild_settings.language(guild_id)
 
         async def refuse(key: str, **values) -> None:
-            await interaction.response.send_message(t(language, key, **values), ephemeral=True)
+            await interaction.followup.send(t(language, key, **values), ephemeral=True)
 
         priority = PRIORITY_SECONDS - (time.time() - self.started)
         if user.id != self.roller_id and priority > 0:
-            return await refuse("gacha.claim_priority", user=f"<@{self.roller_id}>", seconds=math.ceil(priority))
-
+            text = t(language, "gacha.claim_priority", user=f"<@{self.roller_id}>", seconds=math.ceil(priority))
+            return await interaction.response.send_message(text, ephemeral=True)
+        await interaction.response.defer()  # Discord coupe au bout de 3 s : la base et l'XP passent après
         cooldown = await claim_cooldown(client, guild_id, user.id)
         if (next_at := await database.take_gacha_claim(guild_id, user.id, cooldown)) is not None:
             return await refuse("gacha.claim_wait", when=f"<t:{int(next_at.timestamp())}:R>")
@@ -92,6 +93,6 @@ class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
         xp = await client.get_cog("GachaCog")._reward(user, self.rarity, interaction.channel)
         lines = [t(language, "gacha.claimed", user=user.mention)] + xp_line(xp)
         embed.set_field_at(LINES_FIELD, name="\u200b", value="\n".join(lines), inline=False)
-        await interaction.response.edit_message(embed=embed, view=None)
+        await interaction.edit_original_response(embed=embed, view=None)
         await interaction.followup.send(t(language, "gacha.claimed_announce", user=user.mention,
                                           name=character.name, rarity=self.rarity.emoji), allowed_mentions=NO_PING)

@@ -54,16 +54,20 @@ def click(user_id, log, database, message):
         message.embeds, message.view = [kwargs["embed"]], kwargs["view"]
         log.append(("claimed", user_id, kwargs["embed"].fields[claim.LINES_FIELD].value))
 
-    async def followup(text, **kwargs):
-        log.append(("announce", user_id, text))
+    async def followup(text, ephemeral=False, **kwargs):
+        log.append(("refused" if ephemeral else "announce", user_id, text))
+
+    async def defer():
+        log.append(("deferred", user_id, ""))
 
     async def reward(*_):
         return 50
     client = fake_bot(database)
     client.get_cog = lambda name: SimpleNamespace(_reward=reward) if name == "GachaCog" else None
+    # Comme Discord : le clic est accusé tout de suite (defer), la carte est modifiée ensuite
     return SimpleNamespace(user=member(user_id), guild_id=1, channel=None, client=client, message=message,
-                           followup=SimpleNamespace(send=followup),
-                           response=SimpleNamespace(send_message=send_message, edit_message=edit_message))
+                           followup=SimpleNamespace(send=followup), edit_original_response=edit_message,
+                           response=SimpleNamespace(send_message=send_message, defer=defer))
 
 
 def card_message(character, rarity, rank, rolls_left=None):
@@ -85,8 +89,9 @@ def test_roller_has_priority_then_first_click_wins(monkeypatch):
         button.started -= claim.PRIORITY_SECONDS  # priorité finie
         await button.callback(click(2, log, database, message))
         await button.callback(click(3, log, database, message))
-        assert [entry[:2] for entry in log[1:]] == [("claimed", 2), ("announce", 2), ("refused", 3)]
-        assert "+50 XP" in log[1][2] and "**Gojo**" in log[2][2] and database.owners == {7: 2}
+        assert [entry[:2] for entry in log[1:]] == [("deferred", 2), ("claimed", 2), ("announce", 2),
+                                                    ("deferred", 3), ("refused", 3)]
+        assert "+50 XP" in log[2][2] and "**Gojo**" in log[3][2] and database.owners == {7: 2}
         assert database.claims == {2}  # 3 n'a pas utilisé son claim
         assert message.view is None and len(message.embeds[0].fields) == 4  # les tirages restants restent affichés
 
@@ -107,7 +112,7 @@ def test_the_button_never_expires_and_survives_a_restart():
         revived = await ClaimButton.from_custom_id(None, button.item, match)
         message = card_message(GOJO, BY_KEY["mythic"], 3)
         await revived.callback(click(4, log, database, message))
-        assert log[0][0] == "claimed" and database.owners == {7: 4}
+        assert log[1][0] == "claimed" and database.owners == {7: 4}
     asyncio.run(scenario())
 
 
@@ -118,7 +123,7 @@ def test_a_character_taken_elsewhere_removes_the_button():
         message = card_message(GOJO, BY_KEY["mythic"], 3)
         button = ClaimButton.view(7, BY_KEY["mythic"], 3, 1, "fr").children[0]
         await button.callback(click(1, log, database, message))
-        assert log[0][0] == "refused" and message.view is None and database.claims == set()
+        assert log[-1][0] == "refused" and message.view is None and database.claims == set()
     asyncio.run(scenario())
 
 
