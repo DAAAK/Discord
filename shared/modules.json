@@ -258,6 +258,17 @@
       "channel": "Salon des clips"
     },
     {
+      "key": "krosmoz",
+      "label": "Krosmoz",
+      "emoji": "🙏",
+      "description": "Univers Dofus / Wakfu : /dieu (les Douze et leurs bonus) et Rubilax qui répond quand on l'appelle",
+      "cogs": [
+        "KrosmozCog"
+      ],
+      "permissions": [],
+      "channel": null
+    },
+    {
       "key": "roles",
       "label": "Rôles",
       "emoji": "🏷️",
@@ -290,6 +301,7 @@
       "quizXpHard": 80,
       "emojiXp": 20,
       "anagramXp": 20,
+      "spellXp": 15,
       "blindtestXp": 25
     },
     "welcome": {
@@ -339,6 +351,7 @@
       "quizSpeedBonus": 3,
       "emojiWin": 20,
       "anagramWin": 20,
+      "spellWin": 20,
       "blindtestPoint": 10,
       "levelUpCoins": 50,
       "gameDailyCap": 300,
@@ -359,6 +372,23 @@
     "clips": {
       "maxSeconds": 60,
       "dailyLimit": 5
+    },
+    "krosmoz": {
+      "changeDays": 7,
+      "rubilax": true,
+      "rubilaxChance": 15,
+      "godIop": 20,
+      "godCra": 20,
+      "godFeca": 25,
+      "godOsamodas": 25,
+      "godEnutrof": 25,
+      "godSram": 50,
+      "godXelor": 25,
+      "godEcaflip": 10,
+      "godEniripsa": 20,
+      "godSadida": 20,
+      "godSacrieur": 15,
+      "godPandawa": 20
     }
   },
   "placeholders": {
@@ -434,6 +464,10 @@
         "clips": {
           "label": "Clips",
           "description": "Cut part of a Medal clip and post it (/clip and the website)"
+        },
+        "krosmoz": {
+          "label": "Krosmoz",
+          "description": "Dofus / Wakfu universe: /dieu (the Twelve and their bonuses) and Rubilax, who answers when called"
         }
       },
       "options": {

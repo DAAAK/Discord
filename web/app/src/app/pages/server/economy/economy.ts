@@ -26,6 +26,7 @@ const GAMES: NumberField[] = [
   { key: 'quizSpeedBonus', label: 'Bonus de rapidité du quiz perso', hint: 'Multiplicateur si trouvé à la 1re image, un de moins à chaque image (XP aussi). 1 = pas de bonus.', min: 1, max: 5 },
   { key: 'emojiWin', label: 'Quiz emoji trouvé', hint: '/quiz-emoji', min: 0 },
   { key: 'anagramWin', label: 'Anagramme trouvée', hint: '/anagramme', min: 0 },
+  { key: 'spellWin', label: 'Sort deviné', hint: '/devine-sort (Dofus ou Wakfu)', min: 0 },
   { key: 'blindtestPoint', label: 'Point au blind test', hint: 'Par point, versé à la fin de la partie.', min: 0 },
 ];
 

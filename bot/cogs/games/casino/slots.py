@@ -7,7 +7,8 @@ import random
 import discord
 from discord import app_commands
 
-from services.economy import pay_back, place_bet
+from services.bets import pay_back
+from services.economy import place_bet
 from services.i18n import t
 from utils.checks import channel_only
 

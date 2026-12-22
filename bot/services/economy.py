@@ -2,7 +2,8 @@
 Les montants (gains, prix, mise maximale…) se règlent sur le site, onglet Économie."""
 import discord
 
-from services.double import double_gain, double_text
+from services.double import double_gain
+from services.gods import GAME_POWERS, with_bonus
 from services.i18n import t
 
 
@@ -27,8 +28,10 @@ async def reward_game(bot, member: discord.abc.User, key: str, count: int = 1) -
 
     if amount <= 0:
         return 0, options
+    if key in GAME_POWERS:  # dieu du membre (/dieu) : Iop, Crâ, Pandawa…
+        amount = await with_bonus(bot, guild.id, member.id, GAME_POWERS[key], amount)
     boost = await bot.database.get_coin_multiplier(guild.id, member.id)  # boost acheté : gain et plafond
-    cap = options["gameDailyCap"] * boost // 100
+    cap = await with_bonus(bot, guild.id, member.id, "cap", options["gameDailyCap"] * boost // 100)  # Féca
     earned = await bot.database.earn_game_coins(guild.id, member.id, amount * boost // 100, cap)
     return earned + await double_gain(bot, guild.id, member.id, earned), options  # « Double ou rien » hors plafond
 
@@ -69,31 +72,3 @@ async def place_bet(bot, interaction: discord.Interaction, bet: int, capped: boo
 
     await interaction.response.send_message(error, ephemeral=True)
     return None
-
-
-async def settle_bet(bot, guild_id: int, user_id: int, bet: int, outcome: str, options: dict, language: str) -> str:
-    """Fin d'une partie avec mise (déjà retirée) : `outcome` vaut win (mise doublée), draw (rendue)
-    ou lose. Retourne la ligne à afficher sous le résultat (« Double ou rien » : bénéfice doublé)."""
-    extra = await double_gain(bot, guild_id, user_id, bet) if outcome == "win" else 0
-    if outcome == "win":
-        balance = await bot.database.add_coins(guild_id, user_id, bet * 2)
-    elif outcome == "draw":
-        balance = await bot.database.add_coins(guild_id, user_id, bet)
-    else:
-        balance = await bot.database.get_balance(guild_id, user_id)
-    text = t(language, f"economy.bet_{outcome}", amount=coins(bet + extra, options), balance=coins(balance, options))
-    return text + double_text(language, extra)
-
-
-async def pay_back(bot, guild_id: int, user_id: int, bet: int, returned: int, options: dict, language: str) -> str:
-    """Fin d'une partie de casino (mise déjà retirée) : rend `returned` pièces au joueur (0 : tout perdu,
-    la mise : égalité, plus : gagné, bénéfice doublé par « Double ou rien »). Retourne la ligne à afficher."""
-    extra = await double_gain(bot, guild_id, user_id, returned - bet)
-    balance = await (bot.database.add_coins(guild_id, user_id, returned) if returned
-                     else bot.database.get_balance(guild_id, user_id))
-    if returned > bet:
-        text = t(language, "economy.payout_win", amount=coins(returned - bet + extra, options),
-                 balance=coins(balance, options))
-        return text + double_text(language, extra)
-    key = "economy.bet_draw" if returned == bet else "economy.bet_lose"
-    return t(language, key, amount=coins(bet - returned, options), balance=coins(balance, options))

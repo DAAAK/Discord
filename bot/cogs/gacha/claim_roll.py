@@ -3,6 +3,7 @@ Claim, ou avec son propriétaire s'il est déjà pris (pièces pour lui et lot d
 import discord
 
 from services.economy import coins, economy_options
+from services.gods import with_bonus
 from services.i18n import t
 
 from .claim import PRIORITY_SECONDS, ClaimButton
@@ -38,7 +39,8 @@ class GachaClaimMixin:
         """Perso déjà pris : pièces pour son propriétaire (sa carte est populaire) et lot de consolation."""
         economy = await economy_options(self.bot, roller.guild.id)
         options = await self.bot.guild_settings.options(roller.guild.id, "gacha")
-        gifts = [(owner, options["takenOwnerCoins"], "gacha.owner_coins")]
+        owner_coins = await with_bonus(self.bot, roller.guild.id, owner, "owner", options["takenOwnerCoins"])  # Sram
+        gifts = [(owner, owner_coins, "gacha.owner_coins")]
         if owner != roller.id:
             gifts.append((roller.id, options["takenRollerCoins"], "gacha.roller_coins"))
         lines = []

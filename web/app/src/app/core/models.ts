@@ -324,6 +324,7 @@ export interface EconomyOptions {
   quizSpeedBonus: number;
   emojiWin: number;
   anagramWin: number;
+  spellWin: number;
   blindtestPoint: number;
   levelUpCoins: number;
   gameDailyCap: number;

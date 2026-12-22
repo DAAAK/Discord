@@ -3,7 +3,8 @@ import random
 import discord
 from discord import app_commands
 
-from services.economy import place_bet, settle_bet
+from services.bets import settle_bet
+from services.economy import place_bet
 from services.i18n import t
 from utils.checks import channel_only
 

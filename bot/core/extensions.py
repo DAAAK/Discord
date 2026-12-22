@@ -20,6 +20,7 @@ EXTENSIONS = [
     "cogs.music",
     "cogs.playlist",
     "cogs.clips",
+    "cogs.krosmoz",
 ]
 
 

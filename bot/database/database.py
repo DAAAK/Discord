@@ -15,6 +15,7 @@ from database.repositories.gacha_claims import GachaClaimsRepository
 from database.repositories.gacha_fusion import GachaFusionRepository
 from database.repositories.gacha_trades import GachaTradeRepository
 from database.repositories.gifs import GifRepository
+from database.repositories.gods import GodsRepository
 from database.repositories.guild_settings import GuildSettingsRepository
 from database.repositories.inventory import InventoryRepository
 from database.repositories.level_roles import LevelRolesRepository
@@ -47,6 +48,7 @@ from database.repositories.xp import (
 class Database(
     ClipsRepository,
     EmojiQuizRepository,
+    GodsRepository,
     WebtoonRepository,
     GifRepository,
     XPQueryRepository,

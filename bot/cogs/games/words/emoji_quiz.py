@@ -6,7 +6,9 @@ import discord
 from discord import app_commands
 
 from cogs.blindtest.answers import normalize
+from services.gods import with_bonus
 from services.i18n import t
+from services.rubilax import failure_quip
 from utils.checks import channel_only
 
 from cogs.games.replay import ReplayView
@@ -24,8 +26,8 @@ async def pick_anime(database, guild_id: int) -> tuple[str, str, set[str]]:
     return emojis, anime.title, {normalize(answer) for answer in (anime.title, *anime.answers)}
 
 
-async def _send_hint(channel, title: str, language: str) -> None:
-    await asyncio.sleep(SECONDS / 2)
+async def _send_hint(channel, title: str, language: str, seconds: float) -> None:
+    await asyncio.sleep(seconds / 2)
     await channel.send(t(language, "words.hint", hint=hint(normalize(title).upper())))
 
 
@@ -44,13 +46,16 @@ class EmojiQuizCommand:
         self.quiz_channels.add(channel.id)
         try:
             emojis, title, answers = await pick_anime(self.bot.database, interaction.guild_id)
+            seconds = await with_bonus(self.bot, interaction.guild_id, interaction.user.id, "time", SECONDS)  # Xélor
             await interaction.response.send_message(t(language, "words.emoji_question", emojis=emojis,
-                                                      seconds=SECONDS))
-            winner, _ = await wait_answer(self.bot, channel.id, answers, SECONDS, _send_hint(channel, title, language))
+                                                      seconds=seconds))
+            winner, _ = await wait_answer(self.bot, channel.id, answers, seconds,
+                                          _send_hint(channel, title, language, seconds))
             replay = await ReplayView.create(self, self.quiz_emoji, interaction.guild_id)
 
             if winner is None:
-                text = t(language, "words.timeout", answer=title)
+                text = t(language, "words.timeout", answer=title) + await failure_quip(self.bot, interaction.guild_id,
+                                                                                    language)
             else:
                 text = t(language, "words.found", user=winner.author.mention, answer=title)
                 text += await reward_winner(self.bot, winner, language, "emojiWin", "emojiXp")

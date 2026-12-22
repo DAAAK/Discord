@@ -16,6 +16,7 @@ from cogs.games.quiz.command import QuizCommand
 from cogs.games.rps.commands.rps import RPSCommands
 from cogs.games.rps.commands.vs_bot import RPSVsBot
 from cogs.games.rps.commands.vs_user import RPSVsUser
+from cogs.games.spells.command import SpellQuizCommand
 from cogs.games.words.anagram import AnagramCommand
 from cogs.games.words.emoji_quiz import EmojiQuizCommand
 
@@ -33,6 +34,7 @@ class GamesCog(
     DiceCommands,
     QuizCommand,
     EmojiQuizCommand,
+    SpellQuizCommand,
     AnagramCommand,
     BlackjackCommand,
     SlotsCommand,
@@ -44,6 +46,6 @@ class GamesCog(
         self.bot = bot
 
         self.active_hangman_games: dict[int, HangmanGame] = {}
-        self.quiz_channels: set[int] = set()  # une seule devinette à la fois par salon (quiz perso, emoji, anagramme)
+        self.quiz_channels: set[int] = set()  # une seule devinette à la fois par salon (quiz perso, emoji, anagramme, sort)
 
     HANGMAN_WORDS = HANGMAN_WORDS

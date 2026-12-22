@@ -85,8 +85,7 @@ class WildChests:
         if now < due:
             return
         self.next_chest[guild_id] = now + every * random.uniform(0.5, 1.5)
-        channel = self.bot.get_channel(random.choice(allowed))
-        if channel is None:
+        if (channel := self.bot.get_channel(random.choice(allowed))) is None:
             return
         language = await self.bot.guild_settings.language(guild_id)
         view = ChestView(self.bot, options, language)

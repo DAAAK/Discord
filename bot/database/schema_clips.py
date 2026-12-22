@@ -1,5 +1,5 @@
 """Clips Medal postés (/clip et le site) : pour la limite de clips par membre et par jour.
-/quiz-emoji : animes et suites d'emojis déjà sortis sur chaque serveur."""
+/quiz-emoji : animes et suites d'emojis déjà sortis sur chaque serveur. /dieu : le dieu de chaque membre."""
 
 CLIPS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS ClipPosts (
@@ -10,5 +10,9 @@ CREATE INDEX IF NOT EXISTS ClipPostsMember ON ClipPosts (GuildId, UserId, Posted
 CREATE TABLE IF NOT EXISTS EmojiQuizHistory (
     GuildId BIGINT NOT NULL, Title TEXT NOT NULL, Emojis TEXT NOT NULL, ShownAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (GuildId, Title, Emojis)
+);
+CREATE TABLE IF NOT EXISTS GodFollowers (
+    GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, God TEXT NOT NULL, ChosenAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (GuildId, UserId)
 );
 """

@@ -10,6 +10,7 @@ import time
 
 import discord
 
+from services.gods import god_bonus
 from services.i18n import t
 
 from .anilist import Character
@@ -69,6 +70,7 @@ class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
             return await refuse("gacha.claim_priority", user=f"<@{self.roller_id}>", seconds=math.ceil(priority))
 
         cooldown = (await client.guild_settings.options(guild_id, "gacha"))["claimCooldownMinutes"]
+        cooldown -= cooldown * await god_bonus(client, guild_id, user.id, "claim") // 100  # Osamodas (/dieu)
         if (next_at := await database.take_gacha_claim(guild_id, user.id, cooldown)) is not None:
             return await refuse("gacha.claim_wait", when=f"<t:{int(next_at.timestamp())}:R>")
         embed = interaction.message.embeds[0].copy()

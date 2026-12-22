@@ -29,6 +29,7 @@ export class ServerShell {
     { path: 'commands', label: '📖 Commandes' },
     { path: 'gacha', label: '🎴 Gacha' },
     { path: 'economy', label: '🪙 Économie' },
+    { path: 'krosmoz', label: '🙏 Krosmoz' },
     { path: 'music', label: '🎵 Playlists' },
     { path: 'content', label: '🗂️ Contenu' },
     { path: 'history', label: '🕘 Historique' },

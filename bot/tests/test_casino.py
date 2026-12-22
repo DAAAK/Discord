@@ -18,7 +18,7 @@ from cogs.games.words.anagram import scramble
 from cogs.games.words.emoji_list import ANIMES
 from cogs.games.words.emoji_quiz import pick_anime
 from cogs.games.words.rounds import hint
-from services.economy import pay_back
+from services.bets import pay_back
 
 from test_economy import OPTIONS, Wallets, fake_bot
 

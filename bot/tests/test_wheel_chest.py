@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from cogs.economy.chest import ChestView
 from cogs.economy.prizes import WHEEL, chest_coins, give_item, wheel_coins, wheel_labels
 from services.images.wheel_image import POINTER, final_turn, wheel_gif
-from services.economy import pay_back, reward_game, settle_bet
+from services.bets import pay_back, settle_bet
+from services.economy import reward_game
 from test_economy import OPTIONS, Wallets, fake_bot
 
 MEMBER = SimpleNamespace(id=1, mention="<@1>", guild=SimpleNamespace(id=1))

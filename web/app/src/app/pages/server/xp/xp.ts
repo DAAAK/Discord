@@ -21,6 +21,7 @@ interface XpOptions {
   quizXpHard: number;
   emojiXp: number;
   anagramXp: number;
+  spellXp: number;
   blindtestXp: number;
 }
 
@@ -33,6 +34,7 @@ const GAMES: { key: keyof XpOptions; label: string; hint: string }[] = [
   { key: 'quizXpHard', label: 'Quiz perso difficile', hint: '× le bonus de rapidité (onglet Économie).' },
   { key: 'emojiXp', label: 'Quiz emoji trouvé', hint: '/quiz-emoji' },
   { key: 'anagramXp', label: 'Anagramme trouvée', hint: '/anagramme' },
+  { key: 'spellXp', label: 'Sort deviné', hint: '/devine-sort (Dofus ou Wakfu)' },
   { key: 'blindtestXp', label: 'Point au blind test', hint: 'Pour chaque bonne réponse.' },
   { key: 'gameXpDailyCap', label: "Plafond d'XP des jeux par jour", hint: 'Tous les jeux ci-dessus ensemble, par membre. 0 = sans plafond.' },
 ];

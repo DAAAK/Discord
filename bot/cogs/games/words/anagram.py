@@ -7,7 +7,9 @@ import discord
 from discord import app_commands
 
 from cogs.blindtest.answers import normalize
+from services.gods import with_bonus
 from services.i18n import t
+from services.rubilax import failure_quip
 from utils.checks import channel_only
 
 from cogs.gacha.anilist import AniListUnavailable, Character, character_at
@@ -45,8 +47,8 @@ async def pick_name() -> Character | None:
     return None
 
 
-async def _send_hint(channel, character: Character, language: str) -> None:
-    await asyncio.sleep(SECONDS / 2)
+async def _send_hint(channel, character: Character, language: str, seconds: float) -> None:
+    await asyncio.sleep(seconds / 2)
     if character.anime:
         await channel.send(t(language, "words.anagram_hint", anime=character.anime))
 
@@ -71,10 +73,11 @@ class AnagramCommand:
                 await interaction.followup.send(t(language, "quiz.unavailable"))
                 return
 
+            seconds = await with_bonus(self.bot, interaction.guild_id, interaction.user.id, "time", SECONDS)  # Xélor
             await interaction.followup.send(t(language, "words.anagram_question", letters=scramble(character.name),
-                                              seconds=SECONDS))
-            winner, _ = await wait_answer(self.bot, channel.id, full_name_answers(character.name), SECONDS,
-                                          _send_hint(channel, character, language))
+                                              seconds=seconds))
+            winner, _ = await wait_answer(self.bot, channel.id, full_name_answers(character.name), seconds,
+                                          _send_hint(channel, character, language, seconds))
             replay = await ReplayView.create(self, self.anagramme, interaction.guild_id)
             await _reveal(self.bot, channel, character, winner, language, replay)
         finally:
@@ -88,7 +91,7 @@ async def _reveal(bot, channel, character: Character, winner, language: str, rep
         embed.set_thumbnail(url=character.image)
 
     if winner is None:
-        text = t(language, "words.timeout", answer=character.name)
+        text = t(language, "words.timeout", answer=character.name) + await failure_quip(bot, channel.guild.id, language)
     else:
         text = t(language, "words.found", user=winner.author.mention, answer=character.name)
         text += await reward_winner(bot, winner, language, "anagramWin", "anagramXp")

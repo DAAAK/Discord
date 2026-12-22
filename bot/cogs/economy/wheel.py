@@ -4,6 +4,7 @@ import discord
 from discord import app_commands
 
 from services.economy import economy_options
+from services.gods import with_bonus
 from services.i18n import t
 from services.images.wheel_image import FRAME_MS, FRAMES, wheel_gif
 
@@ -41,7 +42,7 @@ class WheelCommand:
         await asyncio.sleep(SPIN_SECONDS)
 
         _, prize, _ = WHEEL[target]
-        amount = wheel_coins(prize, options)
+        amount = await with_bonus(self.bot, guild_id, member.id, "wheel", wheel_coins(prize, options))  # Enutrof
         found = await give_item(self.bot, interaction, member, prize, language) if not amount else None
         if found is None:  # case de pièces, ou objet impossible ici : des pièces à la place
             found = await give_coins(self.bot, member, amount or options["wheelCoins"], options, language)

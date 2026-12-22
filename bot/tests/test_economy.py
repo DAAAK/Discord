@@ -41,6 +41,11 @@ class Wallets:
     async def get_coin_multiplier(self, _guild, _user):
         return self.boost
 
+    gods: dict = {}  # /dieu : {membre: dieu}
+
+    async def get_god(self, _guild, user):
+        return (self.gods[user], None) if user in self.gods else None
+
     xp: dict = {}
     doubles = 0  # charges « Double ou rien »
     rewards: list = []  # historique de /inventory
@@ -70,6 +75,8 @@ def fake_bot(wallets, enabled=True):
         return enabled or module != "economy"
 
     async def options(_guild, module):
+        if module == "krosmoz":  # Rubilax ne commente pas les tests (hasard)
+            return {**default_options(module, "fr"), "rubilaxChance": 0}
         return OPTIONS if module == "economy" else default_options(module, "fr")
     return SimpleNamespace(database=wallets, guild_settings=SimpleNamespace(
         language=language, is_enabled=is_enabled, options=options))

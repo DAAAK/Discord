@@ -2,7 +2,7 @@
 est réglée une seule fois à la fin, puis le bouton « Rejouer » remplace les boutons du jeu."""
 import discord
 
-from services.economy import pay_back
+from services.bets import pay_back
 from services.i18n import t
 
 from cogs.games.replay import ReplayView

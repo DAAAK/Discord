@@ -2,6 +2,7 @@
 le plafond par jour se règlent sur le site, onglet XP (réglages du module « xp »)."""
 import discord
 
+from services.gods import with_bonus
 from services.i18n import t
 
 
@@ -14,7 +15,7 @@ async def reward_game_xp(bot, member: discord.Member, key: str, channel, count: 
     guild_id = guild.id
 
     options = await bot.guild_settings.options(guild_id, "xp")
-    amount = options[key] * count
+    amount = await with_bonus(bot, guild_id, member.id, "xp", options[key] * count)  # Sadida (/dieu)
     if amount > 0:
         amount = await bot.database.cap_game_xp(guild_id, member.id, amount, options["gameXpDailyCap"])
     if amount <= 0:

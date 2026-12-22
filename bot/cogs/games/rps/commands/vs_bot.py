@@ -3,7 +3,8 @@ import random
 import discord
 from discord import app_commands
 
-from services.economy import place_bet, reward_game, settle_bet
+from services.bets import settle_bet
+from services.economy import place_bet, reward_game
 from services.game_gain import game_gain_text
 from services.xp.games import reward_game_xp, xp_text
 
@@ -37,7 +38,7 @@ class RPSVsBot:
             result += ("\n" + xp_text(language, xp)) if xp else ""
         if bet:
             result += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, bet,
-                                              OUTCOMES[winner], options, language)
+                                              OUTCOMES[winner], options, language, power="rps")
         elif winner == "challenger":
             gained, economy = await reward_game(self.bot, interaction.user, "rpsWin")
             won = game_gain_text(language, gained, economy, "rpsWin")

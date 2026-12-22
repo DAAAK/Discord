@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 
 from services.economy import coins
+from services.gods import god_bonus, god_line
 from services.i18n import t
 
 
@@ -23,6 +24,9 @@ class DailyCommand:
             return
 
         gained, streak, balance, shield, doubled = result
+        blessing = gained * await god_bonus(self.bot, guild_id, member.id, "daily") // 100  # Eniripsa (/dieu)
+        if blessing:
+            balance = await self.bot.database.add_coins(guild_id, member.id, blessing)
         embed = discord.Embed(
             title=t(language, "economy.daily_title"),
             description=t(language, "economy.daily_done", user=member.mention, amount=coins(gained, options)),
@@ -30,6 +34,9 @@ class DailyCommand:
         )
         embed.add_field(name=t(language, "economy.streak"), value=t(language, "economy.streak_days", days=streak))
         embed.add_field(name=t(language, "economy.balance"), value=coins(balance, options))
+        if blessing:
+            embed.add_field(name="\u200b", inline=False, value=god_line(language, "eniripsa", t(
+                language, "economy.gained", amount=coins(blessing, options))).strip())
         if shield:
             embed.add_field(name="\u200b", value=t(language, "economy.shield_used"), inline=False)
         if doubled:
