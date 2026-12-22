@@ -1,0 +1,89 @@
+import { Router } from "express";
+
+import { isMemberOf, requireLogin } from "../access.js";
+import { economyCurrency, getShopItems } from "../db/economy.js";
+import { getGachaCollectors, getGachaTrioRanking, getGachaValueRanking } from "../db/gacha.js";
+import { getModuleOptions } from "../db/options.js";
+import { getGuildSettings } from "../db/settings.js";
+import { getLevelRoles } from "../db/xp.js";
+import { guild } from "../discord/bot.js";
+import { GACHA } from "./guild/gacha.js";
+
+/**
+ * « Infos du serveur » pour ses membres, en lecture seule : ce que les admins règlent et que les membres
+ * doivent connaître (raretés et classements du gacha, boutique, récompenses de niveau, bonus des dieux).
+ * Une section vaut null quand son module est désactivé.
+ */
+export const infoRouter = Router();
+
+infoRouter.use(requireLogin);
+
+const XP_KEYS: Record<string, string> = { common: "xpCommon", rare: "xpRare", epic: "xpEpic", legendary: "xpLegendary", mythic: "xpMythic" };
+const POINTS: Record<string, number> = Object.fromEntries(
+  (GACHA.rarities as { key: string; points?: number }[]).map((r) => [r.key, r.points ?? 1]),
+);
+
+/** GET /api/info/:guildId */
+infoRouter.get("/:guildId", async (req, res) => {
+  const guildId = String(req.params.guildId);
+  if (!/^\d{1,20}$/.test(guildId) || !(await isMemberOf(req, guildId))) {
+    res.status(403).json({ error: "Réservé aux membres de ce serveur" });
+    return;
+  }
+
+  const [server, settings] = await Promise.all([guild(guildId), getGuildSettings(guildId)]);
+  const modules = settings?.modules ?? null;
+  const on = (module: string) => !modules || modules.includes(module);
+
+  const [gacha, shop, levels, gods] = await Promise.all([
+    on("gacha") ? gachaInfo(guildId) : null,
+    on("economy") ? shopInfo(guildId, modules) : null,
+    on("xp") && on("roles") ? getLevelRoles(guildId) : null,
+    on("krosmoz") ? godsInfo(guildId) : null,
+  ]);
+  const roles = new Map(server.roles.map((role) => [role.id, role]));
+
+  res.json({
+    guild: { id: guildId, name: server.name, icon: server.icon ? `https://cdn.discordapp.com/icons/${guildId}/${server.icon}.png?size=128` : null },
+    gacha,
+    shop,
+    levelRoles: levels
+      ?.filter((reward) => roles.has(reward.roleId))
+      .map((reward) => {
+        const role = roles.get(reward.roleId)!;
+        return { level: reward.level, name: role.name, color: role.color ? `#${role.color.toString(16).padStart(6, "0")}` : null };
+      }) ?? null,
+    gods,
+  });
+});
+
+async function gachaInfo(guildId: string) {
+  const [options, collectors, value, trios] = await Promise.all([
+    getModuleOptions(guildId, "gacha"),
+    getGachaCollectors(guildId),
+    getGachaValueRanking(guildId, POINTS),
+    getGachaTrioRanking(guildId),
+  ]);
+  const rarities = (GACHA.rarities as { key: string }[]).map((r) => ({ ...r, xp: Number(options[XP_KEYS[r.key]] ?? 0) }));
+  const rules = {
+    rollsPerCooldown: Number(options.rollsPerCooldown),
+    cooldownMinutes: Number(options.cooldownMinutes),
+    claimCooldownMinutes: Number(options.claimCooldownMinutes),
+  };
+  return { rules, rarities, collectors, value, trios };
+}
+
+async function shopInfo(guildId: string, modules: string[] | null) {
+  const [options, items] = await Promise.all([getModuleOptions(guildId, "economy"), getShopItems(guildId)]);
+  return {
+    currency: economyCurrency(modules, options),
+    items: items
+      .filter((item) => item.enabled && item.stock !== 0)
+      .map(({ id, kind, name, description, price, stock, emoji }) => ({ id, kind, name, description, price, stock, emoji })),
+  };
+}
+
+async function godsInfo(guildId: string) {
+  const options = await getModuleOptions(guildId, "krosmoz");
+  return Object.fromEntries(Object.entries(options).filter(([key, value]) => key.startsWith("god") && typeof value === "number"));
+}

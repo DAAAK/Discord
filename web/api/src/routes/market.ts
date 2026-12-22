@@ -55,7 +55,7 @@ marketRouter.get("/:guildId", async (req, res) => {
 
 type BestCard = { rank: number; id: number; name: string; anime: string | null; image: string | null; url: string | null; rarity: string; owner: string | null };
 
-/** GET /api/market/:guildId/best?page=N : les meilleures cartes du gacha (comme /meilleures-cartes), avec leur propriétaire. */
+/** GET /api/market/:guildId/best?page=N : 50 meilleures cartes du gacha (page 0 = rangs 1 à 50), avec leur propriétaire. */
 marketRouter.get("/:guildId/best", async (req, res) => {
   const guildId = await member(req, res);
   if (!guildId) return;
@@ -67,7 +67,7 @@ marketRouter.get("/:guildId/best", async (req, res) => {
 
   try {
     const [{ status, body }, members, server] = await Promise.all([
-      botJson<{ page: number; lastPage: number; cards: BestCard[] }>("/gacha/best", { guild: guildId, page: String(page) }, 20_000),
+      botJson<{ page: number; size: number; lastPage: number; cards: BestCard[] }>("/gacha/best", { guild: guildId, page: String(page), size: "50" }, 20_000),
       guildMembers(guildId),
       guild(guildId),
     ]);
@@ -75,18 +75,44 @@ marketRouter.get("/:guildId/best", async (req, res) => {
       res.status(status).json(body);
       return;
     }
-    const names = new Map(members.map((m) => [m.user.id, memberName(m)]));
-    res.json({
-      ...body,
-      guild: { id: guildId, name: server.name },
-      rarities: GACHA.rarities,
-      cards: body.cards.map((card) => ({ ...card, mine: card.owner === req.session.user!.id, ownerName: card.owner ? (names.get(card.owner) ?? null) : null })),
-    });
+    res.json({ ...body, guild: { id: guildId, name: server.name }, rarities: GACHA.rarities, cards: withOwners(body.cards, members, req.session.user!.id) });
   } catch (error) {
     if (!(error instanceof BotUnavailable)) throw error;
     res.status(503).json({ error: "Le bot ne répond pas, réessaie dans un instant" });
   }
 });
+
+/** GET /api/market/:guildId/search?q=… : les cartes du gacha dont le nom ou l'anime contient la recherche (60 au plus). */
+marketRouter.get("/:guildId/search", async (req, res) => {
+  const guildId = await member(req, res);
+  if (!guildId) return;
+  const q = String(req.query.q ?? "").trim();
+  if (q.length < 2 || q.length > 80) {
+    res.status(400).json({ error: "Recherche de 2 à 80 caractères" });
+    return;
+  }
+
+  try {
+    const [{ status, body }, members] = await Promise.all([
+      botJson<{ loaded: number; total: number; cards: BestCard[] }>("/gacha/search", { guild: guildId, q }),
+      guildMembers(guildId),
+    ]);
+    if (status !== 200) {
+      res.status(status).json(body);
+      return;
+    }
+    res.json({ ...body, cards: withOwners(body.cards, members, req.session.user!.id) });
+  } catch (error) {
+    if (!(error instanceof BotUnavailable)) throw error;
+    res.status(503).json({ error: "Le bot ne répond pas, réessaie dans un instant" });
+  }
+});
+
+/** Ajoute à chaque carte le nom de son propriétaire et si c'est celle du membre connecté. */
+function withOwners(cards: BestCard[], members: Awaited<ReturnType<typeof guildMembers>>, me: string) {
+  const names = new Map(members.map((m) => [m.user.id, memberName(m)]));
+  return cards.map((card) => ({ ...card, mine: card.owner === me, ownerName: card.owner ? (names.get(card.owner) ?? null) : null }));
+}
 
 /** POST /api/market/:guildId/{sell,cancel,buy} {character, price?} → le bot (annonces sur Discord comprises). */
 for (const action of ["sell", "cancel", "buy"] as const) {

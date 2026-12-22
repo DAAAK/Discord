@@ -1,5 +1,6 @@
 """Clips Medal postés (/clip et le site) : pour la limite de clips par membre et par jour.
-/quiz-emoji : animes et suites d'emojis déjà sortis sur chaque serveur. /dieu : le dieu de chaque membre."""
+/quiz-emoji : animes et suites d'emojis déjà sortis sur chaque serveur. /dieu : le dieu de chaque membre.
+GachaRanking : copie du classement AniList des 5 000 cartes du gacha (recherche de cartes)."""
 
 CLIPS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS ClipPosts (
@@ -14,5 +15,9 @@ CREATE TABLE IF NOT EXISTS EmojiQuizHistory (
 CREATE TABLE IF NOT EXISTS GodFollowers (
     GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, God TEXT NOT NULL, ChosenAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (GuildId, UserId)
+);
+CREATE TABLE IF NOT EXISTS GachaRanking (
+    Rank INT PRIMARY KEY, CharacterId BIGINT NOT NULL, Name TEXT NOT NULL, Anime TEXT, Image TEXT, Url TEXT,
+    UpdatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """

@@ -32,7 +32,6 @@ import { MemberServer } from '../../core/models';
                 <a class="btn small" [routerLink]="['/u', s.id, myId]">{{ 'Mon profil' | t }}</a>
                 <a class="btn small secondary" [routerLink]="['/members', s.id]">{{ '👥 Membres' | t }}</a>
                 <a class="btn small secondary" [routerLink]="['/market', s.id]">{{ '🏪 Marché' | t }}</a>
-                <a class="btn small secondary" [routerLink]="['/best', s.id]">{{ '🏆 Meilleures cartes' | t }}</a>
               </div>
             </div>
           }

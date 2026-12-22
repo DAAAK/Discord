@@ -1,0 +1,194 @@
+@if (error(); as e) {
+  <p class="badge danger">{{ e | t }}</p>
+} @else if (info(); as d) {
+  <div class="head">
+    @if (d.guild.icon) {
+      <img class="guild-icon" [src]="d.guild.icon" alt="" />
+    }
+    <div>
+      <h1>{{ d.guild.name }}</h1>
+      <span class="muted">{{ '📖 Infos du serveur' | t }}</span>
+    </div>
+  </div>
+
+  @if (tabs().length) {
+    <nav class="chips tabs">
+      @for (t of tabs(); track t.key) {
+        <a class="chip" [class.on]="current() === t.key" [routerLink]="[]" [queryParams]="{ tab: t.key }" replaceUrl>{{ t.label | t }}</a>
+      }
+    </nav>
+  } @else {
+    <p class="muted">{{ 'Aucun module avec des infos à montrer n’est actif sur ce serveur.' | t }}</p>
+  }
+
+  @switch (current()) {
+    @case ('cards') {
+      <app-best-page [guildId]="d.guild.id" />
+    }
+
+    @case ('gacha') {
+      @if (d.gacha; as g) {
+        <section class="panel">
+          <h2>{{ 'Raretés' | t }}</h2>
+          <p class="muted">
+            {{ '{rolls} tirages toutes les {minutes} min avec /gacha.' | t: { rolls: g.rules.rollsPerCooldown, minutes: g.rules.cooldownMinutes } }}
+            @if (g.rules.claimCooldownMinutes) {
+              {{ 'Après un claim, attendre {minutes} min avant le suivant.' | t: { minutes: g.rules.claimCooldownMinutes } }}
+            }
+          </p>
+          <table class="list">
+            <thead><tr><th>{{ 'Rareté' | t }}</th><th>{{ 'Chance' | t }}</th><th>{{ 'Popularité' | t }}</th><th>XP</th></tr></thead>
+            <tbody>
+              @for (r of g.rarities; track r.key) {
+                <tr>
+                  <td><span [style.color]="r.color">{{ r.emoji }} {{ '★'.repeat(r.stars) }}</span> {{ label(r) }}</td>
+                  <td>{{ r.chance }} %</td>
+                  <td class="muted">{{ 'n°{from} à {to}' | t: { from: r.ranks[0], to: r.ranks[1] } }}</td>
+                  <td>{{ r.xp }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel spaced">
+          <h2>{{ 'Meilleurs collectionneurs' | t }}</h2>
+          @if (g.collectors.length) {
+            <table class="list">
+              <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Persos' | t }}</th><th>{{ 'Meilleur perso' | t }}</th></tr></thead>
+              <tbody>
+                @for (c of g.collectors; track c.userId; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td><a [routerLink]="['/u', d.guild.id, c.userId]">{{ c.userName ?? c.userId }}</a></td>
+                    <td>{{ c.unique }}</td>
+                    <td>{{ rarityEmoji(c.bestRarity) }} {{ c.bestName }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ "Personne n'a encore tiré de perso : lancez /gacha sur Discord !" | t }}</p>
+          }
+        </section>
+
+        <div class="columns spaced">
+          <section class="panel">
+            <h2>💎 {{ 'Valeur de collection' | t }}</h2>
+            <p class="muted">{{ 'Chaque perso rapporte des points selon sa rareté : {points}. Aussi sur Discord avec /top-gacha.' | t: { points: pointsText() } }}</p>
+            @if (g.value.length) {
+              <table class="list">
+                <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Points' | t }}</th><th>{{ 'Persos' | t }}</th></tr></thead>
+                <tbody>
+                  @for (v of g.value; track v.userId; let i = $index) {
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td><a [routerLink]="['/u', d.guild.id, v.userId]">{{ v.userName ?? v.userId }}</a></td>
+                      <td><strong>{{ amount(v.value) }}</strong></td>
+                      <td>{{ v.cards }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="muted">{{ "Personne n'est encore classé." | t }}</p>
+            }
+          </section>
+
+          <section class="panel">
+            <h2>👑 {{ 'Trios légendaires réunis' | t }}</h2>
+            <p class="muted">{{ 'Les 3 persos les plus populaires d’un même anime. Un trio compte une fois, même si un perso est échangé ensuite.' | t }}</p>
+            @if (g.trios.length) {
+              <table class="list">
+                <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Trios' | t }}</th><th>{{ 'Animes' | t }}</th></tr></thead>
+                <tbody>
+                  @for (r of g.trios; track r.userId; let i = $index) {
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td><a [routerLink]="['/u', d.guild.id, r.userId]">{{ r.userName ?? r.userId }}</a></td>
+                      <td><strong>{{ r.trios }}</strong></td>
+                      <td class="muted">{{ r.animes.join(', ') }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="muted">{{ "Personne n'a encore réuni de trio." | t }}</p>
+            }
+          </section>
+        </div>
+      }
+    }
+
+    @case ('shop') {
+      @if (d.shop; as s) {
+        <section class="panel">
+          <h2>{{ 'Boutique' | t }}</h2>
+          <p class="muted">{{ 'Achète sur Discord avec /shop, pour toi ou pour offrir.' | t }}</p>
+          @if (s.items.length) {
+            <div class="shop">
+              @for (item of s.items; track item.id) {
+                <div class="item">
+                  <span class="muted kind">{{ kind(item.kind) | t }}</span>
+                  <strong>{{ item.emoji ? item.emoji + ' ' : '' }}{{ item.name }}</strong>
+                  @if (item.description) {
+                    <small class="muted">{{ item.description }}</small>
+                  }
+                  <span class="price">{{ amount(item.price) }} {{ s.currency?.emoji }}</span>
+                  @if (item.stock !== null) {
+                    <small class="muted">{{ 'Plus que {count} en stock' | t: { count: item.stock } }}</small>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted">{{ 'La boutique est vide pour le moment.' | t }}</p>
+          }
+        </section>
+      }
+    }
+
+    @case ('levels') {
+      <section class="panel">
+        <h2>{{ 'Récompenses de niveau' | t }}</h2>
+        <p class="muted">{{ 'Le rôle est donné tout seul quand tu atteins le niveau (XP gagnée en parlant et dans les jeux).' | t }}</p>
+        @if (d.levelRoles?.length) {
+          <table class="list">
+            <thead><tr><th>{{ 'Niveau' | t }}</th><th>{{ 'Rôle' | t }}</th></tr></thead>
+            <tbody>
+              @for (r of d.levelRoles; track r.level) {
+                <tr>
+                  <td><strong>{{ r.level }}</strong></td>
+                  <td><span class="role" [style.color]="r.color">&#64;{{ r.name }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="muted">{{ 'Aucune récompense de niveau pour le moment.' | t }}</p>
+        }
+      </section>
+    }
+
+    @case ('gods') {
+      <section class="panel">
+        <h2>{{ '🙏 Les Douze' | t }}</h2>
+        <p class="muted">{{ 'Choisis ton dieu avec /dieu sur Discord : tu gagnes son bonus.' | t }}</p>
+        <table class="list">
+          <thead><tr><th>{{ 'Dieu' | t }}</th><th>{{ 'Bonus' | t }}</th><th>%</th></tr></thead>
+          <tbody>
+            @for (g of gods; track g.key) {
+              <tr [class.off]="!d.gods?.[g.key]">
+                <td>{{ g.emoji }} {{ g.name }}</td>
+                <td class="muted">{{ g.power | t }}</td>
+                <td><strong>{{ d.gods?.[g.key] ? '+' + d.gods?.[g.key] + ' %' : '—' }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+} @else {
+  <p class="muted">{{ 'Chargement…' | t }}</p>
+}

@@ -14,6 +14,7 @@ from database.repositories.gacha_market import GachaMarketRepository
 from database.repositories.gacha_claims import GachaClaimsRepository
 from database.repositories.gacha_fusion import GachaFusionRepository
 from database.repositories.gacha_trades import GachaTradeRepository
+from database.repositories.gacha_ranking import GachaRankingRepository
 from database.repositories.gifs import GifRepository
 from database.repositories.gods import GodsRepository
 from database.repositories.guild_settings import GuildSettingsRepository
@@ -77,6 +78,7 @@ class Database(
     GachaTradeRepository,
     GachaFusionRepository,
     GachaClaimsRepository,
+    GachaRankingRepository,
     ActivityRepository,
     EconomyRepository,
     EconomyGamesRepository,

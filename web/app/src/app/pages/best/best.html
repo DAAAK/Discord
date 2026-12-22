@@ -1,12 +1,28 @@
-<a routerLink="/me" class="back muted">{{ '← Mes serveurs' | t }}</a>
-<h1>{{ '🏆 Meilleures cartes' | t }}</h1>
-@if (data(); as d) {
+<h2>{{ '🏆 Meilleures cartes' | t }}</h2>
+@if (info(); as d) {
   <p class="muted">{{ "{server} : les persos les plus populaires d'AniList, et qui les possède sur le serveur. Même liste que /meilleures-cartes sur Discord." | t: { server: d.guild.name } }}</p>
 }
 
+<ng-template #cardTpl let-card>
+  <a class="gacha-card" [class.mine]="card.mine" [href]="card.url" target="_blank" rel="noopener"
+     [style.border-color]="rarities().get(card.rarity)?.color" [title]="label(rarities().get(card.rarity))">
+    <span class="rank">#{{ card.rank }}</span>
+    @if (card.image) {
+      <img [src]="card.image" alt="" loading="lazy" />
+    }
+    <strong>{{ card.name }}</strong>
+    <small class="muted">{{ card.anime }}</small>
+    <small class="owner" [class.free]="!card.owner">
+      {{ card.mine ? ('À toi' | t) : card.owner ? ('Chez {name}' | t: { name: card.ownerName ?? '?' }) : ('Libre' | t) }}
+    </small>
+  </a>
+</ng-template>
+
 <section class="panel">
+  <input type="search" class="search" [value]="query()" (input)="type($any($event.target).value)"
+         [placeholder]="'Chercher une carte : nom du perso ou de l’anime…' | t" maxlength="80" />
   <div class="chips">
-    @for (r of data()?.rarities ?? []; track r.key) {
+    @for (r of info()?.rarities ?? []; track r.key) {
       <button class="chip" [class.on]="current()?.key === r.key" [style.border-color]="r.color" (click)="jump(r)">
         {{ r.emoji }} {{ label(r) }} · {{ r.ranks[0] }}–{{ r.ranks[1] }}
       </button>
@@ -17,32 +33,39 @@
     <p class="badge danger">{{ e | t }}</p>
   }
 
-  @if (data(); as d) {
-    <div class="grid" [class.loading]="loading()">
-      @for (card of d.cards; track card.id) {
-        <a class="gacha-card" [class.mine]="card.mine" [href]="card.url" target="_blank" rel="noopener"
-           [style.border-color]="rarities().get(card.rarity)?.color" [title]="label(rarities().get(card.rarity))">
-          <span class="rank">#{{ card.rank }}</span>
-          @if (card.image) {
-            <img [src]="card.image" alt="" loading="lazy" />
+  @if (searching()) {
+    @if (found(); as f) {
+      @if (f.cards.length) {
+        <div class="grid">
+          @for (card of f.cards; track card.id) {
+            <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: card }" />
           }
-          <strong>{{ card.name }}</strong>
-          <small class="muted">{{ card.anime }}</small>
-          <small class="owner" [class.free]="!card.owner">
-            {{ card.mine ? ('À toi' | t) : card.owner ? ('Chez {name}' | t: { name: card.ownerName ?? '?' }) : ('Libre' | t) }}
-          </small>
-        </a>
+        </div>
+      } @else {
+        <p class="muted end">{{ 'Aucune carte trouvée. Seuls les 5 000 persos les plus populaires d’AniList sont dans le gacha.' | t }}</p>
       }
-    </div>
+      @if (f.loaded < f.total) {
+        <p class="muted end">{{ 'La liste des cartes se charge encore ({loaded}/{total}) : certaines cartes peuvent manquer.' | t: { loaded: f.loaded, total: f.total } }}</p>
+      }
+    } @else {
+      <p class="muted end">{{ 'Chargement…' | t }}</p>
+    }
+  } @else {
+    @if (cards().length) {
+      <div class="grid">
+        @for (card of cards(); track card.rank) {
+          <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: card }" />
+        }
+      </div>
+    }
 
-    <div class="pager">
-      <button class="btn secondary" (click)="go(-1)" [disabled]="page() === 0 || loading()">◀</button>
-      <span class="muted">
-        {{ 'Rangs {first} à {last}' | t: { first: first(), last: first() + d.cards.length - 1 } }} · {{ current()?.emoji }} {{ label(current()) }}
-      </span>
-      <button class="btn secondary" (click)="go(1)" [disabled]="page() >= d.lastPage || loading()">▶</button>
-    </div>
-  } @else if (!error()) {
-    <p class="muted">{{ 'Chargement…' | t }}</p>
+    @if (loading()) {
+      <p class="muted end">{{ 'Chargement…' | t }}</p>
+    } @else if (error()) {
+      <p class="end"><button class="btn secondary" (click)="more()">{{ 'Réessayer' | t }}</button></p>
+    } @else if (done()) {
+      <p class="muted end">{{ 'Fin de la liste' | t }}</p>
+    }
+    <div #sentinel></div>
   }
 </section>

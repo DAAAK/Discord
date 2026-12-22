@@ -50,7 +50,7 @@ def test_bot_api_page_for_the_website(monkeypatch):
     import bot_api.gacha_best as route
     from bot_api.keys import BOT
 
-    async def page(_page):
+    async def page(_page, _size):
         return [Character(11, "Gojo", "JJK", "https://img/gojo.png", "https://anilist/gojo"),
                 Character(12, "Levi", None, None, None)]
 
@@ -63,5 +63,11 @@ def test_bot_api_page_for_the_website(monkeypatch):
     assert body["page"] == 5 and body["lastPage"] == 499
     assert [(c["rank"], c["name"], c["rarity"], c["owner"]) for c in body["cards"]] == [
         (51, "Gojo", "legendary", "5"), (52, "Levi", "legendary", None)]
+    big = __import__("json").loads(asyncio.run(route.best(
+        make_mocked_request("GET", "/gacha/best?guild=1&page=6&size=50", app={BOT: bot}))).text)
+    assert big["lastPage"] == 99 and big["cards"][0]["rank"] == 301 and big["cards"][0]["rarity"] == "epic"
+    for bad in ("page=100&size=50", "page=0&size=30"):
+        with pytest.raises(ValueError):
+            asyncio.run(route.best(make_mocked_request("GET", f"/gacha/best?guild=1&{bad}", app={BOT: bot})))
     with pytest.raises(ValueError):
         asyncio.run(route.best(make_mocked_request("GET", "/gacha/best?guild=1&page=500", app={BOT: bot})))

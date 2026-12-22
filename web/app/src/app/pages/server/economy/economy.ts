@@ -54,7 +54,7 @@ const SPENDING: NumberField[] = [
 ];
 
 /** Types d'articles : ce que le bot donne tout seul à l'achat */
-const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
+export const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
   { kind: 'xp_boost', label: "⚡ Boost d'XP", hint: "L'XP des messages est multipliée pendant la durée choisie. Un 2e achat prolonge le boost." },
   { kind: 'xp_pack', label: "⭐ Pack d'XP", hint: "De l'XP tout de suite (passage de niveau et rôles de niveau compris)." },
   { kind: 'gacha', label: '🎴 Tirage gacha garanti', hint: 'Un perso tiré tout de suite, de la rareté choisie ou mieux.' },

@@ -8,7 +8,7 @@ import { TranslatePipe } from '../../../core/i18n';
 type KrosmozOptions = { changeDays: number; rubilax: boolean; rubilaxChance: number } & Record<string, number | boolean>;
 
 /** Les Douze : bonus en % de chaque dieu (/dieu), lus par le bot dans services/gods.py */
-const GODS = [
+export const GODS = [
   { key: 'godIop', emoji: '⚔️', name: 'Iop', power: 'Pièces au pierre-feuille-ciseaux (gain et mise gagnée contre le bot)', max: 200 },
   { key: 'godCra', emoji: '🏹', name: 'Crâ', power: 'Pièces aux quiz (perso, emoji, anagramme, devine le sort)', max: 200 },
   { key: 'godFeca', emoji: '🛡️', name: 'Féca', power: 'Plafond de pièces des jeux par jour', max: 200 },

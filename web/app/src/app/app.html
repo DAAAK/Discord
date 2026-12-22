@@ -12,6 +12,7 @@
       @if (me.isOwner) {
         <a routerLink="/dashboard" class="badge accent" [title]="'Statistiques de tous les serveurs' | t">{{ 'Tableau de bord' | t }}</a>
       }
+      <a routerLink="/info" class="cards-link" routerLinkActive="on">{{ '📖 Infos du serveur' | t }}</a>
       <a routerLink="/me" class="me" [title]="'Mon profil' | t">
         <img [src]="avatar(me.user)" alt="" />
         <span>{{ me.user.global_name ?? me.user.username }}</span>

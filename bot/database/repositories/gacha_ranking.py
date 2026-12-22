@@ -1,0 +1,41 @@
+from database.connection import DatabaseConnection
+
+
+class GachaRankingRepository(DatabaseConnection):
+    """Copie du classement AniList des cartes du gacha (rang → perso), pour chercher une carte."""
+
+    async def stale_ranking_pages(self, size: int, last_rank: int, max_age_hours: int) -> list[int]:
+        """Pages de `size` rangs à (re)charger : incomplètes ou plus vieilles que `max_age_hours`."""
+        query = """SELECT p FROM generate_series(0, $2::int / $1::int - 1) AS p
+                   LEFT JOIN GachaRanking r ON (r.Rank - 1) / $1::int = p
+                        AND r.UpdatedAt > NOW() - make_interval(hours => $3::int)
+                   GROUP BY p HAVING COUNT(r.Rank) < $1::int ORDER BY p"""
+        async with self._get_pool().acquire() as connection:
+            return [row["p"] for row in await connection.fetch(query, size, last_rank, max_age_hours)]
+
+    async def save_ranking(self, first_rank: int, characters: list) -> None:
+        query = """INSERT INTO GachaRanking (Rank, CharacterId, Name, Anime, Image, Url) VALUES ($1, $2, $3, $4, $5, $6)
+                   ON CONFLICT (Rank) DO UPDATE SET CharacterId = $2, Name = $3, Anime = $4, Image = $5, Url = $6,
+                   UpdatedAt = NOW()"""
+        rows = [(rank, c.id, c.name, c.anime, c.image, c.url) for rank, c in enumerate(characters, start=first_rank)]
+        async with self._get_pool().acquire() as connection:
+            await connection.executemany(query, rows)
+
+    async def ranking_count(self) -> int:
+        async with self._get_pool().acquire() as connection:
+            return await connection.fetchval("SELECT COUNT(*)::int FROM GachaRanking")
+
+    async def search_ranking(self, text: str, limit: int) -> list[dict]:
+        """Cartes dont le nom ou l'anime contient chaque mot de `text`, de la meilleure à la moins bonne.
+        Un perso qui a changé de rang depuis la dernière mise à jour n'apparaît qu'une fois (son rang le plus récent)."""
+        words = [word.replace("\\", "").replace("%", "").replace("_", "") for word in text.split()]
+        words = [f"%{word}%" for word in words if word][:6]
+        if not words:
+            return []
+        query = f"""SELECT * FROM (
+                        SELECT DISTINCT ON (CharacterId) Rank, CharacterId, Name, Anime, Image, Url FROM GachaRanking
+                        WHERE {" AND ".join(f"(Name ILIKE ${i} OR Anime ILIKE ${i})" for i in range(1, len(words) + 1))}
+                        ORDER BY CharacterId, UpdatedAt DESC
+                    ) found ORDER BY Rank LIMIT {int(limit)}"""
+        async with self._get_pool().acquire() as connection:
+            return [dict(row) for row in await connection.fetch(query, *words)]

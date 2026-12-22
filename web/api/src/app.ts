@@ -9,6 +9,7 @@ import { authRouter } from "./routes/auth.js";
 import { clipsRouter } from "./routes/clips.js";
 import { commandsRouter } from "./routes/commands.js";
 import { guildsRouter } from "./routes/guilds.js";
+import { infoRouter } from "./routes/info.js";
 import { marketRouter } from "./routes/market.js";
 import { membersRouter } from "./routes/members.js";
 import { ownerRouter } from "./routes/owner.js";
@@ -32,6 +33,7 @@ app.use("/api/public", publicRouter);
 app.use("/api/members", membersRouter);
 app.use("/api/clips", clipsRouter);
 app.use("/api/market", marketRouter);
+app.use("/api/info", infoRouter);
 app.get("/api/catalog", (_req, res) => {
   res.json(catalog);
 });

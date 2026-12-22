@@ -174,9 +174,17 @@ export interface BestCard {
 
 export interface BestCards {
   page: number;
+  size: number;
   lastPage: number;
   guild: { id: string; name: string };
   rarities: GachaRarity[];
+  cards: BestCard[];
+}
+
+export interface BestSearch {
+  /** Cartes déjà recopiées du classement AniList par le bot (sur `total`) : la recherche se complète au fil du chargement */
+  loaded: number;
+  total: number;
   cards: BestCard[];
 }
 
@@ -202,6 +210,25 @@ export interface GachaOverview {
   value: { userId: string; userName: string | null; value: number; cards: number }[];
   /** Classement des trios légendaires réunis */
   trios: { userId: string; userName: string | null; trios: number; animes: string[] }[];
+}
+
+/** « Infos du serveur » (lecture seule, pour les membres) : une section vaut null si son module est désactivé */
+export interface ServerInfo {
+  guild: { id: string; name: string; icon: string | null };
+  gacha: {
+    rules: { rollsPerCooldown: number; cooldownMinutes: number; claimCooldownMinutes: number };
+    rarities: (GachaRarity & { xp: number })[];
+    collectors: GachaOverview['collectors'];
+    value: GachaOverview['value'];
+    trios: GachaOverview['trios'];
+  } | null;
+  shop: {
+    currency: { name: string; emoji: string } | null;
+    items: { id: number; kind: ItemKind; name: string; description: string; price: number; stock: number | null; emoji: string | null }[];
+  } | null;
+  levelRoles: { level: number; name: string; color: string | null }[] | null;
+  /** godIop, godCra… : bonus en % */
+  gods: Record<string, number> | null;
 }
 
 /** Une vente du marché gacha */

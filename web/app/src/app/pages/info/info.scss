@@ -1,0 +1,11 @@
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.head h1 { margin: 0; }
+.tabs { margin-bottom: 18px; }
+.tabs .chip { text-decoration: none; }
+.spaced { margin-top: 20px; }
+.shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.item { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-2); }
+.kind { font-size: 12px; }
+.price { font-weight: 700; margin-top: auto; }
+.role { font-weight: 600; }
+tr.off { opacity: .5; }

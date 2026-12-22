@@ -407,5 +407,10 @@
   "gacha.best_title": "🏆 Les meilleures cartes du gacha",
   "gacha.best_owner": "👤 {user}",
   "gacha.best_free": "🟢 libre",
-  "gacha.best_footer": "Rangs {first} à {last} sur {total} • {rarity} • classement AniList (favoris)"
+  "gacha.best_footer": "Rangs {first} à {last} sur {total} • {rarity} • classement AniList (favoris)",
+  "gacha.search_title": "🔎 Cartes trouvées pour « {query} »",
+  "gacha.search_rank": "{emoji} **{rarity}** · #{rank} des persos les plus populaires d'AniList",
+  "gacha.search_footer": "{count} carte(s) · du meilleur rang au moins bon",
+  "gacha.search_none": "Aucune carte trouvée pour « {query} ». Seuls les 5 000 persos les plus populaires d'AniList sont dans le gacha.",
+  "gacha.search_loading": "Aucune carte trouvée pour « {query} », mais la liste des cartes se charge encore ({count}/5000) : réessaie dans quelques minutes."
 }

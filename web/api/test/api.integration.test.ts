@@ -63,11 +63,17 @@ function fakeBot(url: URL, init: RequestInit) {
   }
   if (url.pathname === "/gacha/best") {
     const page = Number(url.searchParams.get("page"));
-    if (page > 499) return json({ error: "Page invalide" }, 400);
-    return json({ page, lastPage: 499, cards: [
-      { rank: page * 10 + 1, id: 52, name: "Luffy", anime: "One Piece", image: null, url: null, rarity: "mythic", owner: "100" },
-      { rank: page * 10 + 2, id: 53, name: "Gojo", anime: "JJK", image: null, url: null, rarity: "mythic", owner: "42" },
-      { rank: page * 10 + 3, id: 54, name: "Levi", anime: "SNK", image: null, url: null, rarity: "mythic", owner: null },
+    const size = Number(url.searchParams.get("size") ?? 10);
+    if (page > 5000 / size - 1) return json({ error: "Page invalide" }, 400);
+    return json({ page, size, lastPage: 5000 / size - 1, cards: [
+      { rank: page * size + 1, id: 52, name: "Luffy", anime: "One Piece", image: null, url: null, rarity: "mythic", owner: "100" },
+      { rank: page * size + 2, id: 53, name: "Gojo", anime: "JJK", image: null, url: null, rarity: "mythic", owner: "42" },
+      { rank: page * size + 3, id: 54, name: "Levi", anime: "SNK", image: null, url: null, rarity: "mythic", owner: null },
+    ] });
+  }
+  if (url.pathname === "/gacha/search") {
+    return json({ loaded: 5000, total: 5000, cards: [
+      { rank: 7, id: 55, name: "Zoro Roronoa", anime: url.searchParams.get("q"), image: null, url: null, rarity: "mythic", owner: "42" },
     ] });
   }
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
@@ -563,9 +569,41 @@ test("marché gacha : ventes avec vendeur, mes persos à vendre, actions transmi
   const best = (await call("/api/market/1/best?page=2")).body;
   assert.equal(best.guild.name, "Mine");
   assert.equal(best.rarities.length, 5);
+  assert.equal(best.lastPage, 99);
   assert.deepEqual(best.cards.map((c: any) => [c.rank, c.name, c.ownerName, c.mine]),
-    [[21, "Luffy", "Alice", false], [22, "Gojo", null, true], [23, "Levi", null, false]]);
+    [[101, "Luffy", "Alice", false], [102, "Gojo", null, true], [103, "Levi", null, false]]);
   assert.equal((await call("/api/market/1/best?page=-1")).status, 400);
-  assert.equal((await call("/api/market/1/best?page=500")).status, 400);
+  assert.equal((await call("/api/market/1/best?page=100")).status, 400);
   assert.equal((await call("/api/market/abc/best")).status, 403);
+  const found = (await call("/api/market/1/search?q=%20one%20piece%20")).body;
+  assert.deepEqual(found.cards.map((c: any) => [c.rank, c.name, c.anime, c.mine]), [[7, "Zoro Roronoa", "one piece", true]]);
+  assert.equal(found.loaded, 5000);
+  assert.equal((await call("/api/market/1/search?q=a")).status, 400);
+  assert.equal((await call("/api/market/abc/search?q=zoro")).status, 403);
+});
+
+test("infos du serveur : raretés, classements, boutique, récompenses et dieux pour les membres", { skip }, async () => {
+  await call(`${G}/options/gacha`, "PUT", { xpMythic: 300 });
+  await call(`${G}/options/krosmoz`, "PUT", { godIop: 40 });
+  await call(`${G}/level-roles/7`, "PUT", { roleId: "201" });
+  await call(`${G}/economy/items`, "POST", { kind: "wheel_spin", name: "Tours offerts", price: 50, amount: 3 });
+  await call(`${G}/economy/items`, "POST", { kind: "wheel_spin", name: "Caché", price: 50, amount: 3, enabled: false });
+
+  const { status, body } = await call("/api/info/1");
+  assert.equal(status, 200);
+  assert.equal(body.guild.name, "Mine");
+  assert.equal(body.gacha.rarities.find((r: any) => r.key === "mythic").xp, 300);
+  assert.equal(body.gacha.rules.rollsPerCooldown, 5);
+  assert.equal(body.gacha.collectors[0].userId, "100");
+  assert.ok(Array.isArray(body.gacha.value) && Array.isArray(body.gacha.trios));
+  const names = body.shop.items.map((i: any) => i.name);
+  assert.ok(names.includes("Tours offerts") && !names.includes("Caché"));
+  assert.ok(body.shop.currency.emoji);
+  assert.deepEqual(body.levelRoles.find((r: any) => r.level === 7), { level: 7, name: "Membre", color: null });
+  assert.equal(body.gods.godIop, 40);
+  assert.equal(body.gods.changeDays, undefined);
+
+  assert.equal((await call("/api/info/abc")).status, 403);
+  assert.equal((await realFetch(`${base}/api/info/1`)).status, 401);
+  await call(`${G}/level-roles/7`, "DELETE");
 });

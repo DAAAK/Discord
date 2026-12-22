@@ -1,0 +1,76 @@
+"""/chercher-carte : copie du classement en base (JETABLE), recherche et affichage d'une ou plusieurs cartes."""
+import asyncio
+import os
+from types import SimpleNamespace
+
+import pytest
+
+import cogs.gacha.ranking as ranking
+from cogs.gacha.anilist import Character, AniListUnavailable
+from cogs.gacha.search import search_embed
+from database import Database
+
+URL = os.getenv("TEST_DATABASE_URL")
+
+
+def row(rank, character_id, name, anime="One Piece", image=None):
+    return {"rank": rank, "characterid": character_id, "name": name, "anime": anime, "image": image, "url": None}
+
+
+def test_one_card_found_is_shown_big_with_its_owner():
+    embed = search_embed([row(3, 40, "Luffy Monkey", image="https://img/luffy.png")], {40: 7}, "luffy", "fr")
+    assert embed.title == "Luffy Monkey" and embed.image.url == "https://img/luffy.png"
+    assert "🔴 **Mythique** · #3" in embed.description and "<@7>" in embed.description
+
+
+def test_several_cards_are_listed_unless_one_name_matches_exactly():
+    rows = [row(6, 41, "Zoro Roronoa"), row(260, 42, "Zoro")]
+    listed = search_embed(rows, {}, "one piece", "fr")
+    assert listed.description.split("\n")[1].startswith("`#260` 🟡 **Zoro**") and "2 carte(s)" in listed.footer.text
+    assert search_embed(rows, {}, "zoro", "fr").title == "Zoro"
+
+
+def test_refresh_saves_each_stale_block_and_skips_anilist_failures(monkeypatch):
+    saved = []
+
+    async def stale(size, last, hours):
+        assert (size, last, hours) == (50, 5000, 24)
+        return [0, 7]
+
+    async def page(number, size):
+        if number == 0:
+            raise AniListUnavailable("panne")
+        return [Character(1, "A", None, None, None)]
+
+    async def save(first, characters):
+        saved.append((first, len(characters)))
+    monkeypatch.setattr(ranking, "best_page", page)
+    bot = SimpleNamespace(database=SimpleNamespace(stale_ranking_pages=stale, save_ranking=save))
+    assert asyncio.run(ranking.refresh_ranking(bot, pause=0)) == 1
+    assert saved == [(351, 1)]
+
+
+@pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL non défini")
+def test_ranking_copy_finds_cards_by_name_or_anime():
+    async def scenario():
+        db = Database(URL)
+        await db.connect()
+        try:
+            await db.prepare_schema(None)
+            async with db.pool.acquire() as connection:
+                await connection.execute("DELETE FROM GachaRanking")
+            assert await db.stale_ranking_pages(50, 150, 24) == [0, 1, 2]
+            block = [Character(100 + i, f"Perso {i}", "Bleach", None, None) for i in range(50)]
+            block[3] = Character(7, "Satoru Gojou", "JUJUTSU KAISEN", "https://img/gojo.png", None)
+            await db.save_ranking(1, block)
+            await db.save_ranking(51, [Character(7, "Satoru Gojou", "JUJUTSU KAISEN", None, None)])  # il a reculé
+            assert await db.stale_ranking_pages(50, 150, 24) == [1, 2]
+            assert await db.ranking_count() == 51
+            found = await db.search_ranking("gojou  satoru", 10)
+            assert [(r["rank"], r["name"]) for r in found] == [(51, "Satoru Gojou")]  # une fois, au rang le plus récent
+            assert [r["rank"] for r in await db.search_ranking("jujutsu", 10)] == [51]
+            assert [r["rank"] for r in await db.search_ranking("bleach perso 1", 3)] == [2, 11, 12]
+            assert await db.search_ranking("100%_", 10) == [] and await db.search_ranking("  ", 10) == []
+        finally:
+            await db.disconnect()
+    asyncio.run(scenario())

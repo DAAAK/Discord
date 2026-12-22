@@ -49,6 +49,13 @@ main {
   &:hover { color: var(--text); }
 }
 
+.cards-link {
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--muted);
+  &:hover, &.on { color: var(--text); }
+}
+
 .site-language {
   display: flex;
   margin-right: 16px;

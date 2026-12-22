@@ -13,11 +13,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/members/members').then((m) => m.MembersPage),
   },
-  {
-    path: 'best/:guildId',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/best/best').then((m) => m.BestPage),
-  },
+  // Infos du serveur pour ses membres (cartes, gacha, boutique, niveaux, dieux) ; /best : ancienne adresse des cartes
+  { path: 'info', canActivate: [authGuard], loadComponent: () => import('./pages/info/pick').then((m) => m.InfoPickPage) },
+  { path: 'info/:guildId', canActivate: [authGuard], loadComponent: () => import('./pages/info/info').then((m) => m.InfoPage) },
+  { path: 'best', redirectTo: 'info' },
+  { path: 'best/:guildId', redirectTo: ({ params }) => `/info/${params['guildId']}?tab=cards` },
   {
     path: 'market/:guildId',
     canActivate: [authGuard],

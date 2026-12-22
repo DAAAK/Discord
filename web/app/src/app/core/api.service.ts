@@ -5,6 +5,7 @@ import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 import {
   AuditEntry,
   BestCards,
+  BestSearch,
   BotCommand,
   BotStatus,
   Catalog,
@@ -22,6 +23,7 @@ import {
   OwnerStats,
   Playlist,
   PublicMember,
+  ServerInfo,
   ServerStats,
   ShopItem,
   Track,
@@ -111,6 +113,9 @@ export class ApiService {
   // Marché gacha : ventes, vendre, retirer, acheter (le bot fait l'échange et l'annonce sur Discord)
   market = (guildId: string) => this.get<Market>(`/api/market/${guildId}`);
   bestCards = (guildId: string, page: number) => this.get<BestCards>(`/api/market/${guildId}/best?page=${page}`);
+  serverInfo = (guildId: string) => this.get<ServerInfo>(`/api/info/${guildId}`);
+  bestSearch = (guildId: string, q: string) =>
+    this.get<BestSearch>(`/api/market/${guildId}/search?q=${encodeURIComponent(q)}`);
   marketAction = (guildId: string, action: 'sell' | 'cancel' | 'buy', character: number, price = 0) =>
     this.send(this.http.post<{ ok: boolean }>(`/api/market/${guildId}/${action}`, { character, price }));
   members = (guildId: string, search: string, offset: number, sort: 'xp' | 'coins' = 'xp') =>
