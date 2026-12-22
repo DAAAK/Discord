@@ -224,6 +224,9 @@ export interface ServerInfo {
   } | null;
   shop: {
     currency: { name: string; emoji: string } | null;
+    richest: { userId: string; userName: string | null; balance: number }[];
+    coins: number;
+    holders: number;
     items: { id: number; kind: ItemKind; name: string; description: string; price: number; stock: number | null; emoji: string | null }[];
   } | null;
   levelRoles: { level: number; name: string; color: string | null }[] | null;

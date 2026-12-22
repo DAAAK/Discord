@@ -718,7 +718,7 @@ export const EN: Record<string, string> = {
   "Le rôle est donné tout seul quand tu atteins le niveau (XP gagnée en parlant et dans les jeux).": "The role is given automatically when you reach the level (XP from chatting and games).",
   "Aucune récompense de niveau pour le moment.": "No level rewards yet.",
   "Choisis ton dieu avec /dieu sur Discord : tu gagnes son bonus.": "Pick your god with /dieu on Discord: you get their bonus.",
-  "🛒 Boutique": "🛒 Shop",
+  "💰 Économie": "💰 Economy",
   "🎖️ Niveaux": "🎖️ Levels",
   "🙏 Dieux": "🙏 Gods",
   "🏆 Cartes": "🏆 Cards",

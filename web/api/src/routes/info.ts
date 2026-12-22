@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { isMemberOf, requireLogin } from "../access.js";
-import { economyCurrency, getShopItems } from "../db/economy.js";
+import { economyCurrency, getEconomyOverview, getShopItems } from "../db/economy.js";
 import { getGachaCollectors, getGachaTrioRanking, getGachaValueRanking } from "../db/gacha.js";
 import { getModuleOptions } from "../db/options.js";
 import { getGuildSettings } from "../db/settings.js";
@@ -11,7 +11,7 @@ import { GACHA } from "./guild/gacha.js";
 
 /**
  * « Infos du serveur » pour ses membres, en lecture seule : ce que les admins règlent et que les membres
- * doivent connaître (raretés et classements du gacha, boutique, récompenses de niveau, bonus des dieux).
+ * doivent connaître (raretés et classements du gacha, boutique et plus riches, récompenses de niveau, bonus des dieux).
  * Une section vaut null quand son module est désactivé.
  */
 export const infoRouter = Router();
@@ -74,9 +74,16 @@ async function gachaInfo(guildId: string) {
 }
 
 async function shopInfo(guildId: string, modules: string[] | null) {
-  const [options, items] = await Promise.all([getModuleOptions(guildId, "economy"), getShopItems(guildId)]);
+  const [options, items, overview] = await Promise.all([
+    getModuleOptions(guildId, "economy"),
+    getShopItems(guildId),
+    getEconomyOverview(guildId),
+  ]);
   return {
     currency: economyCurrency(modules, options),
+    richest: overview.richest,
+    coins: overview.coins,
+    holders: overview.holders,
     items: items
       .filter((item) => item.enabled && item.stock !== 0)
       .map(({ id, kind, name, description, price, stock, emoji }) => ({ id, kind, name, description, price, stock, emoji })),

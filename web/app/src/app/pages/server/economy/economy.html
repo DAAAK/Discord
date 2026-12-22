@@ -226,46 +226,24 @@
 </section>
 
 @if (overview(); as ov) {
-  <div class="columns spaced-panel">
-    <section class="panel">
-      <h2>{{ 'Les plus riches' | t }}</h2>
-      <p class="muted">{{ '{coins} en circulation, chez {holders} membres.' | t: { coins: amount(ov.coins), holders: ov.holders } }}</p>
-      @if (ov.richest.length) {
-        <table class="list">
-          <tbody>
-            @for (r of ov.richest; track r.userId; let i = $index) {
-              <tr>
-                <td>{{ i + 1 }}</td>
-                <td><a [href]="'/u/' + store.id() + '/' + r.userId" target="_blank" rel="noopener">{{ r.userName ?? r.userId }}</a></td>
-                <td>{{ amount(r.balance) }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      } @else {
-        <p class="muted">{{ "Personne n'a encore de pièces : lancez /daily sur Discord !" | t }}</p>
-      }
-    </section>
-
-    <section class="panel">
-      <h2>{{ 'Derniers achats' | t }}</h2>
-      @if (ov.purchases.length) {
-        <table class="list">
-          <tbody>
-            @for (p of ov.purchases; track $index) {
-              <tr>
-                <td>{{ p.userName ?? p.userId }}</td>
-                <td>{{ p.item }}</td>
-                <td>{{ amount(p.price) }}</td>
-                <td class="muted">{{ p.createdAt | date: 'short' : undefined : i18n.locale() }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      } @else {
-        <p class="muted">{{ 'Aucun achat pour le moment.' | t }}</p>
-      }
-    </section>
-  </div>
+  <section class="panel spaced-panel">
+    <h2>{{ 'Derniers achats' | t }}</h2>
+    @if (ov.purchases.length) {
+      <table class="list">
+        <tbody>
+          @for (p of ov.purchases; track $index) {
+            <tr>
+              <td>{{ p.userName ?? p.userId }}</td>
+              <td>{{ p.item }}</td>
+              <td>{{ amount(p.price) }}</td>
+              <td class="muted">{{ p.createdAt | date: 'short' : undefined : i18n.locale() }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">{{ 'Aucun achat pour le moment.' | t }}</p>
+    }
+  </section>
 }
 

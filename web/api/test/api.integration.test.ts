@@ -599,6 +599,8 @@ test("infos du serveur : raretés, classements, boutique, récompenses et dieux 
   const names = body.shop.items.map((i: any) => i.name);
   assert.ok(names.includes("Tours offerts") && !names.includes("Caché"));
   assert.ok(body.shop.currency.emoji);
+  assert.ok(Array.isArray(body.shop.richest) && typeof body.shop.coins === "number" && typeof body.shop.holders === "number");
+  assert.equal(body.shop.purchases, undefined); // les achats restent côté admin
   assert.deepEqual(body.levelRoles.find((r: any) => r.level === 7), { level: 7, name: "Membre", color: null });
   assert.equal(body.gods.godIop, 40);
   assert.equal(body.gods.changeDays, undefined);

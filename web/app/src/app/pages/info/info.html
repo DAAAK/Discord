@@ -145,6 +145,26 @@
             <p class="muted">{{ 'La boutique est vide pour le moment.' | t }}</p>
           }
         </section>
+
+        <section class="panel spaced">
+          <h2>{{ 'Les plus riches' | t }}</h2>
+          <p class="muted">{{ '{coins} en circulation, chez {holders} membres.' | t: { coins: amount(s.coins) + ' ' + (s.currency?.emoji ?? ''), holders: s.holders } }}</p>
+          @if (s.richest.length) {
+            <table class="list">
+              <tbody>
+                @for (r of s.richest; track r.userId; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td><a [routerLink]="['/u', d.guild.id, r.userId]">{{ r.userName ?? r.userId }}</a></td>
+                    <td>{{ amount(r.balance) }} {{ s.currency?.emoji }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ "Personne n'a encore de pièces : lancez /daily sur Discord !" | t }}</p>
+          }
+        </section>
       }
     }
 

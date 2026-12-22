@@ -12,7 +12,7 @@ type Tab = 'cards' | 'gacha' | 'shop' | 'levels' | 'gods';
 
 /**
  * « Infos du serveur » pour tous ses membres, en lecture seule : cartes du gacha, raretés et classements,
- * boutique, récompenses de niveau et bonus des dieux. Les admins règlent tout ça dans la gestion du serveur ;
+ * boutique et plus riches, récompenses de niveau et bonus des dieux. Les admins règlent tout ça dans la gestion du serveur ;
  * un onglet n'apparaît que si son module est actif. L'onglet ouvert est dans l'adresse (?tab=…) pour le partager.
  */
 @Component({
@@ -37,7 +37,7 @@ export class InfoPage {
     if (!info) return [];
     const tabs: { key: Tab; label: string }[] = [];
     if (info.gacha) tabs.push({ key: 'cards', label: '🏆 Cartes' }, { key: 'gacha', label: '🎴 Gacha' });
-    if (info.shop) tabs.push({ key: 'shop', label: '🛒 Boutique' });
+    if (info.shop) tabs.push({ key: 'shop', label: '💰 Économie' });
     if (info.levelRoles) tabs.push({ key: 'levels', label: '🎖️ Niveaux' });
     if (info.gods) tabs.push({ key: 'gods', label: '🙏 Dieux' });
     return tabs;
