@@ -727,4 +727,10 @@ export const EN: Record<string, string> = {
   "Aucune carte trouvée. Seuls les 5 000 persos les plus populaires d’AniList sont dans le gacha.": "No card found. Only the 5,000 most popular AniList characters are in the gacha.",
   "La liste des cartes se charge encore ({loaded}/{total}) : certaines cartes peuvent manquer.": "The card list is still loading ({loaded}/{total}): some cards may be missing.",
   "{server} : les persos les plus populaires d'AniList, et qui les possède sur le serveur. Même liste que /meilleures-cartes sur Discord.": "{server}: the most popular AniList characters, and who owns them on the server. Same list as /meilleures-cartes on Discord.",
+  "Argent des membres": "Members' money",
+  "Change le solde d’un membre (comme /add-coins et /remove-coins). Chaque changement est noté dans l’historique.": "Change a member's balance (like /add-coins and /remove-coins). Every change is written to the history.",
+  "Solde actuel :": "Current balance:",
+  "Nouveau solde": "New balance",
+  "Solde de {name} : {before} → {after}.": "{name}'s balance: {before} → {after}.",
+  "Solde d'un membre modifié": "A member's balance was changed",
 };

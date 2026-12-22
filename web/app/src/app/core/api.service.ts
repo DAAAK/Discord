@@ -94,6 +94,8 @@ export class ApiService {
     this.send(this.http.put<ShopItem>(`/api/guilds/${id}/economy/items/${itemId}`, item));
   deleteShopItem = (id: string, itemId: number) =>
     this.send(this.http.delete<void>(`/api/guilds/${id}/economy/items/${itemId}`));
+  setBalance = (id: string, userId: string, balance: number) =>
+    this.send(this.http.put<{ before: number; balance: number }>(`/api/guilds/${id}/economy/balance`, { userId, balance }));
 
   // Remises à zéro (propriétaire du serveur) : un membre, ou tout le serveur (userId null)
   reset = (id: string, kind: 'xp' | 'economy', userId: string | null) =>

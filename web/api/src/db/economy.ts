@@ -100,6 +100,18 @@ export async function getEconomyOverview(guildId: string) {
   };
 }
 
+/** Fixe le solde d'un membre (onglet Économie, admins) ; retourne l'ancien et le nouveau solde. */
+export async function setBalance(guildId: string, userId: string, balance: number) {
+  const { rows } = await pool.query(
+    `WITH old AS (SELECT Balance FROM Wallets WHERE GuildId = $1 AND UserId = $2)
+     INSERT INTO Wallets (GuildId, UserId, Balance) VALUES ($1, $2, $3)
+     ON CONFLICT (GuildId, UserId) DO UPDATE SET Balance = EXCLUDED.Balance
+     RETURNING COALESCE((SELECT Balance FROM old), 0)::float8 AS before, Balance::float8 AS balance`,
+    [guildId, userId, balance],
+  );
+  return rows[0] as { before: number; balance: number };
+}
+
 /** Solde et place au classement des plus riches (page publique). */
 export async function getWallet(guildId: string, userId: string) {
   const { rows } = await pool.query(

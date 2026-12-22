@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, errorMessage } from '../../../core/api.service';
 import { GuildStore } from '../../../core/guild-store';
 import { I18n, TranslatePipe } from '../../../core/i18n';
-import { EconomyOptions, EconomyOverview, GachaRarity, ItemKind, ShopItem } from '../../../core/models';
+import { EconomyOptions, EconomyOverview, GachaRarity, ItemKind, MemberRow, ShopItem } from '../../../core/models';
 
 type NumberKey = Exclude<keyof EconomyOptions, 'currencyName' | 'currencyEmoji' | 'chestChannels'>;
 interface NumberField { key: NumberKey; label: string; hint: string; min: number; max?: number }
@@ -99,6 +99,11 @@ export class EconomyTab {
   protected readonly options = signal<EconomyOptions | null>(null);
   protected readonly overview = signal<EconomyOverview | null>(null);
   protected readonly message = signal<{ ok: boolean; text: string } | null>(null);
+  /** Solde d'un membre : recherche, membre choisi et nouveau solde */
+  protected readonly memberSearch = signal('');
+  protected readonly found = signal<MemberRow[]>([]);
+  protected readonly target = signal<MemberRow | null>(null);
+  protected readonly newBalance = signal<number | null>(null);
   /** Article en cours d'écriture : nouveau (id null) ou modifié */
   protected readonly editing = signal<{ id: number | null; item: Omit<ShopItem, 'id'> } | null>(null);
 
@@ -181,6 +186,47 @@ export class EconomyTab {
 
   protected edit(item?: ShopItem): void {
     this.editing.set(item ? { id: item.id, item: { ...item } } : { id: null, item: { ...EMPTY_ITEM } });
+  }
+
+  async findMember() {
+    const text = this.memberSearch().trim();
+    if (!text) return this.found.set([]);
+    try {
+      this.found.set((await this.api.members(this.store.id(), text, 0, 'coins')).members.slice(0, 10));
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  protected pickMember(member: MemberRow): void {
+    this.target.set(member);
+    this.newBalance.set(member.coins ?? 0);
+    this.found.set([]);
+    this.memberSearch.set('');
+  }
+
+  /** Ajoute (ou retire, si négatif) au nouveau solde en cours de saisie */
+  protected nudge(amount: number): void {
+    this.newBalance.set(Math.max(0, Number(this.newBalance() ?? 0) + amount));
+  }
+
+  async saveBalance() {
+    const member = this.target();
+    const balance = Number(this.newBalance());
+    if (!member || !Number.isInteger(balance) || balance < 0) return;
+    try {
+      const result = await this.api.setBalance(this.store.id(), member.id, balance);
+      this.target.set({ ...member, coins: result.balance });
+      this.message.set({
+        ok: true,
+        text: this.i18n.t('Solde de {name} : {before} → {after}.', {
+          name: member.name, before: this.amount(result.before), after: this.amount(result.balance),
+        }),
+      });
+      await this.refresh();
+    } catch (error) {
+      this.fail(error);
+    }
   }
 
   async saveOptions() {

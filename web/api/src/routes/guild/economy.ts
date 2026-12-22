@@ -9,13 +9,15 @@ import {
   getShopItems,
   ITEM_KINDS,
   MAX_ITEMS,
+  setBalance,
   updateShopItem,
   type ShopItem,
 } from "../../db/economy.js";
 import { GACHA } from "./gacha.js";
 import { guildIdOf } from "./params.js";
 
-/** Économie : GET /economy (boutique, plus riches, achats), articles de la boutique (POST, PUT, DELETE). */
+/** Économie : GET /economy (boutique, plus riches, achats), articles de la boutique (POST, PUT, DELETE),
+ *  solde d'un membre (PUT /balance, comme /add-coins et /remove-coins). */
 export const economyRouter = Router({ mergeParams: true });
 
 const isInt = (value: unknown, min: number, max: number) =>
@@ -127,4 +129,23 @@ economyRouter.delete("/items/:itemId", async (req, res) => {
 
   await audit(req, guildId, "shop.delete", { id });
   res.status(204).end();
+});
+
+/** PUT /balance { userId, balance } : nouveau solde d'un membre (0 à 1 000 000 000, comme /add-coins). */
+economyRouter.put("/balance", async (req, res) => {
+  const guildId = guildIdOf(req);
+  const { userId, balance } = req.body ?? {};
+
+  if (typeof userId !== "string" || !/^\d{1,20}$/.test(userId)) {
+    res.status(400).json({ error: "Membre invalide" });
+    return;
+  }
+  if (!isInt(balance, 0, 1_000_000_000)) {
+    res.status(400).json({ error: "Solde : nombre entier entre 0 et 1 000 000 000" });
+    return;
+  }
+
+  const result = await setBalance(guildId, userId, balance);
+  await audit(req, guildId, "coins.set", { userId, before: result.before, balance: result.balance });
+  res.json(result);
 });

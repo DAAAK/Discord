@@ -92,6 +92,40 @@
 }
 
 <section class="panel spaced-panel">
+  <h2>{{ 'Argent des membres' | t }}</h2>
+  <p class="muted">{{ 'Change le solde d’un membre (comme /add-coins et /remove-coins). Chaque changement est noté dans l’historique.' | t }}</p>
+  <div class="field">
+    <input type="search" [placeholder]="'Chercher un membre…' | t" [ngModel]="memberSearch()"
+           (ngModelChange)="memberSearch.set($event); findMember()" />
+    @if (found().length) {
+      <div class="chips">
+        @for (m of found(); track m.id) {
+          <button class="chip" (click)="pickMember(m)">{{ m.name }} <span class="muted">@{{ m.username }} · {{ amount(m.coins ?? 0) }}</span></button>
+        }
+      </div>
+    }
+  </div>
+  @if (target(); as m) {
+    <p><strong>{{ m.name }}</strong> · {{ 'Solde actuel :' | t }} {{ amount(m.coins ?? 0) }}</p>
+    <div class="pair">
+      <label class="field">
+        <span>{{ 'Nouveau solde' | t }}</span>
+        <input type="number" min="0" max="1000000000" step="1" [ngModel]="newBalance()" (ngModelChange)="newBalance.set($event)" />
+      </label>
+    </div>
+    <div class="chips">
+      @for (n of [-1000, -100, 100, 1000]; track n) {
+        <button class="chip" (click)="nudge(n)">{{ n > 0 ? '+' : '' }}{{ n }}</button>
+      }
+    </div>
+    <div class="row-actions">
+      <button class="btn" [disabled]="newBalance() === null || newBalance()! < 0" (click)="saveBalance()">{{ 'Enregistrer' | t }}</button>
+      <button class="btn secondary" (click)="target.set(null)">{{ 'Annuler' | t }}</button>
+    </div>
+  }
+</section>
+
+<section class="panel spaced-panel">
   <div class="head">
     <h2>{{ 'Boutique' | t }}</h2>
     @if (overview(); as ov) {
