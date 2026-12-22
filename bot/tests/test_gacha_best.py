@@ -40,3 +40,28 @@ def test_owners_of_a_list_of_characters():
         finally:
             await db.disconnect()
     asyncio.run(scenario())
+
+
+def test_bot_api_page_for_the_website(monkeypatch):
+    from types import SimpleNamespace
+
+    from aiohttp.test_utils import make_mocked_request
+
+    import bot_api.gacha_best as route
+    from bot_api.keys import BOT
+
+    async def page(_page):
+        return [Character(11, "Gojo", "JJK", "https://img/gojo.png", "https://anilist/gojo"),
+                Character(12, "Levi", None, None, None)]
+
+    async def owners(_guild, ids):
+        return {11: 5}
+    monkeypatch.setattr(route, "best_page", page)
+    bot = SimpleNamespace(database=SimpleNamespace(gacha_owners=owners))
+    request = make_mocked_request("GET", "/gacha/best?guild=1&page=5", app={BOT: bot})
+    body = __import__("json").loads(asyncio.run(route.best(request)).text)
+    assert body["page"] == 5 and body["lastPage"] == 499
+    assert [(c["rank"], c["name"], c["rarity"], c["owner"]) for c in body["cards"]] == [
+        (51, "Gojo", "legendary", "5"), (52, "Levi", "legendary", None)]
+    with pytest.raises(ValueError):
+        asyncio.run(route.best(make_mocked_request("GET", "/gacha/best?guild=1&page=500", app={BOT: bot})))

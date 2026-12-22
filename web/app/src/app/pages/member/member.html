@@ -18,6 +18,7 @@
     @if (api.me()) {
       <a class="btn secondary members" [routerLink]="['/members', p.guild.id]">{{ '👥 Membres' | t }}</a>
       <a class="btn secondary" [routerLink]="['/market', p.guild.id]">{{ '🏪 Marché' | t }}</a>
+      <a class="btn secondary" [routerLink]="['/best', p.guild.id]">{{ '🏆 Meilleures cartes' | t }}</a>
     }
     <button class="btn secondary share" (click)="share()">{{ (copied() ? 'Lien copié !' : '🔗 Partager') | t }}</button>
   </div>

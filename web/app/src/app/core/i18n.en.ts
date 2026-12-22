@@ -704,4 +704,8 @@ export const EN: Record<string, string> = {
   "Bénéfice au casino, pile ou face et dés": "Profit at the casino, coin flip and dice",
   "Part des mises perdues rendue (90 % maximum)": "Share of lost bets given back (90% maximum)",
   "Pièces du blind test": "Blind test coins",
+  "🏆 Meilleures cartes": "🏆 Best cards",
+  "À toi": "Yours",
+  "Rangs {first} à {last}": "Ranks {first} to {last}",
+  "{server} : les persos les plus populaires d'AniList, et qui les possède sur le serveur. Même liste que /meilleures-cartes sur Discord.": "{server}: the most popular AniList characters, and who owns them on the server. Same list as /meilleures-cartes on Discord.",
 };

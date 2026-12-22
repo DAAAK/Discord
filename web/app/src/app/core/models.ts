@@ -158,6 +158,28 @@ export function roleColor(role: { color: number }): string {
   return role.color ? `#${role.color.toString(16).padStart(6, '0')}` : 'var(--muted)';
 }
 
+/** Une des meilleures cartes du gacha (classement AniList), avec son propriétaire sur le serveur */
+export interface BestCard {
+  rank: number;
+  id: number;
+  name: string;
+  anime: string | null;
+  image: string | null;
+  url: string | null;
+  rarity: string;
+  owner: string | null;
+  ownerName: string | null;
+  mine: boolean;
+}
+
+export interface BestCards {
+  page: number;
+  lastPage: number;
+  guild: { id: string; name: string };
+  rarities: GachaRarity[];
+  cards: BestCard[];
+}
+
 export interface GachaRarity {
   key: string;
   label: string;

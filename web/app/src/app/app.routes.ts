@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/members/members').then((m) => m.MembersPage),
   },
   {
+    path: 'best/:guildId',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/best/best').then((m) => m.BestPage),
+  },
+  {
     path: 'market/:guildId',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/market/market').then((m) => m.MarketPage),

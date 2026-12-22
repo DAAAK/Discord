@@ -3,23 +3,24 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, firstValueFrom, of } from 'rxjs';
 
 import {
-  EconomyOverview,
-  GachaOverview,
   AuditEntry,
+  BestCards,
   BotCommand,
+  BotStatus,
   Catalog,
   ContentKind,
+  EconomyOverview,
+  GachaOverview,
   GuildDetails,
   GuildSettings,
   GuildSummary,
   LeaderboardMember,
   Market,
   Me,
-  OwnerStats,
-  BotStatus,
-  Playlist,
   MemberList,
   MemberServer,
+  OwnerStats,
+  Playlist,
   PublicMember,
   ServerStats,
   ShopItem,
@@ -109,6 +110,7 @@ export class ApiService {
   myServers = () => this.get<MemberServer[]>('/api/members');
   // Marché gacha : ventes, vendre, retirer, acheter (le bot fait l'échange et l'annonce sur Discord)
   market = (guildId: string) => this.get<Market>(`/api/market/${guildId}`);
+  bestCards = (guildId: string, page: number) => this.get<BestCards>(`/api/market/${guildId}/best?page=${page}`);
   marketAction = (guildId: string, action: 'sell' | 'cancel' | 'buy', character: number, price = 0) =>
     this.send(this.http.post<{ ok: boolean }>(`/api/market/${guildId}/${action}`, { character, price }));
   members = (guildId: string, search: string, offset: number, sort: 'xp' | 'coins' = 'xp') =>

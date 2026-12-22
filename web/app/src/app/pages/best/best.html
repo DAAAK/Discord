@@ -1,0 +1,48 @@
+<a routerLink="/me" class="back muted">{{ '← Mes serveurs' | t }}</a>
+<h1>{{ '🏆 Meilleures cartes' | t }}</h1>
+@if (data(); as d) {
+  <p class="muted">{{ "{server} : les persos les plus populaires d'AniList, et qui les possède sur le serveur. Même liste que /meilleures-cartes sur Discord." | t: { server: d.guild.name } }}</p>
+}
+
+<section class="panel">
+  <div class="chips">
+    @for (r of data()?.rarities ?? []; track r.key) {
+      <button class="chip" [class.on]="current()?.key === r.key" [style.border-color]="r.color" (click)="jump(r)">
+        {{ r.emoji }} {{ label(r) }} · {{ r.ranks[0] }}–{{ r.ranks[1] }}
+      </button>
+    }
+  </div>
+
+  @if (error(); as e) {
+    <p class="badge danger">{{ e | t }}</p>
+  }
+
+  @if (data(); as d) {
+    <div class="grid" [class.loading]="loading()">
+      @for (card of d.cards; track card.id) {
+        <a class="gacha-card" [class.mine]="card.mine" [href]="card.url" target="_blank" rel="noopener"
+           [style.border-color]="rarities().get(card.rarity)?.color" [title]="label(rarities().get(card.rarity))">
+          <span class="rank">#{{ card.rank }}</span>
+          @if (card.image) {
+            <img [src]="card.image" alt="" loading="lazy" />
+          }
+          <strong>{{ card.name }}</strong>
+          <small class="muted">{{ card.anime }}</small>
+          <small class="owner" [class.free]="!card.owner">
+            {{ card.mine ? ('À toi' | t) : card.owner ? ('Chez {name}' | t: { name: card.ownerName ?? '?' }) : ('Libre' | t) }}
+          </small>
+        </a>
+      }
+    </div>
+
+    <div class="pager">
+      <button class="btn secondary" (click)="go(-1)" [disabled]="page() === 0 || loading()">◀</button>
+      <span class="muted">
+        {{ 'Rangs {first} à {last}' | t: { first: first(), last: first() + d.cards.length - 1 } }} · {{ current()?.emoji }} {{ label(current()) }}
+      </span>
+      <button class="btn secondary" (click)="go(1)" [disabled]="page() >= d.lastPage || loading()">▶</button>
+    </div>
+  } @else if (!error()) {
+    <p class="muted">{{ 'Chargement…' | t }}</p>
+  }
+</section>

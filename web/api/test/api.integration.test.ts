@@ -61,6 +61,15 @@ function fakeBot(url: URL, init: RequestInit) {
     marketPosts.push([url.pathname, body]);
     return body.price === 1 ? json({ error: "❌ Le prix a changé entre-temps" }, 400) : json({ ok: true });
   }
+  if (url.pathname === "/gacha/best") {
+    const page = Number(url.searchParams.get("page"));
+    if (page > 499) return json({ error: "Page invalide" }, 400);
+    return json({ page, lastPage: 499, cards: [
+      { rank: page * 10 + 1, id: 52, name: "Luffy", anime: "One Piece", image: null, url: null, rarity: "mythic", owner: "100" },
+      { rank: page * 10 + 2, id: 53, name: "Gojo", anime: "JJK", image: null, url: null, rarity: "mythic", owner: "42" },
+      { rank: page * 10 + 3, id: 54, name: "Levi", anime: "SNK", image: null, url: null, rarity: "mythic", owner: null },
+    ] });
+  }
   if (url.pathname === "/music/search") return json({ tracks: [{ title: "Hello", url: "https://youtu.be/1", duration: 200 }] });
   if (url.pathname === "/music/playlist") {
     return json({ title: "Mix", tracks: [{ title: "A", url: "https://youtu.be/a" }, { title: "B", url: "https://youtu.be/b" }, { title: "Bad", url: "javascript:x" }] });
@@ -549,4 +558,14 @@ test("marché gacha : ventes avec vendeur, mes persos à vendre, actions transmi
   ]);
   assert.equal((await call("/api/market/abc")).status, 403);
   assert.equal((await realFetch(`${base}/api/market/1`)).status, 401); // pas connecté
+
+  // Meilleures cartes : la page du bot, avec le nom des propriétaires et « à toi »
+  const best = (await call("/api/market/1/best?page=2")).body;
+  assert.equal(best.guild.name, "Mine");
+  assert.equal(best.rarities.length, 5);
+  assert.deepEqual(best.cards.map((c: any) => [c.rank, c.name, c.ownerName, c.mine]),
+    [[21, "Luffy", "Alice", false], [22, "Gojo", null, true], [23, "Levi", null, false]]);
+  assert.equal((await call("/api/market/1/best?page=-1")).status, 400);
+  assert.equal((await call("/api/market/1/best?page=500")).status, 400);
+  assert.equal((await call("/api/market/abc/best")).status, 403);
 });

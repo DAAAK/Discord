@@ -1,0 +1,16 @@
+.back { display: inline-block; margin-bottom: 8px; }
+.chips { margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.grid.loading { opacity: .5; }
+.gacha-card {
+  position: relative; display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none;
+  border: 2px solid; border-radius: var(--radius); padding: 6px; background: var(--panel-2);
+  &.mine { box-shadow: 0 0 0 2px var(--accent); }
+}
+.gacha-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; }
+.gacha-card strong { font-size: 13px; line-height: 1.2; }
+.gacha-card small { font-size: 11px; }
+.rank { position: absolute; top: 10px; left: 10px; background: rgba(0, 0, 0, .75); padding: 2px 6px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.owner { font-weight: 600; }
+.owner.free { color: var(--ok, #3ba55d); }
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }

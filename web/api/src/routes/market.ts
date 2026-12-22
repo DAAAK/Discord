@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 
 import { isMemberOf, requireLogin } from "../access.js";
-import { BotUnavailable, botPost } from "../bot-api.js";
+import { BotUnavailable, botJson, botPost } from "../bot-api.js";
 import { economyCurrency, getBalances } from "../db/economy.js";
 import { getMarket, getSellableCards } from "../db/gacha-market.js";
 import { getModuleOptions } from "../db/options.js";
@@ -51,6 +51,41 @@ marketRouter.get("/:guildId", async (req, res) => {
     sales: sales.map((sale) => ({ ...sale, sellerName: names.get(sale.sellerId) ?? null, mine: sale.sellerId === me })),
     cards,
   });
+});
+
+type BestCard = { rank: number; id: number; name: string; anime: string | null; image: string | null; url: string | null; rarity: string; owner: string | null };
+
+/** GET /api/market/:guildId/best?page=N : les meilleures cartes du gacha (comme /meilleures-cartes), avec leur propriétaire. */
+marketRouter.get("/:guildId/best", async (req, res) => {
+  const guildId = await member(req, res);
+  if (!guildId) return;
+  const page = Number(req.query.page ?? 0);
+  if (!Number.isInteger(page) || page < 0) {
+    res.status(400).json({ error: "Page invalide" });
+    return;
+  }
+
+  try {
+    const [{ status, body }, members, server] = await Promise.all([
+      botJson<{ page: number; lastPage: number; cards: BestCard[] }>("/gacha/best", { guild: guildId, page: String(page) }, 20_000),
+      guildMembers(guildId),
+      guild(guildId),
+    ]);
+    if (status !== 200) {
+      res.status(status).json(body);
+      return;
+    }
+    const names = new Map(members.map((m) => [m.user.id, memberName(m)]));
+    res.json({
+      ...body,
+      guild: { id: guildId, name: server.name },
+      rarities: GACHA.rarities,
+      cards: body.cards.map((card) => ({ ...card, mine: card.owner === req.session.user!.id, ownerName: card.owner ? (names.get(card.owner) ?? null) : null })),
+    });
+  } catch (error) {
+    if (!(error instanceof BotUnavailable)) throw error;
+    res.status(503).json({ error: "Le bot ne répond pas, réessaie dans un instant" });
+  }
 });
 
 /** POST /api/market/:guildId/{sell,cancel,buy} {character, price?} → le bot (annonces sur Discord comprises). */
