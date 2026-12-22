@@ -1,14 +1,14 @@
 import asyncio
+import time
 from typing import Awaitable, Callable
 
-import asyncpg
-
 from database import Database
+from services.guild_settings.listener import SettingsListener
 from services.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from services.permissions import default_options
 
-# Canal PostgreSQL sur lequel le site d'administration annonce un changement.
-NOTIFY_CHANNEL = "guild_settings_changed"
+# Filet de sécurité : même sans notification (connexion d'écoute coupée), le cache se relit après ce délai.
+CACHE_SECONDS = 60
 
 
 class GuildSettingsService:
@@ -18,25 +18,33 @@ class GuildSettingsService:
         self.database = database
         self._cache: dict[int, dict | None] = {}
         self._options: dict[int, dict] = {}
-        self._listener: asyncpg.Connection | None = None
+        self._loaded: dict[int, float] = {}
+        self._listener: SettingsListener | None = None
+
+    def forget(self, guild_id: int) -> None:
+        self._cache.pop(guild_id, None)
+        self._options.pop(guild_id, None)
+
+    def _expire(self, guild_id: int) -> None:
+        if time.monotonic() - self._loaded.get(guild_id, 0) > CACHE_SECONDS:
+            self.forget(guild_id)
+            self._loaded[guild_id] = time.monotonic()
 
     async def listen(self, on_change: Callable[[int], Awaitable[None]]) -> None:
         """Recharge la config d'un serveur quand le site la modifie (LISTEN/NOTIFY)."""
-        self._listener = await asyncpg.connect(self.database.database_url)
-
-        def handler(_connection, _pid, _channel, payload: str) -> None:
-            guild_id = int(payload)
-            self._cache.pop(guild_id, None)
-            self._options.pop(guild_id, None)
+        def changed(guild_id: int) -> None:
+            self.forget(guild_id)
             asyncio.get_running_loop().create_task(on_change(guild_id))
 
-        await self._listener.add_listener(NOTIFY_CHANNEL, handler)
+        self._listener = SettingsListener(self.database.database_url, changed)
+        await self._listener.start()
 
     async def close(self) -> None:
         if self._listener is not None:
             await self._listener.close()
 
     async def get(self, guild_id: int) -> dict | None:
+        self._expire(guild_id)
         if guild_id not in self._cache:
             self._cache[guild_id] = await self.database.get_guild_settings(guild_id)
 
@@ -65,6 +73,7 @@ class GuildSettingsService:
         return settings["channels"].get(module_key)
 
     async def _saved_options(self, guild_id: int) -> dict:
+        self._expire(guild_id)
         if guild_id not in self._options:
             self._options[guild_id] = await self.database.get_guild_options(guild_id)
 

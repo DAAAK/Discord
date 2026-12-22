@@ -192,7 +192,8 @@ and import it with `from database import Database`.
 | `xp/rewards.py` | `apply_level_roles`: gives the level reward roles (stacked or only the highest) and removes the ones no longer reached (XP lowered or reset), if the `roles` module is on. |
 | `commands_catalog.py` | `list_commands(tree)`: every slash command with its module (from its cog) and whether it is staff-only. |
 | `modlog.py` | Sends moderation/log embeds to the logs channel (`send_log`) and remembers bans made by the bot (so they're not logged twice). |
-| `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` (defaults in the server's language), `language(guild)` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). |
+| `guild_settings/service.py` | `GuildSettingsService` (`bot.guild_settings`): cached reads of a server's config – `is_enabled(guild, "music")`, `channel_for(guild, "music")`, `options(guild, "xp")` (defaults in the server's language), `language(guild)` – and `listen()` (PostgreSQL `NOTIFY` from the website empties the cache). The cache is also reread after 60 s, in case a notification is missed. |
+| `guild_settings/listener.py` | `SettingsListener`: the `LISTEN guild_settings_changed` connection, reopened if Railway drops it. |
 | `permissions/catalog.py` | Loads **the list of modules** (cogs, needed permissions, channel) and of every permission with *why* the bot needs it from `shared/modules.json` (edit that file: the website uses it too). |
 | `i18n/__init__.py` | `t(language, "card.level", level=7)`: a bot text in French or English (`locales/`). |
 | `i18n/commands.py` | `CommandTranslator`: English slash command descriptions for members whose Discord app is in English; `describe()` for the help menu. |

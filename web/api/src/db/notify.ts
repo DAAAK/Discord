@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { pool } from "./pool.js";
 
-// Doit correspondre à NOTIFY_CHANNEL dans bot/services/guild_settings/service.py
+// Doit correspondre à NOTIFY_CHANNEL dans bot/services/guild_settings/listener.py
 const NOTIFY_CHANNEL = "guild_settings_changed";
 
 /** Prévient le bot : il vide son cache pour ce serveur et republie ses messages (aide, webtoons). */
