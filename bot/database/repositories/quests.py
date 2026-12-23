@@ -1,3 +1,5 @@
+import json
+
 from database.connection import DatabaseConnection
 
 
@@ -29,7 +31,19 @@ class QuestsRepository(DatabaseConnection):
             rows = await connection.fetch(query, guild_id, user_id, periods)
         return {(row["period"], row["quest"]): (row["progress"], row["done"]) for row in rows}
 
+    async def fix_quest_picks(self, guild_id: int, period: str, picks: list[dict]) -> list[dict]:
+        """Enregistre les quêtes tirées pour cette période si ce n'est pas déjà fait, et renvoie celles qui
+        sont enregistrées ([{key, target}]) : une fois tirées, elles ne changent plus jusqu'à la fin de la période."""
+        async with self._get_pool().acquire() as connection:
+            await connection.execute(
+                "INSERT INTO QuestPicks (GuildId, Period, Quests) VALUES ($1, $2, $3::jsonb) ON CONFLICT DO NOTHING",
+                guild_id, period, json.dumps(picks))
+            saved = await connection.fetchval("SELECT Quests FROM QuestPicks WHERE GuildId = $1 AND Period = $2",
+                                              guild_id, period)
+        return json.loads(saved)
+
     async def prune_quests(self, days: int = 21) -> None:
         """Les vieilles périodes ne servent plus à rien."""
         async with self._get_pool().acquire() as connection:
             await connection.execute("DELETE FROM QuestProgress WHERE UpdatedAt < NOW() - make_interval(days => $1)", days)
+            await connection.execute("DELETE FROM QuestPicks WHERE CreatedAt < NOW() - make_interval(days => $1)", days)

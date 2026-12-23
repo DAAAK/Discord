@@ -10,8 +10,13 @@ from .catalog import Period, Quest, target
 BONUS = "_bonus"  # fausse quête : le bonus des 3 quêtes du jour n'est donné qu'une fois
 
 
+def text(language: str, quest: Quest, scope: str) -> str:
+    """Le texte de la quête (shared/quests.json), objectif compris."""
+    return (quest.text.get(language) or quest.text["fr"]).replace("{target}", str(target(quest, scope)))
+
+
 def label(language: str, quest: Quest, scope: str) -> str:
-    return f"{quest.emoji} " + t(language, f"quests.q_{quest.key}", target=target(quest, scope))
+    return f"{quest.emoji} {text(language, quest, scope)}"
 
 
 async def give(bot, guild_id: int, user_id: int, amount: int, xp: int, channel) -> str:

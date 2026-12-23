@@ -1,6 +1,7 @@
 """Quêtes du jour et de la semaine : périodes, tirage des quêtes, récompenses, bonus et base (JETABLE)."""
 import asyncio
 import os
+from dataclasses import replace
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from types import SimpleNamespace
@@ -10,7 +11,9 @@ import pytest
 from cogs.quests.command import bar
 from database import Database
 from services.quests import tracker
-from services.quests.catalog import TIMEZONE, periods, pick, target
+import json as jsonlib
+
+from services.quests.catalog import ACTIONS, QUESTS_PATH, TIMEZONE, load, periods, pick, target
 from services.xp import games
 
 URL = os.getenv("TEST_DATABASE_URL")
@@ -29,8 +32,9 @@ def test_same_quests_for_the_whole_server_and_only_enabled_modules():
     first = pick(1, day, ALL)
     assert first == pick(1, day, ALL) and len(first) == 3  # toujours les mêmes ce jour-là
     assert all(target(quest, "daily") > 0 for quest in first)
-    assert {quest.key for quest in pick(1, day, set())} <= {"messages", "voice"}  # sans module : messages et vocal
+    assert all(quest.module is None for quest in pick(1, day, set()))  # sans module : messages et vocal seulement
     assert len({tuple(q.key for q in pick(g, day, ALL)) for g in range(20)}) > 1  # varient d'un serveur à l'autre
+    assert all(len({q.action for q in pick(g, day, ALL)}) == 3 for g in range(50))  # jamais deux fois la même action
     assert all(target(quest, "weekly") > 0 for quest in pick(1, week, ALL))
 
 
@@ -60,7 +64,12 @@ class FakeBot:
             return None
         self.guild_settings = SimpleNamespace(is_enabled=is_enabled, options=get_options, language=language,
                                               channel_for=channel_for)
-        self.database = SimpleNamespace(advance_quest=self.advance, quest_progress=self.read, add_coins=self.add_coins)
+        self.picks = {}
+        self.database = SimpleNamespace(advance_quest=self.advance, quest_progress=self.read, add_coins=self.add_coins,
+                                        fix_quest_picks=self.fix_picks)
+
+    async def fix_picks(self, _guild, period, picks):
+        return self.picks.setdefault(period, picks)
 
     async def advance(self, _guild, user, period, quest, amount, goal):
         progress, done = self.progress.get((user, period, quest), (0, False))
@@ -96,12 +105,12 @@ def test_finishing_quests_pays_each_once_and_the_daily_bonus_once():
     async def scenario():
         daily = pick(1, day, ALL)
         for quest in daily:
-            await tracker.track(bot, 1, 7, quest.key, target(quest, "daily"), channel)
-            await tracker.track(bot, 1, 7, quest.key, 999, channel)  # déjà finie : plus rien
+            await tracker.track(bot, 1, 7, quest.action, target(quest, "daily"), channel)
+            await tracker.track(bot, 1, 7, quest.action, 999, channel)  # déjà finie : plus rien
         return daily
     daily = asyncio.run(scenario())
-    # 2e appel : 999 de plus, de quoi finir aussi les quêtes de la semaine qui sont les mêmes
-    weekly_done = sum(1 for quest in pick(1, week, ALL) if quest.key in {q.key for q in daily})
+    # 2e appel : 999 de plus, de quoi finir aussi les quêtes de la semaine qui comptent la même action
+    weekly_done = sum(1 for quest in pick(1, week, ALL) if quest.action in {q.action for q in daily})
     assert bot.coins[7] == 3 * 50 + 100 + weekly_done * 300
     assert sum("terminé la quête du jour" in text for text in bot.sent) == 3
     assert sum("terminé la quête de la semaine" in text for text in bot.sent) == weekly_done
@@ -146,6 +155,11 @@ def test_quest_progress_in_the_database():
             assert await db.quest_progress(991, 7, ["d:2026-12-23"]) == {("d:2026-12-23", "messages"): (30, True)}
             assert await db.advance_quest(991, 7, "d:2026-12-23", "epic", 5, 1)  # d'un coup
             assert await db.quest_progress(991, 8, ["d:2026-12-23"]) == {}
+            async with db.pool.acquire() as connection:
+                await connection.execute("DELETE FROM QuestPicks WHERE GuildId = 991")
+            first = [{"key": "messages", "target": 30}]
+            assert await db.fix_quest_picks(991, "d:2026-12-23", first) == first
+            assert await db.fix_quest_picks(991, "d:2026-12-23", [{"key": "voice", "target": 9}]) == first  # gardé
             await db.prune_quests()
         finally:
             await db.disconnect()
@@ -174,3 +188,57 @@ def test_bot_api_lists_the_quests_with_the_member_progress():
     assert off == {"enabled": False, "rewards": None, "periods": []}
     with pytest.raises(ValueError):
         asyncio.run(route.quests(make_mocked_request("GET", "/quests?guild=1", app={BOT: bot})))
+
+
+def test_the_quests_json_is_valid_and_documents_every_action():
+    raw = jsonlib.loads(QUESTS_PATH.read_text(encoding="utf-8"))
+    assert set(raw["actions"]) == ACTIONS  # la liste d'aide du JSON = ce que le bot sait compter
+    quests = load()
+    assert len(quests) >= 6 and sum(q.daily > 0 for q in quests) >= 3 and sum(q.weekly > 0 for q in quests) >= 3
+    assert all("{target}" in q.text["fr"] or q.daily <= 1 and q.weekly <= 1 for q in quests)
+
+
+def test_a_mistake_in_the_json_is_reported_with_the_quest(tmp_path):
+    def write(quests):
+        path = tmp_path / "quests.json"
+        path.write_text(jsonlib.dumps({"quests": quests}), encoding="utf-8")
+        return path
+    good = {"key": "a", "action": "messages", "daily": 5, "weekly": 0, "text": {"fr": "x", "en": "y"}}
+    assert load(write([good]))[0].emoji == "🎯"  # emoji et module facultatifs
+    for bad, message in (({**good, "action": "dormir"}, "action inconnue"), ({**good, "text": {"fr": "x"}}, "texte"),
+                         ({**good, "daily": -1}, "négatifs")):
+        with pytest.raises(ValueError, match=message):
+            load(write([bad]))
+    with pytest.raises(ValueError, match="double"):
+        load(write([good, good]))
+
+
+def test_two_quests_with_the_same_action_both_advance(monkeypatch):
+    from services.quests.catalog import Quest
+    small = Quest("msg_small", "messages", "💬", None, 2, 0, {"fr": "Envoie {target} messages", "en": "x"})
+    big = Quest("msg_big", "messages", "💬", None, 5, 0, {"fr": "Envoie {target} messages", "en": "x"})
+    monkeypatch.setattr(tracker, "pick", lambda _guild, period, _enabled: [small, big] if period.scope == "daily" else [])
+    monkeypatch.setattr(tracker.catalog, "QUESTS", [small, big])
+    bot = FakeBot()
+    channel = Channel(bot)
+    for _ in range(5):
+        asyncio.run(tracker.track(bot, 1, 7, "messages", 1, channel))
+    day = periods()[0].key
+    assert bot.progress[(7, day, "msg_small")] == (2, True) and bot.progress[(7, day, "msg_big")] == (5, True)
+    assert sum("Envoie 2 messages" in text for text in bot.sent) == 1 and sum("Envoie 5 messages" in text for text in bot.sent) == 1
+
+
+def test_quests_of_a_period_never_change_even_if_the_json_changes(monkeypatch):
+    bot = FakeBot()
+    day = periods()[0]
+    before = asyncio.run(tracker.current_quests(bot, 1))[0][1]
+    first = before[0]
+    # le JSON change en cours de journée : objectif modifié, autres quêtes ajoutées
+    changed = [replace(quest, daily=quest.daily * 10) for quest in tracker.catalog.QUESTS]
+    monkeypatch.setattr(tracker.catalog, "QUESTS", changed)
+    monkeypatch.setattr(tracker, "pick", lambda *_: [changed[-1]])
+    bot.quest_picks.clear()  # même après un redémarrage (mémoire vide), la base garde le tirage
+    after = asyncio.run(tracker.current_quests(bot, 1))[0][1]
+    assert [q.key for q in after] == [q.key for q in before]
+    assert target(after[0], "daily") == target(first, "daily")  # l'objectif du tirage, pas le nouveau
+    assert bot.picks[day.key][0] == {"key": first.key, "target": target(first, "daily")}

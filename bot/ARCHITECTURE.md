@@ -310,8 +310,8 @@ The logic lives in `services/quests/`:
 
 | File | Role |
 |---|---|
-| `catalog.py` | The 13 possible quests (key, emoji, module needed, daily and weekly goals), Paris-time periods (`d:2026-12-23`, `w:2026-W52`) and `pick`: 3 daily + 3 weekly quests, the same for the whole server (seeded by server and period), only from enabled modules. |
-| `tracker.py` | `track(bot, guild_id, user_id, quest_key, amount, channel)`: called by games (`services/xp/games.reward_game_xp`), casino (`services/bets`), gacha (roll, new card, Epic+, fusion, trade), `/daily` and `/roue`. Never raises. |
+| `catalog.py` | Loads and checks `shared/quests.json` (the quests, editable by hand: key, action counted, emoji, module needed, daily and weekly goals, fr/en text with `{target}`; `ACTIONS` = what the bot can count). Paris-time periods (`d:2026-12-23`, `w:2026-W52`) and `pick`: 3 daily + 3 weekly quests with different actions, only from enabled modules. |
+| `tracker.py` | `track(bot, guild_id, user_id, action, amount, channel)` advances every current quest with this action. Called by games (`services/xp/games.reward_game_xp`), casino (`services/bets`), gacha (roll, new card, Epic+, fusion, trade), `/daily` and `/roue`. Never raises. A period's quests are drawn once and frozen in `QuestPicks` with their goals (`fix_quest_picks`), so editing the JSON only changes the next ones. |
 | `rewards.py` | Coins (Economy on) and XP (XP on) set on the site, the once-a-day bonus for all 3 daily quests, announcement in the quests channel (or where the quest was finished). |
 
 Progress is in `QuestProgress` (`repositories/quests.py`: `advance_quest` completes a quest only once, even with concurrent calls). The site reads the quests through the bot API `GET /quests`.

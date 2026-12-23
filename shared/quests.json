@@ -1,0 +1,436 @@
+{
+  "_aide": [
+    "Quêtes du jour et de la semaine. Chaque jour, le bot en tire 3 parmi celles qui ont \"daily\" > 0, chaque lundi 3 parmi celles qui ont \"weekly\" > 0 (seulement celles dont le module est actif, jamais deux avec la même action). Une fois tirées, les quêtes d'un jour ou d'une semaine ne changent plus : une modification ici compte pour les prochaines (après redémarrage du bot).",
+    "key : nom unique de la quête (ne pas le changer pour une quête existante : l'avancée des membres y est rangée).",
+    "action : ce qui fait avancer la quête, une des clés de \"actions\" ci-dessous. Plusieurs quêtes peuvent avoir la même action.",
+    "module : module nécessaire (games, economy, gacha…) ou null pour toujours.",
+    "daily / weekly : objectif en quête du jour / de la semaine ; 0 = jamais de ce type.",
+    "text : le texte affiché en français et en anglais ; {target} est remplacé par l'objectif.",
+    "Une nouvelle action (autre chose que celles de la liste) demande d'ajouter son comptage dans le code du bot."
+  ],
+  "actions": {
+    "messages": "un message envoyé (1 toutes les 15 s au plus par membre)",
+    "voice": "une minute en vocal (pas le salon AFK, pas en sourdine), comptée par 5",
+    "quiz": "un quiz gagné : /quiz-perso, /quiz-emoji, /anagramme, /devine-sort",
+    "games": "une partie de /rps ou de /hangman gagnée",
+    "blindtest": "une bonne réponse au blind test",
+    "casino": "une partie avec mise : /blackjack, /slots, /higherlower, /coinflip, /dice, /rps avec mise",
+    "roll": "un tirage /gacha",
+    "card": "un nouveau perso : claim, tirage payé, pack, fusion",
+    "epic": "un nouveau perso Épique, Légendaire ou Mythique",
+    "daily": "un /daily",
+    "wheel": "un tour de /roue",
+    "fusion": "une /fusion",
+    "trade": "un échange /trade accepté (compte pour les deux membres)"
+  },
+  "quests": [
+    {
+      "key": "messages",
+      "action": "messages",
+      "emoji": "💬",
+      "module": null,
+      "daily": 30,
+      "weekly": 250,
+      "text": {
+        "fr": "Envoie {target} messages",
+        "en": "Send {target} messages"
+      }
+    },
+    {
+      "key": "voice",
+      "action": "voice",
+      "emoji": "🎙️",
+      "module": null,
+      "daily": 30,
+      "weekly": 240,
+      "text": {
+        "fr": "Passe {target} minutes en vocal",
+        "en": "Spend {target} minutes in voice"
+      }
+    },
+    {
+      "key": "quiz",
+      "action": "quiz",
+      "emoji": "🧠",
+      "module": "games",
+      "daily": 2,
+      "weekly": 12,
+      "text": {
+        "fr": "Gagne {target} quiz (perso, emoji, anagramme, sort)",
+        "en": "Win {target} quizzes (character, emoji, anagram, spell)"
+      }
+    },
+    {
+      "key": "games",
+      "action": "games",
+      "emoji": "🎮",
+      "module": "games",
+      "daily": 2,
+      "weekly": 10,
+      "text": {
+        "fr": "Gagne {target} parties de pierre-feuille-ciseaux ou de pendu",
+        "en": "Win {target} rock-paper-scissors or hangman games"
+      }
+    },
+    {
+      "key": "blindtest",
+      "action": "blindtest",
+      "emoji": "🎵",
+      "module": "games",
+      "daily": 3,
+      "weekly": 15,
+      "text": {
+        "fr": "Trouve {target} musiques au blind test",
+        "en": "Guess {target} songs in the blind test"
+      }
+    },
+    {
+      "key": "casino",
+      "action": "casino",
+      "emoji": "🎰",
+      "module": "economy",
+      "daily": 3,
+      "weekly": 20,
+      "text": {
+        "fr": "Joue {target} parties avec mise (casino, pile ou face, dés…)",
+        "en": "Play {target} games with a bet (casino, coinflip, dice…)"
+      }
+    },
+    {
+      "key": "roll",
+      "action": "roll",
+      "emoji": "🎴",
+      "module": "gacha",
+      "daily": 5,
+      "weekly": 30,
+      "text": {
+        "fr": "Fais {target} tirages /gacha",
+        "en": "Do {target} /gacha rolls"
+      }
+    },
+    {
+      "key": "card",
+      "action": "card",
+      "emoji": "✨",
+      "module": "gacha",
+      "daily": 1,
+      "weekly": 5,
+      "text": {
+        "fr": "Obtiens {target} nouveau(x) perso(s) : claim, tirage, fusion",
+        "en": "Get {target} new character(s): claim, roll, fusion"
+      }
+    },
+    {
+      "key": "epic",
+      "action": "epic",
+      "emoji": "🟣",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 1,
+      "text": {
+        "fr": "Obtiens un perso Épique ou mieux",
+        "en": "Get an Epic character or better"
+      }
+    },
+    {
+      "key": "daily",
+      "action": "daily",
+      "emoji": "📅",
+      "module": "economy",
+      "daily": 1,
+      "weekly": 5,
+      "text": {
+        "fr": "Prends ton /daily (×{target})",
+        "en": "Take your /daily (×{target})"
+      }
+    },
+    {
+      "key": "wheel",
+      "action": "wheel",
+      "emoji": "🎡",
+      "module": "economy",
+      "daily": 1,
+      "weekly": 5,
+      "text": {
+        "fr": "Tourne la /roue (×{target})",
+        "en": "Spin the /roue wheel (×{target})"
+      }
+    },
+    {
+      "key": "fusion",
+      "action": "fusion",
+      "emoji": "🔥",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 1,
+      "text": {
+        "fr": "Fais une /fusion",
+        "en": "Do a /fusion"
+      }
+    },
+    {
+      "key": "trade",
+      "action": "trade",
+      "emoji": "🤝",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 1,
+      "text": {
+        "fr": "Fais un échange avec /trade",
+        "en": "Trade with /trade"
+      }
+    },
+    {
+      "key": "hello",
+      "action": "messages",
+      "emoji": "👋",
+      "module": null,
+      "daily": 15,
+      "weekly": 0,
+      "text": {
+        "fr": "Dis bonjour : envoie {target} messages",
+        "en": "Say hi: send {target} messages"
+      }
+    },
+    {
+      "key": "chatter",
+      "action": "messages",
+      "emoji": "🗣️",
+      "module": null,
+      "daily": 60,
+      "weekly": 0,
+      "text": {
+        "fr": "Bavard du jour : envoie {target} messages",
+        "en": "Chatterbox: send {target} messages"
+      }
+    },
+    {
+      "key": "keyboard_marathon",
+      "action": "messages",
+      "emoji": "⌨️",
+      "module": null,
+      "daily": 0,
+      "weekly": 500,
+      "text": {
+        "fr": "Marathon du clavier : {target} messages cette semaine",
+        "en": "Keyboard marathon: {target} messages this week"
+      }
+    },
+    {
+      "key": "voice_hello",
+      "action": "voice",
+      "emoji": "📞",
+      "module": null,
+      "daily": 15,
+      "weekly": 0,
+      "text": {
+        "fr": "Passe faire un coucou en vocal ({target} min)",
+        "en": "Drop by in voice ({target} min)"
+      }
+    },
+    {
+      "key": "voice_night",
+      "action": "voice",
+      "emoji": "🌙",
+      "module": null,
+      "daily": 60,
+      "weekly": 0,
+      "text": {
+        "fr": "Soirée vocal : {target} minutes",
+        "en": "Voice night: {target} minutes"
+      }
+    },
+    {
+      "key": "voice_week",
+      "action": "voice",
+      "emoji": "🎧",
+      "module": null,
+      "daily": 0,
+      "weekly": 600,
+      "text": {
+        "fr": "{target} minutes en vocal cette semaine",
+        "en": "{target} minutes in voice this week"
+      }
+    },
+    {
+      "key": "quiz_one",
+      "action": "quiz",
+      "emoji": "💡",
+      "module": "games",
+      "daily": 1,
+      "weekly": 0,
+      "text": {
+        "fr": "Gagne un quiz",
+        "en": "Win a quiz"
+      }
+    },
+    {
+      "key": "quiz_brain",
+      "action": "quiz",
+      "emoji": "🔥",
+      "module": "games",
+      "daily": 4,
+      "weekly": 25,
+      "text": {
+        "fr": "Cerveau en ébullition : gagne {target} quiz",
+        "en": "Big brain: win {target} quizzes"
+      }
+    },
+    {
+      "key": "games_one",
+      "action": "games",
+      "emoji": "✊",
+      "module": "games",
+      "daily": 1,
+      "weekly": 0,
+      "text": {
+        "fr": "Gagne une partie de pierre-feuille-ciseaux ou de pendu",
+        "en": "Win a rock-paper-scissors or hangman game"
+      }
+    },
+    {
+      "key": "games_champion",
+      "action": "games",
+      "emoji": "🏅",
+      "module": "games",
+      "daily": 4,
+      "weekly": 20,
+      "text": {
+        "fr": "Champion des mini-jeux : gagne {target} parties de pierre-feuille-ciseaux ou de pendu",
+        "en": "Mini-game champion: win {target} rock-paper-scissors or hangman games"
+      }
+    },
+    {
+      "key": "blindtest_ear",
+      "action": "blindtest",
+      "emoji": "👂",
+      "module": "games",
+      "daily": 6,
+      "weekly": 30,
+      "text": {
+        "fr": "Oreille absolue : trouve {target} musiques au blind test",
+        "en": "Perfect pitch: guess {target} songs in the blind test"
+      }
+    },
+    {
+      "key": "casino_luck",
+      "action": "casino",
+      "emoji": "🍀",
+      "module": "economy",
+      "daily": 1,
+      "weekly": 0,
+      "text": {
+        "fr": "Tente ta chance : joue une partie avec mise",
+        "en": "Try your luck: play a game with a bet"
+      }
+    },
+    {
+      "key": "casino_high",
+      "action": "casino",
+      "emoji": "💸",
+      "module": "economy",
+      "daily": 6,
+      "weekly": 40,
+      "text": {
+        "fr": "Flambeur : joue {target} parties avec mise",
+        "en": "High roller: play {target} games with a bet"
+      }
+    },
+    {
+      "key": "roll_few",
+      "action": "roll",
+      "emoji": "🎲",
+      "module": "gacha",
+      "daily": 3,
+      "weekly": 0,
+      "text": {
+        "fr": "Fais {target} tirages /gacha",
+        "en": "Do {target} /gacha rolls"
+      }
+    },
+    {
+      "key": "roll_addict",
+      "action": "roll",
+      "emoji": "🌀",
+      "module": "gacha",
+      "daily": 10,
+      "weekly": 60,
+      "text": {
+        "fr": "Accro au gacha : fais {target} tirages",
+        "en": "Gacha addict: do {target} rolls"
+      }
+    },
+    {
+      "key": "card_collector",
+      "action": "card",
+      "emoji": "📚",
+      "module": "gacha",
+      "daily": 2,
+      "weekly": 10,
+      "text": {
+        "fr": "Collectionneur : obtiens {target} nouveaux persos",
+        "en": "Collector: get {target} new characters"
+      }
+    },
+    {
+      "key": "epic_hunter",
+      "action": "epic",
+      "emoji": "💜",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 2,
+      "text": {
+        "fr": "Chasseur de raretés : obtiens {target} persos Épiques ou mieux",
+        "en": "Rarity hunter: get {target} Epic characters or better"
+      }
+    },
+    {
+      "key": "daily_week",
+      "action": "daily",
+      "emoji": "🗓️",
+      "module": "economy",
+      "daily": 0,
+      "weekly": 7,
+      "text": {
+        "fr": "Pas un jour sans /daily : prends-le {target} fois",
+        "en": "Not a day without /daily: take it {target} times"
+      }
+    },
+    {
+      "key": "wheel_week",
+      "action": "wheel",
+      "emoji": "🎰",
+      "module": "economy",
+      "daily": 0,
+      "weekly": 7,
+      "text": {
+        "fr": "Tourne la /roue {target} fois cette semaine",
+        "en": "Spin the /roue wheel {target} times this week"
+      }
+    },
+    {
+      "key": "fusion_master",
+      "action": "fusion",
+      "emoji": "⚗️",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 2,
+      "text": {
+        "fr": "Alchimiste : fais {target} fusions",
+        "en": "Alchemist: do {target} fusions"
+      }
+    },
+    {
+      "key": "trader",
+      "action": "trade",
+      "emoji": "📦",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 3,
+      "text": {
+        "fr": "Marchand : fais {target} échanges avec /trade",
+        "en": "Merchant: make {target} trades with /trade"
+      }
+    }
+  ]
+}

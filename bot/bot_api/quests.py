@@ -6,9 +6,9 @@ GET /quests?guild=…&user=… → {enabled, rewards, periods: [{scope, endsAt, 
 from aiohttp import web
 
 from bot_api.keys import BOT
-from services.i18n import t
 from services.quests import current_quests
 from services.quests.catalog import target
+from services.quests.rewards import text
 
 routes = web.RouteTableDef()
 
@@ -31,7 +31,7 @@ async def quests(request: web.Request) -> web.Response:
             goal = target(quest, period.scope)
             done_count, done = progress.get((period.key, quest.key), (0, False))
             rows.append({"key": quest.key, "emoji": quest.emoji, "target": goal, "progress": done_count, "done": done,
-                         "label": {language: t(language, f"quests.q_{quest.key}", target=goal) for language in ("fr", "en")}})
+                         "label": {language: text(language, quest, period.scope) for language in ("fr", "en")}})
         periods.append({"scope": period.scope, "endsAt": period.ends.isoformat(), "quests": rows})
     rewards = await bot.guild_settings.options(guild_id, "quests")
     return web.json_response({"enabled": True, "rewards": rewards, "periods": periods})
