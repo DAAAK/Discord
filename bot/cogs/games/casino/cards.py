@@ -1,9 +1,8 @@
-"""Cartes à jouer du blackjack et du plus ou moins : tirées au hasard (paquet infini), affichées en texte."""
+"""Cartes à jouer du blackjack et du plus ou moins : tirées au hasard (paquet infini), affichées en texte (plus ou moins) ou dessinées (blackjack, services/images/playing_cards.py)."""
 import random
 
 RANKS = ("A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K")
 SUITS = ("♠", "♥", "♦", "♣")
-HIDDEN = "`🂠`"
 
 Card = tuple[int, str]  # (rang de 1 = As à 13 = Roi, couleur)
 
@@ -15,10 +14,6 @@ def draw() -> Card:
 def show(card: Card) -> str:
     """« `10♥` »"""
     return f"`{RANKS[card[0] - 1]}{card[1]}`"
-
-
-def show_hand(cards: list[Card], hidden: int = 0) -> str:
-    return " ".join([show(card) for card in cards] + [HIDDEN] * hidden)
 
 
 def hand_value(cards: list[Card]) -> int:

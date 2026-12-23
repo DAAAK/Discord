@@ -8,3 +8,10 @@ def test_words_follow_the_bot_language():
     for words in HANGMAN_WORDS.values():
         assert len(words) > 100 and all(word.isascii() and word.isalpha() and word.isupper() for word in words)
     assert "NARUTO" not in HANGMAN_WORDS["fr"] + HANGMAN_WORDS["en"]  # plus de persos d'anime
+
+
+def test_no_word_comes_back_before_all_the_others():
+    words = HANGMAN_WORDS["en"]
+    first = [random_word("en", 42) for _ in words]
+    assert sorted(first) == sorted(words)  # chaque mot une fois
+    assert random_word("en", 42) in words  # puis un nouveau paquet

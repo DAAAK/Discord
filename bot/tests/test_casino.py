@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from cogs.blindtest.answers import normalize
 from cogs.games.casino import slots
 from cogs.games.casino.blackjack_view import BlackjackView
-from cogs.games.casino.cards import hand_value
+from cogs.games.casino.cards import draw, hand_value
 from cogs.games.casino.higherlower_view import HigherLowerView, odds
 from cogs.games.cog import GamesCog
 from cogs.games.quiz.command import speed_points
@@ -169,4 +169,21 @@ def test_game_xp_follows_the_settings_and_the_daily_cap():
         settings["hangmanXp"] = 0
         assert await reward_game_xp(bot, member, "hangmanXp", None) == 0 and wallets.xp == {1: 120}
         assert await reward_game_xp(bot, SimpleNamespace(id=2), "quizXpHard", None) == 0  # hors serveur
+    asyncio.run(scenario())
+
+
+def test_blackjack_shows_real_cards_with_the_dealer_card_hidden():
+    from PIL import Image
+
+    async def scenario():
+        log = []
+        view = BlackjackView(GamesCog(fake_bot(Wallets(u1=100))), player(1, log), 50, OPTIONS, "fr")
+        view.hand, view.dealer = [(5, "♠"), (6, "♥")], [(10, "♣"), (7, "♦")]
+        assert view.embed().image.url == "attachment://blackjack.png"
+        hidden = Image.open(view.files()[0].fp)
+        view.done = True
+        shown = Image.open(view.files()[0].fp)
+        assert hidden.size == shown.size and hidden.tobytes() != shown.tobytes()  # la carte cachée est retournée
+        view.hand += [draw() for _ in range(5)]  # 7 cartes : la table s'élargit
+        assert Image.open(view.files()[0].fp).width > shown.width
     asyncio.run(scenario())

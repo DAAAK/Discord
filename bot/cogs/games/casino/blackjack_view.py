@@ -1,13 +1,16 @@
-"""Partie de blackjack : Tirer, Rester ou Doubler ; le croupier tire jusqu'à 17."""
+"""Partie de blackjack : Tirer, Rester ou Doubler ; le croupier tire jusqu'à 17. Les cartes sont dessinées
+(services/images/playing_cards.py) : l'image de la table est refaite à chaque carte posée."""
 import discord
 
 from services.economy import coins
 from services.i18n import t
+from services.images.playing_cards import blackjack_table
 
 from .base import CasinoView
-from .cards import draw, hand_value, show_hand
+from .cards import draw, hand_value
 
 DEALER_STANDS = 17
+IMAGE = "blackjack.png"
 
 
 class BlackjackView(CasinoView):
@@ -20,15 +23,21 @@ class BlackjackView(CasinoView):
         self.double_button = self.button(t(language, "games.bj_double"), discord.ButtonStyle.success, self.double, "💰")
 
     def embed(self, result: str | None = None) -> discord.Embed:
-        dealer = show_hand(self.dealer) if self.done else show_hand(self.dealer[:1], hidden=1)
-        dealer_value = hand_value(self.dealer) if self.done else "?"
         embed = discord.Embed(title="🃏 Blackjack", color=0x2ECC71,
                               description=t(self.language, "games.bj_bet", amount=coins(self.bet, self.options)))
-        embed.add_field(name=t(self.language, "games.bj_you", value=hand_value(self.hand)), value=show_hand(self.hand))
-        embed.add_field(name=t(self.language, "games.bj_dealer", value=dealer_value), value=dealer)
+        embed.set_image(url=f"attachment://{IMAGE}")
         if result:
             embed.description += f"\n\n{result}"
         return embed
+
+    def files(self) -> list[discord.File]:
+        """La table : la 2e carte du croupier reste face cachée jusqu'à la fin."""
+        dealer = self.dealer if self.done else self.dealer[:1]
+        dealer_value = hand_value(self.dealer) if self.done else "?"
+        image = blackjack_table(dealer, 0 if self.done else 1, self.hand,
+                                t(self.language, "games.bj_dealer", value=dealer_value),
+                                t(self.language, "games.bj_you", value=hand_value(self.hand)))
+        return [discord.File(image, filename=IMAGE)]
 
     async def hit(self, interaction: discord.Interaction | None) -> None:
         self.hand.append(draw())

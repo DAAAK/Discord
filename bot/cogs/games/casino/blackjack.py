@@ -21,7 +21,7 @@ class BlackjackCommand:
 
         language = await self.bot.guild_settings.language(interaction.guild_id)
         view = BlackjackView(self, interaction, mise, options, language)
-        await interaction.response.send_message(embed=view.embed(), view=view)
+        await interaction.response.send_message(embed=view.embed(), view=view, files=view.files())
         view.message = await interaction.original_response()
 
         if hand_value(view.hand) == 21:  # blackjack d'entrée : la partie est déjà jouée

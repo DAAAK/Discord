@@ -38,11 +38,13 @@ class CasinoView(discord.ui.View):
 
     async def show(self, interaction: discord.Interaction | None, embed: discord.Embed, view) -> None:
         """Met le message à jour : par la réponse au clic, ou directement (fin sans clic)."""
+        files = self.files()
+        extra = {"attachments": files} if files else {}  # image refaite à chaque coup (cartes du blackjack)
         if interaction is not None:
-            await interaction.response.edit_message(embed=embed, view=view)
+            await interaction.response.edit_message(embed=embed, view=view, **extra)
         elif self.message is not None:
             try:
-                await self.message.edit(embed=embed, view=view)
+                await self.message.edit(embed=embed, view=view, **extra)
             except discord.HTTPException:
                 pass
 
@@ -60,3 +62,7 @@ class CasinoView(discord.ui.View):
 
     def embed(self, result: str | None = None) -> discord.Embed:
         raise NotImplementedError
+
+    def files(self) -> list[discord.File]:
+        """Images jointes au message (aucune par défaut)."""
+        return []

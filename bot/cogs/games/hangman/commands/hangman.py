@@ -49,7 +49,7 @@ class HangmanCommands:
                 )
             return
 
-        word = random_word(await self.bot.guild_settings.language(interaction.guild_id))
+        word = random_word(await self.bot.guild_settings.language(interaction.guild_id), interaction.guild_id)
 
         game = HangmanGame(
             word=word,
