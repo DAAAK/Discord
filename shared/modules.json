@@ -269,6 +269,17 @@
       "channel": null
     },
     {
+      "key": "quests",
+      "label": "Quêtes",
+      "emoji": "🎯",
+      "description": "3 quêtes du jour et 3 de la semaine (messages, vocal, jeux, gacha…) qui rapportent pièces et XP : /quetes",
+      "cogs": [
+        "QuestsCog"
+      ],
+      "permissions": [],
+      "channel": "Salon des quêtes"
+    },
+    {
       "key": "roles",
       "label": "Rôles",
       "emoji": "🏷️",
@@ -389,6 +400,13 @@
       "godSadida": 20,
       "godSacrieur": 15,
       "godPandawa": 20
+    },
+    "quests": {
+      "dailyCoins": 50,
+      "dailyXp": 50,
+      "weeklyCoins": 300,
+      "weeklyXp": 250,
+      "bonusCoins": 100
     }
   },
   "placeholders": {
@@ -468,6 +486,10 @@
         "krosmoz": {
           "label": "Krosmoz",
           "description": "Dofus / Wakfu universe: /dieu (the Twelve and their bonuses) and Rubilax, who answers when called"
+        },
+        "quests": {
+          "label": "Quests",
+          "description": "3 daily and 3 weekly quests (messages, voice, games, gacha…) that give coins and XP: /quetes"
         }
       },
       "options": {

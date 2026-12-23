@@ -3,16 +3,16 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../core/api.service';
 import { I18n, TranslatePipe } from '../../core/i18n';
-import { GachaRarity, ServerInfo } from '../../core/models';
+import { GachaRarity, ServerInfo, ServerQuests } from '../../core/models';
 import { BestPage } from '../best/best';
 import { KINDS } from '../server/economy/economy';
 import { GODS } from '../server/krosmoz/krosmoz';
 
-type Tab = 'cards' | 'gacha' | 'shop' | 'levels' | 'gods';
+type Tab = 'cards' | 'gacha' | 'shop' | 'levels' | 'gods' | 'quests';
 
 /**
  * « Infos du serveur » pour tous ses membres, en lecture seule : cartes du gacha, raretés et classements,
- * boutique et plus riches, récompenses de niveau et bonus des dieux. Les admins règlent tout ça dans la gestion du serveur ;
+ * boutique et plus riches, récompenses de niveau, bonus des dieux et quêtes (avec l'avancée du membre). Les admins règlent tout ça dans la gestion du serveur ;
  * un onglet n'apparaît que si son module est actif. L'onglet ouvert est dans l'adresse (?tab=…) pour le partager.
  */
 @Component({
@@ -40,6 +40,7 @@ export class InfoPage {
     if (info.shop) tabs.push({ key: 'shop', label: '💰 Économie' });
     if (info.levelRoles) tabs.push({ key: 'levels', label: '🎖️ Niveaux' });
     if (info.gods) tabs.push({ key: 'gods', label: '🙏 Dieux' });
+    if (info.quests) tabs.push({ key: 'quests', label: '🎯 Quêtes' });
     return tabs;
   });
   protected readonly current = computed(() => {
@@ -70,6 +71,23 @@ export class InfoPage {
   /** « ⚪ 1 · 🔵 3 · … » : points de chaque rareté */
   protected pointsText(): string {
     return (this.info()?.gacha?.rarities ?? []).map((r) => `${r.emoji} ${r.points ?? 1}`).join(' · ');
+  }
+
+  /** Les quêtes, ou null si le bot ne répond pas */
+  protected quests(info: ServerInfo): ServerQuests | null {
+    return info.quests && 'periods' in info.quests ? info.quests : null;
+  }
+
+  protected percent(progress: number, target: number): number {
+    return target ? Math.min(100, Math.round((progress * 100) / target)) : 100;
+  }
+
+  protected questLabel(label: { fr: string; en: string }): string {
+    return this.i18n.language() === 'en' ? label.en : label.fr;
+  }
+
+  protected when(iso: string): string {
+    return new Date(iso).toLocaleString(this.i18n.locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' });
   }
 
   protected kind(kind: string): string {

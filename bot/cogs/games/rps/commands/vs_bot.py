@@ -38,7 +38,8 @@ class RPSVsBot:
             result += ("\n" + xp_text(language, xp)) if xp else ""
         if bet:
             result += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, bet,
-                                              OUTCOMES[winner], options, language, power="rps")
+                                              OUTCOMES[winner], options, language, power="rps",
+                                              channel=getattr(interaction, "channel", None))
         elif winner == "challenger":
             gained, economy = await reward_game(self.bot, interaction.user, "rpsWin")
             won = game_gain_text(language, gained, economy, "rpsWin")

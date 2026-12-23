@@ -2,6 +2,7 @@
 import discord
 
 from services.i18n import t
+from services.quests import track
 
 from .rarity import BY_KEY
 from .trio import safe_check_trios
@@ -57,6 +58,7 @@ class TradeView(discord.ui.View):
             await self._close(interaction, t(self.language, "gacha.trade_done"), 0x2ECC71)
             for member in (self.proposer, self.target):  # l'échange peut compléter un trio
                 await safe_check_trios(self.bot, member, interaction.channel)
+                await track(self.bot, self.guild_id, member.id, "trade", 1, interaction.channel)
         else:
             await self._close(interaction, t(self.language, "gacha.trade_failed"), 0xE74C3C)
 

@@ -299,6 +299,23 @@ Nothing to add by hand: a new command appears in `/help` and on the website as s
 | `services/bets.py` | `settle_bet` and `pay_back` (moved from `services/economy.py`): end of games with a bet, with the Ecaflip / Iop / Sacrieur bonus and a possible Rubilax comment on a loss. |
 | `services/rubilax.py` | Rubilax's lines (fr / en): `called_line` and `failure_quip` (chance `rubilaxChance` % after a quiz nobody found or a lost bet). |
 
+### `cogs/quests/` – daily and weekly quests (module Quêtes)
+
+| File | Role |
+|---|---|
+| `cog.py` | Counts messages (one every 15 s per member at most) and voice minutes (every 5 min, not bots, not the AFK channel, not deafened members). Prunes old progress once a day. |
+| `command.py` | `/quetes [membre]`: today's and this week's quests with progress bars, reset times and rewards. |
+
+The logic lives in `services/quests/`:
+
+| File | Role |
+|---|---|
+| `catalog.py` | The 13 possible quests (key, emoji, module needed, daily and weekly goals), Paris-time periods (`d:2026-12-23`, `w:2026-W52`) and `pick`: 3 daily + 3 weekly quests, the same for the whole server (seeded by server and period), only from enabled modules. |
+| `tracker.py` | `track(bot, guild_id, user_id, quest_key, amount, channel)`: called by games (`services/xp/games.reward_game_xp`), casino (`services/bets`), gacha (roll, new card, Epic+, fusion, trade), `/daily` and `/roue`. Never raises. |
+| `rewards.py` | Coins (Economy on) and XP (XP on) set on the site, the once-a-day bonus for all 3 daily quests, announcement in the quests channel (or where the quest was finished). |
+
+Progress is in `QuestProgress` (`repositories/quests.py`: `advance_quest` completes a quest only once, even with concurrent calls). The site reads the quests through the bot API `GET /quests`.
+
 ### `cogs/clips/` – Medal clips (module Clips)
 Post Medal clips in the clips channel (module and channel chosen in the website's General tab). Two ways:
 `/clip lien debut fin [titre]` (a part of a shared Medal clip), or automatically: `tools/medal-watcher` on the member's PC watches Medal's clips folder, cuts each new recording (its last 30 s: a Medal clip ends when the key is pressed, right after the action) and sends it to the website (`POST /api/clips/upload` with a personal key).

@@ -2,11 +2,12 @@ import discord
 from discord import app_commands
 
 from services.i18n import t
+from services.quests import track
 from utils.checks import channel_only
 
 from .anilist import Character
 from .paid import SkipCooldownView
-from .rarity import Rarity, roll_rarity
+from .rarity import BY_KEY, RARITIES, Rarity, roll_rarity
 from .trio import safe_check_trios
 
 
@@ -78,6 +79,9 @@ class GachaRollCommand:
         options = await self.bot.guild_settings.options(member.guild.id, "gacha")
         xp = await give_xp(self.bot, member, options.get(f"xp{rarity.key.capitalize()}", rarity.xp), channel)
         await safe_check_trios(self.bot, member, channel)  # un nouveau perso peut compléter un trio
+        await track(self.bot, member.guild.id, member.id, "card", 1, channel)  # quêtes : nouveau perso
+        if RARITIES.index(rarity) <= RARITIES.index(BY_KEY["epic"]):
+            await track(self.bot, member.guild.id, member.id, "epic", 1, channel)
         return xp
 
 

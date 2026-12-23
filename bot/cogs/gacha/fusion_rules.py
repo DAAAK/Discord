@@ -2,6 +2,7 @@
 import discord
 
 from services.i18n import t
+from services.quests import track
 
 from .draw import card_data
 from .rarity import RARITIES, Rarity
@@ -31,6 +32,7 @@ async def fuse(cog, interaction: discord.Interaction, source: Rarity, cards: lis
 
     character, rank = picked
     xp = await cog._reward(member, target, interaction.channel)
+    await track(cog.bot, member.guild.id, member.id, "fusion", 1, interaction.channel)
     await interaction.edit_original_response(content=t(language, "gacha.fusion_ok"))
     intro = t(language, "gacha.fusion_done", user=member.mention, cost=FUSION_COST,
               source=f"{source.emoji} {source.name(language)}", target=f"{target.emoji} {target.name(language)}")

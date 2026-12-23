@@ -47,7 +47,7 @@ class CoinflipCommands:
         if mise:
             outcome = "win" if won else "lose"
             description += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, mise, outcome,
-                                                   options, language)
+                                                   options, language, channel=getattr(interaction, "channel", None))
 
         embed = discord.Embed(title="🪙 Coin Flip", description=description, color=discord.Color.gold())
         view = await ReplayView.create(self, self.coinflip, interaction.guild_id, choix=choix, mise=mise)

@@ -232,6 +232,17 @@ export interface ServerInfo {
   levelRoles: { level: number; name: string; color: string | null }[] | null;
   /** godIop, godCra… : bonus en % */
   gods: Record<string, number> | null;
+  /** Quêtes du jour et de la semaine avec l'avancée du membre connecté ; unavailable : le bot ne répond pas */
+  quests: ServerQuests | { unavailable: true } | null;
+}
+
+export interface ServerQuests {
+  rewards: { dailyCoins: number; dailyXp: number; weeklyCoins: number; weeklyXp: number; bonusCoins: number };
+  periods: {
+    scope: 'daily' | 'weekly';
+    endsAt: string;
+    quests: { key: string; emoji: string; target: number; progress: number; done: boolean; label: { fr: string; en: string } }[];
+  }[];
 }
 
 /** Une vente du marché gacha */

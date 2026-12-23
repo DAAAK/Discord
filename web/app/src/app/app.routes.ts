@@ -48,6 +48,7 @@ export const routes: Routes = [
       { path: 'stats', loadComponent: () => import('./pages/server/stats/stats').then((m) => m.StatsTab) },
       { path: 'gacha', loadComponent: () => import('./pages/server/gacha/gacha').then((m) => m.GachaTab) },
       { path: 'krosmoz', loadComponent: () => import('./pages/server/krosmoz/krosmoz').then((m) => m.KrosmozTab) },
+      { path: 'quests', loadComponent: () => import('./pages/server/quests/quests').then((m) => m.QuestsTab) },
       { path: 'economy', loadComponent: () => import('./pages/server/economy/economy').then((m) => m.EconomyTab) },
       { path: 'music', loadComponent: () => import('./pages/server/music/music').then((m) => m.MusicTab) },
       { path: 'content', loadComponent: () => import('./pages/server/content/content').then((m) => m.ContentTab) },

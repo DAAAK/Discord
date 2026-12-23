@@ -71,6 +71,11 @@ function fakeBot(url: URL, init: RequestInit) {
       { rank: page * size + 3, id: 54, name: "Levi", anime: "SNK", image: null, url: null, rarity: "mythic", owner: null },
     ] });
   }
+  if (url.pathname === "/quests") {
+    return json({ enabled: true, rewards: { dailyCoins: 50 }, periods: [
+      { scope: "daily", endsAt: "2026-12-24T00:00:00+01:00", quests: [{ key: "messages", emoji: "💬", target: 30, progress: 4, done: false, label: { fr: "Envoie 30 messages", en: "Send 30 messages" } }] },
+    ], user: url.searchParams.get("user") });
+  }
   if (url.pathname === "/gacha/search") {
     return json({ loaded: 5000, total: 5000, cards: [
       { rank: 7, id: 55, name: "Zoro Roronoa", anime: url.searchParams.get("q"), image: null, url: null, rarity: "mythic", owner: "42" },
@@ -604,6 +609,10 @@ test("infos du serveur : raretés, classements, boutique, récompenses et dieux 
   assert.deepEqual(body.levelRoles.find((r: any) => r.level === 7), { level: 7, name: "Membre", color: null });
   assert.equal(body.gods.godIop, 40);
   assert.equal(body.gods.changeDays, undefined);
+  assert.equal(body.quests.periods[0].quests[0].progress, 4);
+  assert.equal(body.quests.user, "42"); // l'avancée du membre connecté
+  assert.equal((await call(`${G}/options/quests`, "PUT", { dailyCoins: -1 })).status, 400);
+  assert.equal((await call(`${G}/options/quests`, "PUT", { dailyCoins: 80 })).body.dailyCoins, 80);
 
   assert.equal((await call("/api/info/abc")).status, 403);
   assert.equal((await realFetch(`${base}/api/info/1`)).status, 401);

@@ -9,3 +9,10 @@
 .price { font-weight: 700; margin-top: auto; }
 .role { font-weight: 600; }
 tr.off { opacity: .5; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.quest { margin-bottom: 14px; }
+.quest-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.quest.done .quest-head span { text-decoration: line-through; opacity: .7; }
+.progress { height: 8px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--accent); }
+.quest.done .progress span { background: var(--ok, #3ba55d); }

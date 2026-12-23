@@ -59,6 +59,13 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     godSacrieur: { type: "int", min: 0, max: 90 },
     godPandawa: { type: "int", min: 0, max: 200 },
   },
+  quests: {
+    dailyCoins: { type: "int", min: 0, max: 1_000_000 },
+    dailyXp: { type: "int", min: 0, max: 100_000 },
+    weeklyCoins: { type: "int", min: 0, max: 1_000_000 },
+    weeklyXp: { type: "int", min: 0, max: 100_000 },
+    bonusCoins: { type: "int", min: 0, max: 1_000_000 },
+  },
   gacha: {
     cooldownMinutes: { type: "int", min: 5, max: 1440 },
     rollsPerCooldown: { type: "int", min: 1, max: 50 },

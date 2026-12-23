@@ -190,6 +190,39 @@
       </section>
     }
 
+    @case ('quests') {
+      @if (quests(d); as q) {
+        <div class="columns">
+          @for (p of q.periods; track p.scope) {
+            <section class="panel">
+              <h2>{{ (p.scope === 'daily' ? '📅 Quêtes du jour' : '🗓️ Quêtes de la semaine') | t }}</h2>
+              <p class="muted">{{ 'Nouvelles quêtes : {when}' | t: { when: when(p.endsAt) } }}</p>
+              @for (quest of p.quests; track quest.key) {
+                <div class="quest" [class.done]="quest.done">
+                  <div class="quest-head">
+                    <span>{{ quest.done ? '✅' : quest.emoji }} {{ questLabel(quest.label) }}</span>
+                    <strong>{{ quest.progress }}/{{ quest.target }}</strong>
+                  </div>
+                  <div class="progress"><span [style.width.%]="percent(quest.progress, quest.target)"></span></div>
+                </div>
+              }
+            </section>
+          }
+        </div>
+        <section class="panel spaced">
+          <h2>{{ '🎁 Récompenses' | t }}</h2>
+          <p>{{ 'Chaque quête du jour : {coins} pièces et {xp} XP.' | t: { coins: q.rewards.dailyCoins, xp: q.rewards.dailyXp } }}</p>
+          @if (q.rewards.bonusCoins) {
+            <p>{{ 'Les 3 quêtes du jour : {coins} pièces en plus.' | t: { coins: q.rewards.bonusCoins } }}</p>
+          }
+          <p>{{ 'Chaque quête de la semaine : {coins} pièces et {xp} XP.' | t: { coins: q.rewards.weeklyCoins, xp: q.rewards.weeklyXp } }}</p>
+          <p class="muted">{{ 'Sur Discord : /quetes. Les pièces et l’XP ne sont données que si les modules Économie et XP sont actifs.' | t }}</p>
+        </section>
+      } @else {
+        <p class="badge danger">{{ 'Le bot ne répond pas, réessaie dans un instant' | t }}</p>
+      }
+    }
+
     @case ('gods') {
       <section class="panel">
         <h2>{{ '🙏 Les Douze' | t }}</h2>

@@ -79,7 +79,7 @@ class SlotsCommand:
 
         await asyncio.sleep(FRAME_SECONDS)
         line = await pay_back(self.bot, interaction.guild_id, interaction.user.id, mise, int(mise * multiplier(reels, options)),
-                              options, language)
+                              options, language, getattr(interaction, "channel", None))
         embed.description = f"{frame(reels, 3)}\n\n{result_text(language, reels, options)}\n{line}"
         replay = await ReplayView.create(self, self.slots, interaction.guild_id, mise=mise)
         replay.message = await _edit(interaction, embed, replay)

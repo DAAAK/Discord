@@ -5,6 +5,7 @@ import discord
 from services.economy import coins, economy_options
 from services.gods import with_bonus
 from services.i18n import t
+from services.quests import track
 
 from .claim import PRIORITY_SECONDS, ClaimButton, claim_cooldown
 from .rarity import Rarity
@@ -24,6 +25,7 @@ class GachaClaimMixin:
             return False
 
         character, rank = picked
+        await track(self.bot, guild_id, roller.id, "roll", 1, getattr(interaction, "channel", None))
         owner = await self.bot.database.gacha_owner(guild_id, character.id)
         if owner is not None:
             lines = [t(language, "gacha.owned_by", user=f"<@{owner}>")] + await self._taken_coins(roller, owner, language)

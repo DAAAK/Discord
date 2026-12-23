@@ -40,7 +40,7 @@ class DiceCommands:
             outcome = "win" if result > bot_result else "draw" if result == bot_result else "lose"
             description += "\n" + t(language, "games.dice_bot", result=bot_result)
             description += "\n" + await settle_bet(self.bot, interaction.guild_id, interaction.user.id, mise, outcome,
-                                                   options, language)
+                                                   options, language, channel=getattr(interaction, "channel", None))
 
         embed = discord.Embed(title="🎲 Dice", description=description, color=discord.Color.blue())
         view = await ReplayView.create(self, self.dice, interaction.guild_id, sides=sides, mise=mise)

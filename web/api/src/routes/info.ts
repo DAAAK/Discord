@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { isMemberOf, requireLogin } from "../access.js";
+import { BotUnavailable, botJson } from "../bot-api.js";
 import { economyCurrency, getEconomyOverview, getShopItems } from "../db/economy.js";
 import { getGachaCollectors, getGachaTrioRanking, getGachaValueRanking } from "../db/gacha.js";
 import { getModuleOptions } from "../db/options.js";
@@ -11,7 +12,8 @@ import { GACHA } from "./guild/gacha.js";
 
 /**
  * « Infos du serveur » pour ses membres, en lecture seule : ce que les admins règlent et que les membres
- * doivent connaître (raretés et classements du gacha, boutique et plus riches, récompenses de niveau, bonus des dieux).
+ * doivent connaître (raretés et classements du gacha, boutique et plus riches, récompenses de niveau, bonus des dieux,
+ * quêtes du jour et de la semaine avec l'avancée du membre connecté).
  * Une section vaut null quand son module est désactivé.
  */
 export const infoRouter = Router();
@@ -35,11 +37,12 @@ infoRouter.get("/:guildId", async (req, res) => {
   const modules = settings?.modules ?? null;
   const on = (module: string) => !modules || modules.includes(module);
 
-  const [gacha, shop, levels, gods] = await Promise.all([
+  const [gacha, shop, levels, gods, quests] = await Promise.all([
     on("gacha") ? gachaInfo(guildId) : null,
     on("economy") ? shopInfo(guildId, modules) : null,
     on("xp") && on("roles") ? getLevelRoles(guildId) : null,
     on("krosmoz") ? godsInfo(guildId) : null,
+    on("quests") ? questsInfo(guildId, req.session.user!.id) : null,
   ]);
   const roles = new Map(server.roles.map((role) => [role.id, role]));
 
@@ -54,8 +57,20 @@ infoRouter.get("/:guildId", async (req, res) => {
         return { level: reward.level, name: role.name, color: role.color ? `#${role.color.toString(16).padStart(6, "0")}` : null };
       }) ?? null,
     gods,
+    quests,
   });
 });
+
+/** Quêtes du jour et de la semaine (le bot les tire) ; { unavailable: true } si le bot ne répond pas. */
+async function questsInfo(guildId: string, userId: string) {
+  try {
+    const { status, body } = await botJson<{ enabled: boolean }>("/quests", { guild: guildId, user: userId });
+    return status === 200 && body.enabled ? body : null;
+  } catch (error) {
+    if (!(error instanceof BotUnavailable)) throw error;
+    return { unavailable: true };
+  }
+}
 
 async function gachaInfo(guildId: string) {
   const [options, collectors, value, trios] = await Promise.all([

@@ -6,6 +6,7 @@ from discord import app_commands
 from services.economy import economy_options
 from services.gods import with_bonus
 from services.i18n import t
+from services.quests import track
 from services.images.wheel_image import FRAME_MS, FRAMES, wheel_gif
 
 from .prizes import WHEEL, give_coins, give_item, spin_wheel, wheel_coins, wheel_labels
@@ -53,3 +54,4 @@ class WheelCommand:
         embed.set_image(url="attachment://roue.png")  # la roue arrêtée (le GIF ne reboucle pas)
         embed.set_footer(text=t(language, "economy.wheel_free" if free else "economy.wheel_bought", count=spins_left))
         await interaction.edit_original_response(embed=embed, attachments=[discord.File(still, "roue.png")])
+        await track(self.bot, guild_id, member.id, "wheel", 1, interaction.channel)

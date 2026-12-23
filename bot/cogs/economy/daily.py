@@ -4,6 +4,7 @@ from discord import app_commands
 from services.economy import coins
 from services.gods import god_bonus, god_line
 from services.i18n import t
+from services.quests import track
 
 
 class DailyCommand:
@@ -46,3 +47,4 @@ class DailyCommand:
                                     max=options["streakMax"]))
 
         await interaction.response.send_message(embed=embed)
+        await track(self.bot, guild_id, member.id, "daily", 1, interaction.channel)

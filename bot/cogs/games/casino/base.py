@@ -53,7 +53,7 @@ class CasinoView(discord.ui.View):
         self.done = True
         self.stop()
         line = await pay_back(self.cog.bot, self.guild_id, self.player.id, self.bet, returned, self.options,
-                              self.language)
+                              self.language, self.message.channel if self.message else None)
         replay = await ReplayView.create(self.cog, command, self.guild_id, mise=self.first_bet)
         await self.show(interaction, self.embed(f"{result}\n{line}"), replay)
         replay.message = self.message

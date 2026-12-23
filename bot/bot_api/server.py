@@ -4,7 +4,7 @@ from aiohttp import web
 from discord.ext import commands
 
 import config
-from bot_api import clips, gacha, gacha_best, health, music, previews, resets
+from bot_api import clips, gacha, gacha_best, health, music, previews, quests, resets
 from bot_api.keys import BOT
 
 
@@ -30,7 +30,7 @@ def build_app(bot: commands.Bot) -> web.Application:
     app = web.Application(middlewares=[require_token])
     app[BOT] = bot
     app.add_routes([*health.routes, *previews.routes, *music.routes, *resets.routes, *clips.routes, *gacha.routes,
-                    *gacha_best.routes])
+                    *gacha_best.routes, *quests.routes])
 
     return app
 

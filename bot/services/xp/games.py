@@ -4,12 +4,19 @@ import discord
 
 from services.gods import with_bonus
 from services.i18n import t
+from services.quests import track
+
+# Quête avancée par chaque victoire (ou bonne réponse au blind test), même sans le module XP
+QUEST_OF = {"rpsXp": "games", "hangmanXp": "games", "blindtestXp": "blindtest", "quizXpEasy": "quiz",
+            "quizXpNormal": "quiz", "quizXpHard": "quiz", "emojiXp": "quiz", "anagramXp": "quiz", "spellXp": "quiz"}
 
 
 async def reward_game_xp(bot, member: discord.Member, key: str, channel, count: int = 1) -> int:
     """Donne l'XP du réglage `key` (× `count`) sans dépasser le plafond du jour, annonce le passage
     de niveau dans `channel`. Retourne l'XP donnée (0 : module XP désactivé, montant 0 ou plafond atteint)."""
     guild = getattr(member, "guild", None)
+    if guild is not None and key in QUEST_OF:
+        await track(bot, guild.id, member.id, QUEST_OF[key], 1, channel)
     if guild is None or not await bot.guild_settings.is_enabled(guild.id, "xp"):
         return 0
     guild_id = guild.id

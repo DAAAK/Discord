@@ -25,6 +25,7 @@ from database.repositories.options import GuildOptionsRepository
 from database.repositories.perks import PerksRepository
 from database.repositories.perks_more import PerksMoreRepository
 from database.repositories.shop import ShopRepository
+from database.repositories.quests import QuestsRepository
 from database.repositories.playlists import (
     GuildPlaylistRepository,
     PlaylistBulkTrackRepository,
@@ -79,6 +80,7 @@ class Database(
     GachaFusionRepository,
     GachaClaimsRepository,
     GachaRankingRepository,
+    QuestsRepository,
     ActivityRepository,
     EconomyRepository,
     EconomyGamesRepository,
