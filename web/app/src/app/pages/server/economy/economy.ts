@@ -20,22 +20,22 @@ const GAINS: NumberField[] = [
 
 /** Pièces gagnées à chaque jeu (sans mise), comptées dans le plafond du jour */
 const GAMES: NumberField[] = [
-  { key: 'hangmanWin', label: 'Pendu gagné', hint: '/hangman : pour celui qui trouve le mot.', min: 0 },
-  { key: 'rpsWin', label: 'Pierre-feuille-ciseaux gagné', hint: '/rps sans mise, contre le bot ou en duel.', min: 0 },
-  { key: 'quizWin', label: 'Quiz perso trouvé', hint: '/quiz-perso, multiplié par le bonus de rapidité.', min: 0 },
+  { key: 'hangmanWin', label: 'Pendu gagné', hint: '/pendu : pour celui qui trouve le mot.', min: 0 },
+  { key: 'rpsWin', label: 'Pierre-feuille-ciseaux gagné', hint: '/chifoumi sans mise, contre le bot ou en duel.', min: 0 },
+  { key: 'quizWin', label: 'Quiz perso trouvé', hint: '/perso, multiplié par le bonus de rapidité.', min: 0 },
   { key: 'quizSpeedBonus', label: 'Bonus de rapidité du quiz perso', hint: 'Multiplicateur si trouvé à la 1re image, un de moins à chaque image (XP aussi). 1 = pas de bonus.', min: 1, max: 5 },
-  { key: 'emojiWin', label: 'Quiz emoji trouvé', hint: '/quiz-emoji', min: 0 },
+  { key: 'emojiWin', label: 'Quiz emoji trouvé', hint: '/emoji', min: 0 },
   { key: 'anagramWin', label: 'Anagramme trouvée', hint: '/anagramme', min: 0 },
-  { key: 'spellWin', label: 'Sort deviné', hint: '/devine-sort (Dofus ou Wakfu)', min: 0 },
+  { key: 'spellWin', label: 'Sort deviné', hint: '/sort (Dofus ou Wakfu)', min: 0 },
   { key: 'blindtestPoint', label: 'Point au blind test', hint: 'Par point, versé à la fin de la partie.', min: 0 },
 ];
 
 /** Gains des jeux de casino (avec mise) */
 const CASINO: NumberField[] = [
   { key: 'blackjackBonus', label: "Blackjack d'entrée (%)", hint: '/blackjack : 250 = la mise ×2,5 rendue. Victoire normale : ×2.', min: 200, max: 500 },
-  { key: 'slotsJackpot', label: 'Jackpot 💎 de la machine à sous (×)', hint: '/slots : trois 💎. Les autres symboles : ×2 à ×10.', min: 2, max: 1000 },
+  { key: 'slotsJackpot', label: 'Jackpot 💎 de la machine à sous (×)', hint: '/machine : trois 💎. Les autres symboles : ×2 à ×10.', min: 2, max: 1000 },
   { key: 'slotsPair', label: 'Paire à la machine à sous (%)', hint: '150 = la mise ×1,5 rendue. Au-delà d’environ 170, les joueurs gagnent plus qu’ils ne misent sur la durée.', min: 100, max: 1000 },
-  { key: 'higherLowerEdge', label: 'Avantage du bot au plus ou moins (%)', hint: '/higherlower : retenu à chaque bonne réponse. 0 = jeu équitable.', min: 0, max: 50 },
+  { key: 'higherLowerEdge', label: 'Avantage du bot au plus ou moins (%)', hint: '/plusoumoins : retenu à chaque bonne réponse. 0 = jeu équitable.', min: 0, max: 50 },
 ];
 
 /** /roue (un tour gratuit par jour) et coffres sauvages */
@@ -48,9 +48,9 @@ const BONUS: NumberField[] = [
 ];
 
 const SPENDING: NumberField[] = [
-  { key: 'maxBet', label: 'Mise maximale', hint: '/blackjack, /slots, /higherlower ; /coinflip, /dice, /rps avec l’option mise.', min: 1 },
+  { key: 'maxBet', label: 'Mise maximale', hint: '/blackjack, /machine, /plusoumoins ; /pileface, /de, /chifoumi avec l’option mise.', min: 1 },
   { key: 'gachaSkipPrice', label: 'Tirer sans attendre (gacha)', hint: 'Un tirage en plus quand un membre n’en a plus. 0 = désactivé.', min: 0 },
-  { key: 'gachaPremiumPrice', label: 'Tirage premium (gacha)', hint: '/gacha-premium : Rare ou mieux garanti. 0 = désactivé.', min: 0 },
+  { key: 'gachaPremiumPrice', label: 'Tirage premium (gacha)', hint: '/premium : Rare ou mieux garanti. 0 = désactivé.', min: 0 },
 ];
 
 /** Types d'articles : ce que le bot donne tout seul à l'achat */
@@ -60,13 +60,13 @@ export const KINDS: { kind: ItemKind; label: string; hint: string }[] = [
   { kind: 'gacha', label: '🎴 Tirage gacha garanti', hint: 'Un perso tiré tout de suite, de la rareté choisie ou mieux.' },
   { kind: 'streak_shield', label: '🛡️ Bouclier de série', hint: 'Sauve la série du /daily si le membre oublie un jour.' },
   { kind: 'color', label: '🎨 Couleur de pseudo', hint: 'Le membre choisit sa couleur : le bot crée son rôle de couleur personnel.' },
-  { kind: 'crime', label: '🤠 Crime sur l’affiche WANTED', hint: 'Le membre écrit son crime, affiché sur sa carte /profile. /reset-crime pour l’effacer.' },
+  { kind: 'crime', label: '🤠 Crime sur l’affiche WANTED', hint: 'Le membre écrit son crime, affiché sur sa carte /profil. /crime pour l’effacer.' },
   { kind: 'mystery_box', label: '🎁 Coffre mystère', hint: 'Au hasard : pièces (30 à 200 % du prix), XP, perso, bouclier… ou le jackpot (5 fois le prix, 5 % de chance).' },
   { kind: 'gacha_pack', label: '🎴 Pack de tirages', hint: 'Plusieurs persos tirés d’un coup (chances normales), résumés dans une seule carte.' },
   { kind: 'coin_boost', label: '💰 Boost de pièces', hint: 'Gains des jeux, du quiz et du blind test multipliés (plafond du jour aussi) pendant la durée choisie.' },
   { kind: 'daily_double', label: '📅 /daily doublé', hint: 'Les prochains /daily rapportent le double.' },
-  { kind: 'badge', label: '🏅 Badge de profil', hint: 'Affiché sur /profile, /balance et la page du membre. Une seule fois par membre.' },
-  { kind: 'golden_poster', label: '✨ Affiche WANTED dorée', hint: 'La carte /profile en or, pour toujours.' },
+  { kind: 'badge', label: '🏅 Badge de profil', hint: 'Affiché sur /profil, /solde et la page du membre. Une seule fois par membre.' },
+  { kind: 'golden_poster', label: '✨ Affiche WANTED dorée', hint: 'La carte /profil en or, pour toujours.' },
   { kind: 'wheel_spin', label: '🎡 Tours de roue', hint: 'Des tours de /roue en plus du tour gratuit du jour, gardés en réserve.' },
   { kind: 'double_win', label: '🎲 Double ou rien', hint: 'Les prochains gains dans un jeu sont doublés (jeux sans mise, ou bénéfice d’une mise gagnée).' },
 ];
@@ -76,7 +76,7 @@ const EMPTY_ITEM: Omit<ShopItem, 'id'> = {
   emoji: null, stock: null, enabled: true,
 };
 
-/** Onglet Économie : monnaie, gains, prix, boutique (articles achetés avec /shop), plus riches. */
+/** Onglet Économie : monnaie, gains, prix, boutique (articles achetés avec /boutique), plus riches. */
 @Component({
   selector: 'app-server-economy',
   imports: [DatePipe, FormsModule, TranslatePipe],

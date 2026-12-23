@@ -40,7 +40,7 @@ class LivePresence:
         texts = [
             f"Surveille {_members(self.bot)} cowboys",
             f"Garde {guilds} saloon{'s' if guilds > 1 else ''}",
-            "Tape /help pour voir mes commandes",
+            "Tape /aide (ou /help) pour voir mes commandes",
         ]
         return texts[(self.ticks // 4) % len(texts)]
 

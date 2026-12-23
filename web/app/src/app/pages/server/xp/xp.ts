@@ -27,14 +27,14 @@ interface XpOptions {
 
 /** XP gagnée à chaque jeu (réglages du module XP, lus par le bot : services/xp/games.py) */
 const GAMES: { key: keyof XpOptions; label: string; hint: string }[] = [
-  { key: 'hangmanXp', label: 'Pendu gagné', hint: '/hangman : pour celui qui trouve le mot.' },
-  { key: 'rpsXp', label: 'Pierre-feuille-ciseaux gagné', hint: '/rps contre le bot ou en duel, avec ou sans mise.' },
+  { key: 'hangmanXp', label: 'Pendu gagné', hint: '/pendu : pour celui qui trouve le mot.' },
+  { key: 'rpsXp', label: 'Pierre-feuille-ciseaux gagné', hint: '/chifoumi contre le bot ou en duel, avec ou sans mise.' },
   { key: 'quizXpEasy', label: 'Quiz perso facile', hint: '× le bonus de rapidité (onglet Économie).' },
   { key: 'quizXpNormal', label: 'Quiz perso normal', hint: '× le bonus de rapidité (onglet Économie).' },
   { key: 'quizXpHard', label: 'Quiz perso difficile', hint: '× le bonus de rapidité (onglet Économie).' },
-  { key: 'emojiXp', label: 'Quiz emoji trouvé', hint: '/quiz-emoji' },
+  { key: 'emojiXp', label: 'Quiz emoji trouvé', hint: '/emoji' },
   { key: 'anagramXp', label: 'Anagramme trouvée', hint: '/anagramme' },
-  { key: 'spellXp', label: 'Sort deviné', hint: '/devine-sort (Dofus ou Wakfu)' },
+  { key: 'spellXp', label: 'Sort deviné', hint: '/sort (Dofus ou Wakfu)' },
   { key: 'blindtestXp', label: 'Point au blind test', hint: 'Pour chaque bonne réponse.' },
   { key: 'gameXpDailyCap', label: "Plafond d'XP des jeux par jour", hint: 'Tous les jeux ci-dessus ensemble, par membre. 0 = sans plafond.' },
 ];

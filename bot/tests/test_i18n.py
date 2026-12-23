@@ -1,7 +1,6 @@
 import json
 
 from services.i18n import LOCALES_PATH, missing_keys, t
-from services.i18n.commands import describe
 from services.permissions import MODULES, default_options, module_label
 
 CATALOG = json.loads((LOCALES_PATH.parents[1] / "shared" / "modules.json").read_text(encoding="utf-8"))
@@ -31,8 +30,3 @@ def test_every_module_has_an_english_label():
     assert module_label(MODULES["music"], "en") == "Music"
     assert module_label(MODULES["music"], "fr") == "Musique"
 
-
-def test_command_descriptions():
-    assert describe("Lance un dé.", "en") == "Roll a die."
-    assert describe("Lance un dé.", "fr") == "Lance un dé."
-    assert describe("Texte inconnu", "en") == "Texte inconnu"

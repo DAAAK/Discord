@@ -6,7 +6,7 @@ import { TranslatePipe } from '../../core/i18n';
 import { MemberServer } from '../../core/models';
 
 /**
- * « Mon profil » : mon /profile sur chacun de mes serveurs où se trouve le bot.
+ * « Mon profil » : mon /profil sur chacun de mes serveurs où se trouve le bot.
  * Un seul serveur : on y va directement.
  */
 @Component({

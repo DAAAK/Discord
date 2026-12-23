@@ -146,8 +146,11 @@ export type ContentKind = 'gifs' | 'webtoons' | 'streamers';
 
 /** Slash command du bot (liste écrite en base par le bot à son démarrage). */
 export interface BotCommand {
+  /** Nom sur un serveur en français (ex. « pieces ajouter ») */
   name: string;
   description: string;
+  /** Nom sur un serveur en anglais (ex. « coins add ») */
+  nameEn: string;
   /** Traduction anglaise, si elle existe */
   descriptionEn: string | null;
   module: string | null;
@@ -352,7 +355,7 @@ export interface MemberList {
   members: MemberRow[];
 }
 
-/** Article de la boutique (acheté avec /shop sur Discord) */
+/** Article de la boutique (acheté avec /boutique sur Discord) */
 export type ItemKind =
   | 'xp_boost' | 'xp_pack' | 'gacha' | 'streak_shield' | 'color' | 'crime' | 'mystery_box' | 'gacha_pack'
   | 'coin_boost' | 'daily_double' | 'badge' | 'golden_poster' | 'wheel_spin' | 'double_win';

@@ -75,7 +75,7 @@
         <div class="columns spaced">
           <section class="panel">
             <h2>💎 {{ 'Valeur de collection' | t }}</h2>
-            <p class="muted">{{ 'Chaque perso rapporte des points selon sa rareté : {points}. Aussi sur Discord avec /top-gacha.' | t: { points: pointsText() } }}</p>
+            <p class="muted">{{ 'Chaque perso rapporte des points selon sa rareté : {points}. Aussi sur Discord avec /podium.' | t: { points: pointsText() } }}</p>
             @if (g.value.length) {
               <table class="list">
                 <thead><tr><th>#</th><th>{{ 'Membre' | t }}</th><th>{{ 'Points' | t }}</th><th>{{ 'Persos' | t }}</th></tr></thead>
@@ -124,7 +124,7 @@
       @if (d.shop; as s) {
         <section class="panel">
           <h2>{{ 'Boutique' | t }}</h2>
-          <p class="muted">{{ 'Achète sur Discord avec /shop, pour toi ou pour offrir.' | t }}</p>
+          <p class="muted">{{ 'Achète sur Discord avec /boutique, pour toi ou pour offrir.' | t }}</p>
           @if (s.items.length) {
             <div class="shop">
               @for (item of s.items; track item.id) {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../../core/api.service';
@@ -24,7 +24,7 @@ interface Section {
     }
 
     <p class="muted">
-      {{ 'Liste tirée du code du bot, mise à jour à chaque démarrage. Le menu' | t }} <code>/help</code> {{ 'sur Discord affiche les commandes publiques des modules activés. Active ou désactive un module dans' | t }}
+      {{ 'Liste tirée du code du bot, mise à jour à chaque démarrage, avec les noms dans la langue du serveur. Le menu' | t }} <code>/{{ serverLanguage() === 'en' ? 'help' : 'aide' }}</code> {{ 'sur Discord affiche les commandes publiques des modules activés. Active ou désactive un module dans' | t }}
       <a routerLink="../general">{{ 'Général' | t }}</a>.
     </p>
 
@@ -40,7 +40,7 @@ interface Section {
           <tbody>
             @for (c of section.commands; track c.name) {
               <tr>
-                <td class="name"><code>/{{ c.name }}</code></td>
+                <td class="name"><code>/{{ serverLanguage() === 'en' ? c.nameEn : c.name }}</code></td>
                 <td>{{ i18n.language() === 'en' ? (c.descriptionEn ?? c.description) : c.description }}</td>
                 <td class="tag">
                   @if (c.staff) {
@@ -71,6 +71,8 @@ export class CommandsTab {
   private readonly store = inject(GuildStore);
   private readonly commands = signal<BotCommand[]>([]);
   protected readonly loaded = signal(false);
+  /** Les noms sont ceux que les membres tapent : dans la langue du serveur (Général), pas celle du site. */
+  protected readonly serverLanguage = signal('fr');
   protected readonly error = signal<string | null>(null);
 
   protected readonly sections = computed<Section[]>(() => {
@@ -93,6 +95,10 @@ export class CommandsTab {
   });
 
   constructor() {
+    effect(() => {
+      const id = this.store.id();
+      if (id) void this.api.options<{ language: string }>(id, 'general').then((o) => this.serverLanguage.set(o.language), () => {});
+    });
     this.api.commands().then(
       (list) => {
         this.commands.set(list);

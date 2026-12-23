@@ -56,7 +56,7 @@ class LevelRolesMixin:
 
         embed = discord.Embed(
             title="🏅 Récompenses de niveau",
-            description="\n".join(lines) or "*Aucune récompense. Ajoute-en avec `/level-role-add`.*",
+            description="\n".join(lines) or "*Aucune récompense. Ajoute-en avec `/paliers ajouter`.*",
             color=discord.Color.gold(),
         )
 

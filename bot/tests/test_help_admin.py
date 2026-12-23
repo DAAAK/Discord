@@ -4,7 +4,7 @@ from discord import app_commands
 from cogs.general.slash.help_admin import admin_commands
 
 
-def _tree() -> app_commands.CommandTree:
+def _tree() -> list:
     tree = app_commands.CommandTree(discord.Client(intents=discord.Intents.none()))
 
     async def callback(interaction: discord.Interaction) -> None: ...
@@ -15,7 +15,7 @@ def _tree() -> app_commands.CommandTree:
             command.default_permissions = discord.Permissions(**permissions)
         tree.add_command(command)
 
-    return tree
+    return tree.get_commands()
 
 
 def _names(found: dict) -> set[str]:

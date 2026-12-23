@@ -33,7 +33,7 @@ def _catalog():
         await bot.add_cog(GifsCog())
         await bot.add_cog(XPCog())
         bot.tree.add_command(setup)
-        return list_commands(bot.tree)
+        return list_commands(bot.tree.get_commands())
 
     return asyncio.run(build())
 

@@ -73,7 +73,7 @@ export class GeneralTab {
     }
   }
 
-  /** Pages publiques des membres (lien « Voir ma page » sous /profile). */
+  /** Pages publiques des membres (lien « Voir ma page » sous /profil). */
   async savePublicProfiles(publicProfiles: boolean): Promise<void> {
     this.error.set(null);
     this.publicSaved.set(false);

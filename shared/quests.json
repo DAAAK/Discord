@@ -11,17 +11,17 @@
   "actions": {
     "messages": "un message envoyé (1 toutes les 15 s au plus par membre)",
     "voice": "une minute en vocal (pas le salon AFK, pas en sourdine), comptée par 5",
-    "quiz": "un quiz gagné : /quiz-perso, /quiz-emoji, /anagramme, /devine-sort",
-    "games": "une partie de /rps ou de /hangman gagnée",
+    "quiz": "un quiz gagné : /perso, /emoji, /anagramme, /sort",
+    "games": "une partie de /chifoumi ou de /pendu gagnée",
     "blindtest": "une bonne réponse au blind test",
-    "casino": "une partie avec mise : /blackjack, /slots, /higherlower, /coinflip, /dice, /rps avec mise",
+    "casino": "une partie avec mise : /blackjack, /machine, /plusoumoins, /pileface, /de, /chifoumi avec mise",
     "roll": "un tirage /gacha",
     "card": "un nouveau perso : claim, tirage payé, pack, fusion",
     "epic": "un nouveau perso Épique, Légendaire ou Mythique",
     "daily": "un /daily",
     "wheel": "un tour de /roue",
     "fusion": "une /fusion",
-    "trade": "un échange /trade accepté (compte pour les deux membres)"
+    "trade": "un échange accepté avec /echange (compte pour les deux membres)"
   },
   "quests": [
     {
@@ -153,7 +153,7 @@
       "weekly": 5,
       "text": {
         "fr": "Tourne la /roue (×{target})",
-        "en": "Spin the /roue wheel (×{target})"
+        "en": "Spin the /wheel (×{target})"
       }
     },
     {
@@ -176,7 +176,7 @@
       "daily": 0,
       "weekly": 1,
       "text": {
-        "fr": "Fais un échange avec /trade",
+        "fr": "Fais un échange avec /echange",
         "en": "Trade with /trade"
       }
     },
@@ -405,7 +405,7 @@
       "weekly": 7,
       "text": {
         "fr": "Tourne la /roue {target} fois cette semaine",
-        "en": "Spin the /roue wheel {target} times this week"
+        "en": "Spin the /wheel {target} times this week"
       }
     },
     {
@@ -428,7 +428,7 @@
       "daily": 0,
       "weekly": 3,
       "text": {
-        "fr": "Marchand : fais {target} échanges avec /trade",
+        "fr": "Marchand : fais {target} échanges avec /echange",
         "en": "Merchant: make {target} trades with /trade"
       }
     }

@@ -42,7 +42,7 @@ const FIELDS = [
       <section class="panel">
         <h2>{{ '📜 Comment ça marche' | t }}</h2>
         <p class="muted">{{ 'Chaque jour, 3 quêtes du jour ; chaque lundi, 3 quêtes de la semaine. Les mêmes pour tout le serveur, chaque membre avance de son côté (heure de Paris).' | t }}</p>
-        <p class="muted">{{ 'Quêtes possibles : messages, minutes en vocal, quiz, pierre-feuille-ciseaux et pendu, blind test, parties avec mise, tirages et nouveaux persos du gacha, perso Épique, /daily, /roue, /fusion, /trade. Seules celles des modules actifs sont tirées.' | t }}</p>
+        <p class="muted">{{ 'Quêtes possibles : messages, minutes en vocal, quiz, pierre-feuille-ciseaux et pendu, blind test, parties avec mise, tirages et nouveaux persos du gacha, perso Épique, /daily, /roue, /fusion, /echange. Seules celles des modules actifs sont tirées.' | t }}</p>
         <p class="muted">{{ 'Les membres voient leurs quêtes avec /quetes et sur la page « Infos du serveur ». Une quête finie est annoncée dans le salon des quêtes (onglet Général), sinon là où elle a été finie.' | t }}</p>
       </section>
     </div>

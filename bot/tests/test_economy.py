@@ -262,3 +262,25 @@ def test_mystery_box_always_gives_something():
             assert text.startswith("🎁")
         assert wallets.balances[1] > 0 and gains and set(gains) == {50}  # XP : la moitié du prix
     asyncio.run(scenario())
+
+
+def test_shop_article_suggestions_and_lookup():
+    from cogs.economy.shop_pick import find_item, item_choices
+
+    items = [{"id": 1, "name": "VIP", "price": 500}, {"id": 2, "name": "Couleur du pseudo", "price": 80}]
+
+    async def scenario():
+        bot = fake_bot(Wallets())
+
+        async def get_shop_items(_guild):
+            return items
+        bot.database.get_shop_items = get_shop_items
+        inter = SimpleNamespace(client=bot, guild_id=1)
+        choices = await item_choices(inter, "coul")
+        assert [choice.value for choice in choices] == ["2"] and "80" in choices[0].name
+        assert len(await item_choices(inter, "")) == 2
+
+    asyncio.run(scenario())
+    assert find_item(items, "1")["name"] == "VIP"  # choisi dans les suggestions
+    assert find_item(items, " couleur du PSEUDO ")["id"] == 2  # tapé à la main
+    assert find_item(items, "dragon") is None

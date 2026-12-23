@@ -112,7 +112,7 @@ and import it with `from database import Database`.
 | `Dockerfile` | Image of the bot (Python + ffmpeg), built from the repo root. |
 | `tests/` | pytest: XP formula, templates, catalog (permission bits, cogs), settings cache, level rewards, the 100-line rule, and the repositories on a throw-away database (`TEST_DATABASE_URL`). |
 | `.env` / `.env.example` | Your secrets / a template of the variables needed (in `bot/`; the website's API reads it too). |
-| `locales/` | Bot texts in French and English (`fr.json`, `en.json`, flat keys like `card.level`). English slash command descriptions are in `shared/commands.en.json` (keyed by the French text; the website uses them too). |
+| `locales/` | Bot texts in French and English (`fr.json`, `en.json`, flat keys like `card.level`). Slash command names, descriptions, options and English menu choices are all in `shared/commands.json`. |
 | `tools/restore_backup.py` | Restores a nightly backup zip into a database (`--yes` required: the tables are emptied first). |
 | `assets/crapule/` | The robot mascot: `cartes/` (welcome / goodbye cards), `robot_fond_transparent/` (poses used on the images). |
 
@@ -124,7 +124,7 @@ and import it with `from database import Database`.
 | `bot.py` | The `DiscordBot` class: creates the services, start-up sequence (`setup_hook`, then `LISTEN` for changes made on the website), `on_ready`, `on_message`, `on_member_join`, command usage stats (`on_app_command_completion`), clean shutdown. |
 | `intents.py` | Which Discord events the bot is allowed to receive (members, messages, voice, presences). |
 | `extensions.py` | **The list of cogs to load** (add new cogs here) + global slash command sync (commands deleted from the code disappear from Discord). |
-| `stale_commands.py` | After start-up, removes commands still registered server by server (left by old versions): the bot only uses global commands. |
+| `guild_commands.py` | Slash commands published server by server in the server's language (chosen on the website): the code's commands are templates, copied and renamed from `shared/commands.json` (names, options, menu choices, groups such as `/coins add`). Published after start-up, when the bot joins a server and when the language changes on the website; no global commands. |
 | `lifecycle.py` | Everything running next to the commands: starts the live status, the nightly backup, the internal API, the event-loop monitor, the stale-command cleanup; clean stop on `SIGTERM` (Railway redeploy); start-up alert to the owner; `AlertOnErrorMixin` (event errors → owner DM). |
 | `presence.py` | Live status every 30 s: « Écoute <title> » when music plays, « Dort 💤 » from 1 h to 8 h (Paris), otherwise « Surveille N cowboys » and friends, rotating every 2 min. |
 | `backup_task.py` | Every night at 3 h (Paris): all tables as CSV in a zip, sent to `BACKUP_CHANNEL_ID` or to the owner in DM. |
@@ -196,7 +196,7 @@ and import it with `from database import Database`.
 | `guild_settings/listener.py` | `SettingsListener`: the `LISTEN guild_settings_changed` connection, reopened if Railway drops it. |
 | `permissions/catalog.py` | Loads **the list of modules** (cogs, needed permissions, channel) and of every permission with *why* the bot needs it from `shared/modules.json` (edit that file: the website uses it too). |
 | `i18n/__init__.py` | `t(language, "card.level", level=7)`: a bot text in French or English (`locales/`). |
-| `i18n/commands.py` | `CommandTranslator`: English slash command descriptions for members whose Discord app is in English; `describe()` for the help menu. |
+| `i18n/command_names.py` | Reads and checks `shared/commands.json`: `command_name`, `command_description`, `slash` (« /pieces ajouter ») for the help menus. |
 | `alerts/owner.py` | `OwnerAlerts` (`bot.alerts`): DMs to the application owner; the same error is sent at most once per 10 minutes. |
 | `alerts/startup.py` | The start-up alert text: previous run crashed, restart loop. |
 | `permissions/checker.py` | Checks which permissions the bot has / misses, builds the minimal invite permissions. |
@@ -239,6 +239,7 @@ A small aiohttp server (port `BOT_API_PORT`, default 8080), started only if `BOT
 |---|---|
 | `events/messages.py` | Called on every message → gives XP through `XPService`. |
 | `utils/checks.py` | `@requires_permissions(manage_guild=True)` (staff commands, Discord permissions) and `@channel_only("music")` (command allowed only in the channel chosen for that module in `/setup`) + their error types. |
+| `utils/options.py` | `option(interaction, "membre")`: reads another option during an autocompletion, whatever its name on Discord (renamed per language). |
 | `utils/clock.py` | `PARIS` time zone (night status, nightly backup). |
 | `utils/templates.py` | `fill_template`: replaces `{user}`, `{server}`, `{count}`, `{level}`… in admin-written messages (never crashes). |
 | `utils/audit.py` | `audit(interaction, action, ...)`: writes a line in the change history. |
@@ -443,7 +444,7 @@ Amounts and prices are set on the website (Économie tab, defaults in `shared/mo
 | `prizes.py` | Wheel slots (`WHEEL`: coins ½ / ×1 / ×2 of `wheelCoins`, ×2 coin boost for 1 h, free `/gacha` roll kept in reserve, streak shield, Double ou rien, `wheelJackpot`) and wild chest loot (`chestCoins` ×0.5 to ×2, plus an item with `chestItemChance` %). An item that can't be given (gacha module off) becomes coins. |
 | `chest.py` | Wild chests: notes the channels where members talk; every minute, a server whose `chestChannels` had a message in the last 30 min gets a chest about every `chestEveryMinutes` (0 = never, 5 min at least). First click wins; it vanishes after 10 min. |
 | `pay.py` | `/pay membre montant` (all or nothing), `/add-coins`, `/remove-coins` (admin, never below 0), `/reset-crime` (admin: erases a custom crime). |
-| `shop.py` + `purchase.py` | `/shop [offrir_a]`: items for sale and a menu to buy, for yourself or as a gift (the menu is then only visible to the giver). Checks first (`precheck`), pays, applies the item, refunds if it fails; every purchase is also announced in the shop channel chosen in `/setup`. |
+| `shop.py` + `shop_pick.py` + `purchase.py` | `/shop [article] [offrir_a]`: without `article`, the items for sale and a menu to buy, only visible to the member who asked (no spam in the channel); with `article` (suggested while typing), buys it right away, for yourself or as a gift. Checks first (`precheck`), pays, applies the item, refunds if it fails; every purchase is also announced in the shop channel chosen in `/setup`. |
 | `effects.py` | `precheck` (before paying: module on, badge already owned, not giftable…) and `apply`, which calls the item kind's handler with a `Purchase` (`context.py`: payer, receiver, item). |
 | `give_basic.py` | XP boost (message XP multiplied, `services/xp/service.py`), XP pack, guaranteed gacha roll (`GachaCog.draw`), streak shield, colour, crime. No more roles or admin-handled rewards: the bot gives everything itself. |
 | `give_more.py` | Mystery chest (`LOOT`: coins, XP, character, shield, jackpot ×5), roll pack (`GachaCog.draw_pack`, failed rolls refunded), coin boost (game earnings and daily cap, `services/economy.py`), doubled `/daily`, badge (shown by `/profile`, `/balance`, the website), golden WANTED poster (`profile_card/paper.py` `gilded`), wheel spins, Double ou rien charges. |

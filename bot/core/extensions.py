@@ -31,15 +31,8 @@ async def load_extensions(bot: commands.Bot) -> None:
 
 
 async def sync_commands(bot: commands.Bot) -> None:
-    """Publie les slash commands sur tous les serveurs où le bot est installé."""
-
-    # Le bot ne s'utilise que dans un serveur (pas en message privé).
-    for command in bot.tree.get_commands():
-        command.guild_only = True
-
-    synced = await bot.tree.sync()
-
-    print(f"✅ {len(synced)} slash command(s) synchronisée(s) sur tous les serveurs.")
-
-    # Les commandes supprimées du code disparaissent avec ce sync global ; les anciennes copies
-    # enregistrées serveur par serveur sont retirées après le démarrage (core/stale_commands.py).
+    """Retire les anciennes commandes globales : chaque serveur reçoit les siennes, dans sa langue
+    (core/guild_commands.py, publiées serveur par serveur une fois le bot connecté)."""
+    bot.command_templates = bot.tree.get_commands()
+    bot.tree.clear_commands(guild=None)
+    await bot.tree.sync()

@@ -10,7 +10,7 @@ const BLOCK = 50;
 
 /**
  * Meilleures cartes du gacha d'un serveur (réservé à ses membres) : les persos les plus populaires d'AniList,
- * avec leur rareté et qui les possède. Même liste que /meilleures-cartes sur Discord. Une seule liste :
+ * avec leur rareté et qui les possède. Même liste que /meilleures sur Discord. Une seule liste :
  * les 50 cartes suivantes se chargent toutes seules quand on arrive en bas. Une recherche (nom ou anime) remplace
  * la liste par les cartes trouvées.
  */

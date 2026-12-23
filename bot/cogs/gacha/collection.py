@@ -1,6 +1,8 @@
 import discord
 from discord import app_commands
 
+from utils.options import option
+
 from .anime_pages import anime_embed, summary_embed
 from .pages import CollectionView, collection_embed
 from .trio import anime_info
@@ -8,7 +10,7 @@ from .trio import anime_info
 
 async def anime_suggestions(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
     """Les animes du membre choisi (toi par défaut), les plus fournis d'abord."""
-    member = getattr(interaction.namespace, "membre", None) or interaction.user
+    member = option(interaction, "membre") or interaction.user
     counts = await interaction.client.database.gacha_anime_counts(interaction.guild_id, member.id)
     typed = current.strip().lower()
     return [app_commands.Choice(name=f"{anime} ({count})"[:100], value=anime[:100])

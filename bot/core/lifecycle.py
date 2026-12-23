@@ -10,7 +10,7 @@ from bot_api import start_api
 from core.backup_task import NightlyBackup
 from core.loop_monitor import watch_event_loop
 from core.presence import LivePresence
-from core.stale_commands import remove_stale_guild_commands
+from core.guild_commands import publish_all
 from services.alerts import startup_message
 
 
@@ -37,7 +37,7 @@ async def start_background(bot: commands.Bot) -> None:
     bot.api_runner = await start_api(bot)
 
     bot.loop.create_task(watch_event_loop())
-    bot.loop.create_task(remove_stale_guild_commands(bot))
+    bot.loop.create_task(publish_all(bot))
     _close_on_sigterm(bot)
 
 

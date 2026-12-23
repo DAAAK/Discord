@@ -72,7 +72,7 @@ export const GODS = [
         </label>
         <button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button>
         <h2 class="spaced">{{ '🔮 Jeux du Krosmoz' | t }}</h2>
-        <p class="muted">{{ '/devine-sort (sorts de Dofus et de Wakfu) et /quiz-perso univers:Krosmoz font partie du module Jeux : leurs gains se règlent dans les onglets Économie et XP.' | t }}</p>
+        <p class="muted">{{ '/sort (sorts de Dofus et de Wakfu) et /perso univers:Krosmoz font partie du module Jeux : leurs gains se règlent dans les onglets Économie et XP.' | t }}</p>
       </section>
     </div>
   `,

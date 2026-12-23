@@ -32,12 +32,12 @@
     },
     "manage_messages": {
       "label": "Gérer les messages",
-      "reason": "Modération (/purge), pendu",
+      "reason": "Modération (/nettoyer), pendu",
       "bit": "8192"
     },
     "kick_members": {
       "label": "Expulser des membres",
-      "reason": "Modération (/kick)",
+      "reason": "Modération (/expulser)",
       "bit": "2"
     },
     "ban_members": {
@@ -47,7 +47,7 @@
     },
     "moderate_members": {
       "label": "Exclure temporairement",
-      "reason": "Modération (/timeout)",
+      "reason": "Modération (/exclure)",
       "bit": "1099511627776"
     },
     "manage_roles": {
@@ -81,7 +81,7 @@
       "key": "help",
       "label": "Aide",
       "emoji": "📖",
-      "description": "Menu des commandes (/help)",
+      "description": "Menu des commandes (/aide)",
       "cogs": [
         "GeneralCog"
       ],
@@ -105,7 +105,7 @@
       "key": "moderation",
       "label": "Modération",
       "emoji": "🛡️",
-      "description": "/ban, /kick, /purge, /warn, /timeout",
+      "description": "/ban, /expulser, /nettoyer, /avertir, /exclure",
       "cogs": [
         "ModerationCog"
       ],
@@ -147,7 +147,7 @@
       "key": "xp",
       "label": "Niveaux & XP",
       "emoji": "⭐",
-      "description": "XP par message, /rank, /leaderboard, /profile",
+      "description": "XP par message, /rang, /classement, /profil",
       "cogs": [
         "XPCog"
       ],
@@ -178,7 +178,7 @@
       "key": "gacha",
       "label": "Gacha",
       "emoji": "🎴",
-      "description": "Gacha exclusif de persos d'anime (/gacha, claim avant les autres), raretés et XP, /collection, /card, /trade, /fusion",
+      "description": "Gacha exclusif de persos d'anime (/gacha, claim avant les autres), raretés et XP, /collection, /carte, /echange, /fusion",
       "cogs": [
         "GachaCog"
       ],
@@ -189,7 +189,7 @@
       "key": "economy",
       "label": "Économie",
       "emoji": "🪙",
-      "description": "Monnaie du serveur : /daily, /balance, /pay, /shop, /roue, /inventory, coffres sauvages, mises sur les jeux",
+      "description": "Monnaie du serveur : /daily, /solde, /payer, /boutique, /roue, /inventaire, coffres sauvages, mises sur les jeux",
       "cogs": [
         "EconomyCog"
       ],
@@ -202,7 +202,7 @@
       "key": "polls",
       "label": "Sondages",
       "emoji": "📊",
-      "description": "/poll avec réactions",
+      "description": "/sondage avec réactions",
       "cogs": [
         "PollsCog"
       ],
@@ -477,7 +477,7 @@
         },
         "economy": {
           "label": "Economy",
-          "description": "Server currency: /daily, /balance, /pay, /shop, /roue, /inventory, wild chests, bets on games"
+          "description": "Server currency: /daily, /balance, /pay, /shop, /wheel, /inventory, wild chests, bets on games"
         },
         "clips": {
           "label": "Clips",
@@ -485,11 +485,11 @@
         },
         "krosmoz": {
           "label": "Krosmoz",
-          "description": "Dofus / Wakfu universe: /dieu (the Twelve and their bonuses) and Rubilax, who answers when called"
+          "description": "Dofus / Wakfu universe: /god (the Twelve and their bonuses) and Rubilax, who answers when called"
         },
         "quests": {
           "label": "Quests",
-          "description": "3 daily and 3 weekly quests (messages, voice, games, gacha…) that give coins and XP: /quetes"
+          "description": "3 daily and 3 weekly quests (messages, voice, games, gacha…) that give coins and XP: /quests"
         }
       },
       "options": {

@@ -84,8 +84,8 @@
 
       <h2 class="spaced">{{ 'Sur Discord' | t }}</h2>
       <p class="muted">
-        <code>/daily</code> <code>/balance</code> <code>/richest</code> <code>/pay</code> <code>/shop</code> <code>/roue</code> <code>/inventory</code>
-        <code>/gacha-premium</code> · {{ 'admins :' | t }} <code>/add-coins</code> <code>/remove-coins</code> <code>/reset-economy</code>
+        <code>/daily</code> <code>/solde</code> <code>/riches</code> <code>/payer</code> <code>/boutique</code> <code>/roue</code> <code>/inventaire</code>
+        <code>/premium</code> · {{ 'admins :' | t }} <code>/pieces ajouter</code> <code>/pieces retirer</code> <code>/pieces reset</code>
       </p>
     </section>
   </div>
@@ -93,7 +93,7 @@
 
 <section class="panel spaced-panel">
   <h2>{{ 'Argent des membres' | t }}</h2>
-  <p class="muted">{{ 'Change le solde d’un membre (comme /add-coins et /remove-coins). Chaque changement est noté dans l’historique.' | t }}</p>
+  <p class="muted">{{ 'Change le solde d’un membre (comme /pieces ajouter et /pieces retirer). Chaque changement est noté dans l’historique.' | t }}</p>
   <div class="field">
     <input type="search" [placeholder]="'Chercher un membre…' | t" [ngModel]="memberSearch()"
            (ngModelChange)="memberSearch.set($event); findMember()" />
@@ -132,7 +132,7 @@
       <button class="btn small" [disabled]="ov.items.length >= ov.maxItems" (click)="edit()">{{ '+ Ajouter un article' | t }}</button>
     }
   </div>
-  <p class="muted">{{ "Les membres achètent avec /shop, pour eux ou pour offrir (/shop offrir_a). Le bot donne l'article tout seul (boost, XP, persos, coffre, badge, tours de roue…) et rembourse s'il n'y arrive pas." | t }}</p>
+  <p class="muted">{{ "Les membres achètent avec /boutique, pour eux ou pour offrir (/boutique offrir_a). Le bot donne l'article tout seul (boost, XP, persos, coffre, badge, tours de roue…) et rembourse s'il n'y arrive pas." | t }}</p>
 
   @if (editing(); as e) {
     <div class="editor">

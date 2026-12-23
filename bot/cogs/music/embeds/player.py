@@ -20,7 +20,7 @@ class PlayerEmbedMixin:
                 color=discord.Color.dark_grey(),
             )
 
-            embed.set_footer(text="Utilise /play pour lancer une musique")
+            embed.set_footer(text="Utilise /jouer (ou /play) pour lancer une musique")
 
             return embed
 

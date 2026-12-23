@@ -53,7 +53,7 @@ import { roleColor } from '../../../core/models';
         <p class="muted">{{ "Les rôles donnés automatiquement selon le niveau se règlent dans l'onglet" | t }}
           <a routerLink="../xp">{{ 'XP' | t }}</a>.</p>
         <h2 style="margin-top: 20px">{{ 'Depuis Discord' | t }}</h2>
-        <p class="muted"><code>/role-panel</code> {{ "(jusqu'à 5 rôles)," | t }} <code>/level-role-add</code>, <code>/level-roles</code>.</p>
+        <p class="muted"><code>/panneau</code> {{ "(jusqu'à 5 rôles)," | t }} <code>/paliers ajouter</code>, <code>/paliers liste</code>.</p>
       </section>
     </div>
   `,

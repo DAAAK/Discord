@@ -16,7 +16,7 @@ def welcome_embed(guild: discord.Guild) -> discord.Embed:
             "Je suis un bot personnalisable. Tu peux choisir les fonctionnalités "
             "que tu souhaites utiliser sur ton serveur.\n\n"
             "Pour commencer, configure ton serveur avec le bouton ci-dessous "
-            "ou la commande `/setup`."
+            "ou la commande `/config`."
         ),
         color=discord.Color.blurple(),
     )

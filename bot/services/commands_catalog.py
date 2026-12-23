@@ -20,22 +20,21 @@ def _order(info: CommandInfo) -> tuple[int, str]:
     return (keys.index(info.module) if info.module in keys else -1, info.name)
 
 
-def list_commands(tree: app_commands.CommandTree) -> list[CommandInfo]:
-    """Toutes les commandes du bot, rangées par module puis par nom."""
+def list_commands(commands_list: list) -> list[CommandInfo]:
+    """Toutes les commandes du code (nom = clé de shared/commands.json), rangées par module puis par nom."""
     result = []
 
-    for command in tree.walk_commands():
+    for command in commands_list:
         if isinstance(command, app_commands.Group):
             continue
 
-        root = command.root_parent or command
         module = module_for_cog(type(command.binding).__name__) if command.binding else None
 
         result.append(CommandInfo(
             name=command.qualified_name,
             description=command.description,
             module=module.key if module else None,
-            staff=root.default_permissions is not None,
+            staff=command.default_permissions is not None,
         ))
 
     return sorted(result, key=_order)

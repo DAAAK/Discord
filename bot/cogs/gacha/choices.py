@@ -2,6 +2,8 @@
 import discord
 from discord import app_commands
 
+from utils.options import option
+
 from .rarity import BY_KEY
 
 
@@ -23,7 +25,7 @@ async def own_cards(interaction: discord.Interaction, current: str) -> list[app_
 
 async def member_cards(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
     """Les persos du membre déjà choisi dans l'option `membre` (sinon : les siens)."""
-    member = getattr(interaction.namespace, "membre", None)
+    member = option(interaction, "membre")
 
     return await _choices(interaction, member.id if member else interaction.user.id, current)
 

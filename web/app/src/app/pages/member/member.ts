@@ -6,7 +6,7 @@ import { ApiService } from '../../core/api.service';
 import { I18n, TranslatePipe } from '../../core/i18n';
 import { GachaRarity, PublicAnime, PublicMember, customEmojiUrl } from '../../core/models';
 
-/** Page publique d'un membre : sa carte /profile, ses stats et sa collection gacha (sans connexion). */
+/** Page publique d'un membre : sa carte /profil, ses stats et sa collection gacha (sans connexion). */
 @Component({
   selector: 'app-member-page',
   imports: [RouterLink, TranslatePipe],

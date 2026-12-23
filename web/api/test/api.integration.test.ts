@@ -169,7 +169,7 @@ before(async () => {
     await pool.query(`DELETE FROM ${table}`);
   }
   await pool.query(
-    "INSERT INTO BotCommands (Name, Description, Module, StaffOnly) VALUES ('rank', 'Affiche le rang et l''XP d''un utilisateur.', 'xp', false), ('setup', 'Config', NULL, true)",
+    "INSERT INTO BotCommands (Name, Description, Module, StaffOnly) VALUES ('rank', 'Affiche le rang et l''XP d''un utilisateur.', 'xp', false), ('setup', 'Config', NULL, true), ('inconnue', 'Pas dans commands.json', 'xp', false)",
   );
   await pool.query("INSERT INTO UserXP (GuildId, UserId, UserName, XP, Level) VALUES (1, 100, 'alice', 500, 7), (1, 101, 'bob', 30, 1)");
 
@@ -203,8 +203,11 @@ test("sans connexion → 401", { skip }, async () => {
 
 test("liste des commandes du bot (lue dans le code par le bot)", { skip }, async () => {
   assert.deepEqual((await call("/api/commands")).body, [
-    { name: "setup", description: "Config", descriptionEn: null, module: null, staff: true },
-    { name: "rank", description: "Affiche le rang et l'XP d'un utilisateur.", descriptionEn: "Show a user's rank and XP.", module: "xp", staff: false },
+    { name: "config", description: "⚙️ Configure le bot : modules et salons du serveur.", nameEn: "setup",
+      descriptionEn: "⚙️ Set up the bot: this server's modules and channels.", module: null, staff: true },
+    { name: "inconnue", description: "Pas dans commands.json", nameEn: "inconnue", descriptionEn: null, module: "xp", staff: false },
+    { name: "rang", description: "📈 Ton niveau et ton XP (ou ceux d'un membre).", nameEn: "rank",
+      descriptionEn: "📈 Your level and XP (or a member's).", module: "xp", staff: false },
   ]);
   assert.equal((await call(`${G}/content/help`)).status, 404); // plus modifiable à la main
 });

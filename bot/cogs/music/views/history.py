@@ -22,7 +22,7 @@ def entry_line(number: int, entry: dict) -> str:
 def history_embed(entries: list[dict], page: int = 0) -> discord.Embed:
     embed = discord.Embed(title="🕘 Historique de la musique", color=discord.Color.blurple())
     if not entries:
-        embed.description = "Aucune musique lancée pour l'instant. Utilise /play !"
+        embed.description = "Aucune musique lancée pour l'instant. Utilise /jouer (ou /play) !"
         return embed
 
     start = page * PAGE_SIZE

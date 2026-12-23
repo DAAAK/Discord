@@ -1,0 +1,671 @@
+{
+  "_aide": [
+    "Noms et descriptions des slash commands, en français (fr) et en anglais (en) : le bot publie sur chaque serveur la langue choisie dans Admin > Général.",
+    "Chaque valeur est [nom, description]. Un nom : 32 caractères max, en minuscules, sans espace (lettres, chiffres, - et _). Une description : 100 caractères max.",
+    "commands : la clé (ex. add-coins) est le nom de la commande dans le code, ne la change pas. group : la commande devient une sous-commande de ce groupe (ex. /pieces ajouter).",
+    "options : les options de la commande (clé = nom dans le code). choices : les choix proposés dans le menu d'une option, texte français → texte anglais (le français doit rester celui du code).",
+    "Après une modification : redémarre le bot, il republie les commandes sur chaque serveur."
+  ],
+  "groups": {
+    "xp": {"fr": ["xp", "✨ Gère l'XP des membres."], "en": ["xp", "✨ Manage members' XP."]},
+    "levels": {"fr": ["paliers", "🎖️ Les rôles gagnés en montant de niveau."], "en": ["levelroles", "🎖️ Roles earned by levelling up."]},
+    "gifs": {"fr": ["gifs", "🎞️ Gère les GIF du serveur."], "en": ["gifs", "🎞️ Manage the server's GIFs."]},
+    "webtoons": {"fr": ["webtoons", "📚 Gère la liste des webtoons suivis."], "en": ["webtoons", "📚 Manage the followed webtoons."]},
+    "streamers": {"fr": ["streamers", "🟣 Les streamers Twitch suivis par le serveur."], "en": ["streamers", "🟣 The Twitch streamers this server follows."]},
+    "blindtest": {"fr": ["blindtest", "🎧 Blind test en vocal."], "en": ["blindtest", "🎧 Voice-channel blind test."]},
+    "coins": {"fr": ["pieces", "🪙 Gère les pièces des membres."], "en": ["coins", "🪙 Manage members' coins."]},
+    "playlist": {"fr": ["playlist", "💿 Tes playlists."], "en": ["playlist", "💿 Your playlists."]}
+  },
+  "commands": {
+    "setup": {
+      "fr": ["config", "⚙️ Configure le bot : modules et salons du serveur."],
+      "en": ["setup", "⚙️ Set up the bot: this server's modules and channels."]
+    },
+    "permissions": {
+      "fr": ["permissions", "🔐 Vérifie que le bot a les permissions nécessaires."],
+      "en": ["permissions", "🔐 Check the bot has the permissions it needs."]
+    },
+    "profile": {
+      "fr": ["profil", "🤠 Ton avis de recherche western, avec ta prime."],
+      "en": ["profile", "🤠 Your western wanted poster, with your bounty."],
+      "options": {
+        "user": {"fr": ["membre", "Le membre recherché (toi par défaut)"], "en": ["member", "The wanted member (you by default)"]}
+      }
+    },
+    "rank": {
+      "fr": ["rang", "📈 Ton niveau et ton XP (ou ceux d'un membre)."],
+      "en": ["rank", "📈 Your level and XP (or a member's)."],
+      "options": {
+        "user": {"fr": ["membre", "L'utilisateur dont tu veux voir le rang"], "en": ["member", "The user whose rank you want to see"]}
+      }
+    },
+    "reset-xp": {
+      "group": "xp",
+      "fr": ["reset", "🔄 Remet à zéro l'XP d'un membre, ou de tout le serveur."],
+      "en": ["reset", "🔄 Reset a member's XP, or the whole server's."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre à remettre à zéro (vide : TOUT le serveur)"], "en": ["member", "The member to reset (empty: the WHOLE server)"]}
+      }
+    },
+    "add-xp": {
+      "group": "xp",
+      "fr": ["ajouter", "➕ Ajoute de l'XP à un membre."],
+      "en": ["add", "➕ Give XP to a member."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur auquel ajouter de l'XP"], "en": ["member", "User to give XP to"]},
+        "amount": {"fr": ["quantite", "Quantité d'XP à ajouter"], "en": ["amount", "Amount of XP to add"]}
+      }
+    },
+    "update-xp": {
+      "group": "xp",
+      "fr": ["definir", "✏️ Fixe l'XP total d'un membre."],
+      "en": ["set", "✏️ Set a member's total XP."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur à modifier"], "en": ["member", "User to edit"]},
+        "xp": {"fr": ["xp", "Nouvelle quantité totale d'XP"], "en": ["xp", "New total amount of XP"]}
+      }
+    },
+    "leaderboard": {
+      "fr": ["classement", "🏆 Le classement XP du serveur."],
+      "en": ["leaderboard", "🏆 The server's XP leaderboard."]
+    },
+    "gif": {
+      "fr": ["gif", "🎞️ Envoie un GIF du serveur."],
+      "en": ["gif", "🎞️ Send one of the server's GIFs."],
+      "options": {
+        "name": {"fr": ["nom", "Nom du GIF"], "en": ["name", "GIF name"]}
+      }
+    },
+    "add-gif": {
+      "group": "gifs",
+      "fr": ["ajouter", "➕ Ajoute un GIF."],
+      "en": ["add", "➕ Add a GIF."],
+      "options": {
+        "name": {"fr": ["nom", "Nom du GIF"], "en": ["name", "GIF name"]},
+        "url": {"fr": ["lien", "URL du GIF"], "en": ["url", "GIF URL"]}
+      }
+    },
+    "update-gif": {
+      "group": "gifs",
+      "fr": ["modifier", "✏️ Change le lien d'un GIF."],
+      "en": ["edit", "✏️ Change a GIF's link."],
+      "options": {
+        "name": {"fr": ["nom", "Nom du GIF"], "en": ["name", "GIF name"]},
+        "url": {"fr": ["lien", "Nouvelle URL"], "en": ["url", "New URL"]}
+      }
+    },
+    "delete-gif": {
+      "group": "gifs",
+      "fr": ["supprimer", "🗑️ Supprime un GIF."],
+      "en": ["delete", "🗑️ Delete a GIF."],
+      "options": {
+        "name": {"fr": ["nom", "Nom du GIF à supprimer"], "en": ["name", "Name of the GIF to delete"]}
+      }
+    },
+    "webtoons": {
+      "group": "webtoons",
+      "fr": ["actualiser", "🔄 Actualise le message des webtoons."],
+      "en": ["refresh", "🔄 Refresh the webtoons message."]
+    },
+    "add-webtoon": {
+      "group": "webtoons",
+      "fr": ["ajouter", "➕ Ajoute un webtoon."],
+      "en": ["add", "➕ Add a webtoon."],
+      "options": {
+        "name": {"fr": ["nom", "Nom du webtoon"], "en": ["name", "Webtoon name"]},
+        "chapter": {"fr": ["chapitre", "Chapitre actuel"], "en": ["chapter", "Current chapter"]},
+        "status": {"fr": ["statut", "Statut du webtoon"], "en": ["status", "Webtoon status"]}
+      }
+    },
+    "update-webtoon": {
+      "group": "webtoons",
+      "fr": ["modifier", "✏️ Change le chapitre ou le statut d'un webtoon."],
+      "en": ["edit", "✏️ Change a webtoon's chapter or status."],
+      "options": {
+        "name": {"fr": ["nom", "Webtoon à modifier"], "en": ["name", "Webtoon to edit"]},
+        "chapter": {"fr": ["chapitre", "Nouveau chapitre"], "en": ["chapter", "New chapter"]},
+        "status": {"fr": ["statut", "Nouveau statut"], "en": ["status", "New status"]}
+      }
+    },
+    "delete-webtoon": {
+      "group": "webtoons",
+      "fr": ["supprimer", "🗑️ Supprime un webtoon."],
+      "en": ["delete", "🗑️ Delete a webtoon."],
+      "options": {
+        "name": {"fr": ["nom", "Webtoon à supprimer"], "en": ["name", "Webtoon to delete"]}
+      }
+    },
+    "help-admin": {
+      "fr": ["admin", "🛡️ Les commandes d'administration auxquelles tu as accès."],
+      "en": ["admin", "🛡️ The admin commands you can use."]
+    },
+    "help": {
+      "fr": ["aide", "📖 Actualise le menu des commandes du serveur."],
+      "en": ["help", "📖 Refresh the server's command menu."]
+    },
+    "roles": {
+      "fr": ["roles", "🎭 Les rôles d'un membre."],
+      "en": ["roles", "🎭 A member's roles."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur dont tu veux afficher les rôles"], "en": ["member", "User whose roles you want to see"]}
+      }
+    },
+    "level-role-add": {
+      "group": "levels",
+      "fr": ["ajouter", "➕ Donne un rôle quand un membre atteint un niveau."],
+      "en": ["add", "➕ Give a role when a member reaches a level."],
+      "options": {
+        "level": {"fr": ["niveau", "Niveau à atteindre"], "en": ["level", "Level to reach"]},
+        "role": {"fr": ["role", "Rôle à donner"], "en": ["role", "Role to give"]}
+      }
+    },
+    "level-role-remove": {
+      "group": "levels",
+      "fr": ["retirer", "➖ Retire le rôle donné à un niveau."],
+      "en": ["remove", "➖ Remove the role given at a level."],
+      "options": {
+        "level": {"fr": ["niveau", "Niveau dont on retire la récompense"], "en": ["level", "Level whose reward is removed"]}
+      }
+    },
+    "level-roles": {
+      "group": "levels",
+      "fr": ["liste", "📋 Les rôles gagnés à chaque niveau."],
+      "en": ["list", "📋 The roles earned at each level."]
+    },
+    "role-panel": {
+      "fr": ["panneau", "🎛️ Publie des boutons pour que les membres prennent des rôles."],
+      "en": ["panel", "🎛️ Post buttons so members can pick roles."],
+      "options": {
+        "title": {"fr": ["titre", "Titre du panneau"], "en": ["title", "Panel title"]},
+        "role1": {"fr": ["role1", "Un rôle à proposer"], "en": ["role1", "A role to offer"]},
+        "role2": {"fr": ["role2", "Un rôle à proposer"], "en": ["role2", "A role to offer"]},
+        "role3": {"fr": ["role3", "Un rôle à proposer"], "en": ["role3", "A role to offer"]},
+        "role4": {"fr": ["role4", "Un rôle à proposer"], "en": ["role4", "A role to offer"]},
+        "role5": {"fr": ["role5", "Un rôle à proposer"], "en": ["role5", "A role to offer"]},
+        "description": {"fr": ["texte", "Texte sous le titre"], "en": ["text", "Text under the title"]}
+      }
+    },
+    "poll": {
+      "fr": ["sondage", "📊 Crée un sondage (jusqu'à 5 réponses)."],
+      "en": ["poll", "📊 Create a poll (up to 5 answers)."],
+      "options": {
+        "question": {"fr": ["question", "Question du sondage"], "en": ["question", "Poll question"]},
+        "option1": {"fr": ["reponse1", "Première réponse"], "en": ["answer1", "First answer"]},
+        "option2": {"fr": ["reponse2", "Deuxième réponse"], "en": ["answer2", "Second answer"]},
+        "option3": {"fr": ["reponse3", "Troisième réponse"], "en": ["answer3", "Third answer"]},
+        "option4": {"fr": ["reponse4", "Quatrième réponse"], "en": ["answer4", "Fourth answer"]},
+        "option5": {"fr": ["reponse5", "Cinquième réponse"], "en": ["answer5", "Fifth answer"]}
+      }
+    },
+    "ban": {
+      "fr": ["ban", "🔨 Bannit un membre du serveur."],
+      "en": ["ban", "🔨 Ban a member from the server."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur à bannir"], "en": ["member", "User to ban"]},
+        "reason": {"fr": ["raison", "Raison du bannissement"], "en": ["reason", "Reason for the ban"]}
+      }
+    },
+    "kick": {
+      "fr": ["expulser", "👢 Expulse un membre du serveur."],
+      "en": ["kick", "👢 Kick a member from the server."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur à expulser"], "en": ["member", "User to kick"]},
+        "reason": {"fr": ["raison", "Raison de l'expulsion"], "en": ["reason", "Reason for the kick"]}
+      }
+    },
+    "purge": {
+      "fr": ["nettoyer", "🧹 Supprime plusieurs messages du salon."],
+      "en": ["purge", "🧹 Delete several messages in this channel."],
+      "options": {
+        "amount": {"fr": ["nombre", "Nombre de messages à supprimer"], "en": ["count", "Number of messages to delete"]}
+      }
+    },
+    "warn": {
+      "fr": ["avertir", "⚠️ Avertit un membre (gardé dans son historique)."],
+      "en": ["warn", "⚠️ Warn a member (kept in their history)."],
+      "options": {
+        "user": {"fr": ["membre", "Membre à avertir"], "en": ["member", "Member to warn"]},
+        "reason": {"fr": ["raison", "Raison de l'avertissement"], "en": ["reason", "Reason for the warning"]}
+      }
+    },
+    "warnings": {
+      "fr": ["avertissements", "📜 Les avertissements d'un membre."],
+      "en": ["warnings", "📜 A member's warnings."],
+      "options": {
+        "user": {"fr": ["membre", "Membre"], "en": ["member", "Member"]}
+      }
+    },
+    "clear-warnings": {
+      "fr": ["pardonner", "🕊️ Efface les avertissements d'un membre."],
+      "en": ["pardon", "🕊️ Clear a member's warnings."],
+      "options": {
+        "user": {"fr": ["membre", "Membre"], "en": ["member", "Member"]}
+      }
+    },
+    "timeout": {
+      "fr": ["exclure", "🔇 Rend un membre muet pour un moment."],
+      "en": ["timeout", "🔇 Mute a member for a while."],
+      "options": {
+        "user": {"fr": ["membre", "Membre"], "en": ["member", "Member"]},
+        "duration": {"fr": ["duree", "Durée"], "en": ["duration", "Duration"], "choices": {"5 minutes": "5 minutes", "1 heure": "1 hour", "1 jour": "1 day", "1 semaine": "1 week"}},
+        "reason": {"fr": ["raison", "Raison"], "en": ["reason", "Reason"]}
+      }
+    },
+    "untimeout": {
+      "fr": ["reintegrer", "🔊 Rend la parole à un membre exclu."],
+      "en": ["untimeout", "🔊 Unmute a timed-out member."],
+      "options": {
+        "user": {"fr": ["membre", "Membre"], "en": ["member", "Member"]}
+      }
+    },
+    "higherlower": {
+      "fr": ["plusoumoins", "🃏 Plus ou moins : la carte suivante est-elle plus haute ?"],
+      "en": ["higherlower", "🃏 Higher or lower: is the next card higher?"],
+      "options": {
+        "mise": {"fr": ["mise", "Pièces misées : chaque bonne réponse augmente le gain, encaisse quand tu veux"], "en": ["bet", "Coins bet: every right guess raises the win, cash out whenever you want"]}
+      }
+    },
+    "slots": {
+      "fr": ["machine", "🎰 Machine à sous : trois symboles pareils pour gagner gros."],
+      "en": ["slots", "🎰 Slot machine: three of a kind wins big."],
+      "options": {
+        "mise": {"fr": ["mise", "Pièces misées : ×2 à ×10 avec trois pareils, encore plus pour le jackpot 💎"], "en": ["bet", "Coins bet: ×2 to ×10 with three of a kind, even more for the 💎 jackpot"]}
+      }
+    },
+    "blackjack": {
+      "fr": ["blackjack", "🃏 Blackjack contre le bot : approche-toi de 21 sans dépasser."],
+      "en": ["blackjack", "🃏 Blackjack against the bot: get close to 21 without going over."],
+      "options": {
+        "mise": {"fr": ["mise", "Pièces misées : doublées si tu bats le croupier, encore plus avec un blackjack d'entrée"], "en": ["bet", "Coins bet: doubled if you beat the dealer, even more with a natural blackjack"]}
+      }
+    },
+    "anagramme": {
+      "fr": ["anagramme", "🔤 Remets dans l'ordre les lettres d'un perso d'anime."],
+      "en": ["anagram", "🔤 Unscramble an anime character's name."]
+    },
+    "devine-sort": {
+      "fr": ["sort", "✨ Devine le sort de Dofus ou Wakfu derrière une icône."],
+      "en": ["spell", "✨ Guess the Dofus or Wakfu spell behind an icon."],
+      "options": {
+        "jeu": {"fr": ["jeu", "Dofus ou Wakfu."], "en": ["game", "Dofus or Wakfu."], "choices": {"Dofus": "Dofus", "Wakfu": "Wakfu"}},
+        "trouver": {"fr": ["trouver", "Le nom exact du sort, ou sa classe (Wakfu : la classe)."], "en": ["find", "The exact spell name, or its class (Wakfu: the class)."], "choices": {"Le sort": "The spell", "La classe": "The class"}}
+      }
+    },
+    "quiz-emoji": {
+      "fr": ["emoji", "😀 Devine l'anime caché derrière trois emojis."],
+      "en": ["emoji", "😀 Guess the anime hidden behind three emojis."]
+    },
+    "quiz-perso": {
+      "fr": ["perso", "🕵️ Devine le perso caché derrière une image floue ou pixelisée."],
+      "en": ["character", "🕵️ Guess the character behind a blurred or pixelated image."],
+      "options": {
+        "difficulte": {"fr": ["difficulte", "Facile : persos très connus. Difficile : n'importe lequel des 5 000."], "en": ["difficulty", "Easy: very famous characters. Hard: any of the 5,000."], "choices": {"Facile": "Easy", "Normal": "Normal", "Difficile": "Hard"}},
+        "image": {"fr": ["image", "Pixelisée (gros carrés) ou floue. Plus tu trouves tôt, plus tu gagnes."], "en": ["image", "Pixelated (big squares) or blurred. The sooner you find it, the more you win."], "choices": {"Pixelisée": "Pixelated", "Floue": "Blurred"}},
+        "univers": {"fr": ["univers", "Persos d'anime (AniList) ou du Krosmoz : séries Wakfu et Dofus, et les dieux."], "en": ["universe", "Anime characters (AniList) or the Krosmoz: Wakfu and Dofus series, and the gods."], "choices": {"Anime": "Anime", "Krosmoz (Dofus / Wakfu)": "Krosmoz (Dofus / Wakfu)"}}
+      }
+    },
+    "dice": {
+      "fr": ["de", "🎲 Lance un dé, et parie si tu veux."],
+      "en": ["dice", "🎲 Roll a die, and bet if you like."],
+      "options": {
+        "sides": {"fr": ["faces", "Nombre de faces du dé"], "en": ["sides", "Number of sides"]},
+        "mise": {"fr": ["mise", "Pièces misées : le bot lance aussi, le plus haut gagne (mise doublée)"], "en": ["bet", "Coins bet: the bot rolls too, the highest wins (bet doubled)"]}
+      }
+    },
+    "coinflip": {
+      "fr": ["pileface", "🪙 Pile ou face, avec un pari si tu veux."],
+      "en": ["coinflip", "🪙 Heads or tails, with a bet if you like."],
+      "options": {
+        "choix": {"fr": ["choix", "Pile ou face (pour parier)"], "en": ["side", "Heads or tails (to bet)"], "choices": {"🪙 Pile": "🪙 Heads", "👑 Face": "👑 Tails"}},
+        "mise": {"fr": ["mise", "Pièces misées : doublées si tu as bon"], "en": ["bet", "Coins bet: doubled if you are right"]}
+      }
+    },
+    "rps": {
+      "fr": ["chifoumi", "✊ Pierre-papier-ciseaux contre le bot ou un membre."],
+      "en": ["rps", "✊ Rock-paper-scissors against the bot or a member."],
+      "options": {
+        "choice": {"fr": ["choix", "Ton choix"], "en": ["choice", "Your choice"], "choices": {"🪨 Pierre": "🪨 Rock", "📄 Papier": "📄 Paper", "✂️ Ciseaux": "✂️ Scissors"}},
+        "user": {"fr": ["membre", "Utilisateur à défier (vide = jouer contre le bot)"], "en": ["member", "User to challenge (empty = play against the bot)"]},
+        "mise": {"fr": ["mise", "Pièces misées : le gagnant remporte la mise"], "en": ["bet", "Coins bet: the winner takes the bet"]}
+      }
+    },
+    "hangman": {
+      "fr": ["pendu", "🪢 Une partie de pendu."],
+      "en": ["hangman", "🪢 A game of hangman."]
+    },
+    "blindtest": {
+      "group": "blindtest",
+      "fr": ["lancer", "▶️ Lance un blind test : le premier qui trouve gagne de l'XP."],
+      "en": ["start", "▶️ Start a blind test: first to guess wins XP."],
+      "options": {
+        "manches": {"fr": ["manches", "Nombre de morceaux (1 à 15)"], "en": ["rounds", "Number of songs (1 to 15)"]},
+        "playlist": {"fr": ["playlist", "Playlist du serveur à utiliser"], "en": ["playlist", "Server playlist to use"]},
+        "theme": {"fr": ["theme", "Thème des morceaux (ex. rap français, cartoons)"], "en": ["theme", "Song theme (e.g. French rap, cartoons)"]},
+        "artiste": {"fr": ["artiste", "Seulement les morceaux de cet artiste (ex. Tiakola)"], "en": ["artist", "Only this artist's songs (e.g. Tiakola)"]},
+        "mode": {"fr": ["mode", "Trouver le titre, ou la suite des paroles (pas pour les cartoons ni Disney en français)"], "en": ["mode", "Find the title, or the next lyrics (not for cartoons or French Disney)"]}
+      }
+    },
+    "blindtest-stop": {
+      "group": "blindtest",
+      "fr": ["arreter", "⏹️ Arrête le blind test en cours."],
+      "en": ["stop", "⏹️ Stop the current blind test."]
+    },
+    "chercher-carte": {
+      "fr": ["chercher", "🔎 Cherche une carte : son rang, sa rareté et qui l'a."],
+      "en": ["find", "🔎 Look up a card: its rank, rarity and owner."],
+      "options": {
+        "recherche": {"fr": ["recherche", "Nom du perso ou de l'anime (ex. Gojo, One Piece)."], "en": ["search", "Character or anime name (e.g. Gojo, One Piece)."]}
+      }
+    },
+    "meilleures-cartes": {
+      "fr": ["meilleures", "🏅 Les meilleures cartes du gacha et qui les possède."],
+      "en": ["best", "🏅 The best gacha cards and who owns them."],
+      "options": {
+        "rarete": {"fr": ["rarete", "Commencer à une rareté (Mythique par défaut : les 50 meilleures)."], "en": ["rarity", "Start at a rarity (Mythic by default: the top 50)."], "choices": {"Mythique": "Mythic", "Légendaire": "Legendary", "Épique": "Epic", "Rare": "Rare", "Commun": "Common"}}
+      }
+    },
+    "top-gacha": {
+      "fr": ["podium", "🏆 Le podium des collections du serveur."],
+      "en": ["podium", "🏆 The server's collection podium."],
+      "options": {
+        "classement": {"fr": ["classement", "Valeur de collection (points de rareté) ou trios légendaires réunis"], "en": ["ranking", "Collection value (rarity points) or legendary trios gathered"], "choices": {"Valeur de collection": "Collection value", "Trios légendaires": "Legendary trios"}}
+      }
+    },
+    "vendre": {
+      "fr": ["vendre", "🏷️ Met un de tes persos en vente au marché."],
+      "en": ["sell", "🏷️ Put one of your characters up for sale."],
+      "options": {
+        "perso": {"fr": ["perso", "Le perso de ta collection à vendre"], "en": ["character", "The character from your collection to sell"]},
+        "prix": {"fr": ["prix", "Son prix (le même perso remis en vente : nouveau prix)"], "en": ["price", "Its price (listing the same character again: new price)"]}
+      }
+    },
+    "annuler-vente": {
+      "fr": ["retirer", "↩️ Retire un de tes persos du marché."],
+      "en": ["unsell", "↩️ Take one of your characters off the market."],
+      "options": {
+        "perso": {"fr": ["perso", "Le perso que tu ne veux plus vendre"], "en": ["character", "The character you no longer want to sell"]}
+      }
+    },
+    "marche": {
+      "fr": ["marche", "🛍️ Le marché des persos : achète en un clic."],
+      "en": ["market", "🛍️ The character market: buy in one click."],
+      "options": {
+        "recherche": {"fr": ["recherche", "Un nom de perso ou d'anime (vide : toutes les ventes)"], "en": ["search", "A character or anime name (empty: all sales)"]}
+      }
+    },
+    "gacha-premium": {
+      "fr": ["premium", "💎 Tirage payé en pièces : Rare ou mieux, sans attendre."],
+      "en": ["premium", "💎 Paid draw: Rare or better, no waiting."]
+    },
+    "fusion": {
+      "fr": ["fusion", "🧬 Fusionne 5 persos d'une rareté en un de la rareté au-dessus."],
+      "en": ["fusion", "🧬 Fuse 5 characters of a rarity into one of the next rarity."],
+      "options": {
+        "rarete": {"fr": ["rarete", "La rareté des persos à fusionner"], "en": ["rarity", "The rarity of the characters to fuse"], "choices": {"Légendaire → Mythique": "Legendary → Mythic", "Épique → Légendaire": "Epic → Legendary", "Rare → Épique": "Rare → Epic", "Commun → Rare": "Common → Rare"}}
+      }
+    },
+    "trade": {
+      "fr": ["echange", "🤝 Propose un échange de persos à un membre."],
+      "en": ["trade", "🤝 Offer a character trade to a member."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre avec qui échanger"], "en": ["member", "The member to trade with"]},
+        "donne": {"fr": ["donne", "Le perso de ta collection que tu donnes"], "en": ["give", "The character from your collection you give"]},
+        "contre": {"fr": ["contre", "Le perso de sa collection que tu veux (vide : c'est un cadeau)"], "en": ["for", "The character from their collection you want (empty: it's a gift)"]},
+        "pieces": {"fr": ["pieces", "Pièces que tu donnes en plus (ou à la place d'un perso)"], "en": ["coins", "Coins you give on top (or instead of a character)"]}
+      }
+    },
+    "card": {
+      "fr": ["carte", "🖼️ Affiche un perso d'une collection, avec son image."],
+      "en": ["card", "🖼️ Show a character from a collection, with its image."],
+      "options": {
+        "perso": {"fr": ["perso", "Le perso à afficher"], "en": ["character", "The character to show"]},
+        "membre": {"fr": ["membre", "À qui est la collection (toi par défaut)"], "en": ["member", "Whose collection it is (you by default)"]}
+      }
+    },
+    "collection": {
+      "fr": ["collection", "📚 La collection de persos d'un membre."],
+      "en": ["collection", "📚 A member's character collection."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre dont tu veux voir la collection (toi par défaut)"], "en": ["member", "The member whose collection you want to see (you by default)"]},
+        "anime": {"fr": ["anime", "Un seul anime : ses persos, le trio légendaire et qui a les autres"], "en": ["anime", "One anime only: its characters, the legendary trio and who has the others"]}
+      }
+    },
+    "gacha": {
+      "fr": ["gacha", "🎴 Tire un perso d'anime au hasard : claim-le avant les autres !"],
+      "en": ["gacha", "🎴 Draw a random anime character: claim it first!"]
+    },
+    "roue": {
+      "fr": ["roue", "🎡 La roue de la fortune : un tour gratuit par jour."],
+      "en": ["wheel", "🎡 The wheel of fortune: one free spin a day."]
+    },
+    "shop": {
+      "fr": ["boutique", "🛒 Ouvre la boutique, ou achète un article directement."],
+      "en": ["shop", "🛒 Open the shop, or buy an item directly."],
+      "options": {
+        "article": {"fr": ["article", "L'article à acheter tout de suite (sinon la boutique s'affiche, pour toi seul)"], "en": ["item", "The item to buy right away (otherwise the shop is shown, only to you)"]},
+        "offrir_a": {"fr": ["cadeau", "Offre l'article choisi à ce membre (c'est toi qui paies)"], "en": ["gift", "Give the chosen item to this member (you pay)"]}
+      }
+    },
+    "reset-economy": {
+      "group": "coins",
+      "fr": ["reset", "🔄 Remet à zéro l'économie d'un membre, ou de tout le serveur."],
+      "en": ["reset", "🔄 Reset a member's economy, or the whole server's."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre à remettre à zéro (vide : TOUT le serveur)"], "en": ["member", "The member to reset (empty: the WHOLE server)"]}
+      }
+    },
+    "pay": {
+      "fr": ["payer", "💸 Donne des pièces à un membre."],
+      "en": ["pay", "💸 Give coins to a member."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre qui reçoit les pièces"], "en": ["member", "The member who receives the coins"]},
+        "montant": {"fr": ["montant", "Nombre de pièces à donner"], "en": ["amount", "Number of coins to give"]}
+      }
+    },
+    "add-coins": {
+      "group": "coins",
+      "fr": ["ajouter", "➕ Ajoute des pièces à un membre."],
+      "en": ["add", "➕ Give coins to a member."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre qui reçoit les pièces"], "en": ["member", "The member who receives the coins"]},
+        "montant": {"fr": ["montant", "Nombre de pièces à ajouter"], "en": ["amount", "Number of coins to add"]}
+      }
+    },
+    "remove-coins": {
+      "group": "coins",
+      "fr": ["retirer", "➖ Retire des pièces à un membre."],
+      "en": ["remove", "➖ Take coins from a member."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre à qui retirer des pièces"], "en": ["member", "The member to remove coins from"]},
+        "montant": {"fr": ["montant", "Nombre de pièces à retirer"], "en": ["amount", "Number of coins to remove"]}
+      }
+    },
+    "reset-crime": {
+      "fr": ["crime", "🚫 Efface le crime affiché sur l'avis de recherche d'un membre."],
+      "en": ["crime", "🚫 Clear the crime shown on a member's wanted poster."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre dont le crime est effacé"], "en": ["member", "The member whose crime is erased"]}
+      }
+    },
+    "inventory": {
+      "fr": ["inventaire", "🎒 Tes objets, boosts et derniers gains."],
+      "en": ["inventory", "🎒 Your items, boosts and latest winnings."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre dont tu veux voir l'inventaire (vide : toi)"], "en": ["member", "The member whose inventory you want to see (empty: you)"]}
+      }
+    },
+    "balance": {
+      "fr": ["solde", "💰 Ton solde de pièces (ou celui d'un membre)."],
+      "en": ["balance", "💰 Your coin balance (or a member's)."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre dont tu veux voir le solde (vide : toi)"], "en": ["member", "The member whose balance you want to see (empty: you)"]}
+      }
+    },
+    "richest": {
+      "fr": ["riches", "🤑 Les membres les plus riches du serveur."],
+      "en": ["richest", "🤑 The richest members of the server."]
+    },
+    "daily": {
+      "fr": ["daily", "📅 Tes pièces du jour (bonus si tu reviens chaque jour)."],
+      "en": ["daily", "📅 Your daily coins (bonus for coming back every day)."]
+    },
+    "streamers": {
+      "group": "streamers",
+      "fr": ["liste", "📋 Affiche les streamers suivis."],
+      "en": ["list", "📋 Show the followed streamers."]
+    },
+    "add-streamer": {
+      "group": "streamers",
+      "fr": ["ajouter", "➕ Suit la chaîne Twitch d'un membre."],
+      "en": ["add", "➕ Follow a member's Twitch channel."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur Discord"], "en": ["member", "Discord user"]},
+        "twitch_username": {"fr": ["twitch", "Nom Twitch"], "en": ["twitch", "Twitch name"]}
+      }
+    },
+    "update-streamer": {
+      "group": "streamers",
+      "fr": ["modifier", "✏️ Change la chaîne Twitch d'un membre."],
+      "en": ["edit", "✏️ Change a member's Twitch channel."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur Discord"], "en": ["member", "Discord user"]},
+        "new_username": {"fr": ["twitch", "Nouveau nom Twitch"], "en": ["twitch", "New Twitch name"]}
+      }
+    },
+    "delete-streamer": {
+      "group": "streamers",
+      "fr": ["supprimer", "🗑️ Ne suit plus la chaîne d'un membre."],
+      "en": ["delete", "🗑️ Stop following a member's channel."],
+      "options": {
+        "user": {"fr": ["membre", "Utilisateur Discord à supprimer"], "en": ["member", "Discord user to remove"]}
+      }
+    },
+    "play": {
+      "fr": ["jouer", "▶️ Joue une musique ou l'ajoute à la file."],
+      "en": ["play", "▶️ Play a song or add it to the queue."],
+      "options": {
+        "recherche": {"fr": ["recherche", "Nom de la musique ou URL YouTube"], "en": ["search", "Song name or YouTube URL"]},
+        "radio": {"fr": ["radio", "Ou un artiste : le DJ enchaîne ses sons, ses feats et des artistes au style proche"], "en": ["radio", "Or an artist: the DJ plays their songs, features and artists with a similar style"]},
+        "artiste": {"fr": ["artiste", "Ou un artiste : uniquement ses sons (feats compris), en continu"], "en": ["artist", "Or an artist: only their songs (features included), non-stop"]}
+      }
+    },
+    "pause": {
+      "fr": ["pause", "⏸️ Met la musique en pause."],
+      "en": ["pause", "⏸️ Pause the music."]
+    },
+    "resume": {
+      "fr": ["reprendre", "⏯️ Reprend la musique."],
+      "en": ["resume", "⏯️ Resume the music."]
+    },
+    "skip": {
+      "fr": ["passer", "⏭️ Passe au morceau suivant."],
+      "en": ["skip", "⏭️ Skip to the next song."]
+    },
+    "stop": {
+      "fr": ["stop", "⏹️ Arrête la musique et vide la file."],
+      "en": ["stop", "⏹️ Stop the music and clear the queue."]
+    },
+    "queue": {
+      "fr": ["file", "📜 La file d'attente."],
+      "en": ["queue", "📜 The queue."]
+    },
+    "leave": {
+      "fr": ["quitter", "👋 Fait quitter le salon vocal au bot."],
+      "en": ["leave", "👋 Make the bot leave the voice channel."]
+    },
+    "playlist-play": {
+      "group": "playlist",
+      "fr": ["jouer", "▶️ Joue une de tes playlists."],
+      "en": ["play", "▶️ Play one of your playlists."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Playlist à écouter"], "en": ["playlist", "Playlist to play"]}
+      }
+    },
+    "playlist-create": {
+      "group": "playlist",
+      "fr": ["creer", "➕ Crée une playlist."],
+      "en": ["create", "➕ Create a playlist."],
+      "options": {
+        "nom": {"fr": ["nom", "Nom de la playlist"], "en": ["name", "Playlist name"]}
+      }
+    },
+    "playlists": {
+      "group": "playlist",
+      "fr": ["liste", "📋 La liste de tes playlists."],
+      "en": ["list", "📋 List your playlists."]
+    },
+    "playlist-add": {
+      "group": "playlist",
+      "fr": ["ajouter", "🎵 Ajoute une musique à une playlist."],
+      "en": ["add", "🎵 Add a song to a playlist."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Nom de la playlist"], "en": ["playlist", "Playlist name"]},
+        "recherche": {"fr": ["recherche", "Nom de la musique ou URL YouTube"], "en": ["search", "Song name or YouTube URL"]}
+      }
+    },
+    "playlist-show": {
+      "group": "playlist",
+      "fr": ["voir", "👀 Le contenu d'une playlist."],
+      "en": ["show", "👀 Show a playlist's songs."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Nom de la playlist"], "en": ["playlist", "Playlist name"]}
+      }
+    },
+    "playlist-remove": {
+      "group": "playlist",
+      "fr": ["retirer", "➖ Retire une musique d'une playlist."],
+      "en": ["remove", "➖ Remove a song from a playlist."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Nom de la playlist"], "en": ["playlist", "Playlist name"]},
+        "position": {"fr": ["position", "Numéro de la musique"], "en": ["position", "Song number"]}
+      }
+    },
+    "playlist-delete": {
+      "group": "playlist",
+      "fr": ["supprimer", "🗑️ Supprime une playlist."],
+      "en": ["delete", "🗑️ Delete a playlist."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Playlist à supprimer"], "en": ["playlist", "Playlist to delete"]}
+      }
+    },
+    "playlist-rename": {
+      "group": "playlist",
+      "fr": ["renommer", "✏️ Renomme une playlist."],
+      "en": ["rename", "✏️ Rename a playlist."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Playlist à renommer"], "en": ["playlist", "Playlist to rename"]},
+        "nouveau_nom": {"fr": ["nouveau", "Nouveau nom"], "en": ["new", "New name"]}
+      }
+    },
+    "playlist-import": {
+      "group": "playlist",
+      "fr": ["importer", "📥 Importe une playlist YouTube."],
+      "en": ["import", "📥 Import a YouTube playlist."],
+      "options": {
+        "playlist": {"fr": ["playlist", "Playlist Discord de destination"], "en": ["playlist", "Destination playlist"]},
+        "url": {"fr": ["lien", "URL de la playlist YouTube"], "en": ["url", "YouTube playlist URL"]}
+      }
+    },
+    "clip": {
+      "fr": ["clip", "✂️ Coupe un passage d'un clip Medal et le poste."],
+      "en": ["clip", "✂️ Trim a Medal clip and post it."],
+      "options": {
+        "lien": {"fr": ["lien", "Lien de partage du clip Medal (https://medal.tv/…)"], "en": ["link", "Medal clip share link (https://medal.tv/…)"]},
+        "debut": {"fr": ["debut", "Début du passage à garder (ex. 0:12)"], "en": ["start", "Start of the part to keep (e.g. 0:12)"]},
+        "fin": {"fr": ["fin", "Fin du passage à garder (ex. 0:27)"], "en": ["end", "End of the part to keep (e.g. 0:27)"]},
+        "titre": {"fr": ["titre", "Titre affiché avec le clip (sinon celui de Medal)"], "en": ["title", "Title shown with the clip (otherwise Medal's)"]}
+      }
+    },
+    "dieu": {
+      "fr": ["dieu", "🙏 Choisis ton dieu parmi les Douze : chacun donne un bonus."],
+      "en": ["god", "🙏 Pick your god among the Twelve: each gives a bonus."]
+    },
+    "quetes": {
+      "fr": ["quetes", "📜 Tes quêtes du jour et de la semaine."],
+      "en": ["quests", "📜 Your daily and weekly quests."],
+      "options": {
+        "membre": {"fr": ["membre", "Voir les quêtes d'un autre membre"], "en": ["member", "See another member's quests"]}
+      }
+    }
+  }
+}

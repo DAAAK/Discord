@@ -53,7 +53,7 @@ def test_buy_answers_for_each_case(monkeypatch):
     assert "500 🪙" in run({"status": "price", "price": 500})[1]
     assert "12 🪙" in run({"status": "poor", "price": 500})[1]
     assert run({"status": "gone"}) == (False, "❌ Ce perso n'est plus en vente.")
-    assert "/annuler-vente" in run({"status": "own"})[1]
+    assert "/retirer" in run({"status": "own"})[1]
 
     sent, trios = [], []
 

@@ -1,6 +1,6 @@
 <h2>{{ '🏆 Meilleures cartes' | t }}</h2>
 @if (info(); as d) {
-  <p class="muted">{{ "{server} : les persos les plus populaires d'AniList, et qui les possède sur le serveur. Même liste que /meilleures-cartes sur Discord." | t: { server: d.guild.name } }}</p>
+  <p class="muted">{{ "{server} : les persos les plus populaires d'AniList, et qui les possède sur le serveur. Même liste que /meilleures sur Discord." | t: { server: d.guild.name } }}</p>
 }
 
 <ng-template #cardTpl let-card>

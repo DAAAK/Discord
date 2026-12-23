@@ -2,9 +2,10 @@ import discord
 from discord.ext import commands
 
 from database import Database
+from core.guild_commands import templates
 from services.commands_catalog import list_commands
 from services.i18n import t
-from services.i18n.commands import describe
+from services.i18n.command_names import command_description, slash
 from services.permissions import MODULES, module_label
 from utils.permanent_message import upsert_permanent_message
 
@@ -33,14 +34,14 @@ class HelpMessageMixin:
     async def build_help_embed(self, guild_id: int) -> discord.Embed:
         language = await self.bot.guild_settings.language(guild_id)
         embed = discord.Embed(title=t(language, "help.title"), color=discord.Color.green())
-        everything = list_commands(self.bot.tree)
+        everything = list_commands(templates(self.bot))
 
         for module in MODULES.values():
             if not await self.bot.guild_settings.is_enabled(guild_id, module.key):
                 continue
 
             lines = [
-                f"`/{command.name}` — {describe(command.description, language)}"
+                f"`{slash(command.name, language)}` — {command_description(command.name, language, command.description)}"
                 for command in everything
                 if command.module == module.key and not command.staff
             ]

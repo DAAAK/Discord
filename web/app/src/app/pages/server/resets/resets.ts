@@ -8,7 +8,7 @@ import { MemberRow } from '../../../core/models';
 
 type Kind = 'xp' | 'economy';
 
-/** Ce que chaque remise à zéro efface et garde (mêmes règles que /reset-xp et /reset-economy) */
+/** Ce que chaque remise à zéro efface et garde (mêmes règles que /xp reset et /pieces reset) */
 const RESETS: { kind: Kind; title: string; erases: string; keeps: string }[] = [
   {
     kind: 'xp',
