@@ -1,5 +1,3 @@
-import random
-
 import discord
 from discord import app_commands
 
@@ -9,6 +7,7 @@ from services.xp.games import reward_game_xp, xp_text
 from utils.checks import channel_only
 
 from cogs.games.hangman.logic.game import HangmanGame
+from cogs.games.hangman.logic.words import random_word
 from cogs.games.replay import ReplayView
 
 
@@ -50,7 +49,7 @@ class HangmanCommands:
                 )
             return
 
-        word = random.choice(self.HANGMAN_WORDS)
+        word = random_word(await self.bot.guild_settings.language(interaction.guild_id))
 
         game = HangmanGame(
             word=word,

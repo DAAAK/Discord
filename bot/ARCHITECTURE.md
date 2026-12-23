@@ -402,7 +402,7 @@ Every moderation action is also posted in the logs channel (module `logs`).
 | `hangman/commands/word.py` | Handles a guessed full word. |
 | `hangman/logic/game.py` | `HangmanGame`: the game state (word, letters, lives, win). |
 | `hangman/logic/embed.py` | The hangman embed (drawing, letters, lives). |
-| `hangman/logic/words.py` | The list of words. |
+| `hangman/logic/words.py`, `words.json` | Everyday words (no accents), French or English depending on the bot language (General tab): `random_word(language)`. |
 
 ### `cogs/gacha/` – anime character gacha (module Gacha)
 
