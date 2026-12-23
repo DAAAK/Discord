@@ -187,3 +187,28 @@ def test_blackjack_shows_real_cards_with_the_dealer_card_hidden():
         view.hand += [draw() for _ in range(5)]  # 7 cartes : la table s'élargit
         assert Image.open(view.files()[0].fp).width > shown.width
     asyncio.run(scenario())
+
+
+def test_a_dealer_blackjack_is_shown_at_once(monkeypatch):
+    """Comme au casino : le croupier regarde sa carte cachée, la main est perdue sans avoir à jouer."""
+    from cogs.games.casino import blackjack_view
+
+    async def scenario():
+        wallets, log = Wallets(u1=100), []
+        cog = GamesCog(fake_bot(wallets))
+        cards = iter([(10, "♥"), (7, "♠"), (12, "♠"), (1, "♥")])  # toi : 10 + 7 ; croupier : Dame + As
+        monkeypatch.setattr(blackjack_view, "draw", lambda: next(cards))
+        await cog.blackjack.callback(cog, player(1, log), 10)
+        view = log[0][1]["view"]
+        assert view.done and view.outcome()[0] == "games.bj_lose" and wallets.balances[1] == 90
+    asyncio.run(scenario())
+
+
+def test_higherlower_shows_real_cards():
+    from PIL import Image
+
+    view = HigherLowerView(GamesCog(fake_bot(Wallets(u1=0))), player(1, []), 100, OPTIONS, "fr")
+    assert view.embed().image.url == "attachment://higherlower.png"
+    first = Image.open(view.files()[0].fp)
+    view.cards += [draw() for _ in range(12)]  # longue série : seules les dernières cartes sont dessinées
+    assert Image.open(view.files()[0].fp).width > first.width and "Carte" not in view.embed().description

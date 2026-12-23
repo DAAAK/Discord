@@ -1,5 +1,5 @@
-"""Table de blackjack en image : la main du croupier en haut, celle du joueur en bas, de vraies cartes
-(rang et couleur dans les coins, grande couleur au centre ; dos rouge pour la carte cachée du croupier)."""
+"""Cartes à jouer dessinées : de vraies cartes (rang et couleur dans les coins, grande couleur au centre ;
+dos rouge pour une carte cachée). Table du blackjack (croupier en haut, joueur en bas) et rangée du plus ou moins."""
 import io
 
 from PIL import Image, ImageDraw
@@ -8,7 +8,7 @@ from .fonts import get_font
 
 CARD_W, CARD_H, GAP, MARGIN, LABEL = 96, 136, 12, 24, 34
 FELT, FELT_EDGE, LABEL_INK = (22, 101, 52), (14, 74, 37), (220, 240, 225)
-RED, BLACK, BACK, BACK_LINE = (200, 30, 45), (25, 25, 30), (165, 28, 48), (215, 90, 105)
+GOLD, RED, BLACK, BACK, BACK_LINE = (245, 196, 66), (200, 30, 45), (25, 25, 30), (165, 28, 48), (215, 90, 105)
 RANKS = ("A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K")
 MIN_CARDS = 5  # largeur minimale de la table : elle ne change pas de taille aux premières cartes
 
@@ -61,6 +61,26 @@ def blackjack_table(dealer: list, hidden: int, player: list, dealer_label: str, 
             _card(image, draw, MARGIN + index * (CARD_W + GAP), y + LABEL, card)
         y += LABEL + CARD_H + MARGIN
 
+    return _png(image)
+
+
+def card_row(cards: list, label: str) -> io.BytesIO:
+    """PNG du plus ou moins : les cartes tirées de gauche à droite, la dernière (celle en jeu) entourée d'or."""
+    columns = max(MIN_CARDS, len(cards))
+    width = MARGIN * 2 + columns * CARD_W + (columns - 1) * GAP
+    image = Image.new("RGB", (width, MARGIN * 2 + LABEL + CARD_H), FELT)
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((4, 4, width - 5, image.height - 5), 18, outline=FELT_EDGE, width=6)
+    draw.text((MARGIN, MARGIN), label, font=get_font(22, bold=True), fill=LABEL_INK)
+    for index, card in enumerate(cards):
+        x = MARGIN + index * (CARD_W + GAP)
+        if index == len(cards) - 1:
+            draw.rounded_rectangle((x - 5, MARGIN + LABEL - 5, x + CARD_W + 5, MARGIN + LABEL + CARD_H + 5), 13, fill=GOLD)
+        _card(image, draw, x, MARGIN + LABEL, card)
+    return _png(image)
+
+
+def _png(image: Image.Image) -> io.BytesIO:
     buffer = io.BytesIO()
     image.save(buffer, "PNG")
     buffer.seek(0)

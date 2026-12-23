@@ -24,5 +24,7 @@ class BlackjackCommand:
         await interaction.response.send_message(embed=view.embed(), view=view, files=view.files())
         view.message = await interaction.original_response()
 
-        if hand_value(view.hand) == 21:  # blackjack d'entrée : la partie est déjà jouée
+        # Blackjack d'entrée (joueur ou croupier) : la partie est déjà jouée. Comme au casino, le croupier
+        # regarde tout de suite sa carte cachée : on ne joue pas une main déjà perdue.
+        if hand_value(view.hand) == 21 or hand_value(view.dealer) == 21:
             await view.finish(None)

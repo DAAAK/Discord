@@ -20,5 +20,5 @@ class HigherLowerCommand:
 
         language = await self.bot.guild_settings.language(interaction.guild_id)
         view = HigherLowerView(self, interaction, mise, options, language)
-        await interaction.response.send_message(embed=view.embed(), view=view)
+        await interaction.response.send_message(embed=view.embed(), view=view, files=view.files())
         view.message = await interaction.original_response()

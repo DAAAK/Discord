@@ -1,14 +1,19 @@
 """Plus ou moins : la carte suivante est-elle plus haute ou plus basse ? Chaque bonne réponse multiplie
-le gain (d'autant plus que c'était risqué) ; une erreur fait tout perdre ; on encaisse quand on veut."""
+le gain (d'autant plus que c'était risqué) ; une erreur fait tout perdre ; on encaisse quand on veut.
+Les cartes sont dessinées (services/images/playing_cards.py) : les dernières tirées, celle en jeu entourée d'or."""
 from functools import partial
 
 import discord
 
 from services.economy import coins
 from services.i18n import t
+from services.images.playing_cards import card_row
 
 from .base import CasinoView
 from .cards import draw, show
+
+IMAGE = "higherlower.png"
+SHOWN = 7  # cartes affichées : les dernières tirées
 
 def odds(rank: int, higher: bool, edge: int = 5) -> float | None:
     """Multiplicateur d'une bonne réponse depuis la carte `rank` (As 1 à Roi 13), None si impossible.
@@ -40,16 +45,18 @@ class HigherLowerView(CasinoView):
                     discord.ButtonStyle.success, self.cash_out, "💰", disabled=len(self.cards) == 1)
 
     def embed(self, result: str | None = None) -> discord.Embed:
-        lines = [t(self.language, "games.hl_card", card=show(self.cards[-1])),
-                 t(self.language, "games.hl_gain", amount=coins(self.gain, self.options),
+        lines = [t(self.language, "games.hl_gain", amount=coins(self.gain, self.options),
                    multiplier=f"{self.multiplier:.2f}")]
-        if len(self.cards) > 1:
-            lines.append(" → ".join(show(card) for card in self.cards[-8:]))
         if result:
             lines.append(f"\n{result}")
         embed = discord.Embed(title=t(self.language, "games.hl_title"), description="\n".join(lines), color=0xE67E22)
         embed.set_footer(text=t(self.language, "games.hl_rules"))
+        embed.set_image(url=f"attachment://{IMAGE}")
         return embed
+
+    def files(self) -> list[discord.File]:
+        label = t(self.language, "games.hl_card", card=show(self.cards[-1]).strip("`"))
+        return [discord.File(card_row(self.cards[-SHOWN:], label), filename=IMAGE)]
 
     async def guess(self, higher: bool, interaction: discord.Interaction) -> None:
         rank = self.cards[-1][0]
