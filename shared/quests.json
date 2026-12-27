@@ -12,16 +12,18 @@
     "messages": "un message envoyé (1 toutes les 15 s au plus par membre)",
     "voice": "une minute en vocal (pas le salon AFK, pas en sourdine), comptée par 5",
     "quiz": "un quiz gagné : /perso, /emoji, /anagramme, /sort",
-    "games": "une partie de /chifoumi ou de /pendu gagnée",
+    "games": "une partie de /chifoumi, /pendu ou /draft gagnée",
     "blindtest": "une bonne réponse au blind test",
-    "casino": "une partie avec mise : /blackjack, /machine, /plusoumoins, /pileface, /de, /chifoumi avec mise",
+    "casino": "une partie avec mise : /blackjack, /machine, /plusoumoins, /pileface, /de, /chifoumi ou /draft avec mise",
     "roll": "un tirage /gacha",
     "card": "un nouveau perso : claim, tirage payé, pack, fusion",
     "epic": "un nouveau perso Épique, Légendaire ou Mythique",
     "daily": "un /daily",
     "wheel": "un tour de /roue",
     "fusion": "une /fusion",
-    "trade": "un échange accepté avec /echange (compte pour les deux membres)"
+    "trade": "un échange accepté avec /echange (compte pour les deux membres)",
+    "draft": "une partie de /draft à l'aveugle terminée (gagnée ou non, contre le bot ou un membre)",
+    "draft_win": "une partie de /draft à l'aveugle gagnée"
   },
   "quests": [
     {
@@ -68,8 +70,8 @@
       "daily": 2,
       "weekly": 10,
       "text": {
-        "fr": "Gagne {target} parties de pierre-feuille-ciseaux ou de pendu",
-        "en": "Win {target} rock-paper-scissors or hangman games"
+        "fr": "Gagne {target} parties de pierre-feuille-ciseaux, pendu ou draft",
+        "en": "Win {target} rock-paper-scissors, hangman or draft games"
       }
     },
     {
@@ -92,8 +94,8 @@
       "daily": 3,
       "weekly": 20,
       "text": {
-        "fr": "Joue {target} parties avec mise (casino, pile ou face, dés…)",
-        "en": "Play {target} games with a bet (casino, coinflip, dice…)"
+        "fr": "Joue {target} parties avec mise (casino, pile ou face, dés, draft…)",
+        "en": "Play {target} games with a bet (casino, coinflip, dice, draft…)"
       }
     },
     {
@@ -284,8 +286,8 @@
       "daily": 1,
       "weekly": 0,
       "text": {
-        "fr": "Gagne une partie de pierre-feuille-ciseaux ou de pendu",
-        "en": "Win a rock-paper-scissors or hangman game"
+        "fr": "Gagne une partie de pierre-feuille-ciseaux, pendu ou draft",
+        "en": "Win a rock-paper-scissors, hangman or draft game"
       }
     },
     {
@@ -296,8 +298,8 @@
       "daily": 4,
       "weekly": 20,
       "text": {
-        "fr": "Champion des mini-jeux : gagne {target} parties de pierre-feuille-ciseaux ou de pendu",
-        "en": "Mini-game champion: win {target} rock-paper-scissors or hangman games"
+        "fr": "Champion des mini-jeux : gagne {target} parties de pierre-feuille-ciseaux, pendu ou draft",
+        "en": "Mini-game champion: win {target} rock-paper-scissors, hangman or draft games"
       }
     },
     {
@@ -430,6 +432,54 @@
       "text": {
         "fr": "Marchand : fais {target} échanges avec /echange",
         "en": "Merchant: make {target} trades with /trade"
+      }
+    },
+    {
+      "key": "draft",
+      "action": "draft",
+      "emoji": "🃏",
+      "module": "games",
+      "daily": 2,
+      "weekly": 10,
+      "text": {
+        "fr": "Joue {target} drafts à l'aveugle (/draft)",
+        "en": "Play {target} blind drafts (/draft)"
+      }
+    },
+    {
+      "key": "draft_one",
+      "action": "draft",
+      "emoji": "🎴",
+      "module": "games",
+      "daily": 1,
+      "weekly": 0,
+      "text": {
+        "fr": "Joue un draft à l'aveugle (/draft)",
+        "en": "Play a blind draft (/draft)"
+      }
+    },
+    {
+      "key": "draft_win",
+      "action": "draft_win",
+      "emoji": "🏆",
+      "module": "games",
+      "daily": 1,
+      "weekly": 5,
+      "text": {
+        "fr": "Gagne {target} draft(s) à l'aveugle",
+        "en": "Win {target} blind draft(s)"
+      }
+    },
+    {
+      "key": "draft_strategist",
+      "action": "draft_win",
+      "emoji": "🧩",
+      "module": "games",
+      "daily": 0,
+      "weekly": 12,
+      "text": {
+        "fr": "Stratège : gagne {target} drafts à l'aveugle cette semaine",
+        "en": "Strategist: win {target} blind drafts this week"
       }
     }
   ]

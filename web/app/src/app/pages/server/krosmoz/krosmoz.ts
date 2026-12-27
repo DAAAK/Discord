@@ -9,14 +9,14 @@ type KrosmozOptions = { changeDays: number; rubilax: boolean; rubilaxChance: num
 
 /** Les Douze : bonus en % de chaque dieu (/dieu), lus par le bot dans services/gods.py */
 export const GODS = [
-  { key: 'godIop', emoji: '⚔️', name: 'Iop', power: 'Pièces au pierre-feuille-ciseaux (gain et mise gagnée contre le bot)', max: 200 },
+  { key: 'godIop', emoji: '⚔️', name: 'Iop', power: 'Pièces au pierre-feuille-ciseaux et au draft (gain et mise gagnée contre le bot)', max: 200 },
   { key: 'godCra', emoji: '🏹', name: 'Crâ', power: 'Pièces aux quiz (perso, emoji, anagramme, devine le sort)', max: 200 },
   { key: 'godFeca', emoji: '🛡️', name: 'Féca', power: 'Plafond de pièces des jeux par jour', max: 200 },
   { key: 'godOsamodas', emoji: '🐉', name: 'Osamodas', power: 'Délai entre deux claims du gacha réduit (90 % maximum)', max: 90 },
   { key: 'godEnutrof', emoji: '💰', name: 'Enutrof', power: 'Pièces gagnées à la roue (/roue)', max: 200 },
   { key: 'godSram', emoji: '💀', name: 'Sram', power: "Pièces quand quelqu'un tire un de ses persos du gacha", max: 200 },
   { key: 'godXelor', emoji: '⏳', name: 'Xélor', power: 'Temps en plus aux quiz qu’il lance', max: 200 },
-  { key: 'godEcaflip', emoji: '🎲', name: 'Ecaflip', power: 'Bénéfice au casino, pile ou face, dés et draft contre le bot', max: 100 },
+  { key: 'godEcaflip', emoji: '🎲', name: 'Ecaflip', power: 'Bénéfice au casino, pile ou face et dés', max: 100 },
   { key: 'godEniripsa', emoji: '💗', name: 'Eniripsa', power: 'Pièces du /daily', max: 200 },
   { key: 'godSadida', emoji: '🌿', name: 'Sadida', power: 'XP gagnée dans les jeux', max: 200 },
   { key: 'godSacrieur', emoji: '🩸', name: 'Sacrieur', power: 'Part des mises perdues rendue (90 % maximum)', max: 90 },

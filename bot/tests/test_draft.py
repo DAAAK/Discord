@@ -103,3 +103,26 @@ def test_a_full_game_against_the_bot_pays_the_bet():
         assert wallets.balances[1] == {0: 200, None: 150, 1: 100}[result]
         assert log[-1]["attachments"][0].filename == "draft.png"  # image face à face (persos sans image ici)
     asyncio.run(scenario())
+
+
+def test_a_draft_counts_for_quests_played_won_and_bet(monkeypatch):
+    from cogs.games.draft import ending, payout
+    tracked = []
+
+    async def track(_bot, _guild, user, action, amount=1, channel=None):
+        tracked.append((user, action))
+    monkeypatch.setattr(ending, "track", track)
+    monkeypatch.setattr(payout, "track", track)
+
+    async def scenario():
+        bot = fake_bot(Wallets(u1=0, u2=0))
+        members = {u: SimpleNamespace(id=u, display_name=str(u), mention=f"<@{u}>", guild=SimpleNamespace(id=1))
+                   for u in (1, 2)}
+        strong, weak = fighters(1, lambda i, k: 9)[0], fighters(1, lambda i, k: 2)[0]
+        draft = Draft(fighters(MIN_POOL), [1, 2], random.Random(1))
+        draft.teams = {1: {key: strong for key in STATS}, 2: {key: weak for key in STATS}}
+        view = SimpleNamespace(draft=draft, language="fr", members=members, message=None, guild_id=1, bet=10,
+                               options=OPTIONS, cog=SimpleNamespace(bot=bot))
+        await ending.ending(view, None, False)
+    asyncio.run(scenario())
+    assert sorted(tracked) == [(1, "casino"), (1, "draft"), (1, "draft_win"), (1, "games"), (2, "casino"), (2, "draft")]

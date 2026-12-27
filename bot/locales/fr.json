@@ -382,7 +382,7 @@
   "gods.name_sadida": "Sadida",
   "gods.name_sacrieur": "Sacrieur",
   "gods.name_pandawa": "Pandawa",
-  "gods.power_rps": "+{percent} % de pièces au pierre-feuille-ciseaux",
+  "gods.power_rps": "+{percent} % de pièces au pierre-feuille-ciseaux et au draft",
   "gods.power_quiz": "+{percent} % de pièces aux quiz (perso, emoji, anagramme, sort)",
   "gods.power_cap": "+{percent} % de plafond de pièces des jeux par jour",
   "gods.power_claim": "-{percent} % de délai entre deux claims du gacha",

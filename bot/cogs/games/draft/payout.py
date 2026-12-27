@@ -1,9 +1,10 @@
 """Fin du /draft : mise gagnée, rendue ou perdue (contre le bot ou entre membres), sinon pièces et XP de victoire
-(réglages draftWin de l'onglet Économie et draftXp de l'onglet XP)."""
+(réglages draftWin de l'onglet Économie et draftXp de l'onglet XP). Iop (/dieu) améliore les gains, comme au chifoumi."""
 from services.bets import settle_bet
 from services.economy import coins, reward_game
 from services.game_gain import game_gain_line
 from services.i18n import t
+from services.quests import track
 from services.xp.games import reward_game_xp, xp_text
 
 from .rules import BOT
@@ -20,6 +21,8 @@ async def _victory(bot, member, language: str, channel) -> str:
 async def _duel_stakes(bot, guild_id: int, members: dict, players: list[int], winner: int | None, bet: int,
                        options: dict, language: str) -> str:
     """Entre membres : chacun a misé `bet`, le gagnant récupère tout ; égalité : chacun reprend sa mise."""
+    for player in players:  # quête « parties avec mise »
+        await track(bot, guild_id, player, "casino", 1)
     if winner is None:
         for player in players:
             await bot.database.add_coins(guild_id, player, bet)
@@ -37,7 +40,7 @@ async def pay(bot, guild_id: int, members: dict, players: list[int], winner: int
         human = players[0]
         if bet:
             outcome = "draw" if winner is None else ("win" if winner == 0 else "lose")
-            return await settle_bet(bot, guild_id, human, bet, outcome, options, language, channel=channel)
+            return await settle_bet(bot, guild_id, human, bet, outcome, options, language, power="rps", channel=channel)
         return await _victory(bot, members[human], language, channel) if winner == 0 else ""
     if bet:
         return await _duel_stakes(bot, guild_id, members, players, winner, bet, options, language)

@@ -29,7 +29,7 @@ GODS = (
 BY_KEY = {god.key: god for god in GODS}
 # Gains des jeux (reward_game) améliorés par un dieu
 GAME_POWERS = {"rpsWin": "rps", "blindtestPoint": "blindtest", "quizWin": "quiz", "emojiWin": "quiz",
-               "anagramWin": "quiz", "spellWin": "quiz"}
+               "anagramWin": "quiz", "spellWin": "quiz", "draftWin": "rps"}  # Iop : combats (chifoumi, draft)
 
 
 def option_key(god_key: str) -> str:

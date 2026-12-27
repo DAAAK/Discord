@@ -382,7 +382,7 @@
   "gods.name_sadida": "Sadida",
   "gods.name_sacrieur": "Sacrier",
   "gods.name_pandawa": "Pandawa",
-  "gods.power_rps": "+{percent}% coins at rock-paper-scissors",
+  "gods.power_rps": "+{percent}% coins at rock-paper-scissors and draft",
   "gods.power_quiz": "+{percent}% coins in quizzes (character, emoji, anagram, spell)",
   "gods.power_cap": "+{percent}% daily cap on game coins",
   "gods.power_claim": "-{percent}% time between two gacha claims",
