@@ -1,4 +1,5 @@
-"""Règles de la fusion : 5 persos différents d'une rareté contre un perso libre de la rareté au-dessus."""
+"""Règles de la fusion : 5 persos différents d'une rareté contre un perso libre de la rareté au-dessus
+(jusqu'à Légendaire : un Mythique ne s'obtient jamais par fusion)."""
 import discord
 
 from services.i18n import t
@@ -10,8 +11,8 @@ from .roll import card_embed, xp_line
 
 FUSION_COST = 5
 
-# Mythique : rien au-dessus, on ne peut pas fusionner
-FUSIBLE = [rarity for rarity in RARITIES if rarity is not RARITIES[0]]
+# Mythique : rien au-dessus. Légendaire : pas de fusion non plus, les Mythiques ne s'obtiennent qu'au tirage.
+FUSIBLE = RARITIES[2:]
 
 
 def upgrade(rarity: Rarity) -> Rarity:

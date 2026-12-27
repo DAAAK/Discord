@@ -330,6 +330,7 @@
   "gacha.ticket_used": "🎟️ Lancer gratuit utilisé (gagné à la roue). Il t'en reste : {count}. Ton délai /gacha n'a pas bougé.",
   "gacha.claim_button": "Claim",
   "gacha.claim_hint": "🎴 **Libre !** {user} a {seconds} s de priorité, puis le premier qui clique sur Claim le garde.",
+  "gacha.claim_hint_open": "🎴 **Libre !** Le premier qui clique sur Claim le garde.",
   "gacha.claim_priority": "⏳ Priorité à {user} encore {seconds} s.",
   "gacha.claim_taken": "😅 Trop tard : quelqu'un l'a claim juste avant toi.",
   "gacha.claim_wait": "⏳ Tu as déjà claim un perso récemment. Prochain claim {when}.",
@@ -425,5 +426,10 @@
   "quests.rewards_title": "🎁 Récompenses",
   "quests.rewards": "Chaque quête du jour : {daily}\nChaque quête de la semaine : {weekly}",
   "quests.rewards_bonus": "Les 3 quêtes du jour : +{bonus} en plus",
-  "quests.disabled": "❌ Les quêtes ne sont pas activées sur ce serveur."
+  "quests.disabled": "❌ Les quêtes ne sont pas activées sur ce serveur.",
+  "gacha.reset_confirm_member": "⚠️ Remettre à zéro la collection gacha de {user} ? Tous ses persos redeviennent libres, ses ventes au marché et ses trios sont effacés. Ses pièces et son XP restent. C'est définitif.",
+  "gacha.reset_confirm_all": "⚠️ Remettre à zéro le gacha de **TOUT le serveur** ? Toutes les collections, les ventes du marché et les trios sont effacés, chacun repart de zéro. Les pièces et l'XP restent. C'est définitif.",
+  "gacha.reset_nothing": "ℹ️ {user} n'avait aucun perso : rien à remettre à zéro.",
+  "gacha.reset_done_member": "✅ La collection gacha de {user} a été remise à zéro.",
+  "gacha.reset_done_all": "✅ Gacha remis à zéro pour tout le serveur. Membres concernés : **{count}**."
 }

@@ -5,7 +5,13 @@
 export const EN: Record<string, string> = {
   // Gacha exclusif
   'Gacha exclusif': 'Exclusive gacha',
-  'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le lanceur a 10 s de priorité pour cliquer sur Claim, puis n’importe qui peut le prendre (60 s en tout).': 'Each character exists only once on the server. Under /gacha, the roller has 10 s of priority to click Claim, then anyone can take it (60 s in total).',
+  'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le premier qui clique sur Claim le garde (le lanceur peut avoir quelques secondes de priorité).': 'Each character exists only once on the server. Under /gacha, whoever clicks Claim first keeps it (the roller can get a few seconds of priority).',
+  'Tous les persos (ils redeviennent libres), ventes au marché, trios récompensés, tirages et délai de claim.': 'Every character (they become free again), market sales, rewarded trios, rolls and claim cooldown.',
+  'Pièces, XP et niveau, objets en réserve (lancers /gacha gratuits compris).': 'Coins, XP and level, stored items (free /gacha rolls included).',
+  "Gacha d'un membre remis à zéro": "A member's gacha reset",
+  'Gacha de tout le serveur remis à zéro': 'Whole server gacha reset',
+  'Priorité du lanceur (secondes)': "Roller's priority (seconds)",
+  'Pendant ce temps, seul celui qui a lancé /gacha peut claim le perso. 0 = pas de priorité : le premier qui clique le garde.': 'During this time, only the member who used /gacha can claim the character. 0 = no priority: whoever clicks first keeps it.',
   'Persos': 'Characters',
   'Délai entre deux claims (minutes)': 'Time between two claims (minutes)',
   'Après avoir claim un perso, un membre attend ce délai avant d’en claim un autre. 0 = pas de délai.': 'After claiming a character, a member waits this long before claiming another. 0 = no wait.',

@@ -113,3 +113,35 @@ def test_claim_cooldown_and_migration_to_exclusive_cards():
             await db.disconnect()
 
     asyncio.run(scenario())
+
+
+def test_reset_gacha_for_a_member_then_the_whole_server():
+    async def scenario():
+        db = await _fresh_database()
+        try:
+            def card(character, name):
+                return {"id": character, "name": name, "anime": "JJK", "image": None, "rarity": "rare", "rank": 1500}
+            await db.claim_gacha_card(G, 1, card(7, "Gojo"))
+            await db.claim_gacha_card(G, 2, card(8, "Yuji"))
+            await db.claim_gacha_card(G + 1, 1, card(7, "Gojo"))  # autre serveur : pas touché
+            await db.claim_gacha_roll(G, 1, 60, 3)
+            await db.take_gacha_claim(G, 1, 120)
+            async with db.pool.acquire() as connection:
+                await connection.execute("INSERT INTO GachaMarket (GuildId, CharacterId, SellerId, Price) VALUES ($1, 7, 1, 50)", G)
+                await connection.execute("INSERT INTO GachaTrios (GuildId, UserId, Anime) VALUES ($1, 1, 'JJK')", G)
+
+            assert await db.reset_gacha(G, 1) == 1
+            assert await db.get_gacha_collection(G, 1) == [] and len(await db.get_gacha_collection(G, 2)) == 1
+            assert await db.gacha_owner(G, 7) is None  # Gojo redevient libre
+            assert await db.take_gacha_claim(G, 1, 120) is None  # délai de claim effacé
+            async with db.pool.acquire() as connection:
+                for table in ("GachaMarket", "GachaTrios", "GachaRolls"):
+                    assert await connection.fetchval(f"SELECT COUNT(*) FROM {table} WHERE GuildId = $1", G) == 0, table
+
+            assert await db.reset_gacha(G, 1) == 0  # plus rien
+            assert await db.reset_gacha(G) == 1  # tout le serveur : il restait le membre 2
+            assert await db.get_gacha_collection(G, 2) == []
+            assert len(await db.get_gacha_collection(G + 1, 1)) == 1
+        finally:
+            await db.disconnect()
+    asyncio.run(scenario())

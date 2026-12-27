@@ -341,6 +341,7 @@
       "cooldownMinutes": 60,
       "rollsPerCooldown": 5,
       "claimCooldownMinutes": 120,
+      "claimPrioritySeconds": 0,
       "takenOwnerCoins": 20,
       "takenRollerCoins": 10,
       "trioCoins": 1500,

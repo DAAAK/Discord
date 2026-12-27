@@ -98,7 +98,7 @@ export class ApiService {
     this.send(this.http.put<{ before: number; balance: number }>(`/api/guilds/${id}/economy/balance`, { userId, balance }));
 
   // Remises à zéro (propriétaire du serveur) : un membre, ou tout le serveur (userId null)
-  reset = (id: string, kind: 'xp' | 'economy', userId: string | null) =>
+  reset = (id: string, kind: 'xp' | 'economy' | 'gacha', userId: string | null) =>
     this.send(this.http.post<{ count: number }>(`/api/guilds/${id}/resets/${kind}`, { userId }));
 
   // Statistiques du serveur, dans le fuseau du navigateur

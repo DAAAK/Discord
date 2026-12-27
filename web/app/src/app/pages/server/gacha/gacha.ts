@@ -11,6 +11,7 @@ type GachaOptions = { cooldownMinutes: number; rollsPerCooldown: number } & Reco
 
 /** Gacha exclusif : claim et persos déjà pris */
 const CLAIM_FIELDS = [
+  { key: 'claimPrioritySeconds', label: 'Priorité du lanceur (secondes)', hint: 'Pendant ce temps, seul celui qui a lancé /gacha peut claim le perso. 0 = pas de priorité : le premier qui clique le garde.', max: 60 },
   { key: 'claimCooldownMinutes', label: 'Délai entre deux claims (minutes)', hint: 'Après avoir claim un perso, un membre attend ce délai avant d’en claim un autre. 0 = pas de délai.', max: 10080 },
   { key: 'takenOwnerCoins', label: 'Pièces pour le propriétaire', hint: 'Quand /gacha tire un perso déjà pris, son propriétaire gagne ces pièces (économie active).', max: 1000000 },
   { key: 'takenRollerCoins', label: 'Pièces de consolation', hint: 'Pour celui qui a tiré un perso déjà pris (économie active).', max: 1000000 },
@@ -46,7 +47,7 @@ function xpKey(rarity: string): string {
           <small>{{ 'La période commence au premier tirage ; à la fin, tous les tirages reviennent. 5 tirages et 60 minutes = 5 tirages par heure.' | t }}</small>
         </label>
         <h2 class="spaced">{{ 'Gacha exclusif' | t }}</h2>
-        <p class="muted">{{ 'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le lanceur a 10 s de priorité pour cliquer sur Claim, puis n’importe qui peut le prendre (60 s en tout).' | t }}</p>
+        <p class="muted">{{ 'Chaque perso n’existe qu’une fois sur le serveur. Sous /gacha, le premier qui clique sur Claim le garde (le lanceur peut avoir quelques secondes de priorité).' | t }}</p>
         @for (f of claimFields; track f.key) {
           <label class="field">
             <span>{{ f.label | t }}</span>

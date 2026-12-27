@@ -13,6 +13,8 @@ const ACTIONS: Record<string, string> = {
   'coins.set': "Solde d'un membre modifié",
   'economy.reset': "Économie d'un membre remise à zéro",
   'economy.reset_all': 'Économie de tout le serveur remise à zéro',
+  'gacha.reset': "Gacha d'un membre remis à zéro",
+  'gacha.reset_all': 'Gacha de tout le serveur remis à zéro',
   'level_role.set': 'Récompense de niveau définie',
   'level_role.delete': 'Récompense de niveau supprimée',
   'role_panel.create': 'Panneau de rôles publié',

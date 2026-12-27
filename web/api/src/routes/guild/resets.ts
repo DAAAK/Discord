@@ -5,10 +5,10 @@ import { BotUnavailable, botPost } from "../../bot-api.js";
 import { guild as fetchGuild } from "../../discord/bot.js";
 import { guildIdOf } from "./params.js";
 
-/** Remises à zéro (XP, économie) : seulement le propriétaire du serveur. Faites par le bot (rôles de niveau retirés). */
+/** Remises à zéro (XP, économie, gacha) : seulement le propriétaire du serveur. Faites par le bot (rôles de niveau retirés). */
 export const resetsRouter = Router({ mergeParams: true });
 
-const KINDS = ["xp", "economy"];
+const KINDS = ["xp", "economy", "gacha"];
 
 resetsRouter.post("/:kind", async (req, res) => {
   const guildId = guildIdOf(req);

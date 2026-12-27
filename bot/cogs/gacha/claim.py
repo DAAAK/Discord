@@ -1,5 +1,5 @@
-"""Bouton « Claim » sous /gacha : le lanceur a quelques secondes de priorité, puis n'importe qui dans le salon
-peut prendre le perso. Chaque membre a un délai entre deux claims (réglé sur le site, onglet Gacha).
+"""Bouton « Claim » sous /gacha : le premier qui clique dans le salon prend le perso (le site peut donner
+quelques secondes de priorité au lanceur, 0 par défaut). Chaque membre a un délai entre deux claims (réglé sur le site, onglet Gacha).
 
 Le bouton n'expire jamais : tout ce qu'il faut (perso, rareté, lanceur, heure du tirage) est dans son
 custom_id, et le reste de la carte (nom, anime, image) est relu dans l'embed du message. Il marche donc
@@ -17,8 +17,6 @@ from .anilist import Character
 from .draw import card_data
 from .rarity import BY_KEY, Rarity
 from .roll import xp_line
-
-PRIORITY_SECONDS = 10
 LINES_FIELD = 2  # champs de la carte : rareté, popularité, lignes (claim, XP…), tirages restants
 CUSTOM_ID = "gacha:claim:{character}:{rarity}:{rank}:{roller}:{started}"
 NO_PING = discord.AllowedMentions.none()
@@ -31,6 +29,11 @@ def character_from_embed(embed: discord.Embed, character_id: int, rarity: Rarity
     if anime == t(language, "gacha.unknown_anime"):
         anime = None
     return Character(character_id, name, anime or None, embed.image.url if embed.image else None, embed.url)
+
+
+async def claim_priority(bot, guild_id: int) -> int:
+    """Secondes pendant lesquelles seul le lanceur peut claim (réglage du site, onglet Gacha ; 0 = personne)."""
+    return (await bot.guild_settings.options(guild_id, "gacha"))["claimPrioritySeconds"]
 
 
 async def claim_cooldown(bot, guild_id: int, user_id: int) -> int:
@@ -70,8 +73,7 @@ class ClaimButton(discord.ui.DynamicItem[discord.ui.Button],
 
         async def refuse(key: str, **values) -> None:
             await interaction.followup.send(t(language, key, **values), ephemeral=True)
-
-        priority = PRIORITY_SECONDS - (time.time() - self.started)
+        priority = await claim_priority(client, guild_id) - (time.time() - self.started)
         if user.id != self.roller_id and priority > 0:
             text = t(language, "gacha.claim_priority", user=f"<@{self.roller_id}>", seconds=math.ceil(priority))
             return await interaction.response.send_message(text, ephemeral=True)

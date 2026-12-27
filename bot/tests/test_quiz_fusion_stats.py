@@ -34,7 +34,7 @@ def test_pixelated_picture_keeps_the_ratio():
 def test_fusion_goes_one_rarity_up_and_mythic_cannot_fuse():
     assert upgrade(BY_KEY["common"]).key == "rare"
     assert upgrade(BY_KEY["legendary"]).key == "mythic"
-    assert "mythic" not in {rarity.key for rarity in FUSIBLE}
+    assert [rarity.key for rarity in FUSIBLE] == ["epic", "rare", "common"]  # pas de Légendaire → Mythique
 
 
 def test_counter_groups_by_hour_and_survives_a_failed_write():

@@ -393,6 +393,13 @@
         "recherche": {"fr": ["recherche", "Un nom de perso ou d'anime (vide : toutes les ventes)"], "en": ["search", "A character or anime name (empty: all sales)"]}
       }
     },
+    "reset-gacha": {
+      "fr": ["resetgacha", "🔄 Remet à zéro la collection gacha d'un membre, ou de tout le serveur."],
+      "en": ["resetgacha", "🔄 Reset a member's gacha collection, or the whole server's."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre à remettre à zéro (vide : TOUT le serveur)"], "en": ["member", "The member to reset (empty: THE WHOLE server)"]}
+      }
+    },
     "gacha-premium": {
       "fr": ["premium", "💎 Tirage payé en pièces : Rare ou mieux, sans attendre."],
       "en": ["premium", "💎 Paid draw: Rare or better, no waiting."]
@@ -401,7 +408,7 @@
       "fr": ["fusion", "🧬 Fusionne 5 persos d'une rareté en un de la rareté au-dessus."],
       "en": ["fusion", "🧬 Fuse 5 characters of a rarity into one of the next rarity."],
       "options": {
-        "rarete": {"fr": ["rarete", "La rareté des persos à fusionner"], "en": ["rarity", "The rarity of the characters to fuse"], "choices": {"Légendaire → Mythique": "Legendary → Mythic", "Épique → Légendaire": "Epic → Legendary", "Rare → Épique": "Rare → Epic", "Commun → Rare": "Common → Rare"}}
+        "rarete": {"fr": ["rarete", "La rareté des persos à fusionner"], "en": ["rarity", "The rarity of the characters to fuse"], "choices": {"Épique → Légendaire": "Epic → Legendary", "Rare → Épique": "Rare → Epic", "Commun → Rare": "Common → Rare"}}
       }
     },
     "trade": {

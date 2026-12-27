@@ -78,7 +78,20 @@ def card_message(character, rarity, rank, rolls_left=None):
     return message
 
 
+def test_no_priority_by_default_anyone_can_claim_at_once():
+    async def scenario():
+        database, log = Cards(), []
+        button = ClaimButton.view(7, BY_KEY["mythic"], 3, 1, "fr").children[0]
+        await button.callback(click(2, log, database, card_message(GOJO, BY_KEY["mythic"], 3)))
+        assert log[1][0] == "claimed" and database.owners == {7: 2}
+    asyncio.run(scenario())
+
+
 def test_roller_has_priority_then_first_click_wins(monkeypatch):
+    async def ten_seconds(*_):
+        return 10
+    monkeypatch.setattr(claim, "claim_priority", ten_seconds)  # réglée sur le site
+
     async def scenario():
         database, log = Cards(), []
         message = card_message(GOJO, BY_KEY["mythic"], 3, rolls_left="🎲 4/5")
@@ -86,7 +99,7 @@ def test_roller_has_priority_then_first_click_wins(monkeypatch):
         await button.callback(click(2, log, database, message))  # pendant la priorité du lanceur : refusé
         assert log[-1][0] == "refused" and "Priorité à <@1>" in log[-1][2]
 
-        button.started -= claim.PRIORITY_SECONDS  # priorité finie
+        button.started -= 10  # priorité finie
         await button.callback(click(2, log, database, message))
         await button.callback(click(3, log, database, message))
         assert [entry[:2] for entry in log[1:]] == [("deferred", 2), ("claimed", 2), ("announce", 2),

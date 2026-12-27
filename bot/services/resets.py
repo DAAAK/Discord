@@ -1,4 +1,4 @@
-"""Remises à zéro (commandes /reset-xp et /reset-economy, et site via l'API interne du bot)."""
+"""Remises à zéro (commandes /xp reset, /pieces reset et /gacha-reset, et site via l'API interne du bot)."""
 import discord
 
 from services.xp.rewards import apply_level_roles
@@ -25,4 +25,10 @@ async def reset_economy(bot, guild: discord.Guild, user_id: int | None = None) -
     return await bot.database.reset_economy(guild.id, user_id)
 
 
-RESETS = {"xp": reset_xp, "economy": reset_economy}
+async def reset_gacha(bot, guild: discord.Guild, user_id: int | None = None) -> int:
+    """Collection gacha à zéro : persos (ils redeviennent libres), ventes, trios récompensés, tirages et
+    délai de claim. Les pièces et l'XP gagnées restent. Retourne le nombre de membres qui avaient des persos."""
+    return await bot.database.reset_gacha(guild.id, user_id)
+
+
+RESETS = {"xp": reset_xp, "economy": reset_economy, "gacha": reset_gacha}

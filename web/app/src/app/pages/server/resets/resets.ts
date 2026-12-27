@@ -6,9 +6,9 @@ import { GuildStore } from '../../../core/guild-store';
 import { I18n, TranslatePipe } from '../../../core/i18n';
 import { MemberRow } from '../../../core/models';
 
-type Kind = 'xp' | 'economy';
+type Kind = 'xp' | 'economy' | 'gacha';
 
-/** Ce que chaque remise à zéro efface et garde (mêmes règles que /xp reset et /pieces reset) */
+/** Ce que chaque remise à zéro efface et garde (mêmes règles que /xp reset, /pieces reset et /resetgacha) */
 const RESETS: { kind: Kind; title: string; erases: string; keeps: string }[] = [
   {
     kind: 'xp',
@@ -21,6 +21,12 @@ const RESETS: { kind: Kind; title: string; erases: string; keeps: string }[] = [
     title: '🪙 Économie',
     erases: 'Pièces, série /daily, objets en réserve (boucliers, tours de roue, Double ou rien, lancers /gacha…), boosts et historique des gains.',
     keeps: 'Couleur de pseudo, crime, badges, affiche dorée, collection gacha.',
+  },
+  {
+    kind: 'gacha',
+    title: '🎴 Gacha',
+    erases: 'Tous les persos (ils redeviennent libres), ventes au marché, trios récompensés, tirages et délai de claim.',
+    keeps: 'Pièces, XP et niveau, objets en réserve (lancers /gacha gratuits compris).',
   },
 ];
 
