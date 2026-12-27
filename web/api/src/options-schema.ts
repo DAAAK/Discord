@@ -28,6 +28,7 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     emojiXp: { type: "int", min: 0, max: 100_000 },
     anagramXp: { type: "int", min: 0, max: 100_000 },
     spellXp: { type: "int", min: 0, max: 100_000 },
+    draftXp: { type: "int", min: 0, max: 100_000 },
     blindtestXp: { type: "int", min: 0, max: 100_000 },
   },
   welcome: {
@@ -59,6 +60,13 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     godSadida: { type: "int", min: 0, max: 200 },
     godSacrieur: { type: "int", min: 0, max: 90 },
     godPandawa: { type: "int", min: 0, max: 200 },
+  },
+  games: {
+    draftWeightMythic: { type: "int", min: 0, max: 1000 },
+    draftWeightLegendary: { type: "int", min: 0, max: 1000 },
+    draftWeightEpic: { type: "int", min: 0, max: 1000 },
+    draftWeightRare: { type: "int", min: 0, max: 1000 },
+    draftWeightCommon: { type: "int", min: 0, max: 1000 },
   },
   quests: {
     dailyCoins: { type: "int", min: 0, max: 1_000_000 },
@@ -100,6 +108,7 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     emojiWin: { type: "int", min: 0, max: 1_000_000 },
     anagramWin: { type: "int", min: 0, max: 1_000_000 },
     spellWin: { type: "int", min: 0, max: 1_000_000 },
+    draftWin: { type: "int", min: 0, max: 1_000_000 },
     blindtestPoint: { type: "int", min: 0, max: 1_000_000 },
     levelUpCoins: { type: "int", min: 0, max: 1_000_000 },
     gameDailyCap: { type: "int", min: 0, max: 100_000_000 },

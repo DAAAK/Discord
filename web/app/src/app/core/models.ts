@@ -391,6 +391,7 @@ export interface EconomyOptions {
   emojiWin: number;
   anagramWin: number;
   spellWin: number;
+  draftWin: number;
   blindtestPoint: number;
   levelUpCoins: number;
   gameDailyCap: number;
@@ -431,4 +432,33 @@ export interface EconomyOverview {
 export function customEmojiUrl(emoji: string): string | null {
   const match = /^<(a?):\w+:(\d+)>$/.exec(emoji.trim());
   return match ? `https://cdn.discordapp.com/emojis/${match[2]}.${match[1] ? 'gif' : 'png'}?size=48` : null;
+}
+
+/** /draft à l'aveugle : une stat (Force, Vitesse…) et un perso avec ses stats de 1 à 10 */
+export interface DraftStat {
+  key: string;
+  emoji: string;
+  fr: string;
+  en: string;
+}
+
+export interface DraftCharacter {
+  id: number;
+  name: string;
+  anime: string | null;
+  image: string | null;
+  rarity: string;
+  stats: Record<string, number>;
+  base: boolean;
+  changed: boolean;
+  removed: boolean;
+}
+
+export type DraftSearchResult = Pick<DraftCharacter, 'id' | 'name' | 'anime' | 'image'>;
+
+export interface DraftRarity {
+  key: string;
+  label: string;
+  labelEn: string;
+  emoji: string;
 }

@@ -329,6 +329,14 @@
         "mise": {"fr": ["mise", "Pièces misées : le gagnant remporte la mise"], "en": ["bet", "Coins bet: the winner takes the bet"]}
       }
     },
+    "draft": {
+      "fr": ["draft", "🎴 Draft à l'aveugle : place chaque perso sur une stat, puis affronte ton adversaire."],
+      "en": ["draft", "🎴 Blind draft: put each character on a stat, then face your opponent."],
+      "options": {
+        "adversaire": {"fr": ["adversaire", "Membre à défier (vide = jouer contre le bot)"], "en": ["opponent", "Member to challenge (empty = play against the bot)"]},
+        "mise": {"fr": ["mise", "Pièces misées : le gagnant remporte la mise"], "en": ["bet", "Coins bet: the winner takes the bet"]}
+      }
+    },
     "hangman": {
       "fr": ["pendu", "🪢 Une partie de pendu."],
       "en": ["hangman", "🪢 A game of hangman."]

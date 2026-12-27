@@ -2,7 +2,7 @@ import discord
 from discord import app_commands
 
 from services.economy import reward_game
-from services.game_gain import game_gain_text
+from services.game_gain import game_gain_line
 from services.xp.games import reward_game_xp, xp_text
 from utils.checks import channel_only
 
@@ -73,7 +73,8 @@ class HangmanCommands:
             language = await self.bot.guild_settings.language(message.guild.id)
             gained, options = await reward_game(self.bot, winner, "hangmanWin")
             xp = await reward_game_xp(self.bot, winner, "hangmanXp", message.channel)
-            rewards = " ".join(part for part in (game_gain_text(language, gained, options, "hangmanWin"), xp_text(language, xp)) if part)
+            won = await game_gain_line(self.bot, winner, language, gained, options, "hangmanWin")
+            rewards = " ".join(part for part in (won, xp_text(language, xp)) if part)
             if rewards:
                 embed.description = (embed.description or "") + "\n" + rewards
         view = await ReplayView.create(self, self.hangman, message.guild.id)

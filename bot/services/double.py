@@ -11,6 +11,7 @@ async def double_gain(bot, guild_id: int, user_id: int, gain: int) -> int:
     return gain
 
 
-def double_text(language: str, extra: int) -> str:
-    """Ligne à ajouter sous le résultat quand une charge a servi, ou rien."""
-    return f"\n{t(language, 'economy.double_used')}" if extra else ""
+def double_text(language: str, extra: int, options: dict) -> str:
+    """Ligne à ajouter sous le résultat quand une charge a servi (« +25 🪙 en plus »), ou rien."""
+    from services.economy import coins  # import ici : services.economy importe déjà ce module
+    return f"\n{t(language, 'economy.double_used', amount=coins(extra, options))}" if extra else ""

@@ -27,6 +27,7 @@ class BlindtestGame(LyricsRoundMixin, RoundMixin):
         # Les morceaux en trop servent de remplaçants quand un extrait est illisible
         self.pool, self.rounds, self.language = iter(songs), min(rounds, len(songs)), language
         self.scores: dict[int, int] = {}
+        self.balances: dict[int, int] = {}  # solde de chaque joueur après les pièces de fin de partie
 
     def _t(self, key: str, **values) -> str:
         return t(self.language, key, **values)
@@ -62,12 +63,14 @@ class BlindtestGame(LyricsRoundMixin, RoundMixin):
             try:
                 if member is not None:
                     gains[user_id], options = await reward_game(self.bot, member, "blindtestPoint", points)
+                    self.balances[user_id] = await self.bot.database.get_balance(member.guild.id, user_id)
             except Exception as error:
                 print(f"⚠️ Blind test : pièces non versées à {user_id} : {error}")
         return gains, options
 
     def _gain(self, user_id: int, gains: dict[int, int], options: dict | None) -> str:
-        text = game_gain_text(self.language, gains[user_id], options, "blindtestPoint") if user_id in gains else ""
+        text = game_gain_text(self.language, gains[user_id], options, "blindtestPoint",
+                              self.balances.get(user_id)) if user_id in gains else ""
         return f" • {text}" if text else ""
 
     def scoreboard(self, gains: dict[int, int] | None = None, options: dict | None = None) -> discord.Embed:

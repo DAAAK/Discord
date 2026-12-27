@@ -16,7 +16,7 @@ export const GODS = [
   { key: 'godEnutrof', emoji: '💰', name: 'Enutrof', power: 'Pièces gagnées à la roue (/roue)', max: 200 },
   { key: 'godSram', emoji: '💀', name: 'Sram', power: "Pièces quand quelqu'un tire un de ses persos du gacha", max: 200 },
   { key: 'godXelor', emoji: '⏳', name: 'Xélor', power: 'Temps en plus aux quiz qu’il lance', max: 200 },
-  { key: 'godEcaflip', emoji: '🎲', name: 'Ecaflip', power: 'Bénéfice au casino, pile ou face et dés', max: 100 },
+  { key: 'godEcaflip', emoji: '🎲', name: 'Ecaflip', power: 'Bénéfice au casino, pile ou face, dés et draft contre le bot', max: 100 },
   { key: 'godEniripsa', emoji: '💗', name: 'Eniripsa', power: 'Pièces du /daily', max: 200 },
   { key: 'godSadida', emoji: '🌿', name: 'Sadida', power: 'XP gagnée dans les jeux', max: 200 },
   { key: 'godSacrieur', emoji: '🩸', name: 'Sacrieur', power: 'Part des mises perdues rendue (90 % maximum)', max: 90 },

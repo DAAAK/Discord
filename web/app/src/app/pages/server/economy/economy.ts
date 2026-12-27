@@ -27,6 +27,7 @@ const GAMES: NumberField[] = [
   { key: 'emojiWin', label: 'Quiz emoji trouvé', hint: '/emoji', min: 0 },
   { key: 'anagramWin', label: 'Anagramme trouvée', hint: '/anagramme', min: 0 },
   { key: 'spellWin', label: 'Sort deviné', hint: '/sort (Dofus ou Wakfu)', min: 0 },
+  { key: 'draftWin', label: 'Draft gagné', hint: '/draft sans mise (contre le bot ou un membre)', min: 0 },
   { key: 'blindtestPoint', label: 'Point au blind test', hint: 'Par point, versé à la fin de la partie.', min: 0 },
 ];
 

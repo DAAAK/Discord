@@ -54,6 +54,20 @@ def test_card_values_and_payouts():
     asyncio.run(scenario())
 
 
+def test_result_line_says_bet_multiplier_returned_profit_and_new_balance():
+    """Cas signalé : 50 misées, une paire ×1,5 → 75 rendus (mise comprise), bénéfice +25, solde 211 → 236."""
+    async def scenario():
+        wallets = Wallets(u1=161)  # 211 avant la partie, mise de 50 déjà retirée
+        bot = fake_bot(wallets)
+        coin = OPTIONS["currencyEmoji"]
+        line = await pay_back(bot, 1, 1, 50, 75, OPTIONS, "fr")
+        assert line.startswith(f"💰 Mise 50 {coin} × 1,5 = **75 {coin}** rendus · bénéfice **+25 {coin}**")
+        assert f"(solde : 236 {coin})" in line and wallets.balances[1] == 236
+        assert "× 0,5 = **25" in await pay_back(bot, 1, 1, 50, 25, OPTIONS, "fr")  # en partie rendue : perte -25
+        assert "Bet 50" in await pay_back(bot, 1, 1, 50, 100, OPTIONS, "en")
+    asyncio.run(scenario())
+
+
 def test_slots_keep_a_small_edge_for_the_bot():
     total = sum(weight for _, weight, _ in slots.SYMBOLS)
     weights = {symbol: weight / total for symbol, weight, _ in slots.SYMBOLS}

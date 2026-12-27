@@ -5,7 +5,7 @@ import asyncio
 from collections.abc import Awaitable
 
 from services.economy import reward_game
-from services.game_gain import game_gain_text
+from services.game_gain import game_gain_line
 from services.i18n import t
 from utils.collector import MessageCollector
 
@@ -41,7 +41,7 @@ async def reward_winner(bot, winner, language: str, key: str, xp_key: str, point
     gained = await reward_game_xp(bot, winner.author, xp_key, winner.channel, points)
     coins, economy = await reward_game(bot, winner.author, key, points)
     text = t(language, "quiz.xp", xp=gained) if gained else ""
-    won = game_gain_text(language, coins, economy, key)
+    won = await game_gain_line(bot, winner.author, language, coins, economy, key)
     return text + (" " + won if won else "")  # collé au message : toujours précédé d'une espace
 
 

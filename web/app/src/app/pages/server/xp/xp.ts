@@ -22,6 +22,7 @@ interface XpOptions {
   emojiXp: number;
   anagramXp: number;
   spellXp: number;
+  draftXp: number;
   blindtestXp: number;
 }
 
@@ -35,6 +36,7 @@ const GAMES: { key: keyof XpOptions; label: string; hint: string }[] = [
   { key: 'emojiXp', label: 'Quiz emoji trouvé', hint: '/emoji' },
   { key: 'anagramXp', label: 'Anagramme trouvée', hint: '/anagramme' },
   { key: 'spellXp', label: 'Sort deviné', hint: '/sort (Dofus ou Wakfu)' },
+  { key: 'draftXp', label: 'Draft gagné', hint: '/draft (contre le bot ou un membre)' },
   { key: 'blindtestXp', label: 'Point au blind test', hint: 'Pour chaque bonne réponse.' },
   { key: 'gameXpDailyCap', label: "Plafond d'XP des jeux par jour", hint: 'Tous les jeux ci-dessus ensemble, par membre. 0 = sans plafond.' },
 ];

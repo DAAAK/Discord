@@ -1,5 +1,6 @@
 """Tables ajoutées après coup (schema.py approche de la limite de 100 lignes)."""
 from database.schema_clips import CLIPS_SCHEMA
+from database.schema_draft import DRAFT_SCHEMA
 from database.schema_gacha import GACHA_SCHEMA
 from database.schema_gacha_animes import GACHA_ANIME_SCHEMA
 from database.schema_gacha_market import GACHA_MARKET_SCHEMA
@@ -93,8 +94,7 @@ CREATE INDEX IF NOT EXISTS RewardLogMember ON RewardLog (GuildId, UserId, Create
 -- Lancers /gacha gratuits gagnés à la roue (utilisés par /gacha quand le délai n'est pas fini)
 ALTER TABLE Wallets ADD COLUMN IF NOT EXISTS GachaTickets INTEGER NOT NULL DEFAULT 0;
 """
-EXTRA_SCHEMA += GACHA_SCHEMA  # gacha exclusif, après RewardLog (remboursements notés dans /inventory)
-EXTRA_SCHEMA += MUSIC_SCHEMA  # /history
+EXTRA_SCHEMA += GACHA_SCHEMA + MUSIC_SCHEMA  # gacha exclusif (après RewardLog : remboursements), /history
 EXTRA_SCHEMA += CLIPS_SCHEMA  # clips Medal postés (limite par jour), historique du /quiz-emoji
-EXTRA_SCHEMA += GACHA_ANIME_SCHEMA  # collections par anime, trio légendaire
-EXTRA_SCHEMA += GACHA_MARKET_SCHEMA  # marché des persos (/vendre, /marche, le site)
+EXTRA_SCHEMA += GACHA_ANIME_SCHEMA + GACHA_MARKET_SCHEMA  # collections par anime, trio, marché (/vendre, /marche)
+EXTRA_SCHEMA += DRAFT_SCHEMA  # /draft : stats des persos modifiées sur le site

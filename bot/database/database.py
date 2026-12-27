@@ -5,6 +5,7 @@ from database.repositories.bonus import BonusRepository
 from database.repositories.bot_commands import BotCommandsRepository
 from database.repositories.bot_runs import BotRunsRepository
 from database.repositories.clips import ClipsRepository
+from database.repositories.draft import DraftRepository
 from database.repositories.economy import EconomyRepository
 from database.repositories.emoji_quiz import EmojiQuizRepository
 from database.repositories.economy_games import EconomyGamesRepository
@@ -81,6 +82,7 @@ class Database(
     GachaClaimsRepository,
     GachaRankingRepository,
     QuestsRepository,
+    DraftRepository,
     ActivityRepository,
     EconomyRepository,
     EconomyGamesRepository,

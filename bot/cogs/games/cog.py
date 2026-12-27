@@ -5,6 +5,7 @@ from cogs.games.casino.higherlower import HigherLowerCommand
 from cogs.games.casino.slots import SlotsCommand
 from cogs.games.simple.coinflip import CoinflipCommands
 from cogs.games.simple.dice import DiceCommands
+from cogs.games.draft.command import DraftCommand
 from cogs.games.errors import GamesErrorHandler
 from cogs.games.hangman.commands.hangman import HangmanCommands
 from cogs.games.hangman.commands.letter import HangmanLetterProcessing
@@ -38,6 +39,7 @@ class GamesCog(
     BlackjackCommand,
     SlotsCommand,
     HigherLowerCommand,
+    DraftCommand,
     commands.Cog,
 ):
 

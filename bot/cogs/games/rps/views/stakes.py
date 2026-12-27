@@ -2,7 +2,7 @@
 import discord
 
 from services.economy import coins, reward_game
-from services.game_gain import game_gain_text
+from services.game_gain import game_gain_line
 from services.i18n import t
 from services.xp.games import reward_game_xp, xp_text
 
@@ -29,18 +29,19 @@ class RPSStakesMixin:
         if self.bet and winner == "draw":
             for player in (self.challenger, self.opponent):
                 await database.add_coins(guild_id, player.id, self.bet)
-            return t(language, "economy.duel_refunded")
+            return t(language, "economy.duel_refunded", amount=coins(self.bet, self.options))
 
         if winner == "draw":
             return ""
         player = self.challenger if winner == "challenger" else self.opponent
         xp = xp_text(language, await reward_game_xp(self.cog.bot, player, "rpsXp", channel))
         if self.bet:
-            await database.add_coins(guild_id, player.id, self.bet * 2)
-            won = t(language, "economy.duel_won", user=player.mention, amount=coins(self.bet * 2, self.options))
+            balance = await database.add_coins(guild_id, player.id, self.bet * 2)
+            won = t(language, "economy.duel_won", user=player.mention, returned=coins(self.bet * 2, self.options),
+                    amount=coins(self.bet, self.options), balance=coins(balance, self.options))
         else:
             gained, options = await reward_game(self.cog.bot, player, "rpsWin")
-            won = game_gain_text(language, gained, options, "rpsWin")
+            won = await game_gain_line(self.cog.bot, player, language, gained, options, "rpsWin")
         return " ".join(part for part in (won, xp) if part)
 
     async def refund_challenger(self) -> None:

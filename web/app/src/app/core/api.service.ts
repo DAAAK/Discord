@@ -10,6 +10,10 @@ import {
   BotStatus,
   Catalog,
   ContentKind,
+  DraftCharacter,
+  DraftRarity,
+  DraftSearchResult,
+  DraftStat,
   EconomyOverview,
   GachaOverview,
   GuildDetails,
@@ -85,6 +89,15 @@ export class ApiService {
 
   // Gacha : raretés et meilleurs collectionneurs
   gacha = (id: string) => this.get<GachaOverview>(`/api/guilds/${id}/gacha`);
+
+  // Draft à l'aveugle : persos et stats du serveur, recherche AniList pour en ajouter
+  draft = (id: string) => this.get<{ stats: DraftStat[]; rarities: DraftRarity[]; characters: DraftCharacter[] }>(`/api/guilds/${id}/draft`);
+  searchDraft = (id: string, q: string) =>
+    this.get<DraftSearchResult[]>(`/api/guilds/${id}/draft/search?q=${encodeURIComponent(q)}`);
+  saveDraftCharacter = (id: string, character: Partial<DraftCharacter> & { id: number }) =>
+    this.send(this.http.put<DraftCharacter>(`/api/guilds/${id}/draft/${character.id}`, character));
+  resetDraftCharacter = (id: string, characterId: number) =>
+    this.send(this.http.delete<void>(`/api/guilds/${id}/draft/${characterId}`));
 
   // Économie : boutique, plus riches, derniers achats
   economy = (id: string) => this.get<EconomyOverview>(`/api/guilds/${id}/economy`);

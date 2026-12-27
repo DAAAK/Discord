@@ -13,6 +13,7 @@ def test_same_cap_message_for_every_game():
     assert game_gain_text("en", 0, OPTIONS, "rpsWin") == "🔒 daily game earnings cap reached"
     assert game_gain_text("fr", 0, OPTIONS, "quizWin") == ""  # le jeu ne rapporte rien : pas de plafond à dire
     assert game_gain_text("fr", 0, None, "rpsWin") == ""  # économie désactivée
+    assert game_gain_text("fr", 15, OPTIONS, "rpsWin", 251) == "💰 +15 🪙 (solde : 251 🪙)"  # solde à jour
 
 
 def test_word_games_show_the_cap_after_the_answer(monkeypatch):

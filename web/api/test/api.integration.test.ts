@@ -253,6 +253,37 @@ test("gacha : délai réglable, raretés et collectionneurs", { skip }, async ()
   assert.ok(Array.isArray(body.trios));
 });
 
+test("draft à l'aveugle : persos du fichier, stats corrigées, retirés, ajoutés, annulés", { skip }, async () => {
+  const gojo = 127691;
+  const list = async () => (await call(`${G}/draft`)).body as { stats: { key: string }[]; characters: { id: number; rarity: string; stats: Record<string, number>; removed: boolean; changed: boolean; base: boolean }[] };
+  const start = await list();
+  assert.equal(start.stats.length, 5);
+  assert.equal(start.characters.find((c) => c.id === gojo)?.rarity, "mythic");
+  assert.ok(start.characters.length >= 150);
+  const stats = { strength: 3, speed: 4, abilities: 5, iq: 6, durability: 7 };
+  assert.equal((await call(`${G}/draft/${gojo}`, "PUT", { stats: { ...stats, iq: 11 } })).status, 400);
+  assert.equal((await call(`${G}/draft/${gojo}`, "PUT", { stats })).body.stats.iq, 6);
+  assert.deepEqual((await list()).characters.find((c) => c.id === gojo)?.stats, stats);
+  assert.equal((await call(`${G}/draft/40`, "PUT", { removed: true })).body.removed, true);
+  assert.equal((await call(`${G}/draft/999999`, "PUT", { stats })).status, 400); // perso inconnu sans nom
+  assert.equal((await call(`${G}/draft/999999`, "PUT", { name: "Nouveau", stats, rarity: "divine" })).status, 400);
+  const added = await call(`${G}/draft/999999`, "PUT", { name: "Nouveau", anime: "Anime", stats, rarity: "rare" });
+  assert.equal(added.body.base, false);
+  assert.equal(added.body.rarity, "rare");
+  assert.equal((await list()).characters.find((c) => c.id === gojo)?.stats.iq, 6);
+  // Chances par rareté : un Mythique tombe moins qu'un Légendaire (poids réglables)
+  assert.equal((await call(`${G}/options/games`)).body.draftWeightMythic, 1);
+  assert.equal((await call(`${G}/options/games`, "PUT", { draftWeightMythic: -1 })).status, 400);
+  assert.equal((await call(`${G}/options/games`, "PUT", { draftWeightLegendary: 10 })).body.draftWeightLegendary, 10);
+  const after = await list();
+  assert.equal(after.characters.find((c) => c.id === 40)?.removed, true);
+  assert.equal(after.characters.length, start.characters.length + 1);
+  assert.equal((await call(`${G}/draft/${gojo}`, "DELETE")).status, 204);
+  assert.equal((await list()).characters.find((c) => c.id === gojo)?.stats.speed, 10); // stats de départ
+  assert.equal((await call(`${G}/draft/${gojo}`, "DELETE")).status, 404);
+  assert.equal((await call(`${G}/draft/search?q=a`)).body.length, 0); // trop court : pas d'appel à AniList
+});
+
 test("récompenses de niveau", { skip }, async () => {
   assert.equal((await call(`${G}/level-roles/5`, "PUT", { roleId: "202" })).status, 400); // au-dessus du bot
   assert.equal((await call(`${G}/level-roles/5`, "PUT", { roleId: "201" })).status, 200);

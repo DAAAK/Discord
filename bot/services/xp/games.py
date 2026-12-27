@@ -8,7 +8,8 @@ from services.quests import track
 
 # Quête avancée par chaque victoire (ou bonne réponse au blind test), même sans le module XP
 QUEST_OF = {"rpsXp": "games", "hangmanXp": "games", "blindtestXp": "blindtest", "quizXpEasy": "quiz",
-            "quizXpNormal": "quiz", "quizXpHard": "quiz", "emojiXp": "quiz", "anagramXp": "quiz", "spellXp": "quiz"}
+            "quizXpNormal": "quiz", "quizXpHard": "quiz", "emojiXp": "quiz", "anagramXp": "quiz", "spellXp": "quiz",
+            "draftXp": "games"}
 
 
 async def reward_game_xp(bot, member: discord.Member, key: str, channel, count: int = 1) -> int:

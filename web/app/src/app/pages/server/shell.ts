@@ -28,6 +28,7 @@ export class ServerShell {
     { path: 'roles', label: '🏷️ Rôles' },
     { path: 'commands', label: '📖 Commandes' },
     { path: 'gacha', label: '🎴 Gacha' },
+    { path: 'draft', label: '🃏 Draft' },
     { path: 'economy', label: '🪙 Économie' },
     { path: 'krosmoz', label: '🙏 Krosmoz' },
     { path: 'quests', label: '🎯 Quêtes' },

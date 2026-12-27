@@ -1,0 +1,164 @@
+@if (message(); as m) {
+  <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
+}
+@if (!enabled()) {
+  <p class="panel notice">{{ "Le module Jeux n'est pas activé : active-le dans l'onglet Général." | t }}</p>
+}
+
+<section class="panel">
+  <h2>{{ '🎴 Draft à l’aveugle' | t }}</h2>
+  <p class="muted">
+    {{ 'Avec /draft, chaque joueur reçoit des persos un par un et place chacun sur une stat sans voir ses stats. À la fin, on compare les deux équipes stat par stat. Les stats vont de 1 à 10 ; plus un perso est rare, moins il tombe.' | t }}
+  </p>
+  <p class="badge" [class.ok]="active() >= minimum" [class.danger]="active() < minimum">
+    {{ '{count} persos dans le draft (minimum {min})' | t: { count: active(), min: minimum } }}
+  </p>
+</section>
+
+<section class="panel">
+  <h2>{{ '🎲 Chances de tomber par rareté' | t }}</h2>
+  <p class="muted">
+    {{ 'Même rareté que le gacha (Mythique = top 50 AniList, Légendaire = 51 à 300…). Le poids dit combien de fois plus souvent un perso tombe : avec Mythique 1 et Légendaire 6, chaque Légendaire tombe 6 fois plus qu’un Mythique. 0 = ne tombe que si tous les autres sont déjà sortis.' | t }}
+  </p>
+  <table class="list odds">
+    <thead>
+      <tr><th>{{ 'Rareté' | t }}</th><th>{{ 'Poids' | t }}</th><th>{{ 'Persos en jeu' | t }}</th><th>{{ 'Chance par perso tiré' | t }}</th></tr>
+    </thead>
+    <tbody>
+      @for (r of odds(); track r.key) {
+        <tr>
+          <td>{{ rarityLabel(r) }}</td>
+          <td><input type="number" min="0" max="1000" class="stat" [ngModel]="weights()[r.key]" (ngModelChange)="setWeight(r.key, $event)" /></td>
+          <td>{{ r.count }}</td>
+          <td><strong>{{ r.percent }} %</strong></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <button class="btn" (click)="saveWeights()">{{ 'Enregistrer' | t }}</button>
+</section>
+
+<section class="panel">
+  <h2>{{ '➕ Ajouter un perso' | t }}</h2>
+  <form class="search" (submit)="$event.preventDefault(); find()">
+    <input type="search" name="search" [(ngModel)]="search" [placeholder]="'Nom du perso sur AniList' | t" />
+    <button class="btn" type="submit" [disabled]="searching()">{{ 'Rechercher' | t }}</button>
+  </form>
+  @if (adding(); as a) {
+    <div class="adding">
+      <div class="who-cell">
+        @if (a.image) {
+          <img [src]="a.image" alt="" />
+        }
+        <span class="who"><strong>{{ a.name }}</strong><small class="muted">{{ a.anime }}</small></span>
+      </div>
+      <div class="form">
+        <label class="field">
+          <span>{{ 'Rareté' | t }}</span>
+          <select [(ngModel)]="a.rarity">
+            @for (r of rarities(); track r.key) {
+              <option [value]="r.key">{{ rarityLabel(r) }}</option>
+            }
+          </select>
+        </label>
+        @for (s of stats(); track s.key) {
+          <label class="field">
+            <span>{{ label(s) }}</span>
+            <input type="number" min="1" max="10" class="stat" [(ngModel)]="a.stats[s.key]" />
+          </label>
+        }
+      </div>
+      <div class="actions">
+        <button class="btn" (click)="add()">{{ 'Ajouter au draft' | t }}</button>
+        <button class="btn secondary" (click)="adding.set(null)">{{ 'Annuler' | t }}</button>
+      </div>
+    </div>
+  }
+  @if (results().length) {
+    <ul class="results">
+      @for (r of results(); track r.id) {
+        <li>
+          @if (r.image) {
+            <img [src]="r.image" alt="" />
+          }
+          <span class="who"><strong>{{ r.name }}</strong><small class="muted">{{ r.anime }}</small></span>
+          @if (inDraft(r.id)) {
+            <span class="muted">{{ 'Déjà dans le draft' | t }}</span>
+          } @else {
+            <button class="btn small" (click)="pick(r)">{{ 'Choisir' | t }}</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="panel">
+  <h2>{{ '📋 Persos et stats' | t }}</h2>
+  <div class="tools">
+    <input type="search" [ngModel]="filter()" (ngModelChange)="filter.set($event)" [placeholder]="'Filtrer par nom ou anime' | t" />
+    <label class="check">
+      <input type="checkbox" [ngModel]="showRemoved()" (ngModelChange)="showRemoved.set($event)" />
+      <span>{{ 'Afficher les persos retirés' | t }}</span>
+    </label>
+  </div>
+  <div class="scroll">
+    <table class="list">
+      <thead>
+        <tr>
+          <th>{{ 'Perso' | t }}</th>
+          <th>{{ 'Rareté' | t }}</th>
+          @for (s of stats(); track s.key) {
+            <th>{{ label(s) }}</th>
+          }
+          <th>{{ 'Total' | t }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of shown(); track c.id) {
+          <tr [class.removed]="c.removed">
+            <td class="who-cell">
+              @if (c.image) {
+                <img [src]="c.image" alt="" />
+              }
+              <span class="who">
+                <strong>{{ c.name }}</strong>
+                <small class="muted">{{ c.anime }}</small>
+                @if (c.removed) {
+                  <small class="tag danger">{{ 'Retiré' | t }}</small>
+                } @else if (!c.base) {
+                  <small class="tag">{{ 'Ajouté' | t }}</small>
+                } @else if (c.changed) {
+                  <small class="tag">{{ 'Modifié' | t }}</small>
+                }
+              </span>
+            </td>
+            <td>
+              <select [(ngModel)]="c.rarity" [disabled]="c.removed">
+                @for (r of rarities(); track r.key) {
+                  <option [value]="r.key">{{ rarityLabel(r) }}</option>
+                }
+              </select>
+            </td>
+            @for (s of stats(); track s.key) {
+              <td><input type="number" min="1" max="10" class="stat" [(ngModel)]="c.stats[s.key]" [disabled]="c.removed" /></td>
+            }
+            <td><strong>{{ total(c) }}</strong></td>
+            <td class="actions">
+              @if (c.removed) {
+                <button class="btn small" (click)="save(c)">{{ 'Remettre' | t }}</button>
+              } @else {
+                <button class="btn small" (click)="save(c)">{{ 'Enregistrer' | t }}</button>
+                <button class="btn secondary small" (click)="save(c, true)">{{ 'Retirer' | t }}</button>
+              }
+              @if (c.changed) {
+                <button class="btn secondary small" (click)="reset(c)">{{ (c.base ? 'Stats de départ' : 'Supprimer') | t }}</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

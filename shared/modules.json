@@ -160,7 +160,7 @@
       "key": "games",
       "label": "Jeux",
       "emoji": "🎲",
-      "description": "Pendu, pierre-feuille-ciseaux, dés, blind test, quiz perso, quiz emoji, anagramme, blackjack, machine à sous...",
+      "description": "Pendu, pierre-feuille-ciseaux, draft à l'aveugle, dés, blind test, quiz perso, quiz emoji, anagramme, blackjack, machine à sous...",
       "cogs": [
         "GamesCog",
         "BlindtestCog"
@@ -313,6 +313,7 @@
       "emojiXp": 20,
       "anagramXp": 20,
       "spellXp": 15,
+      "draftXp": 20,
       "blindtestXp": 25
     },
     "welcome": {
@@ -369,6 +370,7 @@
       "emojiWin": 20,
       "anagramWin": 20,
       "spellWin": 20,
+      "draftWin": 25,
       "blindtestPoint": 10,
       "levelUpCoins": 50,
       "gameDailyCap": 300,
@@ -406,6 +408,13 @@
       "godSadida": 20,
       "godSacrieur": 15,
       "godPandawa": 20
+    },
+    "games": {
+      "draftWeightMythic": 1,
+      "draftWeightLegendary": 6,
+      "draftWeightEpic": 10,
+      "draftWeightRare": 12,
+      "draftWeightCommon": 15
     },
     "quests": {
       "dailyCoins": 50,
@@ -455,7 +464,7 @@
         },
         "games": {
           "label": "Games",
-          "description": "Hangman, rock-paper-scissors, dice, blind test, character quiz, emoji quiz, anagram, blackjack, slots..."
+          "description": "Hangman, rock-paper-scissors, blind draft, dice, blind test, character quiz, emoji quiz, anagram, blackjack, slots..."
         },
         "polls": {
           "label": "Polls",
