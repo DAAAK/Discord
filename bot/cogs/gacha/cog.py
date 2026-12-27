@@ -16,6 +16,7 @@ from .ranking import fill_ranking
 from .reset import GachaResetCommand
 from .roll import GachaRollCommand
 from .search import GachaSearchCommand
+from .timers import GachaTimersCommand
 from .top import GachaTopCommand
 from .trade import GachaTradeCommand
 from .trio import fill_animes
@@ -23,7 +24,7 @@ from .trio import fill_animes
 
 class GachaCog(GachaRollCommand, GachaCollectionCommand, GachaCardCommand, GachaTradeCommand, GachaFusionCommand,
                GachaPremiumCommand, GachaMarketCommands, GachaTopCommand, GachaBestCommand, GachaSearchCommand,
-               GachaResetCommand, GachaClaimMixin, GachaDrawMixin,
+               GachaResetCommand, GachaTimersCommand, GachaClaimMixin, GachaDrawMixin,
                commands.Cog):
     """Gacha exclusif de persos d'anime (un perso = un seul propriétaire par serveur) : un tirage par heure
     (réglable sur le site) à claim avant les autres, XP selon la rareté, collections, échanges entre membres

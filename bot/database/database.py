@@ -36,6 +36,7 @@ from database.repositories.playlists import (
     UserPlaylistRepository,
 )
 from database.repositories.streamers import StreamerRepository
+from database.repositories.timers import TimersRepository
 from database.repositories.warnings import WarningsRepository
 from database.repositories.webtoons import WebtoonRepository
 from database.repositories.xp_games import XPGamesRepository
@@ -83,6 +84,7 @@ class Database(
     GachaRankingRepository,
     QuestsRepository,
     DraftRepository,
+    TimersRepository,
     ActivityRepository,
     EconomyRepository,
     EconomyGamesRepository,

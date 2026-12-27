@@ -408,6 +408,20 @@
         "membre": {"fr": ["membre", "Le membre à remettre à zéro (vide : TOUT le serveur)"], "en": ["member", "The member to reset (empty: THE WHOLE server)"]}
       }
     },
+    "claim": {
+      "fr": ["claim", "⏳ Quand pourras-tu claim un perso de nouveau ?"],
+      "en": ["claim", "⏳ When can you claim a character again?"],
+      "options": {
+        "membre": {"fr": ["membre", "Voir le prochain claim d'un autre membre"], "en": ["member", "See another member's next claim"]}
+      }
+    },
+    "timers": {
+      "fr": ["delais", "⏱️ Tous tes délais : claim, tirages gacha, /daily, /roue."],
+      "en": ["timers", "⏱️ All your timers: claim, gacha rolls, /daily, /wheel."],
+      "options": {
+        "membre": {"fr": ["membre", "Voir les délais d'un autre membre"], "en": ["member", "See another member's timers"]}
+      }
+    },
     "gacha-premium": {
       "fr": ["premium", "💎 Tirage payé en pièces : Rare ou mieux, sans attendre."],
       "en": ["premium", "💎 Paid draw: Rare or better, no waiting."]

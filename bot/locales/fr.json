@@ -457,5 +457,17 @@
   "draft.refunded": "↩️ Mise de {amount} rendue.",
   "draft.self": "❌ Tu ne peux pas te défier toi-même.",
   "draft.no_bot": "❌ Tu ne peux pas défier un bot : laisse « adversaire » vide pour jouer contre K.R.O.T.E.",
-  "draft.too_few": "❌ Pas assez de persos pour un draft ({count}/{min}) : ajoutes-en sur le site, onglet Draft."
+  "draft.too_few": "❌ Pas assez de persos pour un draft ({count}/{min}) : ajoutes-en sur le site, onglet Draft.",
+  "timers.ready": "✅ Disponible maintenant",
+  "timers.claim_ready": "✅ {user} peut claim **maintenant** : lance un /gacha et clique sur Claim !",
+  "timers.claim_next": "⏳ Prochain claim de {user} : {when}",
+  "timers.title": "⏱️ Délais de {name}",
+  "timers.claim": "🎴 Prochain claim",
+  "timers.rolls": "🎲 Tirages /gacha",
+  "timers.rolls_left": "{left}/{total} disponibles",
+  "timers.rolls_reset": "Tous rechargés {when}",
+  "timers.tickets": "🎟️ Lancers /gacha gratuits",
+  "timers.daily": "📅 /daily",
+  "timers.wheel": "🎡 /roue (tour gratuit)",
+  "timers.spins": "+ {count} tour(s) acheté(s) à utiliser"
 }
