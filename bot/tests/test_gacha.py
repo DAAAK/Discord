@@ -11,7 +11,7 @@ def test_rarities_cover_the_whole_pool_and_add_up_to_100():
 
     assert ranks[0][0] == 1 and ranks[-1][1] == pool
     assert all(previous[1] + 1 == current[0] for previous, current in zip(ranks, ranks[1:]))
-    assert sum(r.chance for r in RARITIES) == 100
+    assert round(sum(r.chance for r in RARITIES), 6) == 100  # arrondi : 0.25 + 63.75… en nombres à virgule
 
 
 def test_rarer_means_more_xp_and_rolls_stay_in_range():
