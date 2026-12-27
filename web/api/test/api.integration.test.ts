@@ -233,8 +233,19 @@ test("gacha : délai réglable, raretés et collectionneurs", { skip }, async ()
   assert.equal((await call(`${G}/options/gacha`)).body.rollsPerCooldown, 5);
   assert.equal((await call(`${G}/options/gacha`, "PUT", { rollsPerCooldown: 0 })).status, 400);
 
+  // Chances des raretés : réglables, 2 décimales max, et les cinq font toujours 100 %
+  assert.equal((await call(`${G}/options/gacha`)).body.chanceMythic, 0.25);
+  const unbalanced = await call(`${G}/options/gacha`, "PUT", { chanceMythic: 1 });
+  assert.equal(unbalanced.status, 400);
+  assert.match(unbalanced.body.error, /100 %.*100\.75/);
+  assert.equal((await call(`${G}/options/gacha`, "PUT", { chanceMythic: 0.123, chanceCommon: 63.877 })).status, 400);
+  const changed = await call(`${G}/options/gacha`, "PUT", { chanceMythic: 0.29, chanceCommon: 63.71 });
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.chanceMythic, 0.29);
+
   const { body } = await call(`${G}/gacha`);
   assert.equal(body.rarities.length, 5);
+  assert.equal(body.rarities.find((r: any) => r.key === "mythic").chance, 0.29);
   assert.deepEqual(body.collectors[0], { userId: "100", userName: "alice", unique: 2, rolls: 3, bestName: "Gojo", bestRarity: "mythic" });
   assert.equal(body.collectors[1].userName, "bob");
   // Valeur de collection : mythique 100 + commun 1 ; légendaire 30

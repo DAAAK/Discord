@@ -349,7 +349,12 @@
       "xpRare": 25,
       "xpEpic": 50,
       "xpLegendary": 100,
-      "xpMythic": 250
+      "xpMythic": 250,
+      "chanceMythic": 0.25,
+      "chanceLegendary": 1,
+      "chanceEpic": 10,
+      "chanceRare": 25,
+      "chanceCommon": 63.75
     },
     "economy": {
       "currencyName": "pièces",

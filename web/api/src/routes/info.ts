@@ -8,7 +8,7 @@ import { getModuleOptions } from "../db/options.js";
 import { getGuildSettings } from "../db/settings.js";
 import { getLevelRoles } from "../db/xp.js";
 import { guild } from "../discord/bot.js";
-import { GACHA } from "./guild/gacha.js";
+import { GACHA, raritiesWithChances } from "./guild/gacha.js";
 
 /**
  * « Infos du serveur » pour ses membres, en lecture seule : ce que les admins règlent et que les membres
@@ -79,7 +79,7 @@ async function gachaInfo(guildId: string) {
     getGachaValueRanking(guildId, POINTS),
     getGachaTrioRanking(guildId),
   ]);
-  const rarities = (GACHA.rarities as { key: string }[]).map((r) => ({ ...r, xp: Number(options[XP_KEYS[r.key]] ?? 0) }));
+  const rarities = raritiesWithChances(options).map((r) => ({ ...r, xp: Number(options[XP_KEYS[r.key]] ?? 0) }));
   const rules = {
     rollsPerCooldown: Number(options.rollsPerCooldown),
     cooldownMinutes: Number(options.cooldownMinutes),

@@ -427,7 +427,7 @@ Exclusive: each character belongs to one member per server (`database/schema_gac
 | `search.py` | `/chercher-carte recherche` (autocomplete): cards whose name or anime contains every word (`search_ranking`), best rank first, with rarity and owner. One card found (or one exact name) shows it big with its image. Also used by the site via the bot API `GET /gacha/search`. |
 | `paid.py` | Paid with coins (economy module): the skip-the-cooldown button, and `/gacha-premium` (Rare or better guaranteed, `gachaPremiumPrice`); refunded if AniList fails. |
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
-| `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, chance, XP, ranking points, colour. |
+| `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, XP, ranking points, colour. Chances are a per-server setting (`chanceMythic`… in the gacha options, defaults in `shared/modules.json`, must add up to 100 %): `guild_chances` then `roll_rarity` / `roll_rarity_at_least`. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). |
 
 ### `cogs/economy/` – server currency (module Économie)

@@ -19,7 +19,7 @@ def test_rarer_means_more_xp_and_rolls_stay_in_range():
     assert [r.xp for r in by_chance] == sorted((r.xp for r in RARITIES), reverse=True)
 
     rng = random.Random(1)
-    rolls = [roll_rarity(rng) for _ in range(10_000)]
+    rolls = [roll_rarity(rng=rng) for _ in range(10_000)]
     common = sum(r.key == "common" for r in rolls) / len(rolls)
     assert 0.55 < common < 0.65
 
@@ -74,3 +74,21 @@ def test_gacha_command_shows_rolls_left_then_the_refill_time():
         assert "4/5" in shown[0] and "0/5" in shown[1] and len(shown) == 2
         assert refused == [f"⏳ Tu as utilisé tes 5 tirage(s). Recharge <t:{int(when.timestamp())}:R>."]
     asyncio.run(scenario())
+
+
+def test_server_chances_from_the_website_are_used():
+    import asyncio
+    from types import SimpleNamespace
+    from cogs.gacha.rarity import BY_KEY, guild_chances, roll_rarity_at_least
+
+    async def options(_guild, _module):  # serveur où le site a mis 100 % de Mythique
+        return {"chanceMythic": 100, "chanceLegendary": 0, "chanceEpic": 0, "chanceRare": 0, "chanceCommon": 0}
+    bot = SimpleNamespace(guild_settings=SimpleNamespace(options=options))
+    chances = asyncio.run(guild_chances(bot, 1))
+    rng = random.Random(3)
+
+    assert {roll_rarity(chances, rng).key for _ in range(200)} == {"mythic"}
+    assert roll_rarity_at_least("rare", chances, rng).key == "mythic"
+    only_common = {**chances, "mythic": 0, "common": 100}
+    assert roll_rarity_at_least("rare", only_common, rng) is BY_KEY["rare"]  # rien au-dessus possible : la rareté garantie
+    assert BY_KEY["mythic"].chance == 0.25  # par défaut (shared/modules.json)

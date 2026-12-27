@@ -144,7 +144,7 @@ def test_duel_winner_takes_both_bets_and_timeout_refunds():
 
 def test_premium_roll_is_never_common():
     rng = random.Random(3)
-    rolled = {roll_rarity_at_least("rare", rng).key for _ in range(2000)}
+    rolled = {roll_rarity_at_least("rare", rng=rng).key for _ in range(2000)}
     assert "common" not in rolled and rolled == {r.key for r in RARITIES if r is not BY_KEY["common"]}
 
 

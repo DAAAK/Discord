@@ -1,5 +1,6 @@
 type Rule =
   | { type: "int"; min: number; max: number }
+  | { type: "percent" }
   | { type: "text"; max: number; required?: boolean }
   | { type: "bool" }
   | { type: "ids"; max: number }
@@ -79,6 +80,12 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     xpEpic: { type: "int", min: 0, max: 100_000 },
     xpLegendary: { type: "int", min: 0, max: 100_000 },
     xpMythic: { type: "int", min: 0, max: 100_000 },
+    // Chances de chaque rareté (%), 2 décimales max ; les cinq doivent faire 100 (checkTotals)
+    chanceMythic: { type: "percent" },
+    chanceLegendary: { type: "percent" },
+    chanceEpic: { type: "percent" },
+    chanceRare: { type: "percent" },
+    chanceCommon: { type: "percent" },
   },
   economy: {
     currencyName: { type: "text", max: 30, required: true },
@@ -125,6 +132,11 @@ export function validateOptions(module: string, body: Record<string, unknown>): 
       if (!Number.isInteger(value) || (value as number) < rule.min || (value as number) > rule.max) {
         return `${name} : nombre entier entre ${rule.min} et ${rule.max}`;
       }
+    } else if (rule.type === "percent") {
+      const number = value as number;
+      if (typeof value !== "number" || !Number.isFinite(number) || number < 0 || number > 100 || Math.abs(Math.round(number * 100) - number * 100) > 1e-6) {
+        return `${name} : pourcentage entre 0 et 100 (2 décimales max)`;
+      }
     } else if (rule.type === "text") {
       if (typeof value !== "string" || value.length > rule.max || (rule.required && !value.trim())) {
         return `${name} : texte de ${rule.max} caractères maximum${rule.required ? ", non vide" : ""}`;
@@ -155,4 +167,13 @@ export function validateOptions(module: string, body: Record<string, unknown>): 
   }
 
   return result;
+}
+
+const CHANCES = ["chanceMythic", "chanceLegendary", "chanceEpic", "chanceRare", "chanceCommon"];
+
+/** Règles sur plusieurs champs, une fois les valeurs fusionnées avec celles déjà enregistrées. */
+export function checkTotals(module: string, options: Record<string, unknown>): string | null {
+  if (module !== "gacha") return null;
+  const total = CHANCES.reduce((sum, name) => sum + Math.round(Number(options[name] ?? 0) * 100), 0) / 100;
+  return total === 100 ? null : `Les chances des raretés doivent faire 100 % au total (actuellement ${total} %)`;
 }

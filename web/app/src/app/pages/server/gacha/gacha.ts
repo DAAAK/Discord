@@ -23,7 +23,12 @@ function xpKey(rarity: string): string {
   return 'xp' + rarity[0].toUpperCase() + rarity.slice(1);
 }
 
-/** Onglet Gacha : tirages par période, claim, raretés (chances et XP). Les classements sont dans « Infos du serveur ». */
+/** chanceCommon, chanceRare… (%) */
+function chanceKey(rarity: string): string {
+  return 'chance' + rarity[0].toUpperCase() + rarity.slice(1);
+}
+
+/** Onglet Gacha : tirages par période, claim, raretés (chances et XP, modifiables). Les classements sont dans « Infos du serveur ». */
 @Component({
   selector: 'app-server-gacha',
   imports: [FormsModule, TranslatePipe],
@@ -61,19 +66,23 @@ function xpKey(rarity: string): string {
       <section class="panel">
         <h2>{{ 'Raretés' | t }}</h2>
         <p class="muted">{{ "Plus un perso est aimé sur AniList, plus il est rare. L'XP (modifiable) est donnée si le module XP est actif, aussi pour une fusion." | t }}</p>
+        <p class="muted">{{ 'Chance : la probabilité de tirer chaque rareté avec /gacha (aussi le tirage premium et les packs). Le total doit faire 100 %.' | t }}</p>
         <table class="list">
           <thead><tr><th>{{ 'Rareté' | t }}</th><th>{{ 'Chance' | t }}</th><th>{{ 'Popularité' | t }}</th><th>XP</th></tr></thead>
           <tbody>
             @for (r of overview()?.rarities; track r.key) {
               <tr>
                 <td><span [style.color]="r.color">{{ r.emoji }} {{ '★'.repeat(r.stars) }}</span> {{ label(r) }}</td>
-                <td>{{ r.chance }} %</td>
+                <td><input type="number" min="0" max="100" step="0.01" style="width: 90px" [(ngModel)]="chance[r.key]" /> %</td>
                 <td class="muted">{{ 'n°{from} à {to}' | t: { from: r.ranks[0], to: r.ranks[1] } }}</td>
                 <td><input type="number" min="0" style="width: 90px" [(ngModel)]="xp[r.key]" /></td>
               </tr>
             }
           </tbody>
         </table>
+        <p class="badge" [class.ok]="chanceTotal() === 100" [class.danger]="chanceTotal() !== 100">
+          {{ 'Total des chances : {total} %' | t: { total: chanceTotal() } }}
+        </p>
         <button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button>
       </section>
     </div>
@@ -89,6 +98,8 @@ export class GachaTab {
   protected rolls = 5;
   /** XP par rareté (réglages xpCommon, xpRare… du module gacha) */
   protected xp: Record<string, number> = {};
+  /** Chance (%) de chaque rareté (réglages chanceCommon… du module gacha) */
+  protected chance: Record<string, number> = {};
   protected readonly claimFields = CLAIM_FIELDS;
   protected claim: Record<string, number> = {};
 
@@ -108,10 +119,16 @@ export class GachaTab {
     return this.i18n.language() === 'en' ? rarity.labelEn : rarity.label;
   }
 
+  /** Somme des chances, arrondie au centième (0,25 + 63,75 sans erreur de virgule) */
+  protected chanceTotal(): number {
+    return RARITY_KEYS.reduce((sum, key) => sum + Math.round(Number(this.chance[key] ?? 0) * 100), 0) / 100;
+  }
+
   private read(options: GachaOptions) {
     this.cooldown = options.cooldownMinutes;
     this.rolls = options.rollsPerCooldown;
     this.xp = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[xpKey(key)]]));
+    this.chance = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[chanceKey(key)]]));
     this.claim = Object.fromEntries(CLAIM_FIELDS.map((f) => [f.key, options[f.key]]));
   }
 
@@ -119,6 +136,7 @@ export class GachaTab {
     try {
       const values: Record<string, number> = { cooldownMinutes: Number(this.cooldown), rollsPerCooldown: Number(this.rolls) };
       for (const key of RARITY_KEYS) values[xpKey(key)] = Number(this.xp[key]);
+      for (const key of RARITY_KEYS) values[chanceKey(key)] = Number(this.chance[key]);
       for (const f of CLAIM_FIELDS) values[f.key] = Number(this.claim[f.key]);
       this.read(await this.api.saveOptions<GachaOptions>(this.store.id(), 'gacha', values));
       this.message.set({ ok: true, text: 'Réglages enregistrés : le bot les applique tout de suite.' });

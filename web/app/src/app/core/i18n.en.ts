@@ -10,6 +10,9 @@ export const EN: Record<string, string> = {
   'Pièces, XP et niveau, objets en réserve (lancers /gacha gratuits compris).': 'Coins, XP and level, stored items (free /gacha rolls included).',
   "Gacha d'un membre remis à zéro": "A member's gacha reset",
   'Gacha de tout le serveur remis à zéro': 'Whole server gacha reset',
+  'Chance : la probabilité de tirer chaque rareté avec /gacha (aussi le tirage premium et les packs). Le total doit faire 100 %.':
+    'Chance: the probability of rolling each rarity with /gacha (premium rolls and packs too). The total must be 100 %.',
+  'Total des chances : {total} %': 'Total chance: {total} %',
   'Priorité du lanceur (secondes)': "Roller's priority (seconds)",
   'Pendant ce temps, seul celui qui a lancé /gacha peut claim le perso. 0 = pas de priorité : le premier qui clique le garde.': 'During this time, only the member who used /gacha can claim the character. 0 = no priority: whoever clicks first keeps it.',
   'Persos': 'Characters',

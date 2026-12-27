@@ -7,7 +7,7 @@ from services.economy import coins, economy_options, place_bet
 from services.i18n import t
 from utils.checks import channel_only
 
-from .rarity import roll_rarity, roll_rarity_at_least
+from .rarity import guild_chances, roll_rarity, roll_rarity_at_least
 
 PREMIUM_FLOOR = "rare"
 
@@ -39,7 +39,7 @@ class SkipCooldownView(discord.ui.View):
         self.stop()
         await interaction.response.edit_message(view=None)
 
-        if not await self.cog.roll_for_claim(interaction, roll_rarity(), None):  # AniList : remboursé
+        if not await self.cog.roll_for_claim(interaction, roll_rarity(await guild_chances(self.cog.bot, guild_id)), None):  # AniList : remboursé
             await database.add_coins(guild_id, self.member.id, self.price)
 
 
@@ -59,5 +59,5 @@ class GachaPremiumCommand:
             return
 
         await interaction.response.defer()
-        if not await self.draw(interaction, roll_rarity_at_least(PREMIUM_FLOOR), None):
+        if not await self.draw(interaction, roll_rarity_at_least(PREMIUM_FLOOR, await guild_chances(self.bot, interaction.guild_id)), None):
             await self.bot.database.add_coins(interaction.guild_id, interaction.user.id, price)

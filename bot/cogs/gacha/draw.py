@@ -8,7 +8,7 @@ import discord
 from services.i18n import t
 
 from .anilist import AniListUnavailable, Character, character_at
-from .rarity import RARITIES, Rarity, roll_rarity
+from .rarity import RARITIES, Rarity, guild_chances, roll_rarity
 from .roll import card_embed, xp_line
 
 TRIES = 3  # persos demandés à AniList au plus pour en trouver un libre
@@ -75,9 +75,9 @@ class GachaDrawMixin:
         """`count` persos libres d'un coup, résumés dans une seule carte (réponse déjà différée).
         Retourne le nombre de tirages ratés, à rembourser."""
         language = await self.bot.guild_settings.language(member.guild.id)
-        drawn = []
+        drawn, chances = [], await guild_chances(self.bot, member.guild.id)
         for _ in range(count):
-            rarity = roll_rarity()
+            rarity = roll_rarity(chances)
             if (result := await self._draw_free(member, rarity, interaction.channel)) is not None:
                 drawn.append((rarity, *result))
 

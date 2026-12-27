@@ -2,7 +2,7 @@
 tours de /roue, « Double ou rien »."""
 import random
 
-from cogs.gacha.rarity import roll_rarity
+from cogs.gacha.rarity import guild_chances, roll_rarity
 from services.economy import coins
 from services.i18n import t
 
@@ -26,7 +26,7 @@ async def open_box(p: Purchase) -> str:
     if prize == "xp" and await enabled(p.guild_id, "xp"):
         found = await give_xp(p, max(1, price // 2))
     elif prize == "gacha" and p.bot.get_cog("GachaCog") and await enabled(p.guild_id, "gacha") and \
-            await p.bot.get_cog("GachaCog").draw(p.interaction, roll_rarity(), None, p.member):
+            await p.bot.get_cog("GachaCog").draw(p.interaction, roll_rarity(await guild_chances(p.bot, p.guild_id)), None, p.member):
         found = t(p.language, "economy.box_gacha")
     elif prize == "shield":
         found = await give_shield(p)

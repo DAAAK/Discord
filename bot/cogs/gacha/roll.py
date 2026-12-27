@@ -7,7 +7,7 @@ from utils.checks import channel_only
 
 from .anilist import Character
 from .paid import SkipCooldownView
-from .rarity import BY_KEY, RARITIES, Rarity, roll_rarity
+from .rarity import BY_KEY, RARITIES, Rarity, guild_chances, roll_rarity
 from .trio import safe_check_trios
 
 
@@ -57,7 +57,7 @@ class GachaRollCommand:
             return
 
         await interaction.response.defer()
-        if not await self.roll_for_claim(interaction, roll_rarity(), t(language, "gacha.next", left=left, total=total, when=when)):
+        if not await self.roll_for_claim(interaction, roll_rarity(await guild_chances(self.bot, guild_id)), t(language, "gacha.next", left=left, total=total, when=when)):
             await self.bot.database.release_gacha_roll(guild_id, member.id)
 
     async def _free_roll(self, interaction: discord.Interaction, language: str) -> bool:
@@ -68,7 +68,7 @@ class GachaRollCommand:
         if left is None:
             return False
         await interaction.response.defer()
-        if await self.roll_for_claim(interaction, roll_rarity(), None):
+        if await self.roll_for_claim(interaction, roll_rarity(await guild_chances(self.bot, guild_id)), None):
             await interaction.followup.send(t(language, "gacha.ticket_used", count=left), ephemeral=True)
         else:  # AniList en panne : le lancer est rendu
             await self.bot.database.add_gacha_tickets(guild_id, member.id, 1)

@@ -1,5 +1,5 @@
 """Articles de base : boost et pack d'XP, tirage gacha garanti, bouclier, couleur, crime."""
-from cogs.gacha.rarity import roll_rarity_at_least
+from cogs.gacha.rarity import guild_chances, roll_rarity_at_least
 from services.i18n import t
 
 from .context import Purchase
@@ -20,7 +20,8 @@ async def give_xp(p: Purchase, amount: int) -> str:
 
 
 async def give_gacha(p: Purchase) -> str:  # le perso tiré s'affiche dans sa propre carte
-    if not await p.bot.get_cog("GachaCog").draw(p.interaction, roll_rarity_at_least(p.item["rarity"]), None, p.member):
+    rarity = roll_rarity_at_least(p.item["rarity"], await guild_chances(p.bot, p.guild_id))
+    if not await p.bot.get_cog("GachaCog").draw(p.interaction, rarity, None, p.member):
         raise EffectFailed("economy.refunded")
     return ""
 
