@@ -138,9 +138,12 @@
               <tbody>
                 @for (b of tierBonuses; track b.key) {
                   <tr>
-                    <td>{{ b.label | t }}</td>
+                    <td>
+                      <strong>{{ b.label | t }}</strong><br />
+                      <small>{{ b.hint | t }}</small>
+                    </td>
                     @for (tier of g.tiers; track tier.key) {
-                      <td>{{ tier.values?.[b.key] ? tier.values?.[b.key] + b.unit : '—' }}</td>
+                      <td class="nowrap">{{ tier.values?.[b.key] ? b.sign + tier.values?.[b.key] + ' ' + (b.unit | t) : '—' }}</td>
                     }
                   </tr>
                 }

@@ -18,19 +18,19 @@ const CLAIM_FIELDS = [
   { key: 'trioCoins', label: 'Bonus du trio légendaire', hint: 'Une fois par anime : quand un membre réunit les 3 persos les plus populaires d’un même anime (économie active). 0 = pas de bonus.', max: 1000000 },
 ];
 
-/** Lignes du tableau des paliers : réglage tier<Palier><Bonus>, texte, unité */
+/** Lignes du tableau des paliers : réglage tier<Palier><Bonus>, texte, signe et unité de la valeur, explication */
 export const TIER_BONUSES = [
-  { key: 'Count', label: 'Persos de l’anime à avoir', unit: '' },
-  { key: 'Affinity', label: '🎯 Chances de tomber sur un perso libre de l’anime', unit: ' %' },
-  { key: 'Priority', label: '⏱️ Priorité de claim du n°1 (secondes)', unit: ' s' },
-  { key: 'Royalty', label: '💰 Pièces en plus quand on tire un de ses persos', unit: '' },
-  { key: 'FusionAnime', label: '🧬 Fusion de 5 persos de l’anime : perso de l’anime', unit: ' %' },
-  { key: 'FusionJump', label: '⏫ Fusion : saut de rareté', unit: ' %' },
-  { key: 'ClaimCut', label: '⚡ Délai de claim en moins', unit: ' %' },
-  { key: 'Quiz', label: '🧠 Pièces en plus aux quiz sur l’anime', unit: ' %' },
-  { key: 'Coins', label: '🎁 Prime : pièces', unit: '' },
-  { key: 'Tickets', label: '🎁 Prime : lancers /gacha', unit: '' },
-  { key: 'Spins', label: '🎁 Prime : tours de roue', unit: '' },
+  { key: 'Count', label: 'Persos de l’anime à avoir', sign: '', unit: 'persos', hint: 'Nombre de persos différents de cet anime qu’un membre doit posséder, toutes raretés confondues. 0 = palier désactivé.' },
+  { key: 'Affinity', label: '🎯 Affinité de tirage', sign: '', unit: '%', hint: 'À chaque /gacha, chance que le perso soit un perso encore libre de cet anime. La rareté est tirée normalement avant (elle ne change pas). Chaque anime du membre tente sa chance séparément.' },
+  { key: 'Priority', label: '⏱️ Priorité de claim du n°1', sign: '', unit: 's', hint: 'Seulement pour le n°1 de l’anime (celui qui en a le plus de persos) : quand quelqu’un tire un perso libre de cet anime, il peut le claim pendant ces secondes, comme le lanceur. Les autres attendent la fin des deux priorités.' },
+  { key: 'Royalty', label: '💰 Royalties', sign: '+', unit: 'pièces', hint: 'Quand un autre membre tire avec /gacha un perso de cet anime qui t’appartient déjà, tu gagnes ces pièces en plus des pièces habituelles du propriétaire (module Économie actif).' },
+  { key: 'FusionAnime', label: '🧬 Fusion favorite', sign: '', unit: '%', hint: 'Quand les 5 persos d’une /fusion (même rareté) viennent tous de cet anime : chance que le perso obtenu soit aussi de cet anime, s’il en reste un libre dans la rareté obtenue.' },
+  { key: 'FusionJump', label: '⏫ Saut de rareté en fusion', sign: '', unit: '%', hint: 'Même condition : chance que la fusion monte de deux raretés au lieu d’une (Communs → Épique, Rares → Légendaire). Jamais jusqu’à Mythique : 5 Épiques donnent toujours un Légendaire.' },
+  { key: 'ClaimCut', label: '⚡ Claim plus rapide', sign: '−', unit: '%', hint: 'Après le claim d’un perso de cet anime, le délai avant le claim suivant est réduit de ce pourcentage (s’ajoute au bonus d’Osamodas).' },
+  { key: 'Quiz', label: '🧠 Bonus aux quiz', sign: '+', unit: '%', hint: 'Pièces gagnées en plus à /perso, /anagramme et /emoji quand la réponse vient de cet anime.' },
+  { key: 'Coins', label: '🎁 Prime : pièces', sign: '+', unit: 'pièces', hint: 'Donnée une seule fois, en atteignant ce palier sur un anime (module Économie actif).' },
+  { key: 'Tickets', label: '🎁 Prime : lancers /gacha', sign: '+', unit: 'lancers', hint: 'Lancers /gacha gratuits, donnés une seule fois en atteignant ce palier sur un anime.' },
+  { key: 'Spins', label: '🎁 Prime : tours de roue', sign: '+', unit: 'tours', hint: 'Tours de /roue gratuits, donnés une seule fois en atteignant ce palier sur un anime (module Économie actif).' },
 ];
 
 const TIER_KEYS = ['bronze', 'silver', 'gold', 'diamond'];
@@ -54,7 +54,7 @@ function chanceKey(rarity: string): string {
 @Component({
   selector: 'app-server-gacha',
   imports: [FormsModule, TranslatePipe],
-  styles: ['.spaced { margin-top: 20px; }'],
+  styles: ['.spaced { margin-top: 20px; }', '.nowrap { white-space: nowrap; }'],
   template: `
     @if (message(); as m) {
       <p class="badge" [class.ok]="m.ok" [class.danger]="!m.ok">{{ m.text | t }}</p>
@@ -111,7 +111,7 @@ function chanceKey(rarity: string): string {
 
     <section class="panel spaced">
       <h2>🏅 {{ 'Paliers de collection par anime' | t }}</h2>
-      <p class="muted">{{ 'Plus un membre a de persos d’un même anime, plus il a de bonus sur cet anime (et un titre). La prime (pièces, lancers, tours de roue) est donnée une seule fois par palier et par anime. Un seuil à 0 désactive le palier ; un bonus à 0 le retire. Le n°1 de chaque anime (au moins le premier palier) a la couronne 👑 et la priorité de claim.' | t }}</p>
+      <p class="muted">{{ 'Le palier d’un membre sur un anime dépend seulement du nombre de persos différents qu’il possède de cet anime, toutes raretés confondues (chaque membre a son propre palier, sur chaque anime). Les bonus ne valent que sur cet anime-là. Les primes 🎁 sont données une seule fois par palier et par anime ; les autres bonus durent tant que le membre garde le palier (il peut redescendre après une fusion ou un échange). Le n°1 de chaque anime, s’il a au moins le premier palier, a la couronne 👑. Un seuil à 0 désactive le palier ; un bonus à 0 le retire.' | t }}</p>
       <table class="list">
         <thead>
           <tr>
@@ -124,9 +124,15 @@ function chanceKey(rarity: string): string {
         <tbody>
           @for (b of tierBonuses; track b.key) {
             <tr>
-              <td>{{ b.label | t }}</td>
+              <td>
+                <strong>{{ b.label | t }}</strong><br />
+                <small>{{ b.hint | t }}</small>
+              </td>
               @for (tier of overview()?.tiers; track tier.key) {
-                <td><input type="number" min="0" style="width: 90px" [(ngModel)]="tiers[tierKey(tier.key, b.key)]" /></td>
+                <td class="nowrap">
+                  {{ b.sign }}<input type="number" min="0" style="width: 80px" [(ngModel)]="tiers[tierKey(tier.key, b.key)]" />
+                  <span class="muted">{{ b.unit | t }}</span>
+                </td>
               }
             </tr>
           }
