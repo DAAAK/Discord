@@ -69,3 +69,10 @@
   &.missing img { filter: grayscale(1) brightness(.55); }
   &.missing strong { opacity: .6; }
 }
+
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}

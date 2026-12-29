@@ -3,7 +3,7 @@ import asyncio
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from cogs.gacha import claim, draw
+from cogs.gacha import claim, claim_rules, draw
 from cogs.gacha.anilist import Character
 from cogs.gacha.claim import ClaimButton
 from cogs.gacha.claim_roll import GachaClaimMixin
@@ -36,6 +36,18 @@ class Cards(Wallets):
 
     async def gacha_owner(self, _guild, character_id):
         return self.owners.get(character_id)
+
+    async def gacha_anime_collectors(self, _guild, _anime, _limit=10):  # paliers par anime : personne ici
+        return []
+
+    async def gacha_anime_count(self, *_):
+        return 0
+
+    async def gacha_anime_counts(self, *_):
+        return []
+
+    async def free_anime_characters(self, *_args, **_kwargs):
+        return []
 
     async def taken_gacha_ranks(self, *_):
         return set()
@@ -90,7 +102,7 @@ def test_no_priority_by_default_anyone_can_claim_at_once():
 def test_roller_has_priority_then_first_click_wins(monkeypatch):
     async def ten_seconds(*_):
         return 10
-    monkeypatch.setattr(claim, "claim_priority", ten_seconds)  # réglée sur le site
+    monkeypatch.setattr(claim_rules, "claim_priority", ten_seconds)  # réglée sur le site
 
     async def scenario():
         database, log = Cards(), []

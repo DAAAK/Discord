@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService, errorMessage } from '../../core/api.service';
 import { I18n, TranslatePipe } from '../../core/i18n';
-import { GachaRarity, ServerInfo, ServerQuests } from '../../core/models';
+import { GachaRarity, GachaTier, ServerInfo, ServerQuests } from '../../core/models';
 import { BestPage } from '../best/best';
 import { KINDS } from '../server/economy/economy';
+import { TIER_BONUSES } from '../server/gacha/gacha';
 import { GODS } from '../server/krosmoz/krosmoz';
 
-type Tab = 'cards' | 'gacha' | 'shop' | 'levels' | 'gods' | 'quests';
+type Tab = 'cards' | 'gacha' | 'animes' | 'shop' | 'levels' | 'gods' | 'quests';
 
 /**
  * « Infos du serveur » pour tous ses membres, en lecture seule : cartes du gacha, raretés et classements,
@@ -36,7 +37,7 @@ export class InfoPage {
     const info = this.info();
     if (!info) return [];
     const tabs: { key: Tab; label: string }[] = [];
-    if (info.gacha) tabs.push({ key: 'cards', label: '🏆 Cartes' }, { key: 'gacha', label: '🎴 Gacha' });
+    if (info.gacha) tabs.push({ key: 'cards', label: '🏆 Cartes' }, { key: 'gacha', label: '🎴 Gacha' }, { key: 'animes', label: '🏅 Animes' });
     if (info.shop) tabs.push({ key: 'shop', label: '💰 Économie' });
     if (info.levelRoles) tabs.push({ key: 'levels', label: '🎖️ Niveaux' });
     if (info.gods) tabs.push({ key: 'gods', label: '🙏 Dieux' });
@@ -62,6 +63,18 @@ export class InfoPage {
 
   protected label(rarity: GachaRarity): string {
     return this.i18n.language() === 'en' ? rarity.labelEn : rarity.label;
+  }
+
+  /** Bonus des paliers de collection, dans l'ordre du tableau (clé de réglage → texte) */
+  protected readonly tierBonuses = TIER_BONUSES;
+
+  protected tierLabel(tier: GachaTier | undefined): string {
+    if (!tier) return '';
+    return `${tier.emoji} ${this.i18n.language() === 'en' ? tier.labelEn : tier.label}`;
+  }
+
+  protected tierByKey(key: string | null): GachaTier | undefined {
+    return this.info()?.gacha?.tiers.find((tier) => tier.key === key);
   }
 
   protected rarityEmoji(key: string): string {

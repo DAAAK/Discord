@@ -23,7 +23,8 @@
     "fusion": "une /fusion",
     "trade": "un échange accepté avec /echange (compte pour les deux membres)",
     "draft": "une partie de /draft à l'aveugle terminée (gagnée ou non, contre le bot ou un membre)",
-    "draft_win": "une partie de /draft à l'aveugle gagnée"
+    "draft_win": "une partie de /draft à l'aveugle gagnée",
+    "anime_tier": "un nouveau palier de collection d'anime atteint (Bronze, Argent, Or, Diamant)"
   },
   "quests": [
     {
@@ -480,6 +481,18 @@
       "text": {
         "fr": "Stratège : gagne {target} drafts à l'aveugle cette semaine",
         "en": "Strategist: win {target} blind drafts this week"
+      }
+    },
+    {
+      "key": "anime_tier",
+      "action": "anime_tier",
+      "emoji": "🏅",
+      "module": "gacha",
+      "daily": 0,
+      "weekly": 1,
+      "text": {
+        "fr": "Atteins un nouveau palier de collection d'anime (/collection)",
+        "en": "Reach a new anime collection tier (/collection)"
       }
     }
   ]

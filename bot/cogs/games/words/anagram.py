@@ -94,5 +94,5 @@ async def _reveal(bot, channel, character: Character, winner, language: str, rep
         text = t(language, "words.timeout", answer=character.name) + await failure_quip(bot, channel.guild.id, language)
     else:
         text = t(language, "words.found", user=winner.author.mention, answer=character.name)
-        text += await reward_winner(bot, winner, language, "anagramWin", "anagramXp")
+        text += await reward_winner(bot, winner, language, "anagramWin", "anagramXp", anime=character.anime)
     replay.message = await channel.send(text, embed=embed, view=replay)

@@ -58,7 +58,7 @@ class EmojiQuizCommand:
                                                                                     language)
             else:
                 text = t(language, "words.found", user=winner.author.mention, answer=title)
-                text += await reward_winner(self.bot, winner, language, "emojiWin", "emojiXp")
+                text += await reward_winner(self.bot, winner, language, "emojiWin", "emojiXp", anime=title)
             replay.message = await channel.send(text, view=replay)
         finally:
             self.quiz_channels.discard(channel.id)

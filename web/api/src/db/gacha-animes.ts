@@ -1,3 +1,5 @@
+import { getAnimeLeaders, tierFor } from "./gacha-tiers.js";
+import { getModuleOptions } from "./options.js";
 import { pool } from "./pool.js";
 
 interface TrioCharacter {
@@ -18,6 +20,10 @@ export interface PublicAnime {
   cover: string | null;
   trioDone: boolean;
   trio: TrioSlot[];
+  /** Palier de collection atteint sur cet anime (bronze, silver…), null : aucun */
+  tier: string | null;
+  /** n°1 du serveur sur cet anime (couronne 👑) */
+  crown: boolean;
 }
 
 /**
@@ -35,6 +41,10 @@ export async function getPublicAnimes(guildId: string, userId: string): Promise<
     [guildId, userId],
   );
 
+  const options = await getModuleOptions(guildId, "gacha");
+  const crowned = new Set(
+    (await getAnimeLeaders(guildId, options)).filter((leader) => leader.userId === userId).map((leader) => leader.anime),
+  );
   const ids = rows.flatMap((row) => (row.trio as TrioCharacter[]).map((character) => character.id));
   const owners = new Map<number, { userId: string; name: string | null }>();
   if (ids.length) {
@@ -52,6 +62,8 @@ export async function getPublicAnimes(guildId: string, userId: string): Promise<
     count: row.count,
     cover: row.cover,
     trioDone: row.trioDone,
+    tier: tierFor(row.count, options)?.key ?? null,
+    crown: crowned.has(row.anime),
     trio: (row.trio as TrioCharacter[]).map((character) => {
       const owner = owners.get(character.id);
       return {

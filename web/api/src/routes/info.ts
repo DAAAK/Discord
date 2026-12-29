@@ -4,10 +4,12 @@ import { isMemberOf, requireLogin } from "../access.js";
 import { BotUnavailable, botJson } from "../bot-api.js";
 import { economyCurrency, getEconomyOverview, getShopItems } from "../db/economy.js";
 import { getGachaCollectors, getGachaTrioRanking, getGachaValueRanking } from "../db/gacha.js";
+import { TIER_LIST, getAnimeLeaders, tierKey } from "../db/gacha-tiers.js";
 import { getModuleOptions } from "../db/options.js";
 import { getGuildSettings } from "../db/settings.js";
 import { getLevelRoles } from "../db/xp.js";
 import { guild } from "../discord/bot.js";
+import { TIER_LIMITS } from "../options-schema.js";
 import { GACHA, raritiesWithChances } from "./guild/gacha.js";
 
 /**
@@ -17,6 +19,8 @@ import { GACHA, raritiesWithChances } from "./guild/gacha.js";
  * Une section vaut null quand son module est désactivé.
  */
 export const infoRouter = Router();
+
+const TIER_BONUSES = Object.keys(TIER_LIMITS);
 
 infoRouter.use(requireLogin);
 
@@ -73,11 +77,12 @@ async function questsInfo(guildId: string, userId: string) {
 }
 
 async function gachaInfo(guildId: string) {
-  const [options, collectors, value, trios] = await Promise.all([
-    getModuleOptions(guildId, "gacha"),
+  const options = await getModuleOptions(guildId, "gacha");
+  const [collectors, value, trios, animeLeaders] = await Promise.all([
     getGachaCollectors(guildId),
     getGachaValueRanking(guildId, POINTS),
     getGachaTrioRanking(guildId),
+    getAnimeLeaders(guildId, options),
   ]);
   const rarities = raritiesWithChances(options).map((r) => ({ ...r, xp: Number(options[XP_KEYS[r.key]] ?? 0) }));
   const rules = {
@@ -85,7 +90,12 @@ async function gachaInfo(guildId: string) {
     cooldownMinutes: Number(options.cooldownMinutes),
     claimCooldownMinutes: Number(options.claimCooldownMinutes),
   };
-  return { rules, rarities, collectors, value, trios };
+  // Paliers de collection par anime : seuil et bonus réglés pour ce serveur (seuil 0 : palier désactivé)
+  const tiers = TIER_LIST.map((tier) => ({
+    ...tier,
+    values: Object.fromEntries(TIER_BONUSES.map((bonus) => [bonus, Number(options[tierKey(tier, bonus)] ?? 0)])),
+  })).filter((tier) => tier.values.Count > 0);
+  return { rules, rarities, collectors, value, trios, tiers, animeLeaders };
 }
 
 async function shopInfo(guildId: string, modules: string[] | null) {

@@ -1,10 +1,11 @@
 import json
 
-from database.connection import DatabaseConnection
+from database.repositories.gacha_tiers import GachaTiersRepository
 
 
-class GachaAnimesRepository(DatabaseConnection):
-    """Collections par anime : affiche et trio de chaque anime (cache AniList), trios récompensés."""
+class GachaAnimesRepository(GachaTiersRepository):
+    """Collections par anime : affiche et trio de chaque anime (cache AniList), trios récompensés
+    (et, par GachaTiersRepository, les paliers de collection)."""
 
     async def get_gacha_anime(self, anime: str) -> dict | None:
         query = "SELECT Anime, Cover, Trio FROM GachaAnimes WHERE Anime = $1"
@@ -36,7 +37,7 @@ class GachaAnimesRepository(DatabaseConnection):
 
     async def gacha_anime_cards(self, guild_id: int, anime: str) -> list[dict]:
         """Toutes les cartes de cet anime sur le serveur, avec leur propriétaire."""
-        query = """SELECT UserId, CharacterId, Name, Anime, Rarity, PopularityRank FROM GachaCards
+        query = """SELECT UserId, CharacterId, Name, Anime, Image, Rarity, PopularityRank FROM GachaCards
                    WHERE GuildId = $1 AND LOWER(Anime) = LOWER($2) ORDER BY PopularityRank"""
         async with self._get_pool().acquire() as connection:
             return [dict(row) for row in await connection.fetch(query, guild_id, anime)]

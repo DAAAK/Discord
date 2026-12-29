@@ -16,7 +16,7 @@ TIMEZONE = ZoneInfo("Europe/Paris")
 PER_PERIOD = 3  # quêtes du jour, et quêtes de la semaine
 # Ce que le bot sait compter (services.quests.track(…, action) dans le code) : une quête du JSON en choisit une
 ACTIONS = {"messages", "voice", "quiz", "games", "blindtest", "casino", "roll", "card", "epic", "daily", "wheel",
-           "fusion", "trade", "draft", "draft_win"}
+           "fusion", "trade", "draft", "draft_win", "anime_tier"}
 
 
 @dataclass(frozen=True)

@@ -6,5 +6,11 @@
     { "key": "epic", "label": "Épique", "labelEn": "Epic", "emoji": "🟣", "stars": 3, "color": "#9B59B6", "ranks": [301, 1000], "xp": 50, "points": 10 },
     { "key": "rare", "label": "Rare", "labelEn": "Rare", "emoji": "🔵", "stars": 2, "color": "#3498DB", "ranks": [1001, 2500], "xp": 25, "points": 3 },
     { "key": "common", "label": "Commun", "labelEn": "Common", "emoji": "⚪", "stars": 1, "color": "#95A5A6", "ranks": [2501, 5000], "xp": 10, "points": 1 }
+  ],
+  "tiers": [
+    { "key": "bronze", "emoji": "🥉", "label": "Bronze", "labelEn": "Bronze", "title": "Fan de {anime}", "titleEn": "{anime} fan" },
+    { "key": "silver", "emoji": "🥈", "label": "Argent", "labelEn": "Silver", "title": "Passionné de {anime}", "titleEn": "{anime} enthusiast" },
+    { "key": "gold", "emoji": "🥇", "label": "Or", "labelEn": "Gold", "title": "Expert de {anime}", "titleEn": "{anime} expert" },
+    { "key": "diamond", "emoji": "💎", "label": "Diamant", "labelEn": "Diamond", "title": "Maître de {anime}", "titleEn": "{anime} master" }
   ]
 }

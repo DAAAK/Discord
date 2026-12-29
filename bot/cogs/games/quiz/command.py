@@ -87,6 +87,6 @@ class QuizCommand:
         points = speed_points(stage, options["quizSpeedBonus"])
         embed.set_footer(text=t(language, "quiz.wins", count=wins))
         text = t(language, "quiz.found", user=winner.author.mention, name=character.name)
-        text += await reward_winner(self.bot, winner, language, "quizWin", xp_key, points)
+        text += await reward_winner(self.bot, winner, language, "quizWin", xp_key, points, character.anime)
         text += "\n" + t(language, "quiz.speed", stage=stage + 1, stages=len(STAGES), points=points)
         replay.message = await channel.send(text, embed=embed, view=replay, files=files)

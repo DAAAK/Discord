@@ -213,6 +213,29 @@ export interface GachaOverview {
   value: { userId: string; userName: string | null; value: number; cards: number }[];
   /** Classement des trios légendaires réunis */
   trios: { userId: string; userName: string | null; trios: number; animes: string[] }[];
+  /** Paliers de collection par anime (shared/gacha.json) */
+  tiers: GachaTier[];
+  /** Le n°1 (couronne 👑) de chaque anime */
+  animeLeaders: AnimeLeader[];
+}
+
+/** Palier de collection par anime (Bronze, Argent, Or, Diamant) ; values : seuil et bonus réglés (infos du serveur) */
+export interface GachaTier {
+  key: string;
+  emoji: string;
+  label: string;
+  labelEn: string;
+  title: string;
+  titleEn: string;
+  values?: Record<string, number>;
+}
+
+export interface AnimeLeader {
+  anime: string;
+  userId: string;
+  userName: string | null;
+  count: number;
+  tier: string | null;
 }
 
 /** « Infos du serveur » (lecture seule, pour les membres) : une section vaut null si son module est désactivé */
@@ -224,6 +247,8 @@ export interface ServerInfo {
     collectors: GachaOverview['collectors'];
     value: GachaOverview['value'];
     trios: GachaOverview['trios'];
+    tiers: GachaTier[];
+    animeLeaders: AnimeLeader[];
   } | null;
   shop: {
     currency: { name: string; emoji: string } | null;
@@ -305,6 +330,8 @@ export interface PublicMember {
   /** Badges achetés à la boutique */
   badges: { emoji: string; name: string }[];
   rarities: GachaRarity[];
+  /** Paliers de collection par anime (Bronze…Diamant) */
+  tiers: GachaTier[];
   /** Sa collection par anime, les plus fournis d'abord */
   animes: PublicAnime[];
 }
@@ -318,6 +345,10 @@ export interface PublicAnime {
   trioDone: boolean;
   /** Les 3 persos les plus populaires : à lui (mine), à un autre (owner : son nom) ou libres */
   trio: { id: number; name: string; image: string | null; mine: boolean; owner: string | null }[];
+  /** Palier de collection sur cet anime (bronze, silver…), null : aucun */
+  tier: string | null;
+  /** n°1 du serveur sur cet anime */
+  crown: boolean;
 }
 
 /** Monnaie du serveur (module Économie) */

@@ -422,6 +422,13 @@
         "membre": {"fr": ["membre", "Voir les délais d'un autre membre"], "en": ["member", "See another member's timers"]}
       }
     },
+    "top-anime": {
+      "fr": ["topanime", "👑 Les plus gros collectionneurs d'un anime (ou le n°1 de chaque anime)."],
+      "en": ["topanime", "👑 Top collectors of an anime (or the #1 of every anime)."],
+      "options": {
+        "anime": {"fr": ["anime", "Un anime collectionné sur le serveur (vide : le n°1 de chaque anime)"], "en": ["anime", "An anime collected on the server (empty: the #1 of every anime)"]}
+      }
+    },
     "gacha-premium": {
       "fr": ["premium", "💎 Tirage payé en pièces : Rare ou mieux, sans attendre."],
       "en": ["premium", "💎 Paid draw: Rare or better, no waiting."]

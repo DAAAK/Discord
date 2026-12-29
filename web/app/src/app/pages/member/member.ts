@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { I18n, TranslatePipe } from '../../core/i18n';
-import { GachaRarity, PublicAnime, PublicMember, customEmojiUrl } from '../../core/models';
+import { GachaRarity, GachaTier, PublicAnime, PublicMember, customEmojiUrl } from '../../core/models';
 
 /** Page publique d'un membre : sa carte /profil, ses stats et sa collection gacha (sans connexion). */
 @Component({
@@ -30,6 +30,27 @@ export class MemberPage {
 
   protected readonly cardUrl = computed(() => `/api/public/members/${this.guildId()}/${this.userId()}/card.png`);
   protected readonly rarities = computed(() => new Map((this.page()?.rarities ?? []).map((r) => [r.key, r])));
+
+  /** Ses titres de collection (« 🥇 Expert de One Piece »), du plus haut palier au plus bas */
+  protected readonly titles = computed(() => {
+    const page = this.page();
+    if (!page) return [];
+    return page.animes
+      .filter((a) => a.tier)
+      .map((a) => ({ anime: a.anime, crown: a.crown, tier: this.tierOf(a.tier)!, text: this.titleOf(a) }))
+      .sort((a, b) => page.tiers.indexOf(b.tier) - page.tiers.indexOf(a.tier));
+  });
+
+  protected tierOf(key: string | null): GachaTier | undefined {
+    return this.page()?.tiers?.find((tier) => tier.key === key);
+  }
+
+  /** « 🥇 Expert de One Piece » */
+  protected titleOf(anime: PublicAnime): string {
+    const tier = this.tierOf(anime.tier);
+    if (!tier) return '';
+    return `${tier.emoji} ${(this.i18n.language() === 'en' ? tier.titleEn : tier.title).replace('{anime}', anime.anime)}`;
+  }
 
   protected readonly counts = computed(() => {
     const cards = this.page()?.cards ?? [];

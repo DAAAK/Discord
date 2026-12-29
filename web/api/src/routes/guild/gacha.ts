@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Request, Response } from "express";
 
 import { getGachaCollectors, getGachaTrioRanking, getGachaValueRanking } from "../../db/gacha.js";
+import { TIER_LIST, getAnimeLeaders } from "../../db/gacha-tiers.js";
 import { getModuleOptions } from "../../db/options.js";
 import { guildIdOf } from "./params.js";
 
@@ -28,11 +29,12 @@ export function raritiesWithChances(options: Record<string, unknown>) {
 
 export async function gachaOverview(req: Request, res: Response) {
   const guildId = guildIdOf(req);
-  const [options, collectors, value, trios] = await Promise.all([
-    getModuleOptions(guildId, "gacha"),
+  const options = await getModuleOptions(guildId, "gacha");
+  const [collectors, value, trios, animeLeaders] = await Promise.all([
     getGachaCollectors(guildId),
     getGachaValueRanking(guildId, POINTS),
     getGachaTrioRanking(guildId),
+    getAnimeLeaders(guildId, options),
   ]);
-  res.json({ pool: GACHA.pool, rarities: raritiesWithChances(options), collectors, value, trios });
+  res.json({ pool: GACHA.pool, rarities: raritiesWithChances(options), tiers: TIER_LIST, collectors, value, trios, animeLeaders });
 }

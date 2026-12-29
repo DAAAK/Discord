@@ -62,6 +62,13 @@
         </div>
       }
     </div>
+    @if (titles().length) {
+      <p class="titles">
+        @for (title of titles(); track title.anime) {
+          <span class="badge">{{ title.text }}{{ title.crown ? ' 👑' : '' }}</span>
+        }
+      </p>
+    }
     @if (p.cards.length && view() === 'anime') {
       <div class="animes">
         @for (a of p.animes; track a.anime) {
@@ -77,6 +84,12 @@
                 <span class="muted">{{ '{count} perso(s)' | t: { count: a.count } }}</span>
                 @if (a.trioDone) {
                   <span class="badge ok">🏆 {{ 'Trio légendaire' | t }}</span>
+                }
+                @if (a.tier) {
+                  <span class="badge">{{ titleOf(a) }}</span>
+                }
+                @if (a.crown) {
+                  <span class="badge ok" [title]="'N°1 du serveur sur cet anime' | t">👑 {{ 'N°1' | t }}</span>
                 }
               </div>
               <small class="muted names">{{ namesOf(a.anime) }}</small>

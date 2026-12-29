@@ -18,6 +18,28 @@ const CLAIM_FIELDS = [
   { key: 'trioCoins', label: 'Bonus du trio légendaire', hint: 'Une fois par anime : quand un membre réunit les 3 persos les plus populaires d’un même anime (économie active). 0 = pas de bonus.', max: 1000000 },
 ];
 
+/** Lignes du tableau des paliers : réglage tier<Palier><Bonus>, texte, unité */
+export const TIER_BONUSES = [
+  { key: 'Count', label: 'Persos de l’anime à avoir', unit: '' },
+  { key: 'Affinity', label: '🎯 Chances de tomber sur un perso libre de l’anime', unit: ' %' },
+  { key: 'Priority', label: '⏱️ Priorité de claim du n°1 (secondes)', unit: ' s' },
+  { key: 'Royalty', label: '💰 Pièces en plus quand on tire un de ses persos', unit: '' },
+  { key: 'FusionAnime', label: '🧬 Fusion de 5 persos de l’anime : perso de l’anime', unit: ' %' },
+  { key: 'FusionJump', label: '⏫ Fusion : saut de rareté', unit: ' %' },
+  { key: 'ClaimCut', label: '⚡ Délai de claim en moins', unit: ' %' },
+  { key: 'Quiz', label: '🧠 Pièces en plus aux quiz sur l’anime', unit: ' %' },
+  { key: 'Coins', label: '🎁 Prime : pièces', unit: '' },
+  { key: 'Tickets', label: '🎁 Prime : lancers /gacha', unit: '' },
+  { key: 'Spins', label: '🎁 Prime : tours de roue', unit: '' },
+];
+
+const TIER_KEYS = ['bronze', 'silver', 'gold', 'diamond'];
+
+/** tierBronzeCount, tierSilverAffinity… */
+export function tierKey(tier: string, bonus: string): string {
+  return 'tier' + tier[0].toUpperCase() + tier.slice(1) + bonus;
+}
+
 /** xpCommon, xpRare… */
 function xpKey(rarity: string): string {
   return 'xp' + rarity[0].toUpperCase() + rarity.slice(1);
@@ -86,6 +108,32 @@ function chanceKey(rarity: string): string {
         <button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button>
       </section>
     </div>
+
+    <section class="panel spaced">
+      <h2>🏅 {{ 'Paliers de collection par anime' | t }}</h2>
+      <p class="muted">{{ 'Plus un membre a de persos d’un même anime, plus il a de bonus sur cet anime (et un titre). La prime (pièces, lancers, tours de roue) est donnée une seule fois par palier et par anime. Un seuil à 0 désactive le palier ; un bonus à 0 le retire. Le n°1 de chaque anime (au moins le premier palier) a la couronne 👑 et la priorité de claim.' | t }}</p>
+      <table class="list">
+        <thead>
+          <tr>
+            <th></th>
+            @for (tier of overview()?.tiers; track tier.key) {
+              <th>{{ tier.emoji }} {{ i18n.language() === 'en' ? tier.labelEn : tier.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of tierBonuses; track b.key) {
+            <tr>
+              <td>{{ b.label | t }}</td>
+              @for (tier of overview()?.tiers; track tier.key) {
+                <td><input type="number" min="0" style="width: 90px" [(ngModel)]="tiers[tierKey(tier.key, b.key)]" /></td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+      <button class="btn" (click)="save()">{{ 'Enregistrer' | t }}</button>
+    </section>
   `,
 })
 export class GachaTab {
@@ -102,6 +150,10 @@ export class GachaTab {
   protected chance: Record<string, number> = {};
   protected readonly claimFields = CLAIM_FIELDS;
   protected claim: Record<string, number> = {};
+  protected readonly tierBonuses = TIER_BONUSES;
+  protected readonly tierKey = tierKey;
+  /** Seuils et bonus des paliers (réglages tierBronzeCount… du module gacha) */
+  protected tiers: Record<string, number> = {};
 
   constructor() {
     effect(() => {
@@ -130,6 +182,11 @@ export class GachaTab {
     this.xp = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[xpKey(key)]]));
     this.chance = Object.fromEntries(RARITY_KEYS.map((key) => [key, options[chanceKey(key)]]));
     this.claim = Object.fromEntries(CLAIM_FIELDS.map((f) => [f.key, options[f.key]]));
+    this.tiers = Object.fromEntries(this.tierOptionKeys().map((key) => [key, options[key]]));
+  }
+
+  private tierOptionKeys(): string[] {
+    return TIER_KEYS.flatMap((tier) => TIER_BONUSES.map((b) => tierKey(tier, b.key)));
   }
 
   async save() {
@@ -138,6 +195,7 @@ export class GachaTab {
       for (const key of RARITY_KEYS) values[xpKey(key)] = Number(this.xp[key]);
       for (const key of RARITY_KEYS) values[chanceKey(key)] = Number(this.chance[key]);
       for (const f of CLAIM_FIELDS) values[f.key] = Number(this.claim[f.key]);
+      for (const key of this.tierOptionKeys()) values[key] = Number(this.tiers[key] ?? 0);
       this.read(await this.api.saveOptions<GachaOptions>(this.store.id(), 'gacha', values));
       this.message.set({ ok: true, text: 'Réglages enregistrés : le bot les applique tout de suite.' });
     } catch (error) {

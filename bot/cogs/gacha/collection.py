@@ -4,7 +4,9 @@ from discord import app_commands
 from utils.options import option
 
 from .anime_pages import anime_embed, summary_embed
+from .collection_card import collection_card
 from .pages import CollectionView, collection_embed
+from .tier_badges import anime_standing, collection_badges
 from .trio import anime_info
 
 
@@ -34,7 +36,14 @@ class GachaCollectionCommand:
             cards = await database.gacha_anime_cards(interaction.guild_id, anime.strip())
             title = cards[0]["anime"] if cards else anime.strip()
             info = await anime_info(self.bot, title, cards[0]["characterid"]) if cards else None
-            await interaction.followup.send(embed=anime_embed(member, title, cards, info, language),
+            standing = await anime_standing(self.bot, interaction.guild_id, member.id, title, language)
+            embed = anime_embed(member, title, cards, info, language, standing)
+            mine = [card for card in cards if card["userid"] == member.id]
+            picture = await collection_card(title, standing.split(" · ")[0], (info or {}).get("cover"), mine) \
+                if mine else None
+            if picture:
+                embed.set_image(url="attachment://collection.png")
+            await interaction.followup.send(embed=embed, files=[picture] if picture else [],
                                             allowed_mentions=discord.AllowedMentions.none())
             return
 
@@ -45,7 +54,8 @@ class GachaCollectionCommand:
 
         counts = await database.gacha_anime_counts(interaction.guild_id, member.id)
         trios = await database.gacha_trios(interaction.guild_id, member.id)
-        summary = summary_embed(member, counts, trios, language)  # 1re page : ses animes
+        badges, titles = await collection_badges(self.bot, interaction.guild_id, member.id, counts, language)
+        summary = summary_embed(member, counts, trios, language, badges, titles)  # 1re page : ses animes
         view = CollectionView(interaction.user.id, member, cards, language, summary)
         await interaction.response.send_message(embed=summary, view=view)
         view.message = await interaction.original_response()

@@ -7,6 +7,22 @@ type Rule =
   | { type: "texts"; max: number; length: number }
   | { type: "choice"; values: string[] };
 
+/** Paliers de collection par anime (shared/gacha.json « tiers ») : seuil et bonus de chaque palier,
+ * réglages tierBronzeCount, tierSilverAffinity… du module gacha. */
+export const TIERS = ["Bronze", "Silver", "Gold", "Diamond"];
+export const TIER_LIMITS: Record<string, number> = {
+  Count: 1000, Affinity: 100, Priority: 60, Royalty: 1_000_000, FusionAnime: 100, FusionJump: 100, ClaimCut: 100,
+  Quiz: 100, Coins: 1_000_000, Tickets: 100, Spins: 100,
+};
+
+function tierRules(): Record<string, Rule> {
+  const rules: Record<string, Rule> = {};
+  for (const tier of TIERS) {
+    for (const [bonus, max] of Object.entries(TIER_LIMITS)) rules[`tier${tier}${bonus}`] = { type: "int", min: 0, max };
+  }
+  return rules;
+}
+
 /** Réglages modifiables depuis le site, par module. Les valeurs par défaut sont dans shared/modules.json. */
 export const OPTION_RULES: Record<string, Record<string, Rule>> = {
   general: {
@@ -94,6 +110,7 @@ export const OPTION_RULES: Record<string, Record<string, Rule>> = {
     chanceEpic: { type: "percent" },
     chanceRare: { type: "percent" },
     chanceCommon: { type: "percent" },
+    ...tierRules(),
   },
   economy: {
     currencyName: { type: "text", max: 30, required: true },

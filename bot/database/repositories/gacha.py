@@ -70,12 +70,12 @@ class GachaRepository(DatabaseConnection):
 
     async def reset_gacha(self, guild_id: int, user_id: int | None = None) -> int:
         """Gacha à zéro pour un membre (ou tout le serveur si user_id est None) : persos, ventes au marché,
-        trios récompensés, tirages et délai de claim. Retourne le nombre de membres qui avaient des persos."""
+        trios et paliers récompensés, tirages et délai de claim. Retourne le nombre de membres qui avaient des persos."""
         where, values = ("GuildId = $1 AND UserId = $2", (guild_id, user_id)) if user_id else ("GuildId = $1", (guild_id,))
         market = where.replace("UserId", "SellerId")
         async with self._get_pool().acquire() as connection, connection.transaction():
             await connection.execute(f"DELETE FROM GachaMarket WHERE {market}", *values)
             rows = await connection.fetch(f"DELETE FROM GachaCards WHERE {where} RETURNING UserId", *values)
-            for table in ("GachaTrios", "GachaRolls", "GachaClaims"):
+            for table in ("GachaTrios", "GachaAnimeTiers", "GachaRolls", "GachaClaims"):
                 await connection.execute(f"DELETE FROM {table} WHERE {where}", *values)
         return len({row["userid"] for row in rows})

@@ -120,6 +120,61 @@
       }
     }
 
+    @case ('animes') {
+      @if (d.gacha; as g) {
+        <section class="panel">
+          <h2>🏅 {{ 'Paliers de collection' | t }}</h2>
+          <p class="muted">{{ 'Plus tu as de persos d’un même anime, plus tu as de bonus sur cet anime. Chaque palier donne aussi un titre et une prime, une seule fois. Le n°1 de chaque anime a la couronne 👑.' | t }}</p>
+          @if (g.tiers.length) {
+            <table class="list">
+              <thead>
+                <tr>
+                  <th></th>
+                  @for (tier of g.tiers; track tier.key) {
+                    <th>{{ tierLabel(tier) }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of tierBonuses; track b.key) {
+                  <tr>
+                    <td>{{ b.label | t }}</td>
+                    @for (tier of g.tiers; track tier.key) {
+                      <td>{{ tier.values?.[b.key] ? tier.values?.[b.key] + b.unit : '—' }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ 'Les paliers de collection sont désactivés sur ce serveur.' | t }}</p>
+          }
+        </section>
+
+        <section class="panel spaced">
+          <h2>👑 {{ 'Le n°1 de chaque anime' | t }}</h2>
+          <p class="muted">{{ 'Aussi sur Discord avec /topanime.' | t }}</p>
+          @if (g.animeLeaders.length) {
+            <table class="list">
+              <thead><tr><th>{{ 'Anime' | t }}</th><th>{{ 'Membre' | t }}</th><th>{{ 'Persos' | t }}</th><th>{{ 'Palier' | t }}</th></tr></thead>
+              <tbody>
+                @for (l of g.animeLeaders; track l.anime) {
+                  <tr>
+                    <td><strong>{{ l.anime }}</strong></td>
+                    <td><a [routerLink]="['/u', d.guild.id, l.userId]">👑 {{ l.userName ?? l.userId }}</a></td>
+                    <td>{{ l.count }}</td>
+                    <td>{{ tierLabel(tierByKey(l.tier)) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ "Personne n'est encore classé." | t }}</p>
+          }
+        </section>
+      }
+    }
+
     @case ('shop') {
       @if (d.shop; as s) {
         <section class="panel">

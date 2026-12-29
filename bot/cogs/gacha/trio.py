@@ -11,6 +11,7 @@ from services.i18n import t
 
 from .anilist import AniListUnavailable
 from .anime_info import anime_of
+from .tier_rewards import check_tiers
 
 TRIO_SIZE = 3
 FILL_EVERY = 600  # s : animes des cartes encore sans affiche ni trio
@@ -68,11 +69,15 @@ async def announce_trio(bot, member: discord.Member, channel, anime: str, info: 
 
 
 async def safe_check_trios(bot, member: discord.Member, channel) -> None:
-    """Jamais bloquant : un souci ici ne doit pas gâcher un claim ou un échange."""
+    """Jamais bloquant : un souci ici ne doit pas gâcher un claim ou un échange. Vérifie aussi les paliers."""
     try:
         await check_trios(bot, member, channel)
     except Exception as error:
         print(f"⚠️ Gacha : vérification du trio impossible ({error})")
+    try:
+        await check_tiers(bot, member, channel)
+    except Exception as error:
+        print(f"⚠️ Gacha : vérification des paliers impossible ({error})")
 
 
 async def fill_animes(bot) -> None:

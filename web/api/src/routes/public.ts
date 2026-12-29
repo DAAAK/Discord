@@ -5,6 +5,7 @@ import { economyCurrency, getBadges, getWallet } from "../db/economy.js";
 import { getModuleOptions } from "../db/options.js";
 import { getGuildSettings } from "../db/settings.js";
 import { getPublicAnimes } from "../db/gacha-animes.js";
+import { TIER_LIST } from "../db/gacha-tiers.js";
 import { getPublicProfile } from "../db/public-profile.js";
 import { guild } from "../discord/bot.js";
 import { isMemberOf } from "../access.js";
@@ -74,6 +75,7 @@ publicRouter.get("/members/:guildId/:userId", async (req, res) => {
     badges,
     animes,
     rarities: GACHA.rarities,
+    tiers: TIER_LIST,
   });
 });
 

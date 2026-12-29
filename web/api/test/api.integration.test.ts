@@ -422,6 +422,17 @@ test("page publique d'un membre : XP, rang, collection, quiz ; désactivable par
   assert.equal(onePiece.trioDone, false);
   assert.deepEqual(onePiece.trio.map((c: { name: string; mine: boolean; owner: string | null }) => [c.name, c.mine, c.owner]),
     [["Luffy", true, null], ["Zoro", false, "bob"], ["Sanji", false, null]]);
+  assert.deepEqual([onePiece.tier, onePiece.crown], [null, false]); // 1 perso : sous le seuil Bronze (5)
+
+  // Paliers de collection : seuil Bronze à 1 perso → palier et couronne (égalité avec bob : le premier arrivé, puis l'ID)
+  assert.equal((await call(`${G}/options/gacha`, "PUT", { tierBronzeAffinity: 101 })).status, 400);
+  assert.equal((await call(`${G}/options/gacha`, "PUT", { tierBronzeCount: 1 })).status, 200);
+  const tiered = (await (await realFetch(`${base}/api/public/members/1/100`)).json()) as any;
+  assert.deepEqual(tiered.animes.map((a: any) => [a.anime, a.tier, a.crown]), [["Haikyu", "bronze", true], ["One Piece", "bronze", true]]);
+  assert.deepEqual(tiered.tiers.map((t: { key: string }) => t.key), ["bronze", "silver", "gold", "diamond"]);
+  const leaders = (await call(`${G}/gacha`)).body.animeLeaders;
+  assert.deepEqual(leaders.map((l: any) => [l.anime, l.userId, l.count, l.tier]), [["Haikyu", "100", 1, "bronze"], ["One Piece", "100", 1, "bronze"]]);
+  await call(`${G}/options/gacha`, "PUT", { tierBronzeCount: 5 });
 
   const card = await realFetch(`${base}/api/public/members/1/100/card.png`);
   assert.equal(card.status, 200);
@@ -646,6 +657,8 @@ test("infos du serveur : raretés, classements, boutique, récompenses et dieux 
   assert.equal(body.gacha.rules.rollsPerCooldown, 5);
   assert.equal(body.gacha.collectors[0].userId, "100");
   assert.ok(Array.isArray(body.gacha.value) && Array.isArray(body.gacha.trios));
+  assert.deepEqual(body.gacha.tiers.map((t: any) => [t.key, t.values.Count]), [["bronze", 5], ["silver", 10], ["gold", 20], ["diamond", 35]]);
+  assert.ok(Array.isArray(body.gacha.animeLeaders));
   const names = body.shop.items.map((i: any) => i.name);
   assert.ok(names.includes("Tours offerts") && !names.includes("Caché"));
   assert.ok(body.shop.currency.emoji);
