@@ -11,7 +11,7 @@ QUEST_OF = {"rpsXp": "games", "hangmanXp": "games", "blindtestXp": "blindtest", 
             "quizXpNormal": "quiz", "quizXpHard": "quiz", "emojiXp": "quiz", "anagramXp": "quiz", "spellXp": "quiz"}  # /draft : compté dans draft/ending.py (même avec mise)
 
 
-async def reward_game_xp(bot, member: discord.Member, key: str, channel, count: int = 1) -> int:
+async def reward_game_xp(bot, member: discord.Member, key: str, channel, count: float = 1) -> int:
     """Donne l'XP du réglage `key` (× `count`) sans dépasser le plafond du jour, annonce le passage
     de niveau dans `channel`. Retourne l'XP donnée (0 : module XP désactivé, montant 0 ou plafond atteint)."""
     guild = getattr(member, "guild", None)
@@ -22,7 +22,7 @@ async def reward_game_xp(bot, member: discord.Member, key: str, channel, count: 
     guild_id = guild.id
 
     options = await bot.guild_settings.options(guild_id, "xp")
-    amount = await with_bonus(bot, guild_id, member.id, "xp", options[key] * count)  # Sadida (/dieu)
+    amount = await with_bonus(bot, guild_id, member.id, "xp", round(options[key] * count))  # Sadida (/dieu)
     if amount > 0:
         amount = await bot.database.cap_game_xp(guild_id, member.id, amount, options["gameXpDailyCap"])
     if amount <= 0:

@@ -26,7 +26,7 @@ class BlindtestGame(LyricsRoundMixin, RoundMixin):
         self.xp_per_point = xp_per_point  # réglage blindtestXp (onglet XP du site), affiché à chaque point
         # Les morceaux en trop servent de remplaçants quand un extrait est illisible
         self.pool, self.rounds, self.language = iter(songs), min(rounds, len(songs)), language
-        self.scores: dict[int, int] = {}
+        self.scores: dict[int, float] = {}  # 0,5 point pour l'artiste ou le titre d'un « Artiste - Morceau »
         self.balances: dict[int, int] = {}  # solde de chaque joueur après les pièces de fin de partie
 
     def _t(self, key: str, **values) -> str:
@@ -51,8 +51,13 @@ class BlindtestGame(LyricsRoundMixin, RoundMixin):
             if self.replay is not None:
                 self.replay.message = message
 
-    async def _reward(self, member: discord.Member) -> None:
-        await reward_game_xp(self.bot, member, "blindtestXp", self.channel)  # plafonnée par jour
+    def _points(self, points: float) -> str:
+        """1 → « 1 », 0.5 → « 0,5 » (« 0.5 » en anglais)"""
+        text = f"{points:g}"
+        return text.replace(".", ",") if self.language == "fr" else text
+
+    async def _reward(self, member: discord.Member, points: float = 1) -> None:
+        await reward_game_xp(self.bot, member, "blindtestXp", self.channel, points)  # plafonnée par jour
 
     async def _pay_points(self) -> tuple[dict[int, int], dict | None]:
         """Pièces de fin de partie : un montant par point marqué (si l'économie est activée).
@@ -77,7 +82,8 @@ class BlindtestGame(LyricsRoundMixin, RoundMixin):
         gains = gains or {}
         ranking = sorted(self.scores.items(), key=lambda item: item[1], reverse=True)
         lines = [
-            self._t("blindtest.score_line", medal=MEDALS[i] if i < 3 else f"`#{i + 1}`", user=f"<@{user_id}>", points=points)
+            self._t("blindtest.score_line", medal=MEDALS[i] if i < 3 else f"`#{i + 1}`", user=f"<@{user_id}>",
+                    points=self._points(points))
             + self._gain(user_id, gains, options)
             for i, (user_id, points) in enumerate(ranking)
         ]

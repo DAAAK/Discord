@@ -19,14 +19,14 @@ def coins(amount: int, options: dict) -> str:
     return f"{amount:,}".replace(",", " ") + f" {options['currencyEmoji']}"
 
 
-async def reward_game(bot, member: discord.abc.User, key: str, count: int = 1,
+async def reward_game(bot, member: discord.abc.User, key: str, count: float = 1,
                       percent: int = 0) -> tuple[int, dict | None]:
     """Gain d'un jeu (`key` : hangmanWin, rpsWin, quizWin, emojiWin, anagramWin, blindtestPoint), plafonné par jour.
     `percent` : % en plus (palier de collection sur l'anime d'un quiz). Retourne (pièces ajoutées, réglages) ;
     (0, None) si l'économie est désactivée."""
     guild = getattr(member, "guild", None)
     options = await economy_options(bot, guild.id) if guild else None
-    amount = options[key] * count if options else 0
+    amount = round(options[key] * count) if options else 0  # count : 0,5 point au blind test
     amount += amount * max(percent, 0) // 100
 
     if amount <= 0:

@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from cogs.blindtest import round as round_module
@@ -38,21 +39,23 @@ def test_catalog_song_has_two_parts_with_aliases():
     assert is_correct("fullmetal alchemist", fma.answers)
 
 
-def test_youtube_song_has_only_the_title():
-    parts = song_parts(Song("Tiakola - Meuda (Clip officiel)", "x"))
-    assert len(parts) == 1 and is_correct("meuda", parts[0].answers)
+def test_youtube_song_has_the_artist_and_the_title():
+    parts = song_parts(Song("Tiakola - Meuda (Clip officiel)", "x"))  # 0,5 point chacun (test_blindtest_artist)
+    assert len(parts) == 2 and is_correct("tiakola", parts[0].answers) and is_correct("meuda", parts[1].answers)
 
 
-def test_round_gives_one_point_per_part_to_whoever_finds_it(monkeypatch):
+def test_round_gives_half_a_point_per_part_to_whoever_finds_it(monkeypatch):
     song = Song("Gurenge", "x", kind="anime", work="Demon Slayer", work_aliases=("Kimetsu no Yaiba",))
     sent, rewarded = [], []
 
-    def message(user_id, text):
+    def message(user_id, text, late=False):
         async def react(_emoji): ...
-        return SimpleNamespace(channel=SimpleNamespace(id=1), content=text, add_reaction=react,
+        sent_at = datetime.now(timezone.utc) + timedelta(seconds=60 if late else 0)  # late : envoyé après la fin
+        return SimpleNamespace(channel=SimpleNamespace(id=1), content=text, add_reaction=react, created_at=sent_at,
                                author=SimpleNamespace(id=user_id, bot=False, mention=f"<@{user_id}>"))
 
-    inbox = [message(1, "naruto"), message(1, "kimetsu no yaiba"), message(2, "kimetsu"), message(2, "gurenge")]
+    inbox = [message(1, "naruto"), message(1, "kimetsu no yaiba"), message(2, "kimetsu"), message(3, "gurenge", late=True),
+             message(2, "gurenge")]
 
     def add_listener(listener, _name):  # le salon reçoit les messages dès que la manche écoute
         for candidate in inbox:
@@ -70,15 +73,16 @@ def test_round_gives_one_point_per_part_to_whoever_finds_it(monkeypatch):
     voice = SimpleNamespace(play=lambda _source: None, is_playing=lambda: False)
     game = BlindtestGame(SimpleNamespace(add_listener=add_listener, remove_listener=remove_listener), SimpleNamespace(id=1, send=send, guild=SimpleNamespace(id=1)), voice, [song], 1, "fr")
 
-    async def reward(member):
+    async def reward(member, _points=1):
         rewarded.append(member.id)
 
     game._reward = reward
     monkeypatch.setattr(round_module, "play_next", playing)
     monkeypatch.setattr(round_module, "ANSWER_SECONDS", 0.2)
+    monkeypatch.setattr(round_module, "LATE_SECONDS", 0.1)
 
     assert asyncio.run(game._round(1))
-    assert game.scores == {1: 1, 2: 1} and rewarded == [1, 2]
+    assert game.scores == {1: 0.5, 2: 0.5} and rewarded == [1, 2]  # l'œuvre et le titre : 0,5 point chacun
     assert "l'anime" in sent[0] and "le titre" in sent[0]  # ce qu'il faut trouver
     assert "Demon Slayer" in sent[1] and "Gurenge" in sent[2]
     assert len(sent) == 3  # tout a été trouvé : pas de « temps écoulé »

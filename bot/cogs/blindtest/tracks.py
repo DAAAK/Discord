@@ -55,7 +55,7 @@ def _song(entry: dict | None, artist: str | None) -> Song | None:
     if not str(url).startswith("http"):
         url = f"https://www.youtube.com/watch?v={entry.get('id')}"
 
-    return Song(entry["title"], url, int(duration))
+    return Song(entry["title"], url, int(duration), artist_known=bool(artist))
 
 
 async def songs_from_theme(theme: str, suffix: str, artist: bool = False) -> list[Song]:
