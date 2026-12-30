@@ -5,18 +5,17 @@ from dataclasses import dataclass, field
 
 import aiohttp
 
-from .anilist import API_URL, TIMEOUT, AniListUnavailable
+from .anilist import API_URL, MEDIA, TIMEOUT, AniListUnavailable, main_media
 
+FIELDS = """title { romaji english } coverImage { large }
+      characters(sort: FAVOURITES_DESC, perPage: 3) { nodes { id name { full } image { large } } }"""
 QUERY = """
 query ($id: Int) {
   Character(id: $id) {
-    media(perPage: 1, sort: POPULARITY_DESC) { nodes {
-      title { romaji english } coverImage { large }
-      characters(sort: FAVOURITES_DESC, perPage: 3) { nodes { id name { full } image { large } } }
-    } }
+    %s
   }
 }
-"""
+""" % (MEDIA % FIELDS)
 
 
 @dataclass
@@ -27,10 +26,9 @@ class AnimeInfo:
 
 
 def parse_anime(raw: dict) -> AnimeInfo | None:
-    nodes = (((raw.get("data") or {}).get("Character") or {}).get("media") or {}).get("nodes") or []
-    if not nodes:
+    media = main_media((raw.get("data") or {}).get("Character") or {})
+    if not media:
         return None
-    media = nodes[0]
     title = media.get("title") or {}
     trio = [{"id": c["id"], "name": (c.get("name") or {}).get("full") or "?", "image": (c.get("image") or {}).get("large")}
             for c in ((media.get("characters") or {}).get("nodes") or [])]

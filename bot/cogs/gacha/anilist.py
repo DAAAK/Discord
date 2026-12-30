@@ -10,16 +10,19 @@ import aiohttp
 
 API_URL = "https://graphql.anilist.co"
 TIMEOUT = aiohttp.ClientTimeout(total=10)
+# Les œuvres du perso, de la plus populaire à la moins populaire, avec son rôle dans chacune
+MEDIA = "media(perPage: 10, sort: POPULARITY_DESC) { edges { characterRole node { %s } } }"
+TITLE = "title { romaji english }"
 QUERY = """
 query ($rank: Int) {
   Page(page: $rank, perPage: 1) {
     characters(sort: FAVOURITES_DESC) {
       id name { full } image { large } siteUrl
-      media(perPage: 1, sort: POPULARITY_DESC) { nodes { title { romaji english } } }
+      %s
     }
   }
 }
-"""
+""" % (MEDIA % TITLE)
 
 
 class AniListUnavailable(Exception):
@@ -54,9 +57,16 @@ async def character_at(rank: int) -> Character:
     return parse_character(characters[0])
 
 
+def main_media(raw: dict) -> dict | None:
+    """L'œuvre du perso : la plus populaire où il n'est pas un simple figurant (rôle BACKGROUND : caméo,
+    comme Saiki dans Assassination Classroom), sinon la plus populaire tout court."""
+    edges = [edge for edge in (raw.get("media") or {}).get("edges") or [] if edge.get("node")]
+    edge = next((edge for edge in edges if edge.get("characterRole") != "BACKGROUND"), edges[0] if edges else None)
+    return edge["node"] if edge else None
+
+
 def parse_character(raw: dict) -> Character:
-    media = (raw.get("media") or {}).get("nodes") or []
-    title = media[0]["title"] if media else {}
+    title = (main_media(raw) or {}).get("title") or {}
 
     return Character(
         id=raw["id"],

@@ -8,7 +8,7 @@ import discord
 
 from services.i18n import t
 
-from .anilist import API_URL, TIMEOUT, AniListUnavailable, Character, parse_character
+from .anilist import API_URL, MEDIA, TIMEOUT, TITLE, AniListUnavailable, Character, parse_character
 from .rarity import RARITIES
 
 PAGE_SIZE = 10
@@ -19,11 +19,11 @@ query ($page: Int, $size: Int) {
   Page(page: $page, perPage: $size) {
     characters(sort: FAVOURITES_DESC) {
       id name { full } image { large } siteUrl
-      media(perPage: 1, sort: POPULARITY_DESC) { nodes { title { romaji english } } }
+      %s
     }
   }
 }
-"""
+""" % (MEDIA % TITLE)
 _cache: dict[tuple[int, int], tuple[float, list[Character]]] = {}
 
 

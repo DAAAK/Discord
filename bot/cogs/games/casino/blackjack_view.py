@@ -7,7 +7,7 @@ from services.i18n import t
 from services.images.playing_cards import blackjack_table
 
 from .base import CasinoView
-from .cards import draw, hand_value
+from .cards import draw, hand_label, hand_value
 
 DEALER_STANDS = 17
 IMAGE = "blackjack.png"
@@ -36,7 +36,7 @@ class BlackjackView(CasinoView):
         dealer_value = hand_value(self.dealer) if self.done else "?"
         image = blackjack_table(dealer, 0 if self.done else 1, self.hand,
                                 t(self.language, "games.bj_dealer", value=dealer_value),
-                                t(self.language, "games.bj_you", value=hand_value(self.hand)))
+                                t(self.language, "games.bj_you", value=hand_value(self.hand) if self.done else hand_label(self.hand)))
         return [discord.File(image, filename=IMAGE)]
 
     async def hit(self, interaction: discord.Interaction | None) -> None:

@@ -30,11 +30,22 @@ def test_rarer_means_more_xp_and_rolls_stay_in_range():
 def test_anilist_character_is_parsed():
     raw = {"id": 127212, "name": {"full": "Satoru Gojou"}, "image": {"large": "https://img/gojo.png"},
            "siteUrl": "https://anilist.co/character/127212",
-           "media": {"nodes": [{"title": {"romaji": "Jujutsu Kaisen", "english": "JUJUTSU KAISEN"}}]}}
+           "media": {"edges": [{"characterRole": "MAIN", "node": {"title": {"romaji": "Jujutsu Kaisen", "english": "JUJUTSU KAISEN"}}}]}}
     character = parse_character(raw)
 
     assert (character.name, character.anime, character.image) == ("Satoru Gojou", "JUJUTSU KAISEN", "https://img/gojo.png")
-    assert parse_character({"id": 1, "name": {"full": "X"}, "media": {"nodes": []}}).anime is None
+    assert parse_character({"id": 1, "name": {"full": "X"}, "media": {"edges": []}}).anime is None
+
+
+def test_a_cameo_is_not_the_characters_anime():
+    """Saiki et Kuroko font un caméo (BACKGROUND) dans Assassination Classroom, plus populaire que leur anime."""
+    def edge(role, title):
+        return {"characterRole": role, "node": {"title": {"romaji": title, "english": None}}}
+    cameo = edge("BACKGROUND", "Ansatsu Kyoushitsu 2nd Season")
+    kuroko = {"id": 1, "name": {"full": "Tetsuya Kuroko"}, "media": {"edges": [cameo, edge("MAIN", "Kuroko no Basket")]}}
+    assert parse_character(kuroko).anime == "Kuroko no Basket"
+    extra = {"id": 2, "name": {"full": "X"}, "media": {"edges": [cameo]}}  # que des caméos : la plus populaire
+    assert parse_character(extra).anime == "Ansatsu Kyoushitsu 2nd Season"
 
 
 def test_gacha_command_shows_rolls_left_then_the_refill_time():

@@ -24,3 +24,9 @@ def hand_value(cards: list[Card]) -> int:
     while aces and total + 10 <= 21:
         total, aces = total + 10, aces - 1
     return total
+
+
+def hand_label(cards: list[Card]) -> str:
+    """Valeur affichée : « 10 / 20 » quand un As compte 11 (il redescend à 1 si la carte suivante fait dépasser 21)."""
+    value, low = hand_value(cards), sum(min(rank, 10) for rank, _ in cards)
+    return f"{low} / {value}" if low < value < 21 else str(value)

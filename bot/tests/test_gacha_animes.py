@@ -21,12 +21,12 @@ def card(user_id, character_id, name, rarity="rare"):
 
 
 def test_anilist_answer_gives_title_cover_and_trio():
-    raw = {"data": {"Character": {"media": {"nodes": [{
+    raw = {"data": {"Character": {"media": {"edges": [{"characterRole": "MAIN", "node": {
         "title": {"romaji": "ONE PIECE", "english": None}, "coverImage": {"large": "https://img/op.jpg"},
-        "characters": {"nodes": [{"id": 40, "name": {"full": "Luffy"}, "image": {"large": "x"}}]}}]}}}}
+        "characters": {"nodes": [{"id": 40, "name": {"full": "Luffy"}, "image": {"large": "x"}}]}}}]}}}}
     info = parse_anime(raw)
     assert (info.title, info.cover, info.trio) == ("ONE PIECE", "https://img/op.jpg", [{"id": 40, "name": "Luffy", "image": "x"}])
-    assert parse_anime({"data": {"Character": {"media": {"nodes": []}}}}) is None
+    assert parse_anime({"data": {"Character": {"media": {"edges": []}}}}) is None
 
 
 def test_summary_lists_animes_with_the_trio_trophy():

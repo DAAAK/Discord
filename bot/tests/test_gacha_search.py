@@ -44,10 +44,14 @@ def test_refresh_saves_each_stale_block_and_skips_anilist_failures(monkeypatch):
 
     async def save(first, characters):
         saved.append((first, len(characters)))
+
+    async def sync():
+        saved.append("sync")
+        return 0
     monkeypatch.setattr(ranking, "best_page", page)
-    bot = SimpleNamespace(database=SimpleNamespace(stale_ranking_pages=stale, save_ranking=save))
+    bot = SimpleNamespace(database=SimpleNamespace(stale_ranking_pages=stale, save_ranking=save, sync_card_animes=sync))
     assert asyncio.run(ranking.refresh_ranking(bot, pause=0)) == 1
-    assert saved == [(351, 1)]
+    assert saved == [(351, 1), "sync"]
 
 
 @pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL non défini")
@@ -71,6 +75,17 @@ def test_ranking_copy_finds_cards_by_name_or_anime():
             assert [r["rank"] for r in await db.search_ranking("jujutsu", 10)] == [51]
             assert [r["rank"] for r in await db.search_ranking("bleach perso 1", 3)] == [2, 11, 12]
             assert await db.search_ranking("100%_", 10) == [] and await db.search_ranking("  ", 10) == []
+
+            # Cartes tirées avec un ancien anime (caméo) : reprennent celui du classement
+            async with db.pool.acquire() as connection:
+                await connection.execute("DELETE FROM GachaCards WHERE GuildId = 77")
+            for user, character, anime in [(1, 7, "Assassination Classroom"), (2, 100, "Bleach"), (3, 999, "Ailleurs")]:
+                await db.claim_gacha_card(77, user, {"id": character, "name": "X", "anime": anime, "image": None,
+                                                     "rarity": "rare", "rank": 1})
+            assert await db.sync_card_animes() == 1
+            async with db.pool.acquire() as connection:
+                rows = await connection.fetch("SELECT CharacterId, Anime FROM GachaCards WHERE GuildId = 77 ORDER BY 1")
+            assert [tuple(r) for r in rows] == [(7, "JUJUTSU KAISEN"), (100, "Bleach"), (999, "Ailleurs")]
         finally:
             await db.disconnect()
     asyncio.run(scenario())

@@ -21,6 +21,16 @@ class GachaRankingRepository(DatabaseConnection):
         async with self._get_pool().acquire() as connection:
             await connection.executemany(query, rows)
 
+    async def sync_card_animes(self) -> int:
+        """Recopie sur les cartes possédées l'anime de la copie du classement (le plus récent de chaque perso) :
+        corrige les cartes tirées avec un ancien anime (ex. un caméo). Renvoie le nombre de cartes changées."""
+        query = """UPDATE GachaCards c SET Anime = r.Anime
+                   FROM (SELECT DISTINCT ON (CharacterId) CharacterId, Anime FROM GachaRanking
+                         ORDER BY CharacterId, UpdatedAt DESC) r
+                   WHERE c.CharacterId = r.CharacterId AND r.Anime IS NOT NULL AND c.Anime IS DISTINCT FROM r.Anime"""
+        async with self._get_pool().acquire() as connection:
+            return int((await connection.execute(query)).split()[-1])
+
     async def ranking_count(self) -> int:
         async with self._get_pool().acquire() as connection:
             return await connection.fetchval("SELECT COUNT(*)::int FROM GachaRanking")

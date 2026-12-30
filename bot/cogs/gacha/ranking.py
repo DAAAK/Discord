@@ -1,7 +1,8 @@
 """Copie en base du classement AniList des 5 000 cartes du gacha, pour /chercher-carte et la recherche du site.
 
 AniList ne dit pas à quel rang est un perso : on recopie donc le classement par blocs de 50 (une requête par
-bloc, une toutes les 4 s pour laisser de la place aux tirages), puis on le rafraîchit une fois par jour.
+bloc, une toutes les 4 s pour laisser de la place aux tirages), puis on le rafraîchit une fois par jour. Après chaque mise à jour, les cartes possédées reprennent l'anime
+de la copie (sync_card_animes : corrige les cartes tirées avec un ancien anime, comme un caméo).
 """
 import asyncio
 
@@ -39,4 +40,6 @@ async def refresh_ranking(bot, pause: float = PAUSE) -> int:
         await bot.database.save_ranking(page * BLOCK + 1, characters)
         saved += 1
         await asyncio.sleep(pause)
+    if saved and (fixed := await bot.database.sync_card_animes()):
+        print(f"🔁 Gacha : anime corrigé sur {fixed} carte(s) possédée(s)")
     return saved

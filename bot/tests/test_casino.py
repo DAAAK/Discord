@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from cogs.blindtest.answers import normalize
 from cogs.games.casino import slots
 from cogs.games.casino.blackjack_view import BlackjackView
-from cogs.games.casino.cards import draw, hand_value
+from cogs.games.casino.cards import draw, hand_label, hand_value
 from cogs.games.casino.higherlower_view import HigherLowerView, odds
 from cogs.games.cog import GamesCog
 from cogs.games.quiz.command import speed_points
@@ -44,6 +44,8 @@ def player(user_id, log):
 def test_card_values_and_payouts():
     assert hand_value([(1, "♠"), (13, "♥")]) == 21 and hand_value([(1, "♠"), (1, "♥"), (9, "♦")]) == 21
     assert hand_value([(10, "♠"), (12, "♥"), (5, "♦")]) == 25
+    assert hand_label([(1, "♦"), (9, "♠")]) == "10 / 20" and hand_label([(1, "♦"), (9, "♠"), (5, "♥")]) == "15"
+    assert hand_label([(1, "♠"), (13, "♥")]) == "21" and hand_label([(10, "♠"), (7, "♥")]) == "17"
 
     async def scenario():
         wallets = Wallets(u1=0)

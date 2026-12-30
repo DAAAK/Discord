@@ -9,13 +9,13 @@ export const draftRouter = Router({ mergeParams: true });
 
 const ANILIST = "https://graphql.anilist.co";
 const SEARCH = `query ($search: String) { Page(perPage: 10) { characters(search: $search, sort: FAVOURITES_DESC) {
-  id name { full } image { large } media(perPage: 1, sort: POPULARITY_DESC) { nodes { title { romaji english } } } } } }`;
+  id name { full } image { large } media(perPage: 10, sort: POPULARITY_DESC) { edges { characterRole node { title { romaji english } } } } } } }`;
 
 interface AniListCharacter {
   id: number;
   name: { full: string };
   image: { large: string | null } | null;
-  media: { nodes: { title: { romaji: string | null; english: string | null } }[] };
+  media: { edges: { characterRole: string; node: { title: { romaji: string | null; english: string | null } } }[] };
 }
 
 draftRouter.get("/", async (req, res) => {
@@ -39,7 +39,9 @@ draftRouter.get("/search", async (req, res) => {
     if (!response.ok) throw new Error(`AniList ${response.status}`);
     const data = (await response.json()) as { data?: { Page?: { characters?: AniListCharacter[] } } };
     res.json((data.data?.Page?.characters ?? []).map((c) => {
-      const title = c.media.nodes[0]?.title;
+      // Son anime : le plus populaire où il n'est pas un simple figurant (caméo : rôle BACKGROUND)
+      const edges = c.media.edges;
+      const title = (edges.find((e) => e.characterRole !== "BACKGROUND") ?? edges[0])?.node.title;
       return { id: c.id, name: c.name.full, anime: title?.english ?? title?.romaji ?? null, image: c.image?.large ?? null };
     }));
   } catch {
