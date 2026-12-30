@@ -11,6 +11,7 @@ from services.i18n import t
 
 from .anilist import AniListUnavailable
 from .anime_info import anime_of
+from .franchises import is_grouped
 from .tier_rewards import check_tiers
 
 TRIO_SIZE = 3
@@ -29,6 +30,9 @@ async def anime_info(bot, anime: str, character_id: int) -> dict | None:
         print(f"⚠️ Gacha : anime de {anime} indisponible ({str(error)[:80]})")
         return None
     cover, trio = (info.cover, info.trio) if info else (None, [])
+    if is_grouped(anime):  # série en plusieurs parties : les 3 plus populaires de toutes les parties
+        if len(trio := await bot.database.ranking_trio(anime)) < TRIO_SIZE:
+            return {"anime": anime, "cover": cover, "trio": []}  # classement pas encore à jour : pas de cache
     await bot.database.save_gacha_anime(anime, cover, trio)  # même vide : on ne redemande pas sans fin
     return {"anime": anime, "cover": cover, "trio": trio}
 

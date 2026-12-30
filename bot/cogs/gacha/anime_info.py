@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 import aiohttp
 
 from .anilist import API_URL, MEDIA, TIMEOUT, AniListUnavailable, main_media
+from .franchises import franchise
 
 FIELDS = """title { romaji english } coverImage { large }
       characters(sort: FAVOURITES_DESC, perPage: 3) { nodes { id name { full } image { large } } }"""
@@ -32,7 +33,7 @@ def parse_anime(raw: dict) -> AnimeInfo | None:
     title = media.get("title") or {}
     trio = [{"id": c["id"], "name": (c.get("name") or {}).get("full") or "?", "image": (c.get("image") or {}).get("large")}
             for c in ((media.get("characters") or {}).get("nodes") or [])]
-    name = title.get("english") or title.get("romaji")
+    name = franchise(title.get("english") or title.get("romaji"))
     return AnimeInfo(name, (media.get("coverImage") or {}).get("large"), trio) if name else None
 
 

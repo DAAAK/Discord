@@ -31,6 +31,15 @@ class GachaRankingRepository(DatabaseConnection):
         async with self._get_pool().acquire() as connection:
             return int((await connection.execute(query)).split()[-1])
 
+    async def ranking_trio(self, anime: str) -> list[dict]:
+        """Les 3 persos les mieux classés de cet anime dans la copie du classement : [{id, name, image}]."""
+        query = """SELECT CharacterId AS id, Name AS name, Image AS image FROM (
+                       SELECT DISTINCT ON (CharacterId) Rank, CharacterId, Name, Image, Anime FROM GachaRanking
+                       ORDER BY CharacterId, UpdatedAt DESC) r
+                   WHERE Anime = $1 ORDER BY Rank LIMIT 3"""
+        async with self._get_pool().acquire() as connection:
+            return [dict(row) for row in await connection.fetch(query, anime)]
+
     async def ranking_count(self) -> int:
         async with self._get_pool().acquire() as connection:
             return await connection.fetchval("SELECT COUNT(*)::int FROM GachaRanking")

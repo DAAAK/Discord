@@ -86,6 +86,8 @@ def test_ranking_copy_finds_cards_by_name_or_anime():
             async with db.pool.acquire() as connection:
                 rows = await connection.fetch("SELECT CharacterId, Anime FROM GachaCards WHERE GuildId = 77 ORDER BY 1")
             assert [tuple(r) for r in rows] == [(7, "JUJUTSU KAISEN"), (100, "Bleach"), (999, "Ailleurs")]
+            trio = await db.ranking_trio("Bleach")  # les 3 mieux classés de l'anime
+            assert [(c["id"], c["name"]) for c in trio] == [(100, "Perso 0"), (101, "Perso 1"), (102, "Perso 2")]
         finally:
             await db.disconnect()
     asyncio.run(scenario())

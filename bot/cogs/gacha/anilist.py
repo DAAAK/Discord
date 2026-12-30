@@ -8,6 +8,8 @@ from dataclasses import dataclass
 
 import aiohttp
 
+from .franchises import franchise
+
 API_URL = "https://graphql.anilist.co"
 TIMEOUT = aiohttp.ClientTimeout(total=10)
 # Les œuvres du perso, de la plus populaire à la moins populaire, avec son rôle dans chacune
@@ -71,7 +73,7 @@ def parse_character(raw: dict) -> Character:
     return Character(
         id=raw["id"],
         name=(raw.get("name") or {}).get("full") or "?",
-        anime=title.get("english") or title.get("romaji"),
+        anime=franchise(title.get("english") or title.get("romaji")),
         image=(raw.get("image") or {}).get("large"),
         url=raw.get("siteUrl"),
     )
