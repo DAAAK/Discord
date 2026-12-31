@@ -56,6 +56,21 @@ class GachaRankingRepository(DatabaseConnection):
         async with self._get_pool().acquire() as connection:
             return int((await connection.execute(query)).split()[-1])
 
+    async def stored_animes(self) -> list[str]:
+        """Tous les animes des cartes possédées et de la copie du classement."""
+        query = "SELECT Anime FROM GachaCards WHERE Anime IS NOT NULL UNION SELECT Anime FROM GachaRanking WHERE Anime IS NOT NULL"
+        async with self._get_pool().acquire() as connection:
+            return [row["anime"] for row in await connection.fetch(query)]
+
+    async def rename_animes(self, renames: dict[str, str]) -> int:
+        """Renomme ces animes (ancien → nouveau) sur les cartes et dans la copie ; renvoie le nombre de cartes changées."""
+        changed = 0
+        async with self._get_pool().acquire() as connection, connection.transaction():
+            for old, new in renames.items():
+                changed += int((await connection.execute("UPDATE GachaCards SET Anime = $2 WHERE Anime = $1", old, new)).split()[-1])
+                await connection.execute("UPDATE GachaRanking SET Anime = $2 WHERE Anime = $1", old, new)
+        return changed
+
     async def ranking_count(self) -> int:
         async with self._get_pool().acquire() as connection:
             return await connection.fetchval("SELECT COUNT(*)::int FROM GachaRanking")

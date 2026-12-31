@@ -34,3 +34,20 @@ def test_franchise_list_is_well_formed():
     assert len(names) == len(set(names))
     raw = json.loads((Path(__file__).resolve().parents[2] / "shared" / "anime_franchises.json").read_text(encoding="utf-8"))
     assert all(entry["match"] and all(prefix == prefix.lower() for prefix in entry["match"]) for entry in raw["franchises"])
+
+
+def test_startup_renames_only_the_grouped_animes():
+    import asyncio
+    from types import SimpleNamespace
+    from cogs.gacha.franchises import regroup_animes
+    renamed = []
+
+    async def stored():
+        return ["Naruto: Shippuden", "ONE PIECE", "Naruto", "Dragon Ball Z"]
+
+    async def rename(renames):
+        renamed.append(renames)
+        return 7
+    bot = SimpleNamespace(database=SimpleNamespace(stored_animes=stored, rename_animes=rename))
+    assert asyncio.run(regroup_animes(bot)) == 7
+    assert renamed == [{"Naruto: Shippuden": "Naruto", "Dragon Ball Z": "Dragon Ball"}]

@@ -8,6 +8,7 @@ import asyncio
 
 from .anilist import AniListUnavailable
 from .best import LAST_RANK, best_page
+from .franchises import regroup_animes
 
 BLOCK = 50
 MAX_AGE_HOURS = 24
@@ -16,7 +17,13 @@ CHECK_EVERY = 3600  # s
 
 
 async def fill_ranking(bot) -> None:
-    """Tourne tant que le bot tourne : recharge les blocs manquants ou vieux de plus d'un jour."""
+    """Tourne tant que le bot tourne : recharge les blocs manquants ou vieux de plus d'un jour. Au démarrage,
+    regroupe d'abord en base les animes en plusieurs parties (franchises.py)."""
+    try:
+        if renamed := await regroup_animes(bot):
+            print(f"🔁 Gacha : {renamed} carte(s) regroupée(s) sous le nom de leur série")
+    except Exception as error:  # base indisponible : le rechargement quotidien s'en chargera
+        print(f"⚠️ Gacha : regroupement des animes impossible ({str(error)[:80]})")
     while True:
         try:
             await refresh_ranking(bot)

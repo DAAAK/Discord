@@ -104,6 +104,15 @@ def test_ranking_copy_finds_cards_by_name_or_anime():
             assert [c["id"] for c in (await db.get_gacha_anime("Bleach"))["trio"]] == [100, 101, 102]
             assert (await db.get_gacha_anime("JUJUTSU KAISEN"))["trio"] == []  # 1 seul perso dans le gacha
             assert await db.sync_anime_trios() == 0
+
+            # Renommage au démarrage : cartes et copie du classement, en une fois
+            await db.claim_gacha_card(77, 4, {"id": 500, "name": "Y", "anime": "Naruto: Shippuden", "image": None,
+                                              "rarity": "rare", "rank": 1})
+            assert "Naruto: Shippuden" in await db.stored_animes()
+            assert await db.rename_animes({"Naruto: Shippuden": "Naruto", "Bleach": "BLEACH"}) == 2
+            async with db.pool.acquire() as connection:
+                assert await connection.fetchval("SELECT Anime FROM GachaCards WHERE CharacterId = 500") == "Naruto"
+                assert await connection.fetchval("SELECT COUNT(*) FROM GachaRanking WHERE Anime = 'BLEACH'") == 49  # 50 moins Gojo
         finally:
             await db.disconnect()
     asyncio.run(scenario())

@@ -440,7 +440,7 @@ Exclusive: each character belongs to one member per server (`database/schema_gac
 | `choices.py` | Character autocomplete (own collection, or the chosen member's) and name typed by hand → character. |
 | `rarity.py` | Rarities from `shared/gacha.json` (also shown on the website): popularity rank range, XP, ranking points, colour. Chances are a per-server setting (`chanceMythic`… in the gacha options, defaults in `shared/modules.json`, must add up to 100 %): `guild_chances` then `roll_rarity` / `roll_rarity_at_least`. |
 | `anilist.py` | Character at a given popularity rank from the public AniList GraphQL API (no key; only the top 5,000 can be reached). A character's anime (`main_media`) is their most popular work where they are not a mere BACKGROUND extra (Saiki and Kuroko have a cameo in Assassination Classroom). |
-| `franchises.py` | Series split into seasons or parts grouped as one anime (`shared/anime_franchises.json`: title prefixes, with exceptions for sequels with other heroes and spin-offs): « JoJo's Bizarre Adventure: Golden Wind » counts for « JoJo's Bizarre Adventure » in the collection, tiers and trio. The trio of a grouped series spans all its parts. |
+| `franchises.py` | Series split into seasons or parts grouped as one anime (`shared/anime_franchises.json`: title prefixes, with exceptions for sequels with other heroes and spin-offs): « JoJo's Bizarre Adventure: Golden Wind » counts for « JoJo's Bizarre Adventure » in the collection, tiers and trio. The trio of a grouped series spans all its parts. At startup (`fill_ranking` → `regroup_animes`), owned cards and the ranking copy are renamed to their series name right away, without waiting for AniList. |
 
 ### `cogs/economy/` – server currency (module Économie)
 

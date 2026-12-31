@@ -31,3 +31,10 @@ def franchise(title: str | None) -> str | None:
 
 def is_grouped(anime: str | None) -> bool:
     return any(entry["name"] == anime for entry in FRANCHISES)
+
+
+async def regroup_animes(bot) -> int:
+    """Au démarrage : renomme tout de suite en base les animes regroupés (cartes possédées et copie du classement),
+    sans attendre qu'AniList redonne chaque perso. Renvoie le nombre de cartes renommées."""
+    renames = {anime: franchise(anime) for anime in await bot.database.stored_animes() if franchise(anime) != anime}
+    return await bot.database.rename_animes(renames) if renames else 0
