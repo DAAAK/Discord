@@ -76,6 +76,15 @@ def test_gacha_trades_are_all_or_nothing():
             assert await db.trade_gacha_cards(G, 1, 9, 2, None)  # cadeau
             assert [c["name"] for c in await db.get_gacha_collection(G, 2)] == ["Gojo", "Miku"]
             assert await db.get_gacha_card(G, 1, 9) is None
+
+            # Plusieurs persos de chaque côté : 1 légendaire contre 3 épiques, tout ou rien
+            for id_ in (31, 32, 33):
+                await db.claim_gacha_card(G, 1, card(id_, f"E{id_}", "epic", 500))
+            assert not await db.trade_gacha_cards(G, 2, [9], 1, [31, 32, 99])  # 99 n'est pas chez 1 : rien ne bouge
+            assert await db.get_gacha_card(G, 1, 31) and await db.get_gacha_card(G, 2, 9)
+            assert await db.trade_gacha_cards(G, 2, [9], 1, [31, 32, 33])
+            assert sorted(c["name"] for c in await db.get_gacha_collection(G, 2)) == ["E31", "E32", "E33", "Gojo"]
+            assert [c["name"] for c in await db.get_gacha_collection(G, 1)] == ["Miku"]
         finally:
             await db.disconnect()
 

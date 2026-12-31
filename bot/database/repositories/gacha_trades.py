@@ -27,13 +27,13 @@ class GachaTradeRepository(DatabaseConnection):
 
         return [dict(row) for row in rows]
 
-    async def trade_gacha_cards(self, guild_id: int, giver_id: int, given_id: int | None,
-                                taker_id: int, taken_id: int | None, coins: int = 0) -> bool:
-        """`giver` donne un exemplaire de `given_id` (et `coins` pièces) à `taker`, qui donne `taken_id`
-        en retour (None : cadeau). Tout ou rien : False si l'un des deux n'a plus le perso, ou si
-        `giver` n'a plus assez de pièces au moment d'accepter."""
-        moves = ([(giver_id, given_id, taker_id)] if given_id else []) + \
-            ([(taker_id, taken_id, giver_id)] if taken_id else [])
+    async def trade_gacha_cards(self, guild_id: int, giver_id: int, given: int | list[int] | None,
+                                taker_id: int, taken: int | list[int] | None, coins: int = 0) -> bool:
+        """`giver` donne ses persos `given` (un ID, une liste, ou None) et `coins` pièces à `taker`, qui donne
+        `taken` en retour (None ou [] : cadeau). Tout ou rien : False si l'un d'eux n'est plus chez son
+        propriétaire, ou si `giver` n'a plus assez de pièces au moment d'accepter."""
+        moves = [(giver_id, character, taker_id) for character in _ids(given)] + \
+            [(taker_id, character, giver_id) for character in _ids(taken)]
 
         async with self._get_pool().acquire() as connection:
             try:
@@ -53,6 +53,10 @@ class GachaTradeRepository(DatabaseConnection):
                 return False
 
         return True
+
+
+def _ids(cards: int | list[int] | None) -> list[int]:
+    return [cards] if isinstance(cards, int) else list(dict.fromkeys(cards or []))
 
 
 class _Cancel(Exception):

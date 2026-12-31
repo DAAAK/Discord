@@ -1,3 +1,5 @@
+"""/trade membre [donne] [contre] [pieces] : ouvre en privé le choix des persos de l'échange (trade_builder.py),
+autant que voulu de chaque côté ; donne et contre cochent déjà un perso."""
 import discord
 from discord import app_commands
 
@@ -6,7 +8,7 @@ from services.i18n import t
 from utils.checks import channel_only
 
 from .choices import member_cards, own_cards, resolve_card
-from .trade_view import TradeView
+from .trade_builder import TradeBuilder
 
 
 class GachaTradeCommand:
@@ -14,8 +16,8 @@ class GachaTradeCommand:
     @app_commands.command(name="trade", description="Propose un échange de persos d'anime à un membre.")
     @app_commands.describe(
         membre="Le membre avec qui échanger",
-        donne="Le perso de ta collection que tu donnes",
-        contre="Le perso de sa collection que tu veux (vide : c'est un cadeau)",
+        donne="Un perso de ta collection que tu donnes (tu pourras en cocher d'autres)",
+        contre="Un perso de sa collection que tu veux (tu pourras en cocher d'autres)",
         pieces="Pièces que tu donnes en plus (ou à la place d'un perso)",
     )
     @app_commands.autocomplete(donne=own_cards, contre=member_cards)
@@ -38,18 +40,19 @@ class GachaTradeCommand:
             return
 
         options = await economy_options(self.bot, guild_id) if pieces else None
-        view = TradeView(self.bot, guild_id, proposer, membre, given or None, taken or None, language,
-                         coins(pieces, options) if pieces else None, pieces or 0)
-        await interaction.response.send_message(
-            content=t(language, "gacha.trade_offer", target=membre.mention, name=proposer.display_name),
-            embed=view.embed(), view=view, allowed_mentions=discord.AllowedMentions(users=[membre]),
-        )
-        view.message = await interaction.original_response()
+        database = self.bot.database
+        sides = (await database.get_gacha_collection(guild_id, proposer.id),
+                 await database.get_gacha_collection(guild_id, membre.id))
+        if not sides[0] and not pieces:  # rien à donner : il faudrait au moins des pièces
+            await interaction.response.send_message(t(language, "gacha.trade_nothing_offered"), ephemeral=True)
+            return
+        chosen = ({given["characterid"]} if given else set(), {taken["characterid"]} if taken else set())
+        view = TradeBuilder(self.bot, proposer, membre, sides, chosen, language, pieces or 0,
+                            coins(pieces, options) if pieces else None)
+        await interaction.response.send_message(view.content(), view=view, ephemeral=True)
 
     async def _trade_error(self, interaction, language, membre, donne, given, contre, taken, pieces) -> str | None:
         """Message expliquant pourquoi l'échange est impossible, ou None."""
-        if not donne and not pieces:
-            return t(language, "gacha.trade_nothing_offered")
         if donne and not given:
             return t(language, "gacha.trade_missing_own")
         if contre and not taken:

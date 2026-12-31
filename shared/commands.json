@@ -445,8 +445,8 @@
       "en": ["trade", "🤝 Offer a character trade to a member."],
       "options": {
         "membre": {"fr": ["membre", "Le membre avec qui échanger"], "en": ["member", "The member to trade with"]},
-        "donne": {"fr": ["donne", "Le perso de ta collection que tu donnes"], "en": ["give", "The character from your collection you give"]},
-        "contre": {"fr": ["contre", "Le perso de sa collection que tu veux (vide : c'est un cadeau)"], "en": ["for", "The character from their collection you want (empty: it's a gift)"]},
+        "donne": {"fr": ["donne", "Un perso de ta collection que tu donnes (tu pourras en cocher d'autres)"], "en": ["give", "A character from your collection you give (you can tick more)"]},
+        "contre": {"fr": ["contre", "Un perso de sa collection que tu veux (tu pourras en cocher d'autres)"], "en": ["for", "A character from their collection you want (you can tick more)"]},
         "pieces": {"fr": ["pieces", "Pièces que tu donnes en plus (ou à la place d'un perso)"], "en": ["coins", "Coins you give on top (or instead of a character)"]}
       }
     },

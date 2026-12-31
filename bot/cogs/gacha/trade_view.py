@@ -1,4 +1,5 @@
-"""Proposition d'échange : le membre visé accepte ou refuse (5 minutes), l'auteur peut annuler."""
+"""Proposition d'échange (autant de persos que voulu de chaque côté, et des pièces) : le membre visé accepte ou
+refuse (5 minutes), l'auteur peut annuler. Tout est échangé d'un coup, ou rien si un perso n'est plus là."""
 import discord
 
 from services.i18n import t
@@ -8,17 +9,32 @@ from .rarity import BY_KEY
 from .trio import safe_check_trios
 
 
-def card_line(card: dict | None, language: str) -> str:
-    if card is None:
-        return t(language, "gacha.trade_nothing")
+FIELD_MAX = 1000  # un champ d'embed : 1 024 caractères au plus
 
+
+def card_line(card: dict, language: str) -> str:
     return f"{BY_KEY[card['rarity']].emoji} **{card['name']}** — {card['anime'] or '?'}"
+
+
+def cards_text(cards: list[dict], language: str, coins_text: str | None = None) -> str:
+    """Les persos d'un côté (« … et N autres » s'ils ne tiennent pas), puis les pièces ; rien : un cadeau."""
+    lines, shown = [], 0
+    for card in cards:
+        line = card_line(card, language)
+        if sum(len(text) + 1 for text in lines) + len(line) > FIELD_MAX - 60:
+            break
+        lines.append(line)
+        shown += 1
+    if shown < len(cards):
+        lines.append(t(language, "gacha.trade_more", count=len(cards) - shown))
+    lines += [f"💰 **{coins_text}**"] if coins_text else []
+    return "\n".join(lines) or t(language, "gacha.trade_nothing")
 
 
 class TradeView(discord.ui.View):
 
     def __init__(self, bot, guild_id: int, proposer: discord.Member, target: discord.Member,
-                 given: dict | None, taken: dict | None, language: str, coins_text: str | None = None,
+                 given: list[dict], taken: list[dict], language: str, coins_text: str | None = None,
                  coins: int = 0):
         super().__init__(timeout=300)
         self.bot, self.guild_id, self.language = bot, guild_id, language
@@ -29,16 +45,13 @@ class TradeView(discord.ui.View):
     def embed(self, status: str | None = None, color: int = 0x5865F2) -> discord.Embed:
         embed = discord.Embed(title=t(self.language, "gacha.trade_title"), color=color)
         embed.add_field(name=t(self.language, "gacha.trade_gives", name=self.proposer.display_name),
-                        value=self._given_text(), inline=False)
+                        value=cards_text(self.given, self.language, self.coins_text if self.coins else None),
+                        inline=False)
         embed.add_field(name=t(self.language, "gacha.trade_gives", name=self.target.display_name),
-                        value=card_line(self.taken, self.language), inline=False)
+                        value=cards_text(self.taken, self.language), inline=False)
         if status:
             embed.add_field(name="\u200b", value=status, inline=False)
         return embed
-
-    def _given_text(self) -> str:
-        lines = [card_line(self.given, self.language)] if self.given or not self.coins else []
-        return "\n".join(lines + ([f"💰 **{self.coins_text}**"] if self.coins else []))
 
     async def _close(self, interaction: discord.Interaction, status: str, color: int) -> None:
         self.stop()
@@ -51,8 +64,8 @@ class TradeView(discord.ui.View):
             return
 
         done = await self.bot.database.trade_gacha_cards(
-            self.guild_id, self.proposer.id, self.given["characterid"] if self.given else None, self.target.id,
-            self.taken["characterid"] if self.taken else None, self.coins,
+            self.guild_id, self.proposer.id, [card["characterid"] for card in self.given], self.target.id,
+            [card["characterid"] for card in self.taken], self.coins,
         )
         if done:
             await self._close(interaction, t(self.language, "gacha.trade_done"), 0x2ECC71)
