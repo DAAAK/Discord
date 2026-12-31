@@ -1,10 +1,13 @@
 """/trade, en privé pour l'auteur (5 min) : il coche dans deux menus les persos qu'il donne et ceux qu'il veut
-(25 par page, ◀ ▶ au-delà, aucune limite), puis 📨 envoie la proposition publique (trade_view.py)."""
+(25 par page, ◀ ▶ au-delà, aucune limite), ajoute des pièces (💰, trade_coins.py), puis 📨 envoie la proposition
+publique (trade_view.py)."""
 import discord
 
+from services.economy import coins
 from services.i18n import t
 
 from .rarity import BY_KEY
+from .trade_coins import CoinsModal
 from .trade_view import TradeView, cards_text
 
 PAGE = 25  # choix d'un menu Discord au plus
@@ -12,20 +15,24 @@ PAGE = 25  # choix d'un menu Discord au plus
 
 class TradeBuilder(discord.ui.View):
 
-    def __init__(self, bot, proposer, target, sides: tuple[list[dict], list[dict]], chosen: tuple[set, set],
-                 language: str, coins: int = 0, coins_text: str | None = None):
+    def __init__(self, bot, proposer, target, sides: tuple[list[dict], list[dict]], language: str,
+                 economy: dict | None = None):
         super().__init__(timeout=300)
         self.bot, self.proposer, self.target, self.language = bot, proposer, target, language
-        self.sides, self.chosen, self.pages = sides, chosen, [0, 0]  # [0] : ses persos donnés, [1] : ceux voulus
-        self.coins, self.coins_text = coins, coins_text
+        self.sides, self.chosen, self.pages = sides, (set(), set()), [0, 0]  # [0] : ses persos donnés, [1] : voulus
+        self.economy, self.coins = economy, 0  # économie désactivée : pas de 💰
         self._build()
+
+    @property
+    def coins_text(self) -> str | None:
+        return coins(self.coins, self.economy) if self.coins else None
 
     def picked(self, side: int) -> list[dict]:
         return [card for card in self.sides[side] if card["characterid"] in self.chosen[side]]
 
     def content(self) -> str:
         names = (self.proposer.display_name, self.target.display_name)
-        gives = cards_text(self.picked(0), self.language, self.coins_text if self.coins else None)
+        gives = cards_text(self.picked(0), self.language, self.coins_text)
         return "\n\n".join([t(self.language, "gacha.trade_builder", name=self.target.display_name),
                             f"**{t(self.language, 'gacha.trade_gives', name=names[0])}**\n{gives}",
                             f"**{t(self.language, 'gacha.trade_gives', name=names[1])}**\n"
@@ -50,6 +57,8 @@ class TradeBuilder(discord.ui.View):
                 for emoji, step, off in (("◀️", -1, self.pages[side] == 0), ("▶️", 1, self.pages[side] >= count - 1)):
                     self._button(emoji, discord.ButtonStyle.secondary, off, side * 2 + 1,
                                  lambda interaction, side=side, step=step: self._turn(interaction, side, step))
+        if self.economy is not None:
+            self._button("💰", discord.ButtonStyle.primary, False, 4, self._ask_coins)
         self._button("📨", discord.ButtonStyle.success, not (self.chosen[0] or self.coins), 4, self._send)
         self._button("✖️", discord.ButtonStyle.secondary, False, 4, self._cancel)
 
@@ -71,6 +80,9 @@ class TradeBuilder(discord.ui.View):
     async def _turn(self, interaction: discord.Interaction, side: int, step: int) -> None:
         self.pages[side] += step
         await self._refresh(interaction)
+
+    async def _ask_coins(self, interaction: discord.Interaction) -> None:
+        await interaction.response.send_modal(CoinsModal(self))
 
     async def _send(self, interaction: discord.Interaction) -> None:
         self.stop()
