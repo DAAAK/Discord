@@ -51,6 +51,28 @@ def test_fusion_takes_five_different_cards_and_frees_them():
     asyncio.run(scenario())
 
 
+def test_locked_cards_are_not_offered_or_fused():
+    async def scenario():
+        db = await _fresh_database()
+        try:
+            for number in range(1, 7):
+                await db.claim_gacha_card(G, 1, card(number, rank=3000 + number))
+            await db.set_gacha_locks(G, 1, [5, 6, 1], [6, 5])  # 🔒 6 et 5 ; 1 reste libre
+            assert [c["characterid"] for c in await db.gacha_fusion_cards(G, 1, "common", 5)] == [4, 3, 2, 1]
+            assert await db.gacha_locked_count(G, 1, "common") == 2
+            assert {c["characterid"]: c["locked"] for c in await db.get_gacha_collection(G, 1)}[6]
+            # Verrouillé après l'ouverture de /fusion : la fusion est annulée
+            assert not await db.fuse_gacha_cards(G, 1, "common", [6, 4, 3, 2, 1], card(9, "rare", 1500))
+            await db.set_gacha_locks(G, 1, [5, 6], [6])  # déverrouille 5
+            assert await db.gacha_locked_count(G, 1, "common") == 1
+            await db.set_gacha_locks(G, 2, [6], [])  # pas son perso : rien ne change
+            assert await db.gacha_locked_count(G, 1, "common") == 1
+        finally:
+            await db.disconnect()
+
+    asyncio.run(scenario())
+
+
 def test_activity_counters_add_up_and_quiz_wins():
     async def scenario():
         db = await _fresh_database()

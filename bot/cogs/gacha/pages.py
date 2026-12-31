@@ -1,12 +1,12 @@
 """Collection d'un membre en pages (boutons ◀ ▶) : un résumé par anime, puis ses persos, les plus rares
-d'abord."""
+d'abord. 🔒 (sa propre collection) : verrouiller des persos de la page, qui ne sont plus proposés à la fusion."""
 import discord
 
 from services.i18n import t
 
+from .collection_lock import PAGE_SIZE, LockView, page_cards
 from .rarity import BY_KEY, RARITIES
 
-PAGE_SIZE = 15
 
 
 def page_count(cards: list[dict]) -> int:
@@ -27,8 +27,8 @@ def collection_embed(member: discord.Member, cards: list[dict], language: str, p
 
     summary = " · ".join(f"{r.emoji} {r.name(language)} **{counts[r.key]}**" for r in RARITIES)
     lines = [
-        f"{BY_KEY[card['rarity']].emoji} **{card['name']}** — {card['anime'] or '?'}"
-        for card in cards[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
+        f"{BY_KEY[card['rarity']].emoji} **{card['name']}** — {card['anime'] or '?'}" + (" 🔒" if card.get("locked") else "")
+        for card in page_cards(cards, page)
     ]
     embed.description = summary + "\n\n" + "\n".join(lines)
     embed.set_footer(text=t(language, "gacha.collection_footer", unique=len(cards))
@@ -46,11 +46,23 @@ class CollectionView(discord.ui.View):
         self.summary = summary  # page 0 s'il y en a un
         self.page = 0
         self.message: discord.Message | None = None
+        if viewer_id != member.id:  # verrouiller : seulement ses propres persos
+            self.remove_item(self.lock)
         self._refresh()
 
     def _refresh(self) -> None:
         self.previous.disabled = self.page == 0
         self.next.disabled = self.page >= page_count(self.cards) - (0 if self.summary else 1)
+        self.lock.disabled = self.card_page() < 0  # le résumé par anime n'a pas de persos à verrouiller
+
+    def card_page(self) -> int:
+        """Numéro de la page de persos affichée (-1 : le résumé)."""
+        return self.page - (1 if self.summary else 0)
+
+    def embed(self) -> discord.Embed:
+        if self.card_page() < 0:
+            return self.summary
+        return collection_embed(self.member, self.cards, self.language, self.card_page())
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return interaction.user.id == self.viewer_id
@@ -58,11 +70,7 @@ class CollectionView(discord.ui.View):
     async def _show(self, interaction: discord.Interaction, step: int) -> None:
         self.page += step
         self._refresh()
-        if self.summary is not None and self.page == 0:
-            embed = self.summary
-        else:
-            embed = collection_embed(self.member, self.cards, self.language, self.page - (1 if self.summary else 0))
-        await interaction.response.edit_message(embed=embed, view=self)
+        await interaction.response.edit_message(embed=self.embed(), view=self)
 
     @discord.ui.button(emoji="◀️", style=discord.ButtonStyle.secondary)
     async def previous(self, interaction: discord.Interaction, _button: discord.ui.Button) -> None:
@@ -71,6 +79,11 @@ class CollectionView(discord.ui.View):
     @discord.ui.button(emoji="▶️", style=discord.ButtonStyle.secondary)
     async def next(self, interaction: discord.Interaction, _button: discord.ui.Button) -> None:
         await self._show(interaction, 1)
+
+    @discord.ui.button(emoji="🔒", style=discord.ButtonStyle.secondary)
+    async def lock(self, interaction: discord.Interaction, _button: discord.ui.Button) -> None:
+        view = LockView(self, page_cards(self.cards, self.card_page()))
+        await interaction.response.send_message(view.text(), view=view, ephemeral=True)
 
     async def on_timeout(self) -> None:
         if self.message is not None:

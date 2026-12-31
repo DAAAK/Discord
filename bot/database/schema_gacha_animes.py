@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS GachaTrios (
     At TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (GuildId, UserId, Anime)
 );
 CREATE INDEX IF NOT EXISTS GachaCardsAnime ON GachaCards (GuildId, Anime);
+-- Persos verrouillés (🔒 sous /collection) : plus proposés à la fusion ; un échange ou une vente les déverrouille
+ALTER TABLE GachaCards ADD COLUMN IF NOT EXISTS Locked BOOLEAN NOT NULL DEFAULT FALSE;
 -- Paliers de collection par anime déjà atteints (bronze, silver, gold, diamond) : la prime n'est versée qu'une fois
 CREATE TABLE IF NOT EXISTS GachaAnimeTiers (
     GuildId BIGINT NOT NULL, UserId BIGINT NOT NULL, Anime TEXT NOT NULL, Tier TEXT NOT NULL,

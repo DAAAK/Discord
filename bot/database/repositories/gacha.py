@@ -59,7 +59,7 @@ class GachaRepository(DatabaseConnection):
     async def get_gacha_collection(self, guild_id: int, user_id: int) -> list[dict]:
         """Les persos d'un membre, du plus populaire (le plus rare) au moins populaire."""
         query = """
-            SELECT CharacterId, Name, Anime, Rarity, PopularityRank, Copies FROM GachaCards
+            SELECT CharacterId, Name, Anime, Rarity, PopularityRank, Copies, Locked FROM GachaCards
             WHERE GuildId = $1 AND UserId = $2 ORDER BY PopularityRank
         """
 

@@ -1,5 +1,5 @@
 """/fusion rarete : 5 persos d'une rareté contre un perso libre de la rareté au-dessus. Avec plus de 5 persos,
-le membre choisit lesquels fondre (fusion_view.py)."""
+le membre choisit lesquels fondre (fusion_view.py). Les persos verrouillés (🔒 de /collection) ne sont pas proposés."""
 import discord
 from discord import app_commands
 
@@ -29,10 +29,10 @@ class GachaFusionCommand:
         cards = await self.bot.database.gacha_fusion_cards(guild_id, member.id, source.key, MAX_CARDS)
 
         if len(cards) < FUSION_COST:
-            await interaction.response.send_message(
-                t(language, "gacha.fusion_missing", count=len(cards), cost=FUSION_COST, rarity=source.name(language)),
-                ephemeral=True,
-            )
+            text = t(language, "gacha.fusion_missing", count=len(cards), cost=FUSION_COST, rarity=source.name(language))
+            if locked := await self.bot.database.gacha_locked_count(guild_id, member.id, source.key):
+                text += "\n" + t(language, "gacha.fusion_locked", count=locked)
+            await interaction.response.send_message(text, ephemeral=True)
             return
 
         view = FusionView(self, source, cards, language)
