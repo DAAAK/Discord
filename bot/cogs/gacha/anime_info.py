@@ -1,15 +1,14 @@
-"""L'anime d'un perso sur AniList : son titre (le même que celui des cartes), son affiche et son trio
-légendaire, les 3 persos les plus populaires de l'anime (nombre de favoris)."""
+"""L'anime d'un perso sur AniList : son titre (le même que celui des cartes) et son affiche. Le trio légendaire,
+lui, vient de la copie du classement (trio.py) : seuls les persos du gacha peuvent en faire partie."""
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import aiohttp
 
 from .anilist import API_URL, MEDIA, TIMEOUT, AniListUnavailable, main_media
 from .franchises import franchise
 
-FIELDS = """title { romaji english } coverImage { large }
-      characters(sort: FAVOURITES_DESC, perPage: 3) { nodes { id name { full } image { large } } }"""
+FIELDS = "title { romaji english } coverImage { large }"
 QUERY = """
 query ($id: Int) {
   Character(id: $id) {
@@ -23,7 +22,6 @@ query ($id: Int) {
 class AnimeInfo:
     title: str
     cover: str | None
-    trio: list[dict] = field(default_factory=list)  # [{id, name, image}] du plus populaire au 3e
 
 
 def parse_anime(raw: dict) -> AnimeInfo | None:
@@ -31,10 +29,8 @@ def parse_anime(raw: dict) -> AnimeInfo | None:
     if not media:
         return None
     title = media.get("title") or {}
-    trio = [{"id": c["id"], "name": (c.get("name") or {}).get("full") or "?", "image": (c.get("image") or {}).get("large")}
-            for c in ((media.get("characters") or {}).get("nodes") or [])]
     name = franchise(title.get("english") or title.get("romaji"))
-    return AnimeInfo(name, (media.get("coverImage") or {}).get("large"), trio) if name else None
+    return AnimeInfo(name, (media.get("coverImage") or {}).get("large")) if name else None
 
 
 async def anime_of(character_id: int) -> AnimeInfo | None:

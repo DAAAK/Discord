@@ -1,6 +1,7 @@
 """Trio légendaire : réunir les 3 persos les plus populaires d'un même anime (Luffy, Zoro, Sanji) donne
 un gros bonus en pièces, une fois par membre et par anime. Vérifié après chaque claim, tirage, fusion
-et échange ; l'affiche et le trio de chaque anime viennent d'AniList, gardés en base (le site les lit).
+et échange. Le trio : les 3 persos de l'anime les mieux classés parmi les 5 000 cartes du gacha (copie du
+classement), l'affiche vient d'AniList ; gardés en base (le site les lit).
 """
 import asyncio
 
@@ -11,7 +12,7 @@ from services.i18n import t
 
 from .anilist import AniListUnavailable
 from .anime_info import anime_of
-from .franchises import is_grouped
+from .best import LAST_RANK
 from .tier_rewards import check_tiers
 
 TRIO_SIZE = 3
@@ -20,7 +21,8 @@ FILL_BATCH, FILL_PAUSE = 20, 3  # AniList : 30 requêtes par minute au plus
 
 
 async def anime_info(bot, anime: str, character_id: int) -> dict | None:
-    """Affiche et trio de l'anime (cache en base, sinon AniList) ; None si AniList ne répond pas."""
+    """Affiche (AniList) et trio de l'anime, gardés en base ; None si AniList ne répond pas. Le trio : les 3 persos
+    de l'anime les mieux classés parmi les cartes du gacha (aucun s'il y en a moins de 3)."""
     cached = await bot.database.get_gacha_anime(anime)
     if cached is not None:
         return cached
@@ -29,10 +31,10 @@ async def anime_info(bot, anime: str, character_id: int) -> dict | None:
     except AniListUnavailable as error:
         print(f"⚠️ Gacha : anime de {anime} indisponible ({str(error)[:80]})")
         return None
-    cover, trio = (info.cover, info.trio) if info else (None, [])
-    if is_grouped(anime):  # série en plusieurs parties : les 3 plus populaires de toutes les parties
-        if len(trio := await bot.database.ranking_trio(anime)) < TRIO_SIZE:
-            return {"anime": anime, "cover": cover, "trio": []}  # classement pas encore à jour : pas de cache
+    trio = await bot.database.ranking_trio(anime)
+    trio, cover = (trio if len(trio) == TRIO_SIZE else []), (info.cover if info else None)
+    if await bot.database.ranking_count() < LAST_RANK:  # classement pas encore copié : trio pas sûr, pas de cache
+        return {"anime": anime, "cover": cover, "trio": trio}
     await bot.database.save_gacha_anime(anime, cover, trio)  # même vide : on ne redemande pas sans fin
     return {"anime": anime, "cover": cover, "trio": trio}
 

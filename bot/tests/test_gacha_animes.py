@@ -20,12 +20,11 @@ def card(user_id, character_id, name, rarity="rare"):
     return {"userid": user_id, "characterid": character_id, "name": name, "anime": "ONE PIECE", "rarity": rarity}
 
 
-def test_anilist_answer_gives_title_cover_and_trio():
+def test_anilist_answer_gives_title_and_cover():
     raw = {"data": {"Character": {"media": {"edges": [{"characterRole": "MAIN", "node": {
-        "title": {"romaji": "ONE PIECE", "english": None}, "coverImage": {"large": "https://img/op.jpg"},
-        "characters": {"nodes": [{"id": 40, "name": {"full": "Luffy"}, "image": {"large": "x"}}]}}}]}}}}
+        "title": {"romaji": "ONE PIECE", "english": None}, "coverImage": {"large": "https://img/op.jpg"}}}]}}}}
     info = parse_anime(raw)
-    assert (info.title, info.cover, info.trio) == ("ONE PIECE", "https://img/op.jpg", [{"id": 40, "name": "Luffy", "image": "x"}])
+    assert (info.title, info.cover) == ("ONE PIECE", "https://img/op.jpg")
     assert parse_anime({"data": {"Character": {"media": {"edges": []}}}}) is None
 
 
@@ -107,3 +106,36 @@ def test_no_trio_without_all_three():
     bot, paid, recorded = fake_bot(cards)
     asyncio.run(trio.check_trios(bot, member(), Channel()))
     assert recorded == [] and paid == []
+
+
+def test_trio_only_has_characters_of_the_gacha(monkeypatch):
+    """Le trio vient du classement (top 5 000), pas de la liste AniList de l'anime : jamais de perso impossible à tirer."""
+    import cogs.gacha.trio as trio_module
+    from cogs.gacha.anime_info import AnimeInfo
+
+    async def anime_of(character_id):
+        return AnimeInfo("Eyeshield 21", "https://img/e21.jpg")
+    saved, state = {}, {"count": 5000, "ranked": [{"id": 945, "name": "Youichi Hiruma", "image": None}]}
+
+    async def get(anime):
+        return saved.get(anime)
+
+    async def save(anime, cover, trio):
+        saved[anime] = {"anime": anime, "cover": cover, "trio": trio}
+
+    async def ranked(anime):
+        return state["ranked"]
+
+    async def count():
+        return state["count"]
+    monkeypatch.setattr(trio_module, "anime_of", anime_of)
+    database = SimpleNamespace(get_gacha_anime=get, save_gacha_anime=save, ranking_trio=ranked, ranking_count=count)
+    bot = SimpleNamespace(database=database)
+
+    state["count"] = 100  # classement pas encore copié : rien n'est gardé
+    assert asyncio.run(trio_module.anime_info(bot, "Eyeshield 21", 945))["trio"] == [] and not saved
+    state["count"] = 5000  # moins de 3 persos dans le gacha : pas de trio
+    assert asyncio.run(trio_module.anime_info(bot, "Eyeshield 21", 945)) == {"anime": "Eyeshield 21",
+                                                                             "cover": "https://img/e21.jpg", "trio": []}
+    state["ranked"] = [{"id": i, "name": f"P{i}", "image": None} for i in (1, 2, 3)]
+    assert [c["id"] for c in asyncio.run(trio_module.anime_info(bot, "Bleach", 1))["trio"]] == [1, 2, 3]

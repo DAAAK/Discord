@@ -59,8 +59,9 @@ def anime_embed(member: discord.Member, anime: str, cards: list[dict], info: dic
     owners = {card["characterid"]: card["userid"] for card in cards}
     trio = (info or {}).get("trio") or []
     lines.append("")
+    none = "gacha.anime_trio_unknown" if info is None else "gacha.anime_trio_none"  # moins de 3 persos dans le gacha
     lines.append(t(language, "gacha.anime_trio", trio=trio_text(trio, owners, member.id, language)) if trio
-                 else t(language, "gacha.anime_trio_unknown"))
+                 else t(language, none))
 
     if others:
         listed = ", ".join(f"{card['name']} (<@{card['userid']}>)" for card in others[:OTHERS_SHOWN])

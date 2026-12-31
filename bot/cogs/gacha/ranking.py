@@ -42,4 +42,6 @@ async def refresh_ranking(bot, pause: float = PAUSE) -> int:
         await asyncio.sleep(pause)
     if saved and (fixed := await bot.database.sync_card_animes()):
         print(f"🔁 Gacha : anime corrigé sur {fixed} carte(s) possédée(s)")
+    if await bot.database.ranking_count() >= LAST_RANK and (fixed := await bot.database.sync_anime_trios()):
+        print(f"🔁 Gacha : trio refait pour {fixed} anime(s)")  # seulement avec des persos du gacha
     return saved

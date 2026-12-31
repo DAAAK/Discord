@@ -40,6 +40,22 @@ class GachaRankingRepository(DatabaseConnection):
         async with self._get_pool().acquire() as connection:
             return [dict(row) for row in await connection.fetch(query, anime)]
 
+    async def sync_anime_trios(self) -> int:
+        """Refait le trio de chaque anime en cache depuis la copie du classement (les 3 mieux classés, aucun s'il y
+        en a moins de 3 dans le gacha). Renvoie le nombre d'animes changés."""
+        query = """WITH latest AS (SELECT DISTINCT ON (CharacterId) Rank, CharacterId, Name, Image, Anime
+                                   FROM GachaRanking ORDER BY CharacterId, UpdatedAt DESC),
+                   trios AS (SELECT a.Anime, CASE WHEN COUNT(r.id) = 3 THEN jsonb_agg(jsonb_build_object(
+                                 'id', r.id, 'name', r.name, 'image', r.image) ORDER BY r.rank) ELSE '[]'::jsonb END AS trio
+                             FROM GachaAnimes a LEFT JOIN LATERAL (
+                                 SELECT CharacterId AS id, Name AS name, Image AS image, Rank AS rank FROM latest
+                                 WHERE latest.Anime = a.Anime ORDER BY Rank LIMIT 3) r ON TRUE
+                             GROUP BY a.Anime)
+                   UPDATE GachaAnimes a SET Trio = trios.trio, UpdatedAt = NOW() FROM trios
+                   WHERE a.Anime = trios.Anime AND a.Trio IS DISTINCT FROM trios.trio"""
+        async with self._get_pool().acquire() as connection:
+            return int((await connection.execute(query)).split()[-1])
+
     async def ranking_count(self) -> int:
         async with self._get_pool().acquire() as connection:
             return await connection.fetchval("SELECT COUNT(*)::int FROM GachaRanking")

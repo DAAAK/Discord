@@ -80,6 +80,7 @@
   "gacha.anime_trio": "🏆 **Legendary trio** (the 3 most popular): {trio}",
   "gacha.anime_trio_free": "free",
   "gacha.anime_trio_unknown": "🏆 Legendary trio: not known yet (AniList), try again in a moment.",
+  "gacha.anime_trio_none": "🏆 Legendary trio: none, this anime has fewer than 3 characters in the gacha.",
   "gacha.anime_others": "🔁 **Owned by others** (trade with /trade): {list}",
   "gacha.anime_others_none": "🔁 Nobody else has a character from this anime.",
   "blindtest.source_artist": "artist “{name}”",

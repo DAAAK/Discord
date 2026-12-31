@@ -48,10 +48,18 @@ def test_refresh_saves_each_stale_block_and_skips_anilist_failures(monkeypatch):
     async def sync():
         saved.append("sync")
         return 0
+
+    async def count():
+        return 5000
+
+    async def trios():
+        saved.append("trios")
+        return 2
     monkeypatch.setattr(ranking, "best_page", page)
-    bot = SimpleNamespace(database=SimpleNamespace(stale_ranking_pages=stale, save_ranking=save, sync_card_animes=sync))
+    bot = SimpleNamespace(database=SimpleNamespace(stale_ranking_pages=stale, save_ranking=save, sync_card_animes=sync,
+                                                   ranking_count=count, sync_anime_trios=trios))
     assert asyncio.run(ranking.refresh_ranking(bot, pause=0)) == 1
-    assert saved == [(351, 1), "sync"]
+    assert saved == [(351, 1), "sync", "trios"]
 
 
 @pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL non défini")
@@ -88,6 +96,14 @@ def test_ranking_copy_finds_cards_by_name_or_anime():
             assert [tuple(r) for r in rows] == [(7, "JUJUTSU KAISEN"), (100, "Bleach"), (999, "Ailleurs")]
             trio = await db.ranking_trio("Bleach")  # les 3 mieux classés de l'anime
             assert [(c["id"], c["name"]) for c in trio] == [(100, "Perso 0"), (101, "Perso 1"), (102, "Perso 2")]
+
+            # Trio en cache avec un perso hors du gacha (Suzuna Taki) : refait avec les persos du classement
+            await db.save_gacha_anime("Bleach", None, [{"id": 5, "name": "Hors gacha", "image": None}])
+            await db.save_gacha_anime("JUJUTSU KAISEN", None, [{"id": 7, "name": "Satoru Gojou", "image": None}])
+            assert await db.sync_anime_trios() == 2
+            assert [c["id"] for c in (await db.get_gacha_anime("Bleach"))["trio"]] == [100, 101, 102]
+            assert (await db.get_gacha_anime("JUJUTSU KAISEN"))["trio"] == []  # 1 seul perso dans le gacha
+            assert await db.sync_anime_trios() == 0
         finally:
             await db.disconnect()
     asyncio.run(scenario())
