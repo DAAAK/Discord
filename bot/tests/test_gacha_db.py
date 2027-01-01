@@ -154,3 +154,28 @@ def test_reset_gacha_for_a_member_then_the_whole_server():
         finally:
             await db.disconnect()
     asyncio.run(scenario())
+
+
+def test_reset_gacha_timers_keeps_the_characters():
+    async def scenario():
+        db = await _fresh_database()
+        try:
+            card = {"id": 7, "name": "Gojo", "anime": "JJK", "image": None, "rarity": "rare", "rank": 1500}
+            await db.claim_gacha_card(G, 1, card)
+            await db.claim_gacha_roll(G, 1, 60, 1)
+            await db.take_gacha_claim(G, 1, 120)
+            await db.claim_gacha_roll(G, 2, 60, 1)
+            await db.claim_gacha_roll(G + 1, 1, 60, 1)  # autre serveur : pas touché
+            assert (await db.claim_gacha_roll(G, 1, 60, 1))[0] is None  # plus de tirage
+
+            assert await db.reset_gacha_timers(G, 1) == 1
+            assert (await db.claim_gacha_roll(G, 1, 60, 1))[0] == 0  # tirage rendu
+            assert await db.take_gacha_claim(G, 1, 120) is None  # claim rendu
+            assert len(await db.get_gacha_collection(G, 1)) == 1  # Gojo reste
+            assert await db.reset_gacha_timers(G, 3) == 0  # aucun délai en cours
+
+            assert await db.reset_gacha_timers(G) == 2  # tout le serveur : membres 1 et 2
+            assert (await db.claim_gacha_roll(G + 1, 1, 60, 1))[0] is None
+        finally:
+            await db.disconnect()
+    asyncio.run(scenario())

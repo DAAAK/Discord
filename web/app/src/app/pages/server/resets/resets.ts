@@ -6,10 +6,11 @@ import { GuildStore } from '../../../core/guild-store';
 import { I18n, TranslatePipe } from '../../../core/i18n';
 import { MemberRow } from '../../../core/models';
 
-type Kind = 'xp' | 'economy' | 'gacha';
+type Kind = 'xp' | 'economy' | 'gacha' | 'timers';
 
-/** Ce que chaque remise à zéro efface et garde (mêmes règles que /xp reset, /pieces reset et /resetgacha) */
-const RESETS: { kind: Kind; title: string; erases: string; keeps: string }[] = [
+/** Ce que chaque remise à zéro efface et garde (mêmes règles que /xp reset, /pieces reset, /resetgacha et /resetdelais).
+ * light : rien n'est perdu, un simple « OK » suffit même pour tout le serveur. */
+const RESETS: { kind: Kind; title: string; erases: string; keeps: string; light?: boolean }[] = [
   {
     kind: 'xp',
     title: '⭐ XP et niveaux',
@@ -27,6 +28,13 @@ const RESETS: { kind: Kind; title: string; erases: string; keeps: string }[] = [
     title: '🎴 Gacha',
     erases: 'Tous les persos (ils redeviennent libres), ventes au marché, trios récompensés, tirages et délai de claim.',
     keeps: 'Pièces, XP et niveau, objets en réserve (lancers /gacha gratuits compris).',
+  },
+  {
+    kind: 'timers',
+    title: '⏱️ Délais gacha',
+    erases: 'Le temps d’attente des tirages /gacha et du claim : ils sont disponibles tout de suite.',
+    keeps: 'Tous les persos, lancers /gacha gratuits, pièces, XP.',
+    light: true,
   },
 ];
 
@@ -70,11 +78,15 @@ export class ResetsTab {
 
   async reset(kind: Kind) {
     const t = (text: string, values: Record<string, string | number> = {}) => this.i18n.t(text, values);
-    const title = t(RESETS.find((r) => r.kind === kind)!.title);
+    const { title: rawTitle, light } = RESETS.find((r) => r.kind === kind)!;
+    const title = t(rawTitle);
     const member = this.target();
     const server = this.store.details()?.guild.name ?? '';
 
-    if (member) {
+    if (light) {
+      const who = member ? member.name : t('Tout le serveur');
+      if (!confirm(t('{reset} : remettre à zéro pour {name} ?', { reset: title, name: who }))) return;
+    } else if (member) {
       if (!confirm(t('{reset} : remettre à zéro {name} ? C’est définitif.', { reset: title, name: member.name }))) return;
     } else {
       // Tout le serveur : il faut écrire son nom pour confirmer

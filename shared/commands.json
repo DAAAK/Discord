@@ -408,6 +408,13 @@
         "membre": {"fr": ["membre", "Le membre à remettre à zéro (vide : TOUT le serveur)"], "en": ["member", "The member to reset (empty: THE WHOLE server)"]}
       }
     },
+    "reset-timers": {
+      "fr": ["resetdelais", "⏱️ Rend tout de suite les tirages gacha et le claim d'un membre, ou de tout le serveur."],
+      "en": ["resettimers", "⏱️ Give back a member's gacha rolls and claim right away, or the whole server's."],
+      "options": {
+        "membre": {"fr": ["membre", "Le membre dont les délais sont remis à zéro (vide : TOUT le serveur)"], "en": ["member", "The member whose timers are reset (empty: THE WHOLE server)"]}
+      }
+    },
     "claim": {
       "fr": ["claim", "⏳ Quand pourras-tu claim un perso de nouveau ?"],
       "en": ["claim", "⏳ When can you claim a character again?"],

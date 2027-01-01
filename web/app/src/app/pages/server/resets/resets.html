@@ -34,7 +34,7 @@
           <h2>{{ r.title | t }}</h2>
           <p><strong>{{ 'Efface :' | t }}</strong> {{ r.erases | t }}</p>
           <p class="muted"><strong>{{ 'Garde :' | t }}</strong> {{ r.keeps | t }}</p>
-          <button class="btn danger" [disabled]="busy()" (click)="reset(r.kind)">
+          <button class="btn" [class.danger]="!r.light" [disabled]="busy()" (click)="reset(r.kind)">
             @if (target(); as m) {
               {{ 'Remettre {name} à zéro' | t: { name: m.name } }}
             } @else {

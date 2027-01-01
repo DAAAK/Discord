@@ -15,6 +15,8 @@ const ACTIONS: Record<string, string> = {
   'economy.reset_all': 'Économie de tout le serveur remise à zéro',
   'gacha.reset': "Gacha d'un membre remis à zéro",
   'gacha.reset_all': 'Gacha de tout le serveur remis à zéro',
+  'timers.reset': "Délais gacha d'un membre remis à zéro",
+  'timers.reset_all': 'Délais gacha de tout le serveur remis à zéro',
   'options.games': 'Chances du draft modifiées',
   'draft.update': 'Stats d’un perso du draft modifiées',
   'draft.remove': 'Perso retiré du draft',

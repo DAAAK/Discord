@@ -50,7 +50,7 @@ function fakeBot(url: URL, init: RequestInit) {
   if (url.pathname === "/preview/welcome" || url.pathname === "/preview/profile") return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } });
   if (url.pathname.startsWith("/reset/") && init.method === "POST") {
     resets.push([url.pathname, JSON.parse(String(init.body))]);
-    return url.pathname === "/reset/xp" || url.pathname === "/reset/economy" ? json({ count: 2 }) : json({ error: "Remise à zéro inconnue" }, 400);
+    return ["/reset/xp", "/reset/economy", "/reset/timers"].includes(url.pathname) ? json({ count: 2 }) : json({ error: "Remise à zéro inconnue" }, 400);
   }
   if (url.pathname === "/clips/upload" && init.method === "POST") {
     clipPosts.push({ query: Object.fromEntries(url.searchParams), bytes: (init.body as Uint8Array).length });
@@ -570,11 +570,13 @@ test("remises à zéro : seulement le propriétaire du serveur, faites par le bo
   assert.equal((await call(`${owned}/resets/xp`, "POST", { userId: "abc" })).status, 400);
   assert.deepEqual((await call(`${owned}/resets/xp`, "POST", { userId: "100" })).body, { count: 2 });
   assert.deepEqual((await call(`${owned}/resets/economy`, "POST", {})).body, { count: 2 });
-  assert.deepEqual(resets, [["/reset/xp", { guild: "5", user: "100" }], ["/reset/economy", { guild: "5", user: null }]]);
+  assert.deepEqual((await call(`${owned}/resets/timers`, "POST", { userId: "100" })).body, { count: 2 });
+  assert.deepEqual(resets, [["/reset/xp", { guild: "5", user: "100" }], ["/reset/economy", { guild: "5", user: null }],
+    ["/reset/timers", { guild: "5", user: "100" }]]);
 
   const { pool } = await import("../src/db/pool.js");
   const { rows } = await pool.query("SELECT Action AS action FROM AuditLog WHERE GuildId = 5 ORDER BY Id");
-  assert.deepEqual(rows.map((r) => r.action), ["xp.reset", "economy.reset_all"]);
+  assert.deepEqual(rows.map((r) => r.action), ["xp.reset", "economy.reset_all", "timers.reset"]);
 });
 
 

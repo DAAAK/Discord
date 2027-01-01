@@ -10,6 +10,12 @@ export const EN: Record<string, string> = {
   'Pièces, XP et niveau, objets en réserve (lancers /gacha gratuits compris).': 'Coins, XP and level, stored items (free /gacha rolls included).',
   "Gacha d'un membre remis à zéro": "A member's gacha reset",
   'Gacha de tout le serveur remis à zéro': 'Whole server gacha reset',
+  '⏱️ Délais gacha': '⏱️ Gacha timers',
+  'Le temps d’attente des tirages /gacha et du claim : ils sont disponibles tout de suite.': 'The wait for /gacha rolls and the claim: they are available right away.',
+  'Tous les persos, lancers /gacha gratuits, pièces, XP.': 'Every character, free /gacha rolls, coins, XP.',
+  "Délais gacha d'un membre remis à zéro": "A member's gacha timers reset",
+  'Délais gacha de tout le serveur remis à zéro': 'Whole server gacha timers reset',
+  '{reset} : remettre à zéro pour {name} ?': '{reset}: reset for {name}?',
   'Chance : la probabilité de tirer chaque rareté avec /gacha (aussi le tirage premium et les packs). Le total doit faire 100 %.':
     'Chance: the probability of rolling each rarity with /gacha (premium rolls and packs too). The total must be 100 %.',
   'Total des chances : {total} %': 'Total chance: {total} %',

@@ -1,4 +1,4 @@
-"""Remises à zéro (commandes /xp reset, /pieces reset et /gacha-reset, et site via l'API interne du bot)."""
+"""Remises à zéro (commandes /xp reset, /pieces reset, /resetgacha et /resetdelais, et site via l'API interne du bot)."""
 import discord
 
 from services.xp.rewards import apply_level_roles
@@ -31,4 +31,10 @@ async def reset_gacha(bot, guild: discord.Guild, user_id: int | None = None) -> 
     return await bot.database.reset_gacha(guild.id, user_id)
 
 
-RESETS = {"xp": reset_xp, "economy": reset_economy, "gacha": reset_gacha}
+async def reset_timers(bot, guild: discord.Guild, user_id: int | None = None) -> int:
+    """Tirages /gacha et délai de claim rendus tout de suite (les persos et les lancers gratuits restent).
+    Retourne le nombre de membres qui avaient un délai en cours."""
+    return await bot.database.reset_gacha_timers(guild.id, user_id)
+
+
+RESETS = {"xp": reset_xp, "economy": reset_economy, "gacha": reset_gacha, "timers": reset_timers}
